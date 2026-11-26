@@ -1104,3 +1104,5 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
     }
   }
   if (zle.length) { console.log('CHYBY dedinka-kresby', zle); process.exit(1); } }
+// appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
+setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

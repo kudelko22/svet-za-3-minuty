@@ -143,7 +143,8 @@ const DedCesta = {
       document.body.appendChild(el);
       Zvuk.play(zlata ? 'oslava-velka' : 'oslava-stredna'); vibruj(30); setTimeout(() => el.classList.add('dopadla'), 60);
       const kl = e => { if (e.key === 'Escape') zavri(); };
-      const zavri = (potom) => { document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => { el.remove(); if (potom) potom(); else Oslavy.dalsia(); }, 300); };
+      let zavrete = false;
+      const zavri = (potom) => { if (zavrete) return; zavrete = true; document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => { el.remove(); if (potom) potom(); else Oslavy.dalsia(); }, 300); };
       document.addEventListener('keydown', kl);
       el.addEventListener('click', e => {
         e.stopPropagation(); const b = e.target.closest('[data-ct-os]'); if (!b) return; Zvuk.play('tap');
@@ -176,7 +177,8 @@ const DedCesta = {
           ${hv ? `<p class="tr-hv">${ikn('hviezda')}+${hv} hviezd navyše</p>` : ''}</div>`;
       document.body.appendChild(el); Zvuk.play('whoosh');
       let stav = 'caka', vyber = null;
-      const zavri = () => { document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => { el.remove(); Oslavy.dalsia(); if (st.view === 'cesta' || st.view === 'dedinka') render(); }, 300); };
+      let zavrete = false; // dvojité ťuknutie na Hotovo nesmie preskočiť ďalšiu oslavu v rade
+      const zavri = () => { if (zavrete) return; zavrete = true; casy.forEach(clearTimeout); document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => { el.remove(); Oslavy.dalsia(); if (st.view === 'cesta' || st.view === 'dedinka') render(); }, 300); };
       const kl = e => { if (e.key === 'Escape' && stav !== 'hotovo') zavri(); };
       document.addEventListener('keydown', kl);
       const casy = []; const po = (fn, ms) => casy.push(setTimeout(fn, ms));
@@ -196,48 +198,6 @@ const DedCesta = {
         el.classList.add('tras'); Zvuk.play('tap'); po(() => Zvuk.play('tap'), 260);
         po(() => { el.classList.remove('tras'); el.classList.add('otvorena'); Zvuk.play('star'); vibruj(25); iskry(); }, 700);
         po(ukaz, 1400);
-      };
-      el.addEventListener('click', e => {
-        e.stopPropagation(); const b = e.target.closest('[data-ct-os]'); if (!b) return; Zvuk.play('tap');
-        zavri(b.dataset.ctOs === 'otvor' ? () => { Oslavy.dalsia(); this.otvor(o.t); } : null);
-      });
-      const b = el.querySelector('[data-ct-os]'); if (b && b.focus) b.focus({ preventScroll: true });
-    });
-  },
-  // malá oslava: úloha týždňa splnená, kroky pribudli (tichý štítok, žiadne okno)
-  ulohaHotova(u) {
-    try { Zvuk.play('oslava-mala'); toast(`Úloha splnená: ${u.n}. +${krokyText(u.kroky)} na ceste.`); } catch (e) { /* test bez prehliadača */ }
-  },
-  // ---------- truhlička: otvorenie a výber 1 z 3 (bez náhody) ----------
-  // čaká a hojdá sa → ťuk: zatrasie sa, veko odskočí a lúče → 3 karty → výber potvrdí tlačidlo → vec skočí do batohu. Pri obmedzení pohybu len výber.
-  otvor(t) {
-    if (document.querySelector('.tr-okno')) return;
-    const ponuka = Dedinka.truhlaNabidka(t); if (!ponuka.length || !Dedinka.cakajuTruhly().includes(t)) return;
-    Oslavy.pridaj(() => {
-      const el = document.createElement('div'); el.className = 'tr-okno'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', this.truhlaMeno(t));
-      const luce = Array.from({ length: 16 }, (_, k) => { const a = k * 22.5 * Math.PI / 180, b = (k * 22.5 + 10) * Math.PI / 180; return `<path d="M180 210L${(180 + 600 * Math.cos(a)).toFixed(0)} ${(210 + 600 * Math.sin(a)).toFixed(0)}L${(180 + 600 * Math.cos(b)).toFixed(0)} ${(210 + 600 * Math.sin(b)).toFixed(0)}z"/>`; }).join('');
-      const hv = DED_TRUHLY[t].hviezdy;
-      el.innerHTML = `<svg class="osr-luce tr-luce" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>${luce}</g></svg>
-        <button class="btn kruh dve tr-pozdejsie" data-tr="zavri" aria-label="Neskôr">${ikn('zavriet')}</button>
-        <div class="tr-obsah"><h2 class="tr-n">${esc(this.truhlaMeno(t))}</h2><p class="tr-tx" id="tr-tx">Ťukni na truhličku.</p>
-          <button class="tr-truhla" data-tr="otvor" aria-label="Otvoriť truhličku">${this.truhlaSvg(t)}${this.truhlaSvg(t, true).replace('tr-svg', 'tr-svg tr-otv')}</button>
-          <div class="tr-karty" role="radiogroup" aria-label="Vyber si jednu vec">${ponuka.map((id, k) => `<button class="tr-karta" role="radio" aria-checked="false" data-tr-vec="${id}" style="--k:${k}">
-            <span class="tr-karta-ik">${this.vecSvg(id)}</span><span class="tr-karta-n">${esc(DED_VEC[id].n)}</span></button>`).join('')}</div>
-          <p class="tr-vysl" id="tr-vysl" aria-live="polite"></p>
-          <div class="tr-akcie"><button class="btn wide" data-tr="vyber" disabled>Toto chcem${ikn('sipka', 'za')}</button></div>
-          ${hv ? `<p class="tr-hv">${ikn('hviezda')}+${hv} hviezd navyše</p>` : ''}</div>`;
-      document.body.appendChild(el); Zvuk.play('whoosh');
-      let stav = 'caka', vyber = null;
-      const zavri = () => { document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => { el.remove(); Oslavy.dalsia(); if (st.view === 'cesta' || st.view === 'dedinka') render(); }, 300); };
-      const kl = e => { if (e.key === 'Escape' && stav !== 'hotovo') zavri(); };
-      document.addEventListener('keydown', kl);
-      const ukaz = () => { stav = 'vyber'; el.classList.add('vyber'); const x = el.querySelector('#tr-tx'); x.textContent = 'Vyber si jednu vec.'; };
-      const otvorTruhlu = () => {
-        if (stav !== 'caka') return; stav = 'otv';
-        if (tiche) { el.classList.add('otvorena'); ukaz(); Zvuk.play('star'); return; }
-        el.classList.add('tras'); Zvuk.play('tap');
-        setTimeout(() => { el.classList.remove('tras'); el.classList.add('otvorena'); Zvuk.play('star'); vibruj(25); }, 520);
-        setTimeout(ukaz, 1100);
       };
       el.addEventListener('click', e => {
         e.stopPropagation(); const k = e.target.closest('[data-tr-vec]'), b = e.target.closest('[data-tr]');

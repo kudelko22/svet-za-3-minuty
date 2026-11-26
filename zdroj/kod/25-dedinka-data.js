@@ -322,7 +322,12 @@ const Dedinka = {
   },
   // volá sa po dohratí hry: pripíše hviezdy so stropom 20 za deň (cez pripisBody, Precvic platí) a posunie úlohu týždňa
   hraKoniec(id, hodnota, o = {}) {
-    const d = this.ziskaj(); if (!d) return 0;
+    const d = this.ziskaj();
+    if (!d) { // dedinka sa ešte nenačítala z cloudu (bez internetu): hviezdy dieťa dostane, denný strop sa ráta v pamäti zariadenia
+      const dnes = key(new Date()), s = S.get('hryHv-bez', null), uz = s && s.d === dnes ? s.n : 0;
+      const dostal = Math.min(this.hviezdyZaHru(id, hodnota, o), Math.max(0, DED_HRY_DEN - uz)), z = dostal > 0 ? pripisBody(dostal) : 0;
+      S.set('hryHv-bez', { d: dnes, n: uz + z }); return z;
+    }
     const dnes = key(new Date()); if (d.hryDen !== dnes) { d.hryDen = dnes; d.hryHv = 0; }
     const u = this.ulohaStav(d); if (!u.hry.includes(id)) { u.hry.push(id); this.ulohaPostup('hry2'); }
     const dalej = Math.min(this.hviezdyZaHru(id, hodnota, o), Math.max(0, DED_HRY_DEN - d.hryHv));
