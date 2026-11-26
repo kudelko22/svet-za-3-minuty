@@ -565,3 +565,20 @@ Hotové vo vetve `claude/verzia-4-0-b-e5fffa`, nenasadené, verzia sa nezvyšova
 - Zámerne vynechané: `elated-solomon-3e2962` 653f512 (druhá alternatíva opráv tém, 4 kresby už prevzaté v 4.8).
 - Inventúra vetiev `claude/*` voči origin/main: chýbali len 3 commity z `pensive-booth-0a5ab8` (teraz zlúčené) a 653f512 z `elated-solomon` (zámerne vynechané). Počty: 233 tém (test OK), 231 misií, admin.html, Haptika, Čo je iné?, Týždeň, sprievodca sú v kóde. Opravy prihlasovania a auditu 4.5 neboli schválené, nezlúčené.
 - Skúška v prehliadači (vlastný emulátor na 8190/9299, statický server s prepísanými portmi; starý emulátor z hlavného priečinka bežal od 7. 11. a Firestore nereagoval, zastaviť sa mi ho nepodarilo): téma → oslava (číslo 0 → 1 sa prevalí, hrdinský plameň) → misia; raz za deň (opakovanie neukáže oslavu); ožitie vyschnutého stromu (vyschnutý strom, vietor, 24 listov, ožije, „Strom ožil!“), aj v Mesačnom režime čitateľné. V konzole len známe chyby (a/zoznam.json 404, service worker v paneli). NEOVERENÉ: zvuk sluchom, telefón, plynulosť.
+
+## Dedinka opravy (vetva `claude/dedinka-opravy-589138`, vychádza z 5.1 `7e8a423`, verzia NEZVÝŠENÁ, nenasadené, nezlúčené)
+
+Hľadanie a oprava chýb Dedinky. Dizajn sa nemenil. Overené na emulátore (nový účet, prechod zo starej verzie, dve deti,
+obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, počítač). Skutočný telefón neoverený.
+
+- **Opravené:** mierka scény a izby (kód bol omylom za komentárom: široký displej sa nevyplnil, izba pri stavaní mala zlú
+  mierku); truhlička mala kód otvárania dvakrát a platil starší (novší vizuál s iskrami bol mŕtvy), dvojité ťuknutie na Hotovo
+  preskočilo ďalšiu oslavu; šuflík stavania bol na šírku a po otočení mimo obrazovky (nástup scény nechával `transform`);
+  hra nedala hviezdy, kým sa dedinka nenačítala z cloudu; tvar slova hviezda v hláškach; `zdroj/test.js` po dobehnutí skončí
+  (predtým visel na 15 s časovači a vyzeral ako zaseknutý: úspech = riadok `TESTY HOTOVE`).
+- **Ostáva (rozhodnutie vlastníka):** dve čísla hviezd (hlavička = všetky hviezdy, mešec = minuteľné). Po prechode zo starej
+  verzie je rozdiel veľký (napr. 640 vs. 164).
+- **Ostáva (riziko):** dva telefóny naraz: kto pri pomalom internete stavia skôr, než príde dedinka zo servera, prepíše
+  zmeny z druhého telefónu (dokument sa zapisuje celý). Na šírku je šuflík nízky, veci sa v ňom posúvajú.
+- Skúšanie: `zdroj\spusti.cmd emulator` býva obsadený inou session; poznámky a skripty sú v zdieľanej zložke tejto session
+  (`dedinka-opravy.md`).
