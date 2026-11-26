@@ -6,6 +6,8 @@
 body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
+/* nástup scény nesmie po skončení nechať transform: inak sa pevný šuflík stavania ráta od scény a na šírku (alebo po otočení) je mimo obrazovky */
+.anim > .ds { animation-fill-mode: backwards; }
 .ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }

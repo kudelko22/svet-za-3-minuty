@@ -92,7 +92,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   },
   chyba(r) {
     Zvuk.hraj('bad');
-    toast({ 'malo-hviezd': `Ešte ti chýba ${r.chyba_hviezd || ''} hviezd. Získaš ich za tému dňa.`.replace('  ', ' '), 'uz-mam': 'Túto vec už máš.', 'plny-batoh': 'Batoh je plný.', plno: 'Dedinka je plná.',
+    toast({ 'malo-hviezd': r.chyba_hviezd ? chybaHviezd(r.chyba_hviezd) : 'Na toto ti ešte chýbajú hviezdy. Získaš ich za tému dňa.', 'uz-mam': 'Túto vec už máš.', 'plny-batoh': 'Batoh je plný.', plno: 'Dedinka je plná.',
       darovane: 'Darček sa nepredáva, dá sa uschovať do batohu.', obsadene: 'Toto miesto je obsadené.' }[r.chyba] || 'Teraz to nejde.');
   },
 
@@ -117,7 +117,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (a === 'predaj') {
       if (this.istota !== kl) { this.istota = kl; Zvuk.hraj('tap'); return render(); } // raz sa opýta
       const v = [...vec], r = Dedinka.predaj(v[0], kl); if (!r.ok) { this.istota = null; this.chyba(r); return render(); }
-      this.krok({ t: 'predaj', id: v[0], kl, v, vrat: r.vrat }); this.reset(); Zvuk.hraj('coin'); toast(`Predané, +${r.vrat} hviezd.`); return render();
+      this.krok({ t: 'predaj', id: v[0], kl, v, vrat: r.vrat }); this.reset(); Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); return render();
     }
     if (a === 'volba') {
       const i = +el.dataset.i, n = +el.dataset.h, pred = vec[2] || '', s = pred.padEnd(i + 1, '0').split('');
@@ -134,7 +134,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (z === 'obchod') {
       if (!this.odomknute(v)) { Zvuk.hraj('zamok'); DedScena.tras(el); return toast(`Odomkne sa, keď bude strom múdrosti ${STROM_STUPNE[dstStupen(v)].n.toLowerCase()}.`); }
       if (!v.viac && Dedinka.vlastni(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(Dedinka.batoh()[id] ? 'Túto vec už máš v batohu.' : 'Túto vec už máš postavenú.'); }
-      if (Dedinka.mesec() < v.cena) { Zvuk.hraj('bad'); DedScena.tras(el); return toast(`Ešte ti chýba ${v.cena - Dedinka.mesec()} hviezd. Získaš ich za tému dňa.`); }
+      if (Dedinka.mesec() < v.cena) { Zvuk.hraj('bad'); DedScena.tras(el); return toast(chybaHviezd(v.cena - Dedinka.mesec())); }
     }
     if (!this.patriSem(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(this.izba() ? 'Táto vec patrí von do dedinky.' : 'Nábytok patrí do domčeka. Ťukni na svoj domček.'); }
     this.vyber = { id, z }; this.oznac = null; this.posun = false; this.istota = null; Zvuk.hraj('tap'); render();
@@ -143,7 +143,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const id = this.vyber && this.vyber.id; if (!id) return;
     if (this.istota !== 'b:' + id) { this.istota = 'b:' + id; Zvuk.hraj('tap'); return render(); }
     const r = Dedinka.predaj(id); this.istota = null; if (!r.ok) { this.chyba(r); return render(); }
-    this.krok({ t: 'predaj', id, vrat: r.vrat }); if (!Dedinka.batoh()[id]) this.vyber = null; Zvuk.hraj('coin'); toast(`Predané, +${r.vrat} hviezd.`); render();
+    this.krok({ t: 'predaj', id, vrat: r.vrat }); if (!Dedinka.batoh()[id]) this.vyber = null; Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); render();
   },
   // Späť: vráti posledný krok (nákup do 10 s aj s hviezdami)
   spatKrok() {
