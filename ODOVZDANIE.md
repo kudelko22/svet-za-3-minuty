@@ -565,3 +565,41 @@ Hotové vo vetve `claude/verzia-4-0-b-e5fffa`, nenasadené, verzia sa nezvyšova
 - Zámerne vynechané: `elated-solomon-3e2962` 653f512 (druhá alternatíva opráv tém, 4 kresby už prevzaté v 4.8).
 - Inventúra vetiev `claude/*` voči origin/main: chýbali len 3 commity z `pensive-booth-0a5ab8` (teraz zlúčené) a 653f512 z `elated-solomon` (zámerne vynechané). Počty: 233 tém (test OK), 231 misií, admin.html, Haptika, Čo je iné?, Týždeň, sprievodca sú v kóde. Opravy prihlasovania a auditu 4.5 neboli schválené, nezlúčené.
 - Skúška v prehliadači (vlastný emulátor na 8190/9299, statický server s prepísanými portmi; starý emulátor z hlavného priečinka bežal od 7. 11. a Firestore nereagoval, zastaviť sa mi ho nepodarilo): téma → oslava (číslo 0 → 1 sa prevalí, hrdinský plameň) → misia; raz za deň (opakovanie neukáže oslavu); ožitie vyschnutého stromu (vyschnutý strom, vietor, 24 listov, ožije, „Strom ožil!“), aj v Mesačnom režime čitateľné. V konzole len známe chyby (a/zoznam.json 404, service worker v paneli). NEOVERENÉ: zvuk sluchom, telefón, plynulosť.
+
+## Bezpečnosť (vetva `claude/bezpecnost-b73e20`, nad 5.1 `7e8a423`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Kontrola celej appky a opravy. Verziu, cache a NOVINKY nezvyšovala (zvýši zlúčenie spolu s ostatnými vetvami).
+Overené: `test` (OK 233 tém; pozor, `node zdroj/test.js` po výpise OK sám neskončí, rovnako aj na `main`), `test:rules` 153/153
+(9 nových testov „bezpečnosť: …“), `build`, emulátor: nový účet, dieťa, PIN (hash so soľou), Priatelia medzi dvoma účtami
+(kód, žiadosť, prijatie, správy), kvíz (hviezdy v cloude), Dedinka, odhlásenie.
+
+**Zmeny pravidiel (`firestore.rules`) na spojenie s inými vetvami:**
+- `rozhovory/{rid}/spravy/{sid}` create: `sid.matches('^[A-Za-z0-9]{20}$')` (id ako z addDoc). Predtým sa dalo poslať priateľovi
+  správu s vlastným id s HTML, ktoré appka vložila do stránky (XSS). V kóde je navyše `esc(x.id)` v `13-priatelia.js`.
+- `kody/{kod}` create: `pid` je text v tvare id a `getAfter(profily/pid).data.kod == kod` aj `rodina == auth.uid`
+  (kód vzniká len v dávke s profilom, ktorý ho má; nedajú sa hromadne zaberať kódy).
+- `statistiky` (`platnaStat`): `email` je `''` alebo presne e-mail z prihlásenia (`request.auth.token.get('email', '')`),
+  predtým mohol ktokoľvek zapísať do prehľadu vlastníka cudzí e-mail.
+
+**Hlavičky a CSP:**
+- `firebase.json` hosting `**`: nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, CSP `frame-ancestors 'self'`,
+  Permissions-Policy (kamera, mikrofón, poloha… vypnuté), COOP `same-origin-allow-popups` (Google popup ide). `storage.rules` v `ignore`.
+  Hosting emulátor hlavičky z firebase.json neposiela, preto ich treba po nasadení pozrieť v prehliadači (Sieť → index.html).
+- Plná CSP je v `<meta>` v `index.html`: robí ju `zdroj/zostav.js` a sám vypočíta sha256 všetkých vložených skriptov
+  (vložený `<script>` alebo `onerror=` sa nespustí). Preto `emo()` už nemá `onerror` v HTML, nahradilo ho jedno počúvadlo `error`
+  v `01-zaklad-stav.js`. Nové externé adresy (iný CDN, písma z Googlu) treba doplniť do zoznamu v `zostav.js`.
+  `admin.html` má vlastnú CSP (s 'unsafe-inline', vypisuje len cez textContent).
+- `sw.js`: adresy `/__/` (prihlásenie Firebase) sa nikdy neberú z pamäte. VERZIA cache sa nemenila.
+
+**Odhlásenie (`30-cloud-ucet.js`):** počká na uloženie (najviac 5 s), odhlási, zmaže kópiu databázy v prehliadači
+(`terminate` + `clearIndexedDbPersistence`) a kľúče `svet3:aktivne`, `dedinka-*`, `soc-caka-*`, potom obnoví stránku.
+Bez internetu (neuložené zmeny) nič nemaže, aby sa nestratil pokrok. Počítadlo zlých PIN-ov ostáva.
+
+**`storage.rules`:** nové, všetko zakázané. Appka Storage nepoužíva. Nie je v `firebase.json` ani v deploy (na Spark plne bucket nemusí byť);
+ak v konzole Storage existuje, vlastník tieto pravidlá vloží ručne.
+
+**Čo ostáva (nedá sa bez servera, len zapísané):** hviezdy a odznaky si zapisuje appka sama, takže rodič s konzolou si ich vie
+upraviť vo svojom účte (horné hranice sú v pravidlách). PIN chráni pred dieťaťom v appke, nie pred niekým s nástrojmi vývojára
+na prihlásenom zariadení. Žiadosť o priateľstvo môže poslať ktokoľvek, kto pozná alebo uhádne kód (≈7 mil. možností);
+dieťa ju prijíma samo, voľný text ide len keď ho rodič zapne. Návrh pre vlastníka: prijatie nového priateľa až po PIN-e rodiča.
+Odporúčania do konzoly (App Check, obmedzenie kľúča) sú v správe pre vlastníka, nič v konzole nemenené.

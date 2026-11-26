@@ -1,0 +1,10 @@
+rules_version = '2';
+// Svetom nepoužíva Firebase Storage (žiadne nahrávanie súborov). Keby úložisko v projekte existovalo, nikto doň nič nezapíše ani z neho nečíta.
+// Vlastník ho vloží v konzole: Firebase → Storage → Rules (pozri ODOVZDANIE.md, časť Bezpečnosť).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

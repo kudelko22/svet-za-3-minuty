@@ -557,7 +557,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
   for (const t of T) { const o = svg(t); for (const e of o.replace(/aria-label="[^"]*"/, '').match(RE) || []) chybaSubor.add(t.id + ' text ' + e);
     for (const m of o.matchAll(/href="(e\\/[^"]+)"/g)) if (!EMO_SUBORY.has(m[1].slice(2))) chybaSubor.add(t.id + ' ' + m[1]); }
   if (chybaSubor.size) chyby.push("emoji bez obrazka: " + [...chybaSubor].slice(0, 8).join(" "));
-  if (emo("🦁") !== '<img class="emo" src="e/1f981.svg" alt="🦁" draggable="false" onerror="this.replaceWith(this.alt)">') chyby.push("emo " + emo("🦁"));
+  if (emo("🦁") !== '<img class="emo" src="e/1f981.svg" alt="🦁" draggable="false">') chyby.push("emo " + emo("🦁"));
   if (!emo("1️⃣").includes("e/31-20e3.svg") || emo("a<b") !== "a&lt;b") chyby.push("emo klavesa"); }
 /* V482_TEST: pri odpovediach nikdy prázdny obrázok (4.8.2: v 126 otázkach nových tém chýbali emoji, často práve pri správnej odpovedi) */
 { const st0 = st.vek; st.vek = 'mladsi'; const zle = [];
@@ -627,6 +627,9 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
     profily: { f1: { meno: "Ema", avatar: {}, seria: 3, body: 120, tyzKey: tk, tyzStart: 100, temy: 5, odznaky: 4, posledne: ["prva"] } },
     spravy: { f1: [{ id: "m1", od: "f1", n: "sova", kedy: Date.now() + 5, r: "srdce" }, { id: "m3", od: "f1", t: "ruky", h: 2, kedy: Date.now() + 6 }, { id: "m2", od: "d1", k: "ahoj", kedy: Date.now() + 7 }] }, citane: { f1: Date.now() + 9 } });
   if (!chatHtml("f1").includes("Skúsiť tiež") || !chatHtml("f1").includes("msg-r") || !chatHtml("f1").includes("Videné")) chyby.push("chat 2.2");
+  { const z = So.spravy.f1, zm = So.profily.f1.meno; So.spravy.f1 = [...z, { id: '"><img src=x onerror=alert(1)>', od: "f1", x: "<b>ahoj</b>", kedy: Date.now() + 8 }]; So.profily.f1.meno = "<img src=x>";
+    const h = chatHtml("f1") + rebricekHtml(); if (/<img src=x|<b>ahoj|"><img/.test(h)) chyby.push("xss: chat alebo rebricek pusti HTML od priatela");
+    So.spravy.f1 = z; So.profily.f1.meno = zm; }
   st.socTemy = true; st.done = ["ruky"]; st.priatel = "f1"; st.view = "priatel"; render(); st.socTemy = false; socNovaSprava("f1");
   localStorage.removeItem("svet3:soc-videl-d1-f1"); render(); if (socNove() !== 3) chyby.push("soc nove " + socNove());
   if (!rebricekHtml().includes("Ema") || tyzBody(So.profily.f1) !== 20 || tyzBody({ body: 50, tyzKey: "2000-01-03", tyzStart: 1 }) !== 0) chyby.push("rebricek");

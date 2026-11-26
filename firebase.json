@@ -1,9 +1,17 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "README.md", "CLAUDE.md", "AGENTS.md", "ODOVZDANIE.md", "package.json", "package-lock.json", "**/*.log", ".git/**", ".claude/**", "**/.*", "**/node_modules/**", "zdroj/**"],
+    "ignore": ["firebase.json", "firestore.rules", "storage.rules", "README.md", "CLAUDE.md", "AGENTS.md", "ODOVZDANIE.md", "package.json", "package-lock.json", "**/*.log", ".git/**", ".claude/**", "**/.*", "**/node_modules/**", "zdroj/**"],
     "headers": [
-      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+      { "source": "**", "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), interest-cohort=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" }
+      ] }
     ]
   },
   "firestore": {

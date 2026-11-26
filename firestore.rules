@@ -173,9 +173,13 @@ service cloud.firestore {
     // kód priateľa (napríklad SOVA-K7M2) → profil dieťaťa; dá sa len prečítať podľa presného kódu
     match /kody/{kod} {
       allow get: if prihlaseny();
+      // kód patrí len profilu, ktorý ho má zapísaný (vzniká v tej istej dávke), takže sa kódy nedajú hromadne zaberať
       allow create: if prihlaseny() && nieJeBlok() && kod.matches('^[A-Z]{4}-[A-Z0-9]{4}$')
         && request.resource.data.keys().hasOnly(['pid', 'rodina']) && request.resource.data.rodina == request.auth.uid
-        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(request.resource.data.pid));
+        && request.resource.data.pid is string && request.resource.data.pid.matches('^[a-z0-9]{6,32}$')
+        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(request.resource.data.pid))
+        && getAfter(cesta(request.resource.data.pid)).data.kod == kod
+        && getAfter(cesta(request.resource.data.pid)).data.rodina == request.auth.uid;
       allow delete: if prihlaseny() && resource.data.rodina == request.auth.uid;
     }
 
@@ -189,8 +193,9 @@ service cloud.firestore {
           || ('n' in d && !('x' in d) && !('k' in d) && !('t' in d) && !('h' in d) && d.n in ['sova', 'ohen', 'hviezda', 'srdce', 'pohar', 'raketa', 'duha', 'koruna', 'konfety', 'palec', 'smiech', 'diamant', 'blesk', 'mozog', 'jednorozec', 'kniha']));
     }
     match /rozhovory/{rid}/spravy/{sid} {
+      // id správy vkladá appka do stránky: len 20 písmen a číslic, ako ich tvorí addDoc (nie vlastné id s HTML)
       allow read: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
-      allow create: if prihlaseny() && nieJeBlok() && rid.split('_').size() == 2 && rid.split('_')[0] < rid.split('_')[1]
+      allow create: if prihlaseny() && nieJeBlok() && sid.matches('^[A-Za-z0-9]{20}$') && rid.split('_').size() == 2 && rid.split('_')[0] < rid.split('_')[1]
         && request.resource.data.od in rid.split('_') && majitel(request.resource.data.od)
         && zapnuty(rid.split('_')[0]) && zapnuty(rid.split('_')[1])
         && exists(/databases/$(database)/documents/profily/$(rid.split('_')[0])/priatelia/$(rid.split('_')[1]))
@@ -235,7 +240,8 @@ service cloud.firestore {
         && d.ang is int && d.ang >= 0 && d.ang <= 5000
         && d.priatelia is int && d.priatelia >= 0 && d.priatelia <= 500
         && d.dni is list && d.dni.size() <= 60
-        && d.email is string && d.email.size() <= 120 && (d.email == '' || d.email.matches('^[^@ ]+@[^@ ]+$'))
+        // e-mail len vlastného účtu (nedá sa podvrhnúť cudzí do prehľadu vlastníka)
+        && d.email is string && d.email.size() <= 120 && (d.email == '' || d.email == request.auth.token.get('email', ''))
         && d.upravene == request.time;
     }
     // blokované účty: len vlastník ich zapisuje a číta (zatiaľ bez Cloud Functions blokovanie znamená zákaz zápisu do databázy)

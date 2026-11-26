@@ -8,6 +8,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache,
+  terminate, clearIndexedDbPersistence, waitForPendingWrites,
   collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -199,7 +200,16 @@ const Cloud = {
       } else if (co === 'odhlas') {
         this.ulozHned();
         Rodic.zamkni();
+        // po odhlásení nič z účtu neostane v prehliadači: kópia databázy (mená, správy, PIN v podobe hashu) a údaje detí v pamäti zariadenia.
+        // Len keď sa všetko stihlo uložiť; bez internetu kópiu necháme, aby sa neuložený pokrok nestratil.
+        const ulozene = await Promise.race([waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000))]);
         await signOut(auth);
+        if (ulozene) {
+          try { Object.keys(localStorage).filter(k => /^svet3:(aktivne$|dedinka-|soc-caka-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+          try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
+          location.reload(); // nová, prázdna databáza pre ďalšie prihlásenie
+          return;
+        }
         toast('Odhlásené.');
         return;
       }
