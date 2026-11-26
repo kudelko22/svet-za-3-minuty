@@ -905,6 +905,14 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   st.dni = Array.from({ length: 7 }, (_, i) => "2026-01-0" + (i + 1)); Dedinka.obnov(); if (Dedinka.rady() !== 4 || Dedinka.d.truhly.cakaju.filter(x => x === "zlato").length !== 1) ch("zem a zlata truhlicka pri stupni 3 " + Dedinka.rady() + Dedinka.d.truhly.cakaju);
   st.dni = []; Dedinka.obnov(); if (Dedinka.rady() !== 4) ch("zem neubuda (vadnutie)"); if (!Dedinka.poloz("jablon", "r3c1").ok) ch("rad 3 po odomknuti");
   const hv = Dedinka.hviezdyZaHru.bind(Dedinka); if (hv("sova", 0) !== 0 || hv("sova", 1) < 1 || hv("sova", 99) !== 5 || hv("hadaj", 8, { z: 8 }) !== 5 || hv("hadaj", 1, { z: 8 }) !== 2 || hv("pexeso", 6, { mene: true, zaklad: 6 }) !== 5 || hv("pexeso", 30, { mene: true, zaklad: 6 }) < 1) ch("hviezdy za vysledok " + [hv("hadaj", 1, { z: 8 }), hv("pexeso", 6, { mene: true, zaklad: 6 })]);
+  // opravy Dedinky (26. 11.): gramatika hviezd, truhlička bez zdvojeného kódu, hviezdy za hru pred načítaním dedinky, mierka scény nie je za komentárom
+  if (hviezdText(1) !== "1 hviezda" || hviezdText(3) !== "3 hviezdy" || hviezdText(5) !== "5 hviezd" || !/chýbajú 2 hviezdy/.test(chybaHviezd(2)) || !/chýba 1 hviezda/.test(chybaHviezd(1))) ch("hviezdy v texte");
+  if (!/iskry/.test(String(DedCesta.otvor)) || !/data-tr-vec/.test(String(DedCesta.otvor))) ch("truhlicka: plati novsi vizual aj s vyberom");
+  if (!String(DedScena.rozmer).split(String.fromCharCode(10)).some(l => l.trim().startsWith("if (k * W < sc.clientWidth)"))) ch("mierka sirokeho displeja je za komentarom");
+  { const d0 = Dedinka.d, i0 = Dedinka.id, b0 = st.body, c0 = window.Cloud; window.Cloud = { pouzivatel: { uid: "x" }, naplanuj() {}, naplanujDedinku() {} }; Dedinka.d = null; Dedinka.id = st.dietaId; localStorage.removeItem("svet3:hryHv-bez"); localStorage.removeItem("svet3:" + Dedinka.kluc(st.dietaId));
+    const z = Dedinka.hraKoniec("sova", 99); if (z !== 5 || st.body !== b0 + 5) ch("hra bez nacitanej dedinky da hviezdy " + z);
+    for (let k = 0; k < 6; k++) Dedinka.hraKoniec("sova", 99); if (st.body !== b0 + 20) ch("denny strop bez dedinky " + (st.body - b0));
+    window.Cloud = c0; Dedinka.d = d0; Dedinka.id = i0; st.body = b0; if (d0) Dedinka.uloz(true); }
   { const b0 = st.body, k0 = Dedinka.d.cesta.kroky; let spolu = 0; for (let i = 0; i < 10; i++) spolu += Dedinka.hraKoniec("sova", 99); if (spolu !== 20 || st.body !== b0 + 20) ch("strop 20 hviezd za den " + spolu); if (Dedinka.hraKoniec("sova", 99) !== 0) ch("po strope nic");
     if (Dedinka.d.cesta.kroky !== k0 + 20) ch("kazda hviezda je krok cesty");
     Dedinka.d.hryDen = "2000-01-01"; st.flow = { precvic: true }; if (Dedinka.hraKoniec("sova", 99) !== 0 || st.body !== b0 + 20) ch("Precvic nedava hviezdy"); st.flow = null;

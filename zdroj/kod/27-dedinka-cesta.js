@@ -174,7 +174,7 @@ const DedCesta = {
             <span class="tr-karta-ik">${this.vecSvg(id)}</span><span class="tr-karta-n">${esc(DED_VEC[id].n)}</span></button>`).join('')}</div>
           <p class="tr-vysl" id="tr-vysl" aria-live="polite"></p>
           <div class="tr-akcie"><button class="btn wide" data-tr="vyber" disabled>Toto chcem${ikn('sipka', 'za')}</button></div>
-          ${hv ? `<p class="tr-hv">${ikn('hviezda')}+${hv} hviezd navyše</p>` : ''}</div>`;
+          ${hv ? `<p class="tr-hv">${ikn('hviezda')}+${hviezdText(hv)} navyše</p>` : ''}</div>`;
       document.body.appendChild(el); Zvuk.play('whoosh');
       let stav = 'caka', vyber = null;
       let zavrete = false; // dvojité ťuknutie na Hotovo nesmie preskočiť ďalšiu oslavu v rade

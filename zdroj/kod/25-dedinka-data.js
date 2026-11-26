@@ -31,6 +31,9 @@ const DED_VECI = [
   ['postel', 'Posteľ', 'nabytok', 70, 'NAB'], ['polica', 'Polica', 'nabytok', 80, 'NAB'], ['akvarium', 'Akvárium', 'nabytok', 150, 'NAB'], ['dalekohlad', 'Ďalekohľad', 'nabytok', 250, 'NAB'],
   ['macko', 'Macko', 'nabytok', 45, 'NAB'], ['hracky', 'Truhlica s hračkami', 'nabytok', 65, 'NAB'], ['skrina', 'Skriňa', 'nabytok', 90, 'NAB'], ['kukucka', 'Kukučkové hodiny', 'nabytok', 120, 'NAB'], ['krb', 'Krb', 'nabytok', 200, 'NAB'],
 ].map(([id, n, sk, cena, z, k, p]) => { const f = [].concat(p || []); return { id, n, sk, cena, kresba: f.includes('z') ? null : [z, k || id], sirka: f.includes(2) ? 2 : 1, viac: f.includes('v'), nekupne: f.includes('n') }; });
+// texty s počtom hviezd: 1 hviezda, 2 až 4 hviezdy, inak hviezd
+const hviezdText = n => n + (n === 1 ? ' hviezda' : n >= 2 && n <= 4 ? ' hviezdy' : ' hviezd');
+const chybaHviezd = n => (n >= 2 && n <= 4 ? 'Ešte ti chýbajú ' : 'Ešte ti chýba ') + hviezdText(n) + '. Získaš ich za tému dňa.';
 const DED_VEC = Object.fromEntries(DED_VECI.map(v => [v.id, v]));
 const DED_RADY = 5, DED_STLPCE = 8, DED_IZBA = 8, DED_ZEM_START = 2, DED_MAX_MIEST = 120, DED_MAX_BATOH = 200;
 // voľby vecí (strecha, steny, dvere, materiál, farba, variant...) nesie položená vec ako krátky reťazec [0-9a-z]: jeden znak = jedna voľba, poradie určuje kresba; zmena je zadarmo
