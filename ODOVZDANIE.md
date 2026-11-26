@@ -595,7 +595,7 @@ Overené: `test` (OK 233 tém; pozor, `node zdroj/test.js` po výpise OK sám ne
 (`terminate` + `clearIndexedDbPersistence`) a kľúče `svet3:aktivne`, `dedinka-*`, `soc-caka-*`, potom obnoví stránku.
 Bez internetu (neuložené zmeny) nič nemaže, aby sa nestratil pokrok. Počítadlo zlých PIN-ov ostáva.
 
-**`storage.rules`:** nové, všetko zakázané. Appka Storage nepoužíva. Nie je v `firebase.json` ani v deploy (na Spark plne bucket nemusí byť);
+**`storage.rules`:** nové, všetko zakázané. Appka Storage nepoužíva. Nie je v `firebase.json` ani v deploy (na pláne Spark úložisko nemusí existovať);
 ak v konzole Storage existuje, vlastník tieto pravidlá vloží ručne.
 
 **Čo ostáva (nedá sa bez servera, len zapísané):** hviezdy a odznaky si zapisuje appka sama, takže rodič s konzolou si ich vie
