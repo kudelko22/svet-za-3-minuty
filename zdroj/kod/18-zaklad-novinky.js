@@ -1,6 +1,9 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.2: súkromie, bezpečnosť, opravy dedinky (26. 11.)
+  { v: 70, obr: () => ikn('zamok'), n: 'Súkromie a bezpečnosť', p: 'Pribudli zásady ochrany súkromia a podmienky. Rodič v nastaveniach stiahne všetky údaje alebo zmaže celý účet.' },
+  { v: 70, obr: () => dedinkaKresby.svg('chalupka', { popis: '' }), n: 'Opravená dedinka', p: 'Dedinka sa lepšie zmestí na obrazovku, truhličky a šuflík fungujú správne a hviezdy za hru sa vždy zarátajú.' },
   // 5.1: Dedinka (20. 11.); prvé štyri ukáže aj koniec úvodu do dedinky (29-uvod-dedinka.js)
   { v: 69, obr: () => dedinkaKresby.svg('domov', { popis: '' }), n: 'Moja dedinka', p: 'Tvoja vlastná krajina. V strede rastie strom múdrosti.' },
   { v: 69, obr: () => ikn('hry'), n: 'Každá budova je hra', p: 'Ťukni na budovu a hraj. Pribudlo šesť nových hier: košíky, slabiky, hodiny a ďalšie.' },
@@ -97,7 +100,7 @@ const Novinky = {
     const z = NOVINKY.filter(n => n.v > odkedy && n.v <= VERZIA_APPKY);
     // úvod 5.1: raz na zariadenie vo verzii 5.1 pre toho, kto poznal staršiu verziu; má prednosť pred premenou 5.0
     const uvod = !!skuskaU || (!skuska && !!U && U.caka(odkedy));
-    const zU = uvod ? NOVINKY.filter(n => n.v >= UVOD51_OD && n.v <= VERZIA_APPKY) : [];
+    const zU = uvod ? NOVINKY.filter(n => n.v === UVOD51_OD) : []; // len vety 5.1 (novšie by vytlačili dedinku)
     // premena 5.0: kto naposledy videl verziu pred 5.0 (alebo skúška); na konci len novinky 5.0. Vo verzii 5.1 sa už nehrá.
     const premena = !uvod && (!!skuska || (typeof PREMENA_V !== 'undefined' && VERZIA_APPKY >= PREMENA_V && odkedy < PREMENA_V && !(U && U.plati())));
     const z5 = premena ? NOVINKY.filter(n => n.v >= PREMENA_V) : [];
