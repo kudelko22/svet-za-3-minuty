@@ -6,7 +6,9 @@ const EMBG = ['#FFF0B3', '#D6E6FF', '#FFD9EA'];
 // emoji v odpovediach ako kreslené obrázky OpenMoji (e/<kód>.svg); bez signálu sa ukáže obyčajné emoji
 const EMO_ODP = /(\p{RI}\p{RI}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*)/u;
 const emoSubor = e => 'e/' + [...e].map(c => c.codePointAt(0).toString(16)).filter(x => x !== 'fe0f').join('-') + '.svg';
-const emo = text => String(text).split(EMO_ODP).map((g, i) => i % 2 ? `<img class="emo" src="${emoSubor(g)}" alt="${g}" draggable="false" onerror="this.replaceWith(this.alt)">` : esc(g)).join('');
+// obrázok emoji, ktorý sa nenačíta, nahradí jeho znak (bez onerror v HTML, ten by CSP zablokovala)
+addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.classList.contains('emo')) t.replaceWith(t.alt); }, true);
+const emo = text => String(text).split(EMO_ODP).map((g, i) => i % 2 ? `<img class="emo" src="${emoSubor(g)}" alt="${g}" draggable="false">` : esc(g)).join('');
 const TBG = ['#D6E6FF', '#D9F8E6', '#FFE3C7'];
 const POCHVALA = ['Presne tak!', 'To je ono!', 'Sedí!', 'Trafené!', 'Tak je to!', 'Dobre!'];
 const tiche = matchMedia('(prefers-reduced-motion: reduce)').matches;

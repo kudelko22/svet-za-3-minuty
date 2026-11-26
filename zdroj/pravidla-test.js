@@ -28,6 +28,10 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
   await t('C nevypíše všetky profily', getDocs(collection(fc, 'profily')), false);
   await t('B zapne priateľov', zapni(fb, 'ub', B, 'DUHA-BBBB'), true);
   await t('C zapne priateľov', zapni(fc, 'uc', C, 'VLAK-CCCC'), true);
+  await t('bezpečnosť: kód bez profilu s tým kódom neprejde (zaberanie kódov)', setDoc(doc(fc, 'kody', 'KOLO-ZZZZ'), { pid: C, rodina: 'uc' }), false);
+  { const b = writeBatch(fc); b.set(doc(fc, 'profily', C), prof('uc', 'MRAK-CCCC')); b.set(doc(fc, 'kody', 'KVET-ZZZZ'), { pid: C, rodina: 'uc' });
+    await t('bezpečnosť: kód iný ako v profile neprejde', b.commit(), false); }
+  await t('bezpečnosť: kód s pid, ktoré nie je text, neprejde', setDoc(doc(fc, 'kody', 'LIST-ZZZZ'), { pid: 5, rodina: 'uc' }), false);
   await t('B pošle žiadosť A', ziadost(fb, 'ub', B, A), true);
   await t('B nepošle žiadosť druhýkrát', ziadost(fb, 'ub', B, A), false);
   await t('C nepošle žiadosť za B', ziadost(fc, 'uc', B, A), false);
@@ -45,6 +49,9 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
   await t('vlastný text neprejde', addDoc(rozh(fa), { od: A, k: 'ahoj', text: 'hocičo', kedy }), false);
   await t('nálepka aj veta naraz neprejde', addDoc(rozh(fa), { od: A, k: 'ahoj', n: 'sova', kedy }), false);
   await t('A nepíše za B', addDoc(rozh(fa), { od: B, n: 'sova', kedy }), false);
+  await t('bezpečnosť: správa s vlastným id s HTML neprejde', setDoc(doc(fa, 'rozhovory', rid, 'spravy', '"><img src=x onerror=alert(1)>'), { od: A, n: 'sova', kedy }), false);
+  await t('bezpečnosť: správa s krátkym vlastným id neprejde', setDoc(doc(fa, 'rozhovory', rid, 'spravy', 'abc'), { od: A, n: 'sova', kedy }), false);
+  await t('bezpečnosť: správa s id ako z addDoc prejde', setDoc(doc(fa, 'rozhovory', rid, 'spravy', 'Ab3dEf6hIj9lMn2pQr5t'), { od: A, n: 'sova', kedy }), true);
   await t('A číta rozhovor', getDocs(query(rozh(fa), orderBy('kedy', 'desc'), limit(40))), true);
   await t('B pošle tému s hviezdami', addDoc(rozh(fb), { od: B, t: 'farma', h: 3, kedy }), true);
   await t('téma so zlým id neprejde', addDoc(rozh(fb), { od: B, t: 'Zlé ID!', h: 3, kedy }), false);
@@ -120,7 +127,7 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
   await t('rodič A zmaže svoj profil', deleteDoc(rd(fa, 'ua')), true);
 
   // ---- Štatistiky pre vlastníka (4.5) ----
-  const st = (o = {}) => ({ od: '2026-11-01', posledne: '2026-11-07', verzia: 60, nazov: '4.5', mladsi: 1, starsi: 0, email: 'rodic@example.com', temy: 3, done: ['farma'], fav: [], hry: ['pexeso'], ang: 2, priatelia: 0, dni: ['2026-11-07'], upravene: serverTimestamp(), ...o });
+  const st = (o = {}) => ({ od: '2026-11-01', posledne: '2026-11-07', verzia: 60, nazov: '4.5', mladsi: 1, starsi: 0, email: '', temy: 3, done: ['farma'], fav: [], hry: ['pexeso'], ang: 2, priatelia: 0, dni: ['2026-11-07'], upravene: serverTimestamp(), ...o });
   const vl = env.authenticatedContext('uvlastnik', { email: 'kudela.alexo@gmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore();
   const vlHeslo = env.authenticatedContext('ufalosny', { email: 'kudela.alexo@gmail.com', email_verified: true, firebase: { sign_in_provider: 'password' } }).firestore();
   const vlNeoverený = env.authenticatedContext('ufalosny2', { email: 'kudela.alexo@gmail.com', email_verified: false, firebase: { sign_in_provider: 'google.com' } }).firestore();
@@ -132,6 +139,10 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
   await t('rodina B nezapíše štatistiky A', setDoc(sd(fb, 'ua'), st()), false);
   await t('neprihlásený nezapíše štatistiky', setDoc(sd(nik, 'ux'), st()), false);
   await t('štatistiky so zlým e-mailom neprejdú', setDoc(sd(fa, 'ua'), st({ email: 'nie e-mail' })), false);
+  { const fe = env.authenticatedContext('ue', { email: 'rodic@example.com' }).firestore();
+    await t('bezpečnosť: štatistiky s vlastným e-mailom prejdú', setDoc(sd(fe, 'ue'), st({ email: 'rodic@example.com' })), true);
+    await t('bezpečnosť: štatistiky s cudzím e-mailom neprejdú', setDoc(sd(fe, 'ue'), st({ email: 'kudela.alexo@gmail.com' })), false);
+    await t('bezpečnosť: štatistiky s e-mailom bez e-mailu v účte neprejdú', setDoc(sd(fa, 'ua'), st({ email: 'rodic@example.com' })), false); }
   await t('vlastník zablokuje účet', setDoc(doc(vl, 'blokovani', 'ub'), { email: 'x@y.sk', kedy: serverTimestamp() }), true);
   await t('vlastník číta zoznam blokovaných', getDocs(collection(vl, 'blokovani')), true);
   await t('cudzí nezablokuje účet', setDoc(doc(inyGoogle, 'blokovani', 'ua'), { email: 'x@y.sk', kedy: serverTimestamp() }), false);

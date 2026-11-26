@@ -68,5 +68,22 @@ ${registracia}
 </body>
 </html>
 `;
-fs.writeFileSync(ciel, html);
-console.log('index.html', html.length, 'znakov');
+// Bezpečnosť: Content-Security-Policy. Vložené skripty len s presným odtlačkom (sha256), takže podvrhnutý <script> alebo onerror= z textu
+// od používateľa sa nespustí. Firebase (gstatic, googleapis), prihlásenie Google (apis.google.com, accounts.google.com, firebaseapp.com),
+// emulátor na 127.0.0.1 len pri skúšaní. Hlavičky frame-ancestors, nosniff a ďalšie sú vo firebase.json.
+const odtlacky = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${odtlacky.join(' ')} https://www.gstatic.com https://apis.google.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180",
+  "frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com",
+  "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+].join('; ');
+const hotove = html.replace('<meta charset="utf-8">\n', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n`);
+if (hotove === html) throw new Error('CSP sa nevložila');
+fs.writeFileSync(ciel, hotove);
+console.log('index.html', hotove.length, 'znakov,', odtlacky.length, 'odtlačkov skriptov v CSP');
