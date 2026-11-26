@@ -95,9 +95,14 @@ service cloud.firestore {
         && d.verzia is int && d.verzia >= 0 && d.verzia <= 1000
         && d.upravene == request.time;
     }
+    // Súhlas rodiča so spracúvaním údajov: rodiny/{uid}/rodic/suhlas
+    function platnySuhlas(d) {
+      return d.keys().hasOnly(['verzia', 'upravene']) && d.verzia is int && d.verzia >= 1 && d.verzia <= 1000 && d.upravene == request.time;
+    }
     match /rodiny/{uid}/rodic/{profil} {
       allow read, delete: if jeMoj(uid);
-      allow create, update: if smiePisat(uid) && profil == 'profil' && platnyRodic(request.resource.data);
+      allow create, update: if smiePisat(uid) && ((profil == 'profil' && platnyRodic(request.resource.data))
+        || (profil == 'suhlas' && platnySuhlas(request.resource.data)));
     }
 
     // Pokrok z verzie 5 (jedno dieťa na účet): appka ho pri prvom prihlásení prevedie na profil dieťaťa
@@ -203,6 +208,8 @@ service cloud.firestore {
         && platnaSprava(request.resource.data)
         // vlastný text (x) len keď rodič zapol voľné písanie oboma deťom; hotové vety a nálepky bez toho
         && (!('x' in request.resource.data) || (pisanie(rid.split('_')[0]) && pisanie(rid.split('_')[1])));
+      // zmazanie (zmazanie účtu, dieťaťa alebo priateľa): rodič jedného z dvoch detí
+      allow delete: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
       // srdiečko: dá ho len ten, komu správa prišla, a zmení len pole r
       allow update: if prihlaseny() && rid.split('_').size() == 2
         && majitel(resource.data.od == rid.split('_')[0] ? rid.split('_')[1] : rid.split('_')[0])
@@ -214,6 +221,7 @@ service cloud.firestore {
       allow read: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
       allow create, update: if prihlaseny() && rid.split('_').size() == 2 && pid in rid.split('_') && majitel(pid)
         && request.resource.data.keys().hasOnly(['kedy']) && request.resource.data.kedy == request.time;
+      allow delete: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
     }
 
     // ---- Anonymné štatistiky pre vlastníka (verzia 4.5): jeden dokument na rodinu, len počty a id tém, nikdy meno, e-mail ani obsah ----

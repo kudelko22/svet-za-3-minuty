@@ -105,6 +105,7 @@ const RodicPanel = (() => {
           ${rp.potvrd === 'zmaz'
             ? '<div class="rd-ano rd-vnutri"><button class="btn zle" data-rp-zmaz-ano>Áno, zmazať</button><button class="btn dve" data-rp-nie>Nie</button></div>'
             : '<div class="rd-vnutri rd-vpravo"><button class="rd-akc cerv" data-rp-zmaz>Zmazať profil rodiča</button></div>'}</section>
+        ${Pravne.panel()}
         <p class="rd-verzia">Svetom ${VERZIA_NAZOV}</p></div></div>`;
     },
   };

@@ -566,6 +566,7 @@ Hotové vo vetve `claude/verzia-4-0-b-e5fffa`, nenasadené, verzia sa nezvyšova
 - Inventúra vetiev `claude/*` voči origin/main: chýbali len 3 commity z `pensive-booth-0a5ab8` (teraz zlúčené) a 653f512 z `elated-solomon` (zámerne vynechané). Počty: 233 tém (test OK), 231 misií, admin.html, Haptika, Čo je iné?, Týždeň, sprievodca sú v kóde. Opravy prihlasovania a auditu 4.5 neboli schválené, nezlúčené.
 - Skúška v prehliadači (vlastný emulátor na 8190/9299, statický server s prepísanými portmi; starý emulátor z hlavného priečinka bežal od 7. 11. a Firestore nereagoval, zastaviť sa mi ho nepodarilo): téma → oslava (číslo 0 → 1 sa prevalí, hrdinský plameň) → misia; raz za deň (opakovanie neukáže oslavu); ožitie vyschnutého stromu (vyschnutý strom, vietor, 24 listov, ožije, „Strom ožil!“), aj v Mesačnom režime čitateľné. V konzole len známe chyby (a/zoznam.json 404, service worker v paneli). NEOVERENÉ: zvuk sluchom, telefón, plynulosť.
 
+<<<<<<< HEAD
 ## Bezpečnosť (vetva `claude/bezpecnost-b73e20`, nad 5.1 `7e8a423`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
 
 Kontrola celej appky a opravy. Verziu, cache a NOVINKY nezvyšovala (zvýši zlúčenie spolu s ostatnými vetvami).
@@ -603,3 +604,29 @@ upraviť vo svojom účte (horné hranice sú v pravidlách). PIN chráni pred d
 na prihlásenom zariadení. Žiadosť o priateľstvo môže poslať ktokoľvek, kto pozná alebo uhádne kód (≈7 mil. možností);
 dieťa ju prijíma samo, voľný text ide len keď ho rodič zapne. Návrh pre vlastníka: prijatie nového priateľa až po PIN-e rodiča.
 Odporúčania do konzoly (App Check, obmedzenie kľúča) sú v správe pre vlastníka, nič v konzole nemenené.
+=======
+## Právo a App Store (vetva `claude/pravo-appstore-73ab09`, vychádza z 5.1, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+- **Texty:** `sukromie.html`, `podmienky.html` (+ `pravne.css`) v koreni, sú aj verejné stránky aj text v okne v appke.
+  Zástupné `[DOPLŇ …]` (prevádzkovateľ, adresa, kontaktný e-mail, dátum) musí doplniť vlastník **pred nasadením** (test na ne upozorní).
+  Texty má skontrolovať právnik. Pri podstatnej zmene textov zvýšiť `SUHLAS_VERZIA`.
+- **Funkcie** (`kod/10b-rodic-pravne.js`, `kod/33-cloud-pravne.js`, `styly/64-rodic-pravne.css`): zaškrtnutie súhlasu pri vytvorení účtu,
+  obrazovka súhlasu raz pre staré účty a Google z „Mám účet“; panel rodiča → Nastavenia: zásady, podmienky, stiahnutie údajov (JSON),
+  zmazanie účtu a všetkých údajov (heslo alebo Google); rodičovská brána `Pravne.brana(...)` pred zdieľaním kódu priateľa a každým odkazom von.
+- **Nové správanie:** odstránenie dieťaťa aj odobratie priateľa zmaže správy medzi nimi (potvrdzovacie okno to hovorí).
+- **App Store:** `zdroj/appstore.md` (v `zdroj/`, aby sa nenasadil a netreba meniť `firebase.json`).
+- **Zmeny pravidiel (spojiť s vetvou bezpečnosti), len tri:** 1. `rodiny/{uid}/rodic/{profil}`: popri `profil` aj dokument `suhlas`
+  (funkcia `platnySuhlas`: kľúče `verzia`, `upravene`); 2. `rozhovory/{rid}/spravy/{sid}`: `allow delete` rodičovi jedného z dvoch detí;
+  3. `rozhovory/{rid}/citane/{pid}`: rovnaké `allow delete`. `storage.rules` ani `firebase.json` sa nemenili.
+- **Pri zlúčení:** zvýšiť `VERZIA_APPKY`/`VERZIA_NAZOV` a cache v `sw.js` (v `JADRO` pribudli tri súbory), `build`, `test`, `test:rules`.
+  Návrh novinky: „Pre rodiča: zásady ochrany údajov, stiahnutie údajov a zmazanie účtu sú v Nastaveniach.“
+  Pravidlá nasadiť spolu s appkou (bez nich zmazanie účtu skončí chybou).
+- **Overené:** `test` OK (233 tém), `test:rules` 171/171, emulátor (375 px): registrácia bez súhlasu neprejde, so súhlasom sa zapíše;
+  text v okne; brána so zlým a správnym PIN-om; export bez PIN-u; zmazanie so zlým heslom neprejde, so správnym zmaže účet, všetky jeho
+  dokumenty aj správy a priateľovi ostanú jeho údaje; obrazovka súhlasu pre starý účet.
+- **Neoverené:** zmazanie a súhlas cez Google, uloženie súboru a zdieľanie na iPhone, bez internetu, verejné stránky po nasadení.
+- **Obmedzenia a otvorené:** správy s priateľmi odobratými pred touto verziou ostali v databáze bez odkazu (na žiadosť zmazať v konzole);
+  neprijaté odoslané žiadosti z iného zariadenia sa upracú až keď si ich príjemca otvorí; záznam v `blokovani` po zmazaní účtu ostáva.
+  `statistiky` obsahujú e-mail rodiča (appka ich v novinke 4.5 nazvala anonymnými): na rozhodnutie. Chýba „Nahlásiť“ správu
+  a prihlásenie Apple (pozri `zdroj/appstore.md`). E-mail vlastníka je vo verejnom repozitári (`firestore.rules`, `firebase.json`) už z predošlých verzií.
+>>>>>>> refs/heads/claude/pravo-appstore-73ab09

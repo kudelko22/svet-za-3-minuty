@@ -1041,6 +1041,30 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
       const r = Dedinka.cestaVezmi(2, "2026-12"); if (!r.ok) ch("vziat po mesiaci"); DedCesta.mes = null; } }
   Dedinka.id = null; Dedinka.d = null; window.Cloud = stare.Cloud; Object.assign(st, { dietaId: stare.id, body: stare.body, view: stare.view, dni: stare.dni }); render(); }
 render();
+/* PRAVNE: suhlas rodica, panel, zmazanie uctu, rodicovska brana */
+{ const ch = x => chyby.push("pravne: " + x), zal = { C: window.Cloud, faza: st.faza, krok: st.uvodKrok, toast: window.toast };
+  const volane = [];
+  window.Cloud = { chyby: {}, deti: [], pouzivatel: { email: "a<b>@b.sk", providerData: [] }, rodic: { nacitane: true, profil: null }, akcia: (a) => volane.push(a), suhlasPotvrd: () => volane.push("suhlas") };
+  st.faza = "prihlasenie"; st.suhlas = false; st.uvodKrok = "novy";
+  let h = brany.prihlasenie();
+  if (!h.includes('id="suhlas"') || h.includes('id="suhlas" checked') || !h.includes('data-pr-text="sukromie"') || !h.includes('data-pr-text="podmienky"')) ch("vytvorenie uctu nema nezaskrtnuty suhlas a odkazy");
+  st.suhlas = true; if (!brany.prihlasenie().includes('id="suhlas" checked')) ch("zaskrtnutie sa nezachova"); st.suhlas = false;
+  window.Cloud.chyby = { suhlas: PR_SUHLAS_CHYBA }; if (!brany.prihlasenie().includes('id="suhlas-chyba"')) ch("chyba suhlasu sa neukaze");
+  st.uvodKrok = "mam"; if (brany.prihlasenie().includes('id="suhlas"')) ch("prihlasenie existujuceho uctu pyta suhlas vo formulari");
+  st.faza = "suhlas"; h = brany.suhlas(); if (!h.includes("data-pr-suhlasim") || !h.includes("data-pr-odhlas") || !h.includes("data-pr-zmazat")) ch("obrazovka suhlasu nema vsetky tlacidla");
+  Pravne.klik(document.createElement("button"), { prSuhlasim: "" }); if (volane.length) ch("bez zaskrtnutia sa suhlas potvrdil");
+  st.suhlas = true; Pravne.klik(document.createElement("button"), { prSuhlasim: "" }); if (volane.join() !== "suhlas") ch("suhlas sa nepotvrdil");
+  Pravne.klik(document.createElement("button"), { prZmazat: "" });
+  if (st.faza !== "rodicZmazat" || Pravne.zmaz.odkial !== "suhlas") ch("zo suhlasu sa neda zmazat ucet");
+  h = brany.rodicZmazat(); if (!h.includes('id="pr-heslo"') || !h.includes("data-pr-zmaz-ano") || h.includes("a<b>@")) ch("obrazovka zmazania (heslo, tlacidlo, osetreny e-mail)");
+  window.Cloud.pouzivatel.providerData = [{ providerId: "google.com" }]; if (brany.rodicZmazat().includes('id="pr-heslo"')) ch("Google ucet pyta heslo");
+  h = Pravne.panel(); if (!h.includes("data-pr-zmazat") || !h.includes("data-pr-export") || !h.includes('data-pr-text="sukromie"')) ch("panel rodica nema zmazanie, stiahnutie a texty");
+  if (Pravne.klik(document.createElement("button"), { rpPanel: "" }) || Pravne.klik(document.createElement("button"), { start: "x" })) ch("klik berie cudzie tlacidla");
+  let isla = 0; window.toast = () => {};
+  Rodic.zamkni(); Pravne.brana(() => isla++); if (isla) ch("brana bez uctu rodica pustila akciu");
+  Rodic.odomkni(); Pravne.brana(() => isla++); if (isla !== 1) ch("odomknuteho rodica brana nepustila"); Rodic.zamkni();
+  if (!RodicPanel.views.rodicNastavenia.toString().includes("Pravne.panel()") || typeof RodicBrana.skus !== "function") ch("panel alebo overenie PIN-u nie je zapojene");
+  window.Cloud = zal.C; window.toast = zal.toast; st.suhlas = false; Pravne.zmaz = null; Pravne.chyba = ""; st.uvodKrok = zal.krok; st.faza = zal.faza; }
 if (chyby.length) { console.log('CHYBY', chyby); process.exit(1); }
 console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', st.body, 'hotove', st.done.length);
 `)();
@@ -1107,3 +1131,11 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
     }
   }
   if (zle.length) { console.log('CHYBY dedinka-kresby', zle); process.exit(1); } }
+// súkromie: verejné stránky existujú, sú v offline pamäti a nasadia sa; zdieľanie ide cez rodičovskú bránu; zmazanie účtu maže všetky miesta
+{ const zle = [], cit = f => fs.readFileSync(path.join(R, f), 'utf8'), sw = cit('sw.js'), hosting = JSON.parse(cit('firebase.json')).hosting.ignore.join(' ');
+  for (const f of ['sukromie.html', 'podmienky.html']) { const s = cit(f); if (!/<main>[^]+<\/main>/.test(s)) zle.push(f + ' bez main'); if (!sw.includes("'" + f + "'")) zle.push(f + ' nie je v sw.js'); if (hosting.includes(f)) zle.push(f + ' sa nenasadí');
+    if (s.includes('[DOPLŇ')) console.log('POZOR:', f, 'má nedoplnené údaje [DOPLŇ …], pred nasadením ich treba doplniť'); }
+  for (const slovo of ['18/2018', '16 rokov', 'Firebase', 'Zmazať účet', 'Stiahnuť moje údaje']) if (!cit('sukromie.html').includes(slovo)) zle.push('v zásadách chýba ' + slovo);
+  if (!html.includes('Pravne.brana(() => { if (navigator.share)')) zle.push('zdieľanie kódu nejde cez rodičovskú bránu');
+  for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id, true)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
+  if (zle.length) { console.log('CHYBY sukromie', zle); process.exit(1); } }

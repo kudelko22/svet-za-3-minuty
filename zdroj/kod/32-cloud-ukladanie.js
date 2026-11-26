@@ -97,7 +97,17 @@ function prevezmi(a) {
   nastavAktivne(a);
   if (st.flow || st.hra || st.auto || st.ang || st.misia) paintHead(); else { render(); main.classList.remove('anim'); }
 }
+// bez zapísaného súhlasu rodiča sa najprv ukáže obrazovka súhlasu
 function zobrazPoNacitani() {
+  const u = Cloud.pouzivatel;
+  if (suhlasMam(u)) { zobrazAppku(); return; }
+  suhlasTreba(u).then(treba => {
+    if (Cloud.pouzivatel !== u) return;
+    if (!treba) { zobrazAppku(); return; }
+    st.faza = 'suhlas'; render();
+  });
+}
+function zobrazAppku() {
   const a = Cloud.deti.find(x => x.id === S.get('aktivne', null));
   if (a) { nastavAktivne(a); noveOdznaky(); socStart(a.id); Object.assign(st, { faza: 'appka', view: 'domov' }); }
   else if (Cloud.deti.length) st.faza = 'vyber';
@@ -138,7 +148,7 @@ onAuthStateChanged(auth, u => {
   if (!u) {
     Object.assign(st, { meno: '', vek: 'mladsi', fav: [], done: [], dni: [], body: 0, odznaky: [], kedy: {}, chyby: [], vybrate: [] }); // nič z predošlého účtu v pamäti
     // po návrate z Googlu sa prihlásenie ešte dokončuje: neukazujeme prihlasovaciu obrazovku, aby sa neťukalo znova
-    st.uvodKrok = 'volba'; st.uvodEmail = ''; Cloud.chyby = {};
+    st.uvodKrok = 'volba'; st.uvodEmail = ''; st.suhlas = false; Pravne.chyba = ''; Pravne.subor = null; Pravne.zmaz = null; Cloud.zmazRozrobene = false; Cloud.chyby = {};
     Object.assign(st, { dietaId: null, avatar: null, flow: null, faza: dokoncujeGoogle ? 'nacitava' : 'prihlasenie', sprava: dokoncujeGoogle ? 'Dokončuje sa prihlásenie cez Google…' : '' });
     render(); return;
   }

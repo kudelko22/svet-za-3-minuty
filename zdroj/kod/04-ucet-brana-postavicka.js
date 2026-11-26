@@ -125,6 +125,7 @@ const brany = {
         ${pole('email', 'email', 'E-mail', 'rodic@example.sk', 'email', 'next', 'email')}
         ${pole('heslo', 'password', 'Heslo (aspoň 6 znakov)', '', 'new-password', 'next', 'heslo')}
         ${pole('heslo2', 'password', 'Heslo ešte raz', '', 'new-password', 'go', 'heslo2')}
+        ${Pravne.suhlasPole(ch.suhlas)}
         <button type="submit" class="btn wide"${zam}>${napis('registruj', sipkaTl('Vytvoriť účet'), 'Vytváram…')}</button>
       </form>
       ${google('Pokračovať cez Google')}

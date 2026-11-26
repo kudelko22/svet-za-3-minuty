@@ -4,12 +4,12 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup,
+  EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache,
   terminate, clearIndexedDbPersistence, waitForPendingWrites,
-  collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField,
+  collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const lokalne = ['localhost', '127.0.0.1'].includes(location.hostname); // skúšanie na emulátore, nie ostré dáta
@@ -174,8 +174,13 @@ const Cloud = {
     // pred odoslaním skontrolujeme polia a chybu ukážeme pri tom poli, ktorého sa týka
     if (co === 'prihlas' || co === 'registruj') {
       const z = pokazenePolia(co, email, heslo, heslo2);
+      if (co === 'registruj' && !st.suhlas) z.suhlas = PR_SUHLAS_CHYBA;
       if (Object.keys(z).length) { this.chyby = z; Zvuk.play('bad'); obnovPrihlasenie(Object.keys(z)[0]); return; }
     }
+    // súhlas rodiča: pri vytváraní účtu (aj cez Google) musí byť zaškrtnutý; po prihlásení ho zapíše suhlasTreba
+    const novy = co === 'registruj' || (co === 'google' && st.faza === 'prihlasenie' && st.uvodKrok === 'novy');
+    if (novy && !st.suhlas) { this.chyby = { suhlas: PR_SUHLAS_CHYBA }; Zvuk.play('bad'); obnovPrihlasenie('suhlas'); return; }
+    if (prihlasuje) S.set('suhlas-novy', novy ? Date.now() : 0);
     if (prihlasuje) { this.pracuje = co; if (st.faza === 'prihlasenie') obnovPrihlasenie(''); }
     try {
       if (co === 'google') {
@@ -215,6 +220,7 @@ const Cloud = {
       }
       Zvuk.play('ok');
     } catch (e) {
+      S.set('suhlas-novy', 0);
       const pole = POLE_CHYBY[e && e.code];
       if (pole && st.faza === 'prihlasenie') this.chyby = { [pole]: chybaText(e) }; else this.chyba = chybaText(e);
       Zvuk.play('bad');
@@ -259,6 +265,8 @@ const Cloud = {
     this.deti = this.deti.filter(x => x.id !== id);
     deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id)).catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
+    // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; keď neostane žiadne, zmaže sa
+    if (this.deti.length) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
     if (st.dietaId === id) { st.dietaId = null; S.set('aktivne', null); }
     st.faza = this.deti.length ? 'vyber' : 'tvorba';
     if (st.faza === 'tvorba') st.upravuje = noveUpravovanie(false);
