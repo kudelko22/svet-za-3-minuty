@@ -4229,6 +4229,8 @@ const Precvic = {
   prazdne: () => ({ zisk: 0, noveOdznaky: [], noveOdmeny: [], noveHry: [], precvic: true }),
   poznamka: () => '<p class="precvic-pozn">Len na precvičenie: nedostaneš hviezdičky, séria ani strom sa nezmenia.</p>',
 };
+// 5.1.1: hlavička ukazuje hviezdy na míňanie (mešec dedinky), kým sa dedinka nenačíta, všetky hviezdy; hry sa odomykajú ďalej podľa všetkých získaných
+function hviezdyNaMinanie() { return typeof Dedinka !== 'undefined' && st.dietaId && Dedinka.d && Dedinka.id === st.dietaId ? Dedinka.mesec() : st.body; }
 function pripisBody(n) { if (!n || Precvic.teraz()) return 0; st.body += n; S.set('body', st.body); if (typeof Dedinka !== 'undefined') Dedinka.krok(n); return n; }
 const denCislo = (dt = new Date()) => { const d = dt; return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
 const temaDna = () => byId(Tyzden.temaDna(key(new Date())));
@@ -4724,7 +4726,7 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
   for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
     Zvuk.play(i ? 'dopad2' : 'dopad1');
     const b = document.getElementById('body'), s = document.getElementById('stars');
-    if (b) { b.textContent = st.body - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
+    if (b) { b.textContent = hviezdyNaMinanie() - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
     if (s) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
     hotovo(i);
   }), 150 + i * 200);
@@ -9028,7 +9030,7 @@ function paintHead() {
     });
   }
   const b = document.getElementById('body');
-  if (b.textContent !== String(st.body)) { b.textContent = st.body; const s = document.getElementById('stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
+  const hv = hviezdyNaMinanie(); if (b.textContent !== String(hv)) { b.textContent = hv; const s = document.getElementById('stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
   document.body.classList.toggle('domov-v', st.view === 'domov' && st.faza === 'appka' && !st.flow && !st.hra && !st.auto); // 5.0: hlavička nad krajinou Domova
   const z = document.getElementById('snd'), zk = Zvuk.on ? 'on' : 'off';
   if (z.dataset.k !== zk) { z.dataset.k = zk; z.innerHTML = Zvuk.on ? ikn('zvuk') : ikn('zvuk').replace('</g>', '<path d="M3.5 4.5l17 15" stroke-width="2.6"/></g>'); } z.setAttribute('aria-pressed', Zvuk.on); z.hidden = st.view === 'domov' && st.faza === 'appka'; // na Domove tlačidlo zvuku nezavadzia
@@ -11580,8 +11582,8 @@ function dedinkaStart(id) {
   dedinkaStop(); dedinkaId = id; const uid = Cloud.pouzivatel.uid;
   odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, snap => {
     if (dedinkaId !== id || st.dietaId !== id) return;
-    if (snap.exists()) { if (!casovacDedinky && !snap.metadata.hasPendingWrites) { Dedinka.prevezmi(id, snap.data()); if (st.faza === 'appka' && st.view === 'domov') renderTicho(); } }
-    else if (!snap.metadata.fromCache) Dedinka.zaloz(id);
+    if (snap.exists()) { if (!casovacDedinky && !snap.metadata.hasPendingWrites) { Dedinka.prevezmi(id, snap.data()); if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); } }
+    else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
   }, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
 }
 function ulozDedinkuHned() {

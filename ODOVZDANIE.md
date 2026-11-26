@@ -576,8 +576,9 @@ obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, poč�
   preskočilo ďalšiu oslavu; šuflík stavania bol na šírku a po otočení mimo obrazovky (nástup scény nechával `transform`);
   hra nedala hviezdy, kým sa dedinka nenačítala z cloudu; tvar slova hviezda v hláškach; `zdroj/test.js` po dobehnutí skončí
   (predtým visel na 15 s časovači a vyzeral ako zaseknutý: úspech = riadok `TESTY HOTOVE`).
-- **Ostáva (rozhodnutie vlastníka):** dve čísla hviezd (hlavička = všetky hviezdy, mešec = minuteľné). Po prechode zo starej
-  verzie je rozdiel veľký (napr. 640 vs. 164).
+- **Dve čísla hviezd (rozhodol vlastník: hviezdy na míňanie):** hlavička ukazuje mešec dedinky (`hviezdyNaMinanie()`),
+  kým sa dedinka nenačíta, všetky hviezdy. Hry sa odomykajú ďalej podľa všetkých získaných hviezd, profil Ja ukazuje
+  všetky získané (štatistika), texty „chýba N“ pri zamknutých hrách rátajú so všetkými hviezdami.
 - **Ostáva (riziko):** dva telefóny naraz: kto pri pomalom internete stavia skôr, než príde dedinka zo servera, prepíše
   zmeny z druhého telefónu (dokument sa zapisuje celý). Na šírku je šuflík nízky, veci sa v ňom posúvajú.
 - Skúšanie: `zdroj\spusti.cmd emulator` býva obsadený inou session; poznámky a skripty sú v zdieľanej zložke tejto session

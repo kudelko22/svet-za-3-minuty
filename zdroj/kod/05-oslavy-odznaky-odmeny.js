@@ -156,7 +156,7 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
   for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
     Zvuk.play(i ? 'dopad2' : 'dopad1');
     const b = document.getElementById('body'), s = document.getElementById('stars');
-    if (b) { b.textContent = st.body - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
+    if (b) { b.textContent = hviezdyNaMinanie() - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
     if (s) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
     hotovo(i);
   }), 150 + i * 200);
