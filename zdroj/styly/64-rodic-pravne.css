@@ -1,0 +1,22 @@
+/* Súhlas rodiča, texty o súkromí v okne nad appkou, rodičovská brána, zmazanie účtu. Vzhľad preberá rodičovskú časť (55-rodic-ucet.css). */
+.zk-suhlas { display: grid; gap: 8px; }
+.zk-volba { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--text); font: 400 .875rem/1.45 var(--fb); cursor: pointer; }
+.zk-suhlas.zle .zk-volba { border-color: var(--coral-d); background: var(--coral-l); }
+.zk-volba input { width: 24px; height: 24px; margin: 0; accent-color: var(--teal); }
+.zk-odkazy { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.zk-odkazy .link, .vs-form .zk-odkazy .link { margin: 0; padding: 4px 0; text-align: left; }
+.zk-okno { z-index: 62; }
+.zk-karta { grid-template-rows: auto minmax(0, 1fr); overflow: hidden; width: min(100%, 520px); }
+.zk-hlava { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.zk-hlava b { font: 800 1.15rem/1.2 var(--fd); color: var(--text); }
+.zk-telo { overflow: auto; -webkit-overflow-scrolling: touch; padding-right: 4px; color: var(--text); font: 400 .9rem/1.5 var(--fb); text-align: left; overflow-wrap: anywhere; }
+.zk-telo h1 { display: none; }
+.zk-telo h2 { margin: 18px 0 6px; font: 700 1rem/1.25 var(--fb); }
+.zk-telo p, .zk-telo ul { margin: 0 0 8px; }
+.zk-telo ul { padding-left: 20px; }
+.zk-brana { grid-template-rows: auto auto; }
+.zk-brana-telo { display: grid; gap: 12px; color: var(--text); font: 400 .94rem/1.45 var(--fb); }
+.zk-brana-telo p { margin: 0; }
+.zk-brana-telo .input { min-height: 52px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--text); font: 700 1.4rem/1.2 var(--fd); letter-spacing: .4em; text-align: center; }
+.zk-brana-telo .chyba { padding: 0; background: none; color: var(--zle-t); font: 700 .84rem/1.3 var(--fb); }
+.zk-zoznam { display: grid; gap: 6px; margin: 0; padding: 14px 14px 14px 32px; font: 400 .94rem/1.45 var(--fb); overflow-wrap: anywhere; }

@@ -26,7 +26,7 @@ document.addEventListener('click', e => {
   if (b.id === 'snd') { Zvuk.toggle(); Hlas.stop(); paintHead(); return; }
   if (d.autoStart) { if (Hlas.hovori) Hlas.stop(); Auto.start(d.autoStart); return; }
   if (d.auto) { Auto.ovladaj(d.auto); return; }
-  if (RodicBrana.klik(b, d) || RodicPanel.klik(b, d)) return;
+  if (RodicBrana.klik(b, d) || RodicPanel.klik(b, d) || Pravne.klik(b, d)) return;
   if (d.tyzStrom !== undefined) { TyzStrom.ukaz(b); return; }
   if (Misie.klik(b, d) || Ang.klik(b, d)) return;
   if (d.vyber) { vyberOdznak(d.vyber, b); return; }
@@ -106,7 +106,8 @@ document.addEventListener('click', e => {
   else if (d.socPisanie !== undefined) { const C = window.Cloud, zap = d.socPisanie === '1'; if (C && C.soc && (!zap || confirm('Zapnúť voľné písanie pre ' + st.meno + '? Dieťa bude môcť priateľom písať ľubovoľný text. Uvidia ho len priatelia, ktorým to rodič tiež zapol, a vy ho uvidíte v Posledných správach.'))) socAkcia(C.soc.pisanie(zap), () => { toast(zap ? 'Voľné písanie je zapnuté.' : 'Voľné písanie je vypnuté.'); render(); }); }
   else if (d.socZdielaj !== undefined) {
     const So = socC(), text = 'Pridaj si ma v appke Svetom (svet-za-3-minuty.web.app). Môj kód priateľa: ' + So.profil.kod;
-    if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Kód je skopírovaný.'), () => toast(So.profil.kod));
+    const kod = So.profil.kod; // zdieľanie ide mimo appky, preto cez rodičovskú bránu
+    Pravne.brana(() => { if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Kód je skopírovaný.'), () => toast(kod)); });
   }
   else if (d.socPridaj !== undefined) {
     const v = document.getElementById('soc-kod'), C = window.Cloud;
@@ -138,7 +139,7 @@ document.addEventListener('click', e => {
     if (ch) { const pr = ch.querySelector('.dm-prazdny'); if (pr) pr.remove(); ch.insertAdjacentHTML('beforeend', `<div class="msg moja posl odosiela${m.n ? ' msg-nalepka' : ''}">${spravaObsah(m)}</div>`); ch.scrollTop = ch.scrollHeight; }
     socAkcia(C.soc.posli(st.priatel, m), null, () => socZmena());
   }
-  else if (d.socOdober) { const C = window.Cloud, p = socC().profily[d.socOdober]; if (confirm('Naozaj odstrániť ' + (p ? p.meno : 'priateľa') + ' z priateľov?')) socAkcia(C.soc.odober(d.socOdober), () => { toast('Odstránené z priateľov.'); go('priatelia'); }); }
+  else if (d.socOdober) { const C = window.Cloud, p = socC().profily[d.socOdober]; if (confirm('Naozaj odstrániť ' + (p ? p.meno : 'priateľa') + ' z priateľov? Správy medzi vami sa zmažú.')) socAkcia(C.soc.odober(d.socOdober), () => { toast('Odstránené z priateľov.'); go('priatelia'); }); }
   else if (d.kviz !== undefined) startKviz(d.kviz);
   else if (d.nahodna !== undefined) {
     const nove = TV().filter(t => !st.done.includes(t.id) && t.id !== (f && f.id));

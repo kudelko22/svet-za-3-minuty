@@ -193,6 +193,17 @@ const RodicBrana = (() => {
     ulozPokusy(); dolu(false); zle('Zlý PIN. Zostáva pokusov: ' + (POKUSOV - S2.chyb));
   }
 
+  // overenie PIN-u z inej časti appky (rodičovská brána v kod/10b-rodic-pravne.js), s tou istou pauzou po omyloch
+  async function skus(pin) {
+    nacitajPokusy();
+    if (zostava() > 0) return { ok: false, cakaj: zostava() };
+    if (await window.Cloud.rodicOverPin(pin)) { S2.chyb = 0; S2.do = 0; S2.kolo = 0; ulozPokusy(); return { ok: true }; }
+    nacitajPokusy(); S2.chyb++;
+    if (S2.chyb >= POKUSOV) { S2.chyb = 0; S2.do = Date.now() + Math.min(PAUZA_MS * 2 ** S2.kolo, 3600000); S2.kolo = Math.min(S2.kolo + 1, 8); }
+    ulozPokusy();
+    return { ok: false, cakaj: zostava() };
+  }
+
   function klik(b, d) {
     const C = window.Cloud;
     if (d.rodicVstup !== undefined) { S2.pin = ''; S2.chyba = ''; S2.zab = null; Zvuk.play('start'); Rodic.chod(Rodic.jeOdomknute() ? 'rodic' : 'rodicPin'); return true; }
@@ -243,5 +254,5 @@ const RodicBrana = (() => {
     if (n && !PO.has(n)) { PO.add(n); n.addEventListener('input', () => { tvorba().meno = n.value; }); }
   }
 
-  return { brany: { rodicTvorba, rodicPin }, vyber, klik, po };
+  return { brany: { rodicTvorba, rodicPin }, vyber, klik, po, skus };
 })();

@@ -190,6 +190,42 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('dedinka: pravidlá dieťaťa ostali (cudzí kľúč v dieťati neprejde)', setDoc(doc(fa, 'rodiny', 'ua', 'deti', 'dabc123xyz'), { meno: 'Ema', hra: {} }), false);
     await t('dedinka: vlastník ju zmaže', deleteDoc(dd(fa)), true); }
 
+  // ---- Súhlas rodiča a zmazanie účtu ----
+  { const su = (f, u = 'ua') => doc(f, 'rodiny', u, 'rodic', 'suhlas'), s = (z = {}) => ({ verzia: 1, upravene: serverTimestamp(), ...z });
+    await t('súhlas: rodič zapíše svoj', setDoc(su(fa), s()), true);
+    await t('súhlas: rodič ho prečíta', getDoc(su(fa)), true);
+    await t('súhlas: cudzí ho nečíta', getDoc(su(fc)), false);
+    await t('súhlas: cudzí ho nezapíše', setDoc(su(fc), s()), false);
+    await t('súhlas: neznámy kľúč neprejde', setDoc(su(fa), s({ hocico: 1 })), false);
+    await t('súhlas: bez času servera neprejde', setDoc(su(fa), s({ upravene: 5 })), false);
+    await t('súhlas: verzia 0 neprejde', setDoc(su(fa), s({ verzia: 0 })), false);
+    await t('súhlas: iný dokument v rodic neprejde', setDoc(doc(fa, 'rodiny', 'ua', 'rodic', 'iny'), s()), false);
+    const E = 'zmazee01', F = 'zmazff01', r2 = [E, F].sort().join('_');
+    await env.withSecurityRulesDisabled(async c => { const f = c.firestore();
+      for (const [u, id, kod] of [['ue', E, 'SOVA-EEEE'], ['uf', F, 'SOVA-FFFF']]) { await setDoc(doc(f, 'rodiny', u, 'deti', id), { meno: 'X', body: 5 }); await setDoc(doc(f, 'profily', id), { rodina: u, zapnute: true, kod }); await setDoc(doc(f, 'kody', kod), { pid: id, rodina: u }); }
+      await setDoc(doc(f, 'profily', E, 'priatelia', F), { kedy: 1 }); await setDoc(doc(f, 'profily', F, 'priatelia', E), { kedy: 1 }); await setDoc(doc(f, 'profily', E, 'ziadosti', 'iny00001'), { rodina: 'ux' });
+      await setDoc(doc(f, 'rozhovory', r2, 'spravy', 's1'), { od: E, n: 'sova' }); await setDoc(doc(f, 'rozhovory', r2, 'spravy', 's2'), { od: F, n: 'sova' });
+      for (const p of [E, F]) await setDoc(doc(f, 'rozhovory', r2, 'citane', p), { kedy: 1 });
+      await setDoc(doc(f, 'rodiny', 'ue', 'deti', E, 'hra', 'dedinka'), { v: 1 }); await setDoc(doc(f, 'rodiny', 'ue', 'rodic', 'profil'), { meno: 'M' }); await setDoc(doc(f, 'statistiky', 'ue'), { od: 'x' }); await setDoc(doc(f, 'pokrok', 'ue'), { meno: 'x' });
+      await setDoc(doc(f, 'blokovani', 'uf'), { email: 'f@x.sk' }); });
+    const fe = env.authenticatedContext('ue').firestore(), ff = env.authenticatedContext('uf').firestore(), sp = (f, id) => doc(f, 'rozhovory', r2, 'spravy', id);
+    await t('zmazanie: cudzí nezmaže správu', deleteDoc(sp(fc, 's1')), false);
+    await t('zmazanie: cudzí nezmaže Videné', deleteDoc(doc(fc, 'rozhovory', r2, 'citane', E)), false);
+    await t('zmazanie: neprihlásený nezmaže správu', deleteDoc(sp(nik, 's1')), false);
+    // presne to poradie, v akom maže appka (kod/33-cloud-pravne.js)
+    await t('zmazanie: rodič vypíše správy', getDocs(collection(fe, 'rozhovory', r2, 'spravy')), true);
+    for (const id of ['s1', 's2']) await t('zmazanie: rodič zmaže správu ' + id, deleteDoc(sp(fe, id)), true);
+    for (const p of [E, F]) await t('zmazanie: rodič zmaže Videné ' + p, deleteDoc(doc(fe, 'rozhovory', r2, 'citane', p)), true);
+    { const b = writeBatch(fe); b.delete(doc(fe, 'profily', E, 'priatelia', F)); b.delete(doc(fe, 'profily', F, 'priatelia', E)); await t('zmazanie: priateľstvo na oboch stranách', b.commit(), true); }
+    await t('zmazanie: žiadosti pod profilom', deleteDoc(doc(fe, 'profily', E, 'ziadosti', 'iny00001')), true);
+    { const b = writeBatch(fe); b.delete(doc(fe, 'profily', E)); b.delete(doc(fe, 'kody', 'SOVA-EEEE')); await t('zmazanie: profil a kód', b.commit(), true); }
+    await t('zmazanie: dedinka', deleteDoc(doc(fe, 'rodiny', 'ue', 'deti', E, 'hra', 'dedinka')), true);
+    await t('zmazanie: dieťa', deleteDoc(doc(fe, 'rodiny', 'ue', 'deti', E)), true);
+    for (const c of [['rodiny', 'ue', 'rodic', 'profil'], ['rodiny', 'ue', 'rodic', 'suhlas'], ['pokrok', 'ue'], ['statistiky', 'ue']]) await t('zmazanie: ' + c.join('/'), deleteDoc(doc(fe, ...c)), true);
+    // zablokovaný účet sa tiež smie zmazať
+    await t('zmazanie: zablokovaný účet zmaže svoj profil priateľov', deleteDoc(doc(ff, 'profily', F)), true);
+    await t('zmazanie: zablokovaný účet zmaže svoje dieťa', deleteDoc(doc(ff, 'rodiny', 'uf', 'deti', F)), true); }
+
   await env.clearFirestore(); await env.cleanup();
   console.log('Pravidlá: prešlo', ok.length, 'z', ok.length + zle.length);
   if (zle.length) { console.log('ZLYHALO:\n- ' + zle.join('\n- ')); process.exit(1); }

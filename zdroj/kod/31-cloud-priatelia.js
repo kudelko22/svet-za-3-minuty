@@ -30,7 +30,11 @@ function socZoznamyStart(pid) {
   socZozn.forEach(f => f()); socZozn = []; socZoznamy = true;
   // pri chybe (napríklad profil sa ešte len ukladá) skúsime znova o chvíľu
   const znova = () => { if (Soc.pid !== pid || !socZoznamy) return; socZozn.forEach(f => f()); socZozn = []; socZoznamy = false; setTimeout(() => { if (Soc.pid === pid && Soc.zapnute && !socZoznamy) socZoznamyStart(pid); }, 3000); };
-  socZozn.push(onSnapshot(collection(db, 'profily', pid, 'ziadosti'), sn => { Soc.ziadosti = sn.docs.map(x => ({ id: x.id, ...x.data() })); socObnov(); }, znova));
+  socZozn.push(onSnapshot(collection(db, 'profily', pid, 'ziadosti'), sn => {
+    Soc.ziadosti = sn.docs.map(x => ({ id: x.id, ...x.data() })); socObnov();
+    // žiadosť od dieťaťa, ktorého profil už neexistuje (zmazaný účet), sa uprace
+    sn.docs.forEach(x => getDocFromServer(doc(db, 'profily', x.id)).then(p => { if (!p.exists()) return deleteDoc(x.ref); }).catch(() => {}));
+  }, znova));
   socZozn.push(onSnapshot(collection(db, 'profily', pid, 'priatelia'), sn => {
     const ids = sn.docs.map(x => x.id);
     Soc.priatelia = Object.fromEntries(ids.map(f => [f, true]));
@@ -74,16 +78,7 @@ function socUlozProfil() {
   setDoc(doc(db, 'profily', Soc.pid), { ...d, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
 }
 function socZmaz(id) {
-  getDoc(doc(db, 'profily', id)).then(async sn => {
-    if (!sn.exists()) return;
-    // najprv zmažeme priateľstvá na oboch stranách (kým profil ešte existuje a pravidlá to dovolia)
-    try {
-      const pr = await getDocs(collection(db, 'profily', id, 'priatelia'));
-      await Promise.allSettled(pr.docs.map(x => { const b2 = writeBatch(db); b2.delete(doc(db, 'profily', id, 'priatelia', x.id)); b2.delete(doc(db, 'profily', x.id, 'priatelia', id)); return b2.commit(); }));
-    } catch (e) { /* aj bez toho profil zmažeme */ }
-    const b = writeBatch(db); b.delete(doc(db, 'profily', id)); if (sn.data().kod) b.delete(doc(db, 'kody', sn.data().kod));
-    return b.commit();
-  }).catch(() => {});
+  zmazPriatelov(id, false).catch(() => {});
   if (Soc.pid === id) socZastav();
 }
 Object.assign(Soc, {
@@ -141,10 +136,11 @@ Object.assign(Soc, {
   },
   odmietni: f => deleteDoc(doc(db, 'profily', Soc.pid, 'ziadosti', f)),
   async odober(f) {
-    const b = writeBatch(db);
-    b.delete(doc(db, 'profily', Soc.pid, 'priatelia', f));
-    b.delete(doc(db, 'profily', f, 'priatelia', Soc.pid));
+    const pid = Soc.pid, b = writeBatch(db);
+    b.delete(doc(db, 'profily', pid, 'priatelia', f));
+    b.delete(doc(db, 'profily', f, 'priatelia', pid));
     await b.commit();
+    zmazRozhovor(pid, f).catch(() => {}); // po odobratí priateľa sa zmažú aj správy (neskôr by ich už nebolo ako nájsť)
   },
   posli(f, m) {
     if (!Soc.priatelia[f]) return Promise.reject('Už nie ste priatelia.');

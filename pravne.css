@@ -1,0 +1,13 @@
+/* Verejné stránky sukromie.html a podmienky.html. Písma sú tie isté ako v appke (priečinok pisma/). */
+@font-face { font-family: "Grandstander"; font-weight: 500 900; font-display: swap; src: url(pisma/grandstander-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC; }
+@font-face { font-family: "Grandstander"; font-weight: 500 900; font-display: swap; src: url(pisma/grandstander-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+@font-face { font-family: "Atkinson"; font-weight: 400 800; font-display: swap; src: url(pisma/atkinson-next-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC; }
+@font-face { font-family: "Atkinson"; font-weight: 400 800; font-display: swap; src: url(pisma/atkinson-next-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+:root { color-scheme: light dark; --papier: #FFF6E3; --text: #2A2356; --link: #4B33C4; --znac: #FFE27A; }
+@media (prefers-color-scheme: dark) { :root { --papier: #18143F; --text: #F2EEFF; --link: #B9A8FF; --znac: #FFD23F; } }
+body { max-width: 42rem; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(40px + env(safe-area-inset-bottom, 0px)); background: var(--papier); color: var(--text); font: 400 1rem/1.6 "Atkinson", system-ui, sans-serif; overflow-wrap: anywhere; }
+h1 { font: 800 1.8rem/1.15 "Grandstander", system-ui, sans-serif; text-wrap: balance; }
+h2 { margin: 28px 0 8px; font: 800 1.2rem/1.25 "Grandstander", system-ui, sans-serif; }
+a { color: var(--link); }
+mark { background: var(--znac); color: #2A2356; padding: 0 4px; border-radius: 4px; }
+li { margin-bottom: 4px; }
