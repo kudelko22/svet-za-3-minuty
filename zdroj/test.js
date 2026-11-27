@@ -1130,7 +1130,8 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   for (const v of pouzite) { if (!den.has(v)) zle.push('premenna ' + v + ' nema dennu hodnotu'); if (v.startsWith('--dv-') && !noc.has(v)) zle.push('premenna ' + v + ' nema nocnu hodnotu'); }
   if (D.dedinkaVec('neexistuje') !== '') zle.push('neznamy kluc');
   if (!D.dedinkaVec('chalupka', { zrkadlo: true }).includes('scale(-1 1)')) zle.push('zrkadlo');
-  if (!D.dedinkaVec('chalupka', { farby: { stena: 'coral-l' } }).includes('var(--coral-l)')) zle.push('farba steny');
+  if (!D.dedinkaVec('chalupka', { farby: { stena: 'coral-l' } }).includes('var(--dv-st-coral)')) zle.push('farba steny'); // 5.2: bledé steny sa kreslia sýtejšou omietkou Dedinky
+  { const a = D.dedinkaVec('chalupka', { miesto: 'r2c2' }), b = D.dedinkaVec('chalupka', { miesto: 'r2c3' }), c = D.dedinkaVec('chalupka', { miesto: 'r2c3', farby: { stena: 'sun-l', strecha: 'coral', dvere: 'violet-d' } }); if (a === b) zle.push('domceky na susednych miestach maju rovnake farby'); if (!c.includes('var(--dv-st-sun)') || c.includes('var(--dv-st-teal)')) zle.push('farby dietata maju prednost pred odtienom miesta'); }
   if (D.dedinkaVec('chalupka', { farby: { stena: 'red"><script>' } }).includes('script')) zle.push('nebezpecna farba');
   // voľby prispôsobenia: každá hodnota sa vykreslí platne a hodnoty jednej voľby dávajú aspoň dve rôzne kresby
   const VOLBY = D.dedinkaKresby.VOLBY, volba = D.dedinkaKresby.volba;

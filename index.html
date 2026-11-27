@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-dXm2YjO4c/tHQH7rPSqtYMCudZEto+p9Od2zkuncnWs=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-oR/8mMeRFRu7TudgbuIfovVg4OXzDYQYNyIkbCYa8lc=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -2919,12 +2919,17 @@ svg.mudra { overflow: visible; }
   --dv-lis: var(--leaf); --dv-lis-d: var(--leaf-d); --dv-lis-l: var(--leaf-l);
   --dv-oblak: #FFFFFF; --dv-cesta: #F5E0B0; --dv-nebo: #BFE3FF; --dv-kopec1: #A9DDB4; --dv-kopec2: #8ED39A; --dv-kopec3: #74C783; --dv-kopec4: #62BC74; --dv-zem: #56B169;
   --dv-okno: var(--sky-l); --dv-svetlo: var(--sun-l); --dv-lesenie: var(--sand);
+  /* 5.2 farby: sýtejšie omietky stien (obrazky.js stF) a farebné polia na kopcoch (26-dedinka-scena.js) */
+  --dv-st-sun: #FFD98C; --dv-st-coral: #FFB79C; --dv-st-sky: #A3D5FF; --dv-st-teal: #8FE3D2; --dv-st-leaf: #B9E89E; --dv-st-violet: #CBB9FF; --dv-st-krem: #FFF0D4;
+  --ds-pole1: #FFE173; --ds-pole2: #C7B3FF; --ds-pole3: #F6C35A; --ds-pole4: #A9E07E; --ds-pole5: #FFB3A6; --ds-pole-d: #2A2356;
 }
 :root[data-rezim="mesacny"], .dv-nocny {
   --dv-drevo: #8F5E43; --dv-drevo-d: #6E452F; --dv-ruzova: #FFB3C7; --dv-biela: #E9E4FF; --dv-kamen: #8C86B8; --dv-sneh: #E9E4FF; --dv-krem: #E6DDE6; --dv-krtko: #8A7A9C;
   --dv-lis: #3FA36A; --dv-lis-d: #2A7A55; --dv-lis-l: #9AD4B0;
   --dv-oblak: #5B55A6; --dv-cesta: #4A4A7A; --dv-nebo: #211C4E; --dv-kopec1: #2E3C73; --dv-kopec2: #2A4A6E; --dv-kopec3: #245566; --dv-kopec4: #1F5F5A; --dv-zem: #1C5A50;
   --dv-okno: #FFD766; --dv-svetlo: #FFD766; --dv-lesenie: #3A3570;
+  --dv-st-sun: #8C7752; --dv-st-coral: #8C5466; --dv-st-sky: #41619E; --dv-st-teal: #2E706C; --dv-st-leaf: #4B7A50; --dv-st-violet: #5E50A6; --dv-st-krem: #5C5182;
+  --ds-pole1: #5E6A4C; --ds-pole2: #4A4790; --ds-pole3: #5E5560; --ds-pole4: #2F6458; --ds-pole5: #5E4670; --ds-pole-d: #0B0824;
 }
 .dv-noc { display: none; }
 .dv-den { display: inline; }
@@ -10162,6 +10167,27 @@ const DedScena = {
     kamene.forEach(a => { if (!a.sp && !Object.values(skupiny).some(g => g.a === a)) out.push([`M${f1(a.x - 30 * a.s)} ${f1(a.y - 2 * a.s)}Q${f1(a.x)} ${f1(a.y + 2 * a.s)} ${f1(a.x + 32 * a.s)} ${f1(a.y - 3 * a.s)}`, 11 * a.s + 2]); });
     return out;
   },
+  // 5.2 farby: polia na druhom kopci (za prvým radom domčekov): repka, levanduľa, maky, obilie, zelenina; mierne lichobežníky (bližší okraj širší),
+  // riadky rastlín ako bodky alebo brázdy, svetlý horný okraj. Nie pri strome a ceste v strede, nie na jazierku.
+  polia() {
+    const f1 = v => v.toFixed(1), P = [[40, 150, 270, 292, 1, 'b', 'var(--sun)'], [168, 300, 262, 281, 2, 'b', 'var(--violet)'], [318, 440, 273, 297, 4, 'r'], [456, 548, 263, 280, 3, 'r'],
+      [856, 976, 266, 289, 5, 'b', 'var(--coral)'], [994, 1118, 275, 299, 1, 'b', 'var(--sun)'], [1134, 1258, 263, 282, 2, 'b', 'var(--violet)'], [1274, 1392, 271, 295, 3, 'r']];
+    // okraje nie sú rovné: horný sa dvíha s kopcom, dolný sa jemne prehýba; pod niektorými poliami rad kríkov (medza), aby nevyzerali ako koberce
+    const hore = (x0, x1, y0, t) => y0 - 3.5 * Math.sin(Math.PI * t), dole = (x0, x1, y1, t) => y1 + 2 * Math.sin(Math.PI * t);
+    return `<g class="ds-polia" stroke-linecap="round" stroke-linejoin="round">${P.map(([x0, x1, y0, y1, c, typ, bod], k) => {
+      const L = t => x0 - 4 * t, R = t => x1 + 4 * t, w = x1 - x0, xm = (x0 + x1) / 2;
+      const d = `M${x0 + 6} ${y0 - .6}Q${f1(xm)} ${y0 - 7.5} ${x1 - 6} ${y0 - .6}Q${x1 + 1} ${y0} ${x1 + 2} ${y0 + 4}L${x1 + 4.5} ${y1 - 4}Q${x1 + 5} ${y1 + .4} ${x1} ${y1 + .4}Q${f1(xm)} ${y1 + 4.4} ${x0} ${y1 + .4}Q${x0 - 5} ${y1 + .4} ${x0 - 4.5} ${y1 - 4}L${x0 - 2} ${y0 + 4}Q${x0 - 1} ${y0} ${x0 + 6} ${y0 - .6}z`;
+      let r = '';
+      if (typ === 'b') { // riadky rastlín smerujú k divákovi (perspektíva), kvety ako bodky, každý riadok posunutý
+        const n = Math.round(w / 10); for (let i = 1; i < n; i++) { const t = i / n, a = x0 + w * t, b = x0 - 3.5 + (w + 7) * t, ya = hore(x0, x1, y0, t) + 3.5, yb = dole(x0, x1, y1, t) - 2.5;
+          r += `<path d="M${f1(a)} ${f1(ya)}L${f1(b)} ${f1(yb)}" fill="none" stroke="var(--ds-pole-d)" stroke-width="3.4" opacity=".09"/><path d="M${f1(a)} ${f1(ya)}L${f1(b)} ${f1(yb)}" fill="none" stroke="${bod}" stroke-width="${i % 2 ? 2.6 : 2.2}" stroke-dasharray=".1 ${i % 3 ? 3.4 : 4.2}" stroke-dashoffset="${f1((i * 1.7) % 3.4)}"/>`; } }
+      else { let p = ''; for (let j = 1; j < 5; j++) { const v = j / 5, y = y0 + (y1 - y0) * v; p += `M${f1(L(v) + 1)} ${f1(y - 3.5 * (1 - v) * .4)}Q${f1(xm)} ${f1(y - 6 * (1 - v) + 2 * v)} ${f1(R(v) - 1)} ${f1(y - 3.5 * (1 - v) * .4)}`; }
+        r = `<path d="${p}" fill="none" stroke="var(--ds-pole-d)" stroke-width="1.3" opacity=".22"/>`; }
+      const medza = k % 2 ? '' : Array.from({ length: Math.floor(w / 13) }, (_, i) => { const t = (i + .5) / Math.floor(w / 13), x = x0 - 3 + (w + 6) * t, y = dole(x0, x1, y1, t) + 1.5, rr = 4.2 + ((i * 7 + k) % 3) * .7;
+        return `<circle cx="${f1(x)}" cy="${f1(y - rr * .6)}" r="${f1(rr)}" fill="var(${i % 3 ? '--ds-les' : '--dv-lis'})" stroke="var(--ds-les-d)" stroke-width="1.4"/>`; }).join('');
+      return `<path d="${d}" fill="var(--ds-pole${c})" stroke="var(--dv-lis-d)" stroke-width="1.6" stroke-opacity=".5"/>${r}
+        <path d="M${x0 + 8} ${y0 + 1.2}Q${f1(xm)} ${y0 - 5} ${x1 - 8} ${y0 + 1.2}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45"/>${medza}`; }).join('')}</g>`;
+  },
   krajina(chodniky = []) {
     const W = DS_W, H = DS_H, X = DS_X, f1 = v => v.toFixed(1);
     let seme = 7; const rnd = () => (seme = (seme * 9301 + 49297) % 233280) / 233280; // pevná „náhoda“: krajina je vždy rovnaká
@@ -10223,9 +10249,9 @@ const DedScena = {
     for (let i = 0; i < 18; i++) { const y = 250 + rnd() * 390, x = rnd() * W, s = dsMier(y); tex += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1((30 + rnd() * 50) * s)}" ry="${f1((5 + rnd() * 5) * s)}" fill="var(${i % 3 ? '--dv-lis-l' : '--dv-lis-d'})" opacity="${i % 3 ? .16 : .1}"/>`; }
     for (let i = 0; i < 130; i++) { const y = 236 + rnd() * 410, x = rnd() * W, s = dsMier(y); if (!volne(x, y)) continue;
       tex += `<path transform="translate(${f1(x)} ${f1(y)}) scale(${(s * (.7 + rnd() * .5)).toFixed(2)})" d="M-5 0q-1-6-4-9M0 0q0-8 1-12M5 0q1-6 5-8" fill="none" stroke="var(--dv-lis-d)" stroke-width="2.2"/>`; }
-    const FK = ['#fff', 'var(--dv-ruzova)', 'var(--sun)', 'var(--coral-l, #FF9E8A)'];
-    for (let i = 0; i < 46; i++) { const y = 250 + rnd() * 390, x = rnd() * W, s = dsMier(y); if (!volne(x, y, 14)) continue;
-      tex += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})"><path d="M0 0v-7" fill="none" stroke="var(--dv-lis-d)" stroke-width="1.6"/><circle cy="-8" r="3.4" fill="${FK[i % 4]}" stroke="var(--ink)" stroke-width="1.3"/><circle cy="-8" r="1.2" fill="var(--sun)" stroke="none"/></g>`; }
+    const FK = ['#fff', 'var(--dv-ruzova)', 'var(--sun)', 'var(--coral)', 'var(--violet)', 'var(--sky)'];
+    for (let i = 0; i < 64; i++) { const y = 250 + rnd() * 390, x = rnd() * W, s = dsMier(y); if (!volne(x, y, 14)) continue;
+      tex += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})"><path d="M0 0v-7" fill="none" stroke="var(--dv-lis-d)" stroke-width="1.6"/><circle cy="-8" r="3.4" fill="${FK[i % 6]}" stroke="var(--ink)" stroke-width="1.3"/><circle cy="-8" r="1.2" fill="var(--sun)" stroke="none"/></g>`; }
     for (let i = 0; i < 16; i++) { const y = 260 + rnd() * 380, x = rnd() * W, s = dsMier(y); if (!volne(x, y, 16)) continue;
       tex += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})" stroke="var(--ink)" stroke-width="1.6"><ellipse cx="0" cy="-2.5" rx="7" ry="4.2" fill="var(--dv-kamen)"/><path d="M-4 -4q2-2 5-2" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/>${i % 2 ? '<ellipse cx="8" cy="-1" rx="3.6" ry="2.4" fill="var(--dv-kamen)"/>' : ''}</g>`; }
     // lúka pri ceste: pár kvetov a krík (nie sú dieťaťa, len krajina)
@@ -10239,7 +10265,7 @@ const DedScena = {
       <g class="ds-mrak" style="--t:46s">${dedinkaVec('oblak1', { x: dsSx(210), y: 116, s: .7 })}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${dedinkaVec('oblak3', { x: dsSx(760), y: 70, s: .62 })}</g><g class="ds-mrak" style="--t:64s">${dedinkaVec('oblak2', { x: dsSx(980), y: 150, s: .45 })}</g>
       ${kopec(214, 34, 'var(--dv-kopec1)', 3)}
       ${koruny}<g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${les}</g>
-      ${kopec(262, 30, 'var(--dv-kopec2)', 7)}${plot}
+      ${kopec(262, 30, 'var(--dv-kopec2)', 7)}${this.polia()}${plot}
       ${kopec(338, 24, 'var(--dv-kopec3)', 11, ' stroke="var(--dv-lis-d)" stroke-width="2.2" stroke-opacity=".55"')}
       ${kopec(458, 20, 'var(--dv-kopec4)', 5, ' stroke="var(--dv-lis-d)" stroke-width="2.4" stroke-opacity=".7"')}
       ${kopec(552, 16, 'var(--dv-zem)', 2, ' stroke="var(--ink)" stroke-width="2.4"')}
@@ -10267,7 +10293,7 @@ const DedScena = {
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk, volby]]) => {
       const vec = DED_VEC[typ], kres = dedKresba(typ), m = vec && kres && dedMiesto(kl, vec.sirka);
       if (!m || m.rad > rady) return;
-      v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1)) + DedStav.obal(kl, dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, ...dedVolby(kres, volby) }), m, typ, !!zrk) }); // 27-dedinka-stavanie.js: pri stavaní sa dá ťuknúť
+      v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1)) + DedStav.obal(kl, dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, ...dedVolby(kres, volby) }), m, typ, !!zrk) }); // 27-dedinka-stavanie.js: pri stavaní sa dá ťuknúť
     });
     v.push(...DedStav.miesta()); // pri stavaní krúžky voľných miest a zamknutý rad
     // zamknutá zem: prvý zamknutý rad má po stranách tabuľku so stromčekom (zem pribudne, keď strom vyrastie)

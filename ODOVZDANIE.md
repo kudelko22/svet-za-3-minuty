@@ -697,3 +697,19 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 - **Hlavný priečinok ostal na 5.1:** lokálny `main` je checknutý v `Documents\svet-za-3-minuty` a vlastník tam má necommitnutý
   `firebase.json` (pridané `video/**` do `ignore`) a `.gitignore`. Pred `git pull` treba jeho zmenu odložiť, po ňom do nového
   `firebase.json` (s hlavičkami) znova doplniť `"video/**"` do `ignore` a nasadzovať až potom, inak by deploy z hlavného priečinka poslal `video\` na web.
+
+## Dedinka farby (vetva `claude/ded-farby-ff67de`, vychádza z 5.2 `f6ecb93`, verzia NEZVÝŠENÁ, NENASADENÉ, nezlúčené)
+
+Úloha: Dedinka farebnejšia a veselšia, deň aj noc. Funkcie ani dáta sa nemenili.
+- **Steny** (`obrazky.js`, `stF` pri `stena()`, hríb, mlyn): bledé pastely palety (`*-l`, `card`) sa v Dedinke kreslia sýtejšou omietkou
+  `--dv-st-sun/coral/sky/teal/leaf/violet/krem` (deň aj noc v `60-dedinka-kresby.css`). Platí aj pre budovy hier a pre farby, ktoré si dieťa vyberie.
+  Krúžky farieb v šuflíku (`dstFarba`, `27-dedinka-stavanie.js`) ešte ukazujú pôvodné bledé `--*-l`; kto robí stavanie, môže ich prepnúť na `--dv-st-*`.
+- **Každý domček iný:** `ODTIENE` a `odtien()` v `obrazky.js`: domček bez farieb od dieťaťa dostane podľa miesta (`miesto: kl`, jediný riadok
+  v `26-dedinka-scena.js` `veci()`) jednu zo 6 až 7 ladiacich kombinácií stena/strecha/dvere (hodnoty z `VOLBY`, prvá = pôvodná kresba).
+  Farby vybrané dieťaťom majú prednosť. Hlavný dom sa nemení. Náhľad „Pôvodná“ v šuflíku ukazuje základnú kresbu, nie odtieň miesta.
+- **Okenice** na hlavnom dome (`okenice()`, farba dverí, inak tyrkysová).
+- **Polia na druhom kopci** (`DedScena.polia()`): repka, levanduľa, maky, obilie, zelenina; zakrivené okraje, riadky kvetov ako bodky,
+  medze z kríkov. Farby `--ds-pole*` (v noci tlmené, bodky svietia ako svetlušky). Na lúke viac kvietkov a 6 farieb.
+- Test: `farba steny` čaká `--dv-st-coral`; nový test: susedné domčeky majú iné farby a voľba dieťaťa má prednosť.
+- Snímky pred a po (deň, noc, telefón, počítač): zdieľaný priečinok poznámok `ded-farby\`.
+- Skúšanie: vlastný emulátor (porty 9395/8395) a statický server, ktorý v `index.html` vyhodí CSP (inak hash nesedí po prepise portov).
