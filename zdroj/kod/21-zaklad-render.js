@@ -77,7 +77,9 @@ function paintHead() {
   }
   const b = document.getElementById('body');
   const hv = hviezdyNaMinanie(); if (b.textContent !== String(hv)) { b.textContent = hv; const s = document.getElementById('stars'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
-  document.body.classList.toggle('domov-v', st.view === 'domov' && st.faza === 'appka' && !st.flow && !st.hra && !st.auto); // 5.0: hlavička nad krajinou Domova
+  const naDomove = st.view === 'domov' && st.faza === 'appka' && !st.flow && !st.hra && !st.auto;
+  document.body.classList.toggle('domov-v', naDomove); // 5.0: hlavička nad krajinou Domova
+  el.hidden = !naDomove; // meno dieťaťa je v hlavičke len na Domove, na ostatných obrazovkách ostane avatar, hviezdy a ovládanie
   const z = document.getElementById('snd'), zk = Zvuk.on ? 'on' : 'off';
   if (z.dataset.k !== zk) { z.dataset.k = zk; z.innerHTML = Zvuk.on ? ikn('zvuk') : ikn('zvuk').replace('</g>', '<path d="M3.5 4.5l17 15" stroke-width="2.6"/></g>'); } z.setAttribute('aria-pressed', Zvuk.on); z.hidden = st.view === 'domov' && st.faza === 'appka'; // na Domove tlačidlo zvuku nezavadzia
   const av = document.getElementById('av'), k = JSON.stringify(st.avatar);
