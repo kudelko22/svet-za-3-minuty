@@ -988,6 +988,10 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   akc("volba", { i: 0, h: 3 }); akc("volba", { i: 1, h: 2 }); if (d.miesta.r2c6[2] !== "32") ch("volby " + d.miesta.r2c6[2]);
   akc("spat"); if (d.miesta.r2c6[2] !== "") ch("viac zmien farby = jeden krok Spat");
   akc("spat"); if (d.miesta.r2c6[1] !== 0) ch("Spat otocenia"); akc("spat"); if (!d.miesta.r1c2 || d.miesta.r2c6) ch("Spat posunu");
+  // 5.3: ťuk na vec ju zdvihne (presun bez tlačidla), druhý ťuk ju pustí; ťuk hneď po posúvaní scény sa nepočíta; kam sa nedá, nesvieti
+  D.reset(); D._skrol = Date.now(); tuk("vec:r1c2"); if (D.oznac) ch("tuk hned po posuvani sceny"); D._skrol = 0;
+  tuk("vec:r1c2"); if (D.oznac !== "r1c2" || !D.posun || !main.innerHTML.includes("dst-ok")) ch("tuk na vec ju zdvihne"); tuk("vec:r1c2"); if (D.oznac || D.posun) ch("druhy tuk ju pusti");
+  akc("vec", { id: "kvety", z: "obchod" }); if (main.innerHTML.includes("dst-nie") || !main.innerHTML.includes("dst-vyb") || !main.innerHTML.includes("ostane ti")) ch("pasik s cenou, bez sivych miest"); D.reset();
   // uschovanie a predaj (raz sa opýta), darček sa nepredá
   D.oznac = "r1c2"; akc("uschovaj"); if (d.miesta.r1c2 || Dedinka.batoh().jablon !== 1) ch("uschovat"); akc("spat"); if (!d.miesta.r1c2) ch("Spat uschovania");
   D.oznac = "r1c2"; akc("predaj"); if (!d.miesta.r1c2 || D.istota !== "r1c2") ch("predaj sa najprv opyta");
@@ -1156,5 +1160,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   if (!html.includes('Pravne.brana(() => { if (navigator.share)')) zle.push('zdieľanie kódu nejde cez rodičovskú bránu');
   for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id, true)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
   if (zle.length) { console.log('CHYBY sukromie', zle); process.exit(1); } }
+// staršie telefóny: lookbehind (?<= (?<! v regulárnom výraze Safari pred iOS 16.4 nepozná, celý skript appky by na ňom spadol
+{ const zle = [...html.matchAll(/\(\?<[=!]/g)].map(m => html.slice(m.index - 40, m.index + 20)); if (zle.length) { console.log('CHYBY starsie telefony: lookbehind', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
