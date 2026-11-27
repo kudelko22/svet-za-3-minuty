@@ -41,7 +41,7 @@ if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 </script>`;
-const html = `<!doctype html>
+let html = `<!doctype html>
 <html lang="sk">
 <head>
 <meta charset="utf-8">
@@ -71,6 +71,8 @@ ${registracia}
 // Bezpečnosť: Content-Security-Policy. Vložené skripty len s presným odtlačkom (sha256), takže podvrhnutý <script> alebo onerror= z textu
 // od používateľa sa nespustí. Firebase (gstatic, googleapis), prihlásenie Google (apis.google.com, accounts.google.com, firebaseapp.com),
 // emulátor na 127.0.0.1 len pri skúšaní. Hlavičky frame-ancestors, nosniff a ďalšie sú vo firebase.json.
+// prehliadač pred výpočtom odtlačku mení CRLF na LF: súbor so CRLF by inak zablokoval všetky vložené skripty
+html = html.replace(/\r\n?/g, '\n');
 const odtlacky = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
 const CSP = [
   "default-src 'self'",
