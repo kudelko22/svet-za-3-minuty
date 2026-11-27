@@ -688,3 +688,12 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 - `firestore.rules`: k trom zmenám vyššie pribudlo v `platnySuhlas` nepovinné pole `stat` (áno alebo nie) a upravený komentár pri `statistiky`.
 - `zdroj/pravne-kontrola.md`: zákony, čo spĺňame, čo chýba, záznam o spracúvaní, návrh DPIA, postup pri úniku, kde doplniť `[DOPLŇ …]`.
 - Čaká na vlastníka: forma prevádzkovateľa, kontakt, či budú platby.
+- **NASADENÉ 27. 11. 2026** na slovo vlastníka („Nasaď aj tak“, cez hlavnú session; vie o `[DOPLŇ …]` v právnych textoch).
+  `origin/main` = `3769e4b` (rýchly posun z tejto vetvy). Nasadené z worktree tejto vetvy (`zdroj\spusti.cmd deploy`: hosting,
+  `firestore.rules`, auth), takže `video\` a necommitnuté súbory z hlavného priečinka na web nešli. Web overený: 5.2, `svet3-v34`, všetky
+  nové hlavičky, štyri právne stránky 200, `video/`, `zdroj/`, `ODOVZDANIE.md`, `storage.rules` 404, ostrá appka bez chýb CSP
+  (ostáva len stará 404 `a/zoznam.json`). Záloha: `Plocha\svet-za-3-minuty-5.2.zip` (bez `.git` a `node_modules`).
+- **`storage.rules` nenasadené:** `firebase.json` nemá časť `storage` a appka Storage nepoužíva (Spark). Keď sa Storage zapne, vložiť ich v konzole.
+- **Hlavný priečinok ostal na 5.1:** lokálny `main` je checknutý v `Documents\svet-za-3-minuty` a vlastník tam má necommitnutý
+  `firebase.json` (pridané `video/**` do `ignore`) a `.gitignore`. Pred `git pull` treba jeho zmenu odložiť, po ňom do nového
+  `firebase.json` (s hlavičkami) znova doplniť `"video/**"` do `ignore` a nasadzovať až potom, inak by deploy z hlavného priečinka poslal `video\` na web.
