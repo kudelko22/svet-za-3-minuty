@@ -648,7 +648,8 @@ obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, poč�
 
 ## 5.2 Zlúčenie (vetva `claude/zlucenie-52-c1b458`, verzia 70 / 5.2, cache `svet3-v34`, NENASADENÉ, nezlúčené do `main`)
 
-Spojené tri vetvy v poradí bezpečnosť, právo, Dedinka (aj neskorší commit `be0e9ec`: hlavička ukazuje mešec).
+Spojené tri vetvy v poradí bezpečnosť, právo, Dedinka (aj neskoršie commity `be0e9ec`: hlavička ukazuje mešec, a `5ae7b09`:
+meno dieťaťa v hlavičke len na Domove, overené na emulátore: Domov ukazuje „Ahoj, meno!“, Témy, Dedinka, Priatelia a Ja nie).
 Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 
 - **Konflikty:** import v `30-cloud-ucet.js` (spojené `waitForPendingWrites` z bezpečnosti a `getDocsFromServer` z práva), koniec
