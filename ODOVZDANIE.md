@@ -644,3 +644,30 @@ obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, poč�
   zmeny z druhého telefónu (dokument sa zapisuje celý). Na šírku je šuflík nízky, veci sa v ňom posúvajú.
 - Skúšanie: `zdroj\spusti.cmd emulator` býva obsadený inou session; poznámky a skripty sú v zdieľanej zložke tejto session
   (`dedinka-opravy.md`).
+
+## 5.2 Zlúčenie (vetva `claude/zlucenie-52-c1b458`, verzia 70 / 5.2, cache `svet3-v34`, NENASADENÉ, nezlúčené do `main`)
+
+Spojené tri vetvy v poradí bezpečnosť, právo, Dedinka (aj neskorší commit `be0e9ec`: hlavička ukazuje mešec).
+Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
+
+- **Konflikty:** import v `30-cloud-ucet.js` (spojené `waitForPendingWrites` z bezpečnosti a `getDocsFromServer` z práva), koniec
+  `zdroj/test.js` (testy súkromia aj časovač konca z Dedinky), `ODOVZDANIE.md`, `index.html` sa vždy vytvoril znova buildom.
+  `firestore.rules` sa spojili samy: platia oprávnenia z bezpečnosti aj súhlas a mazanie správ z práva, `test:rules` 180/180.
+- **Nájdená chyba pri spájaní:** CSP z bezpečnosti povoľuje vložené skripty podľa odtlačku. Keď mal zdrojový súbor konce riadkov
+  CRLF, prehliadač ich zmenil na LF, odtlačok nesedel a **appka sa vôbec nespustila** (bez chyby v testoch). `zostav.js` teraz pred
+  výpočtom odtlačkov mení CRLF na LF. Vetva Dedinky prepisuje súbory na CRLF (Windows): pri ďalšom zlučovaní použiť
+  `git merge -X ignore-space-at-eol` a súbory vrátiť na LF.
+- **Úvod 5.1:** berie na koniec len novinky 5.1 (`v === UVOD51_OD`), inak by vety 5.2 vytlačili dedinku. Kto prichádza z 5.1,
+  dostane obyčajné okno noviniek 5.2.
+- **Overené:**  OK,  180/180, . Emulátor (headless Chrome 375 px, bez chýb CSP): nový účet bez súhlasu
+  neprejde, so súhlasom áno (zapíše sa ); zásady a podmienky sa otvoria v okne; PIN dobrý/zlý; dve deti a prepnutie;
+  Priatelia medzi účtami A a B (kód, žiadosť, prijatie); Dedinka sa načíta, hlavička ukazuje mešec; export (deti, priatelia, súhlas,
+  bez PIN-u); zmazanie účtu A: v databáze ostali len údaje B, B už nemá priateľa, prehliadač A bez údajov; prechod zo 5.1 ukáže okno
+  noviniek 5.2; odhlásenie zmaže údaje Firestore z prehliadača.
+- **Neoverené:** odoslanie a zmazanie správy medzi priateľmi (skúšobná správa sa neodoslala, chyba bola v mojom skripte, nie v appke),
+  kvíz len testami, Google prihlásenie, skutočný telefón. Po zapnutí priateľov mal účet B v  dva kódy (pozrieť, či starý ostáva).
+- **Pred nasadením:** doplniť `[DOPLŇ …]` v `sukromie.html` a `podmienky.html` (kontakt, prevádzkovateľ, dátum); App Check
+  a obmedzenie kľúča v konzole (odporúčanie z bezpečnosti); `storage.rules` vložiť ručne, ak Storage existuje. **Pozor:** v hlavnom
+  priečinku má vlastník necommitnutú zmenu `firebase.json` (kvôli `video\`), táto vetva mení v `firebase.json` hlavičky (CSP,
+  nosniff, Permissions-Policy). Pri nasadení obe zmeny spojiť, nič neprepísať. Hlavičky po nasadení pozrieť v prehliadači (Sieť → index.html).
+- Vstavaný prehliadač appky Claude sa na emulátor tejto session nedostane (podáva len starú kópiu zo service workera), preto headless Chrome.
