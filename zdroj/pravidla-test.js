@@ -133,6 +133,10 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
   const vlNeoverený = env.authenticatedContext('ufalosny2', { email: 'kudela.alexo@gmail.com', email_verified: false, firebase: { sign_in_provider: 'google.com' } }).firestore();
   const inyGoogle = env.authenticatedContext('uiny', { email: 'iny@gmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore();
   const sd = (f, u) => doc(f, 'statistiky', u);
+  await t('bezpečnosť: štatistiky bez súhlasu rodiča neprejdú', setDoc(sd(fa, 'ua'), st()), false);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'rodiny', 'ua', 'rodic', 'suhlas'), { verzia: 1, stat: false }); });
+  await t('bezpečnosť: štatistiky so súhlasom „nie“ neprejdú', setDoc(sd(fa, 'ua'), st()), false);
+  await env.withSecurityRulesDisabled(async c => { for (const u of ['ua', 'ub', 'ue']) await setDoc(doc(c.firestore(), 'rodiny', u, 'rodic', 'suhlas'), { verzia: 1, stat: true }); });
   await t('rodina A zapíše svoje štatistiky', setDoc(sd(fa, 'ua'), st()), true);
   await t('rodina B zapíše svoje štatistiky', setDoc(sd(fb, 'ub'), st({ mladsi: 0, starsi: 2 })), true);
   await t('rodina A zmení svoje štatistiky', setDoc(sd(fa, 'ua'), st({ temy: 4 })), true);
@@ -186,6 +190,12 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('dedinka: cudzí nezapíše do svojho dieťaťa, čo neexistuje', setDoc(dd(fc, 'uc'), dok()), false);
     await t('dedinka: minuté presne body + dar (150) prejde', setDoc(dd(fa), dok({ minute: 150 })), true);
     await t('dedinka: minuté viac ako body + dar (151) neprejde', setDoc(dd(fa), dok({ minute: 151 })), false);
+    await t('bezpečnosť: dedinka: štart sa pri zmene nedá posunúť', setDoc(dd(fa), dok({ start: 40 })), false);
+    await t('bezpečnosť: dedinka: štart sa nedá znížiť do mínusu', setDoc(dd(fa), dok({ start: -500 })), false);
+    await deleteDoc(dd(fa));
+    await t('bezpečnosť: dedinka: nová so štartom 30 a minuté 120 prejde', setDoc(dd(fa), dok({ start: 30, minute: 120 })), true);
+    await t('bezpečnosť: dedinka: minuté nad body - štart + dar (121) neprejde', setDoc(dd(fa), dok({ start: 30, minute: 121 })), false);
+    await deleteDoc(dd(fa)); await setDoc(dd(fa), dok());
     await t('dedinka: neznámy kľúč neprejde', setDoc(dd(fa), dok({ hocico: 1 })), false);
     await t('dedinka: iný názov dokumentu neprejde', setDoc(doc(fa, 'rodiny', 'ua', 'deti', DID, 'hra', 'iny'), dok()), false);
     await t('dedinka: 120 miest prejde', setDoc(dd(fa), dok({ miesta: mapa(120) })), true);
