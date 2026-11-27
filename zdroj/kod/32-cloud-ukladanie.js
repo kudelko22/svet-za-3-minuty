@@ -13,8 +13,8 @@ function dedinkaStart(id) {
   dedinkaStop(); dedinkaId = id; const uid = Cloud.pouzivatel.uid;
   odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, snap => {
     if (dedinkaId !== id || st.dietaId !== id) return;
-    if (snap.exists()) { if (!casovacDedinky && !snap.metadata.hasPendingWrites) { Dedinka.prevezmi(id, snap.data()); if (st.faza === 'appka' && st.view === 'domov') renderTicho(); } }
-    else if (!snap.metadata.fromCache) Dedinka.zaloz(id);
+    if (snap.exists()) { if (!casovacDedinky && !snap.metadata.hasPendingWrites) { Dedinka.prevezmi(id, snap.data()); if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); } }
+    else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
   }, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
 }
 function ulozDedinkuHned() {

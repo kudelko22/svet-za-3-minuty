@@ -56,6 +56,8 @@ const Precvic = {
   prazdne: () => ({ zisk: 0, noveOdznaky: [], noveOdmeny: [], noveHry: [], precvic: true }),
   poznamka: () => '<p class="precvic-pozn">Len na precvičenie: nedostaneš hviezdičky, séria ani strom sa nezmenia.</p>',
 };
+// 5.1.1: hlavička ukazuje hviezdy na míňanie (mešec dedinky), kým sa dedinka nenačíta, všetky hviezdy; hry sa odomykajú ďalej podľa všetkých získaných
+function hviezdyNaMinanie() { return typeof Dedinka !== 'undefined' && st.dietaId && Dedinka.d && Dedinka.id === st.dietaId ? Dedinka.mesec() : st.body; }
 function pripisBody(n) { if (!n || Precvic.teraz()) return 0; st.body += n; S.set('body', st.body); if (typeof Dedinka !== 'undefined') Dedinka.krok(n); return n; }
 const denCislo = (dt = new Date()) => { const d = dt; return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
 const temaDna = () => byId(Tyzden.temaDna(key(new Date())));
