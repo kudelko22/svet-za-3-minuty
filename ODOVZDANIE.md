@@ -650,6 +650,8 @@ obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, poč�
 
 Spojené tri vetvy v poradí bezpečnosť, právo, Dedinka (aj neskoršie commity `be0e9ec`: hlavička ukazuje mešec, a `5ae7b09`:
 meno dieťaťa v hlavičke len na Domove, overené na emulátore: Domov ukazuje „Ahoj, meno!“, Témy, Dedinka, Priatelia a Ja nie).
+Dozlúčený aj druhý commit práva `05b11e1` (cookies, licencie, súhrn o používaní len so súhlasom): `test:rules` 182/182, test a build OK;
+na emulátore sa otvoria všetky štyri texty, bez súhlasu sa `statistiky` nezapíšu, po zapnutí áno, po vypnutí sa zmažú, zmazanie účtu nechá databázu prázdnu.
 Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 
 - **Konflikty:** import v `30-cloud-ucet.js` (spojené `waitForPendingWrites` z bezpečnosti a `getDocsFromServer` z práva), koniec
