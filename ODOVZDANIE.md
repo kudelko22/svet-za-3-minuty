@@ -659,13 +659,13 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
   `git merge -X ignore-space-at-eol` a súbory vrátiť na LF.
 - **Úvod 5.1:** berie na koniec len novinky 5.1 (`v === UVOD51_OD`), inak by vety 5.2 vytlačili dedinku. Kto prichádza z 5.1,
   dostane obyčajné okno noviniek 5.2.
-- **Overené:**  OK,  180/180, . Emulátor (headless Chrome 375 px, bez chýb CSP): nový účet bez súhlasu
-  neprejde, so súhlasom áno (zapíše sa ); zásady a podmienky sa otvoria v okne; PIN dobrý/zlý; dve deti a prepnutie;
+- **Overené:** `test` OK, `test:rules` 180/180, `build`. Emulátor (headless Chrome 375 px, bez chýb CSP): nový účet bez súhlasu
+  neprejde, so súhlasom áno (zapíše sa `rodic/suhlas`); zásady a podmienky sa otvoria v okne; PIN dobrý/zlý; dve deti a prepnutie;
   Priatelia medzi účtami A a B (kód, žiadosť, prijatie); Dedinka sa načíta, hlavička ukazuje mešec; export (deti, priatelia, súhlas,
   bez PIN-u); zmazanie účtu A: v databáze ostali len údaje B, B už nemá priateľa, prehliadač A bez údajov; prechod zo 5.1 ukáže okno
   noviniek 5.2; odhlásenie zmaže údaje Firestore z prehliadača.
 - **Neoverené:** odoslanie a zmazanie správy medzi priateľmi (skúšobná správa sa neodoslala, chyba bola v mojom skripte, nie v appke),
-  kvíz len testami, Google prihlásenie, skutočný telefón. Po zapnutí priateľov mal účet B v  dva kódy (pozrieť, či starý ostáva).
+  kvíz len testami, Google prihlásenie, skutočný telefón. Po zapnutí priateľov mal účet B v `kody` dva kódy (pozrieť, či starý ostáva).
 - **Pred nasadením:** doplniť `[DOPLŇ …]` v `sukromie.html` a `podmienky.html` (kontakt, prevádzkovateľ, dátum); App Check
   a obmedzenie kľúča v konzole (odporúčanie z bezpečnosti); `storage.rules` vložiť ručne, ak Storage existuje. **Pozor:** v hlavnom
   priečinku má vlastník necommitnutú zmenu `firebase.json` (kvôli `video\`), táto vetva mení v `firebase.json` hlavičky (CSP,
