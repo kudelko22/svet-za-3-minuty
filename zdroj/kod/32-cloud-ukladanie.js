@@ -41,12 +41,14 @@ function zapis(id, d) {
   z.then(() => { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); },
     e => { Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); });
 }
-// Anonymné štatistiky pre vlastníka (admin.html): len počty a id tém, bez mena a obsahu; pravidlá `statistiky/{uid}`
+// Súhrn o používaní pre vlastníka (admin.html): e-mail, počty a id tém, bez mien detí a obsahu; pravidlá `statistiky/{uid}`.
+// Len so súhlasom rodiča (panel rodiča, Súkromie a údaje): bez neho sa nič nezbiera ani nečíta zo zariadenia (zákon 452/2021 § 109).
+const statPovolene = () => !!Cloud.pouzivatel && S.get('stat-' + Cloud.pouzivatel.uid, false) === true;
 let statOtlacok = '';
 function zapisStat() {
   try {
-    if (!Cloud.pouzivatel || !Cloud.deti.length) return;
-    const dnes = key(new Date()), D = /^d{4}-dd-dd$/;
+    if (!statPovolene() || !Cloud.deti.length) return;
+    const dnes = key(new Date()), D = /^\d{4}-\d\d-\d\d$/;
     const dni = [...new Set(Cloud.deti.flatMap(x => x.dni || []).concat(dnes))].filter(x => D.test(x)).sort();
     const hry = [...new Set([...(S.get('statHry', []) || []), ...HRY_VID().filter(h => S.get(rekordKluc(h.id), null) != null).map(h => h.id)])].slice(0, 60);
     S.set('statHry', hry);
@@ -108,6 +110,7 @@ function zobrazPoNacitani() {
   });
 }
 function zobrazAppku() {
+  statNacitaj();
   const a = Cloud.deti.find(x => x.id === S.get('aktivne', null));
   if (a) { nastavAktivne(a); noveOdznaky(); socStart(a.id); Object.assign(st, { faza: 'appka', view: 'domov' }); }
   else if (Cloud.deti.length) st.faza = 'vyber';

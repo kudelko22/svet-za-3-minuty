@@ -255,8 +255,8 @@ const Cloud = {
     this.deti = this.deti.filter(x => x.id !== id);
     deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id)).catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
-    // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; keď neostane žiadne, zmaže sa
-    if (this.deti.length) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
+    // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže
+    if (this.deti.length && statPovolene()) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
     if (st.dietaId === id) { st.dietaId = null; S.set('aktivne', null); }
     st.faza = this.deti.length ? 'vyber' : 'tvorba';
     if (st.faza === 'tvorba') st.upravuje = noveUpravovanie(false);

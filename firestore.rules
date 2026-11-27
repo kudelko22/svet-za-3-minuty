@@ -97,7 +97,8 @@ service cloud.firestore {
     }
     // Súhlas rodiča so spracúvaním údajov: rodiny/{uid}/rodic/suhlas
     function platnySuhlas(d) {
-      return d.keys().hasOnly(['verzia', 'upravene']) && d.verzia is int && d.verzia >= 1 && d.verzia <= 1000 && d.upravene == request.time;
+      return d.keys().hasOnly(['verzia', 'stat', 'upravene']) && d.verzia is int && d.verzia >= 1 && d.verzia <= 1000
+        && (!('stat' in d) || d.stat is bool) && d.upravene == request.time;
     }
     match /rodiny/{uid}/rodic/{profil} {
       allow read, delete: if jeMoj(uid);
@@ -219,7 +220,7 @@ service cloud.firestore {
       allow delete: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
     }
 
-    // ---- Anonymné štatistiky pre vlastníka (verzia 4.5): jeden dokument na rodinu, len počty a id tém, nikdy meno, e-mail ani obsah ----
+    // ---- Súhrn o používaní pre vlastníka (verzia 4.5, od 5.2 len so súhlasom rodiča): jeden dokument na rodinu, e-mail, počty a id tém, nikdy mená detí ani obsah ----
     // Vlastník = overený Google účet s jeho e-mailom (e-mail nie je tajomstvo; heslo ani kľúč v repozitári nie sú).
     // Účet s e-mailom a heslom s rovnakým e-mailom neprejde, lebo sa vyžaduje prihlásenie cez Google.
     function jeVlastnik() {

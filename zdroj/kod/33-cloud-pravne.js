@@ -1,16 +1,24 @@
 // ---- Súhlas rodiča, zmazanie údajov a ich stiahnutie (obrazovky sú v kod/10b-rodic-pravne.js) ----
-// Súhlas: rodiny/<uid>/rodic/suhlas = { verzia, upravene }; v zariadení si ho appka pamätá, aby sa nepýtala bez internetu.
+// Súhlas: rodiny/<uid>/rodic/suhlas = { verzia, stat, upravene }; v zariadení si ho appka pamätá, aby sa nepýtala bez internetu.
+// stat = nepovinný súhlas so súhrnom o používaní (predvolene nie), platí pre celý účet.
 const suhlasMam = u => S.get('suhlas-' + u.uid, 0) >= SUHLAS_VERZIA;
 function suhlasZapis() {
   const u = Cloud.pouzivatel; if (!u) return;
   S.set('suhlas-' + u.uid, SUHLAS_VERZIA);
-  setDoc(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas'), { verzia: SUHLAS_VERZIA, upravene: serverTimestamp() }).catch(() => {});
+  return setDoc(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas'), { verzia: SUHLAS_VERZIA, stat: statPovolene(), upravene: serverTimestamp() }).catch(() => {});
+}
+// súhlas so súhrnom podľa cloudu (rodič ho mohol zmeniť na inom telefóne); bez internetu ostáva posledný známy
+function statPrevezmi(u, s) { if (s.exists()) S.set('stat-' + u.uid, s.data().stat === true); }
+function statNacitaj() {
+  const u = Cloud.pouzivatel; if (!u) return;
+  getDocFromServer(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas')).then(s => { if (Cloud.pouzivatel === u) statPrevezmi(u, s); }).catch(() => {});
 }
 // treba sa na súhlas spýtať? Bez odpovede zo servera (bez internetu) sa appka neblokuje a spýta sa nabudúce.
 async function suhlasTreba(u) {
   if (Date.now() - (S.get('suhlas-novy', 0) || 0) < 180000) { S.set('suhlas-novy', 0); suhlasZapis(); return false; } // práve zaškrtol pri vytváraní účtu
   try {
     const s = await sLimitom(getDocFromServer(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas')), 6000);
+    statPrevezmi(u, s);
     if (s.exists() && s.data().verzia >= SUHLAS_VERZIA) { S.set('suhlas-' + u.uid, SUHLAS_VERZIA); return false; }
     return true;
   } catch (e) { return false; }
@@ -54,6 +62,17 @@ Object.assign(Cloud, {
   zmazRozrobene: false,
   chybaText,
   suhlasPotvrd() { suhlasZapis(); zobrazAppku(); },
+  statPovolene,
+  // rodič zapne alebo vypne súhrn o používaní; po vypnutí sa to, čo už bolo odoslané, zmaže
+  async statNastav(v) {
+    const u = this.pouzivatel; if (!u) return;
+    if (!navigator.onLine) throw { code: 'auth/network-request-failed' };
+    if (!v) await sLimitom(deleteDoc(doc(db, 'statistiky', u.uid)), 8000);
+    S.set('stat-' + u.uid, !!v);
+    suhlasZapis();
+    if (v) { statOtlacok = ''; zapisStat(); }
+    else ['statHry', 'statAng', 'statPri'].forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} });
+  },
   // celý účet: potvrdenie heslom (Google: okno Googlu), potom údaje, nakoniec samotný účet
   async zmazUcet(heslo) {
     if (!navigator.onLine) throw { code: 'auth/network-request-failed' };
@@ -106,7 +125,7 @@ Object.assign(Cloud, {
         ucet: { email: u.email, id: uid, prihlasenie: u.providerData.map(x => ({ sposob: x.providerId, meno: x.displayName, email: x.email, fotka: x.photoURL })), vytvoreny: u.metadata.creationTime, naposledyPrihlaseny: u.metadata.lastSignInTime },
         rodic, suhlas: await jeden('rodiny', uid, 'rodic', 'suhlas'), deti, starsiPokrok: await jeden('pokrok', uid),
         // statistiky číta len prevádzkovateľ (pravidlá), preto sa tu len popíšu
-        prehladPrePrevadzkovatela: 'Prevádzkovateľ má o účte súhrn: e-mail, počty detí podľa veku, prebraté a obľúbené témy, hry, dni používania, počet priateľov a verziu appky. Kópiu pošle na požiadanie.',
+        prehladPrePrevadzkovatela: statPovolene() ? 'Súhrn o používaní je zapnutý: prevádzkovateľ má e-mail, počty detí podľa veku, prebraté a obľúbené témy, hry, dni používania, počet priateľov a verziu appky. Kópiu pošle na požiadanie.' : 'Súhrn o používaní je vypnutý, nič sa neposiela.',
         vZariadeni,
       };
     };
