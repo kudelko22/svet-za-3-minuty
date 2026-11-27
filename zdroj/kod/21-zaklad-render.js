@@ -178,7 +178,7 @@ function render(tichy) {
   }
   try { if (typeof DedHudba !== "undefined") DedHudba.obnov(); } catch (e) {} // 5.1: hudba v dedinke (28-dedinka-hudba.js)
   if (st.view === 'dedinka' || st.view === 'izba') DedScena.po();
-  if (st.view === 'cesta') DedCesta.po();
+  if (st.view === 'cesta') DedCesta.po(); else try { document.body.classList.remove('ct-noc-on'); } catch (e) { /* test */ } // nočné pozadie Cesty mesiaca
   ['domov', 'temy', 'dedinka', 'priatelia', 'ja'].forEach(v => {
     const b = document.getElementById('nav-' + v);
     if (v === st.view || (v === 'ja' && st.view === 'odznaky') || (v === 'domov' && (st.view === 'misia' || st.view === 'anglictina' || st.view === 'objavuj')) || (v === 'priatelia' && (st.view === 'priatel' || st.view === 'priatelProfil')) || (v === 'dedinka' && (st.view === 'hry' || st.view === 'izba' || st.view === 'cesta'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');

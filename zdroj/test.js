@@ -1029,6 +1029,8 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   // obrazovka cesty: 30 zastavok, postup, tlacidlo na vyzdvihnutie, ulohy tyzdna
   d.cesta.mes = Dedinka.mesiac(); d.cesta.kroky = 85; d.cesta.vzate = []; d.cesta.ul = null; st.view = "cesta"; render(); let h = main.innerHTML;
   if ((h.match(/data-cesta-stop=/g) || []).length !== 30 || (h.match(/ct-stop dost/g) || []).length !== 2 || !h.includes("data-cesta-vezmi") || !h.includes("Ešte 35 krokov")) ch("obrazovka cesty");
+  { const T = {}; for (const m of h.matchAll(/top:([0-9.]+)%;--m:[0-9.]+">[^<]*<button class="ct-med" data-cesta-stop="([0-9]+)"/g)) T[m[2]] = +m[1]; const top = i => T[i];
+    if (!h.includes("ct-noc") || !h.includes("ct-scena-svg") || !h.includes("ct-mesiac") || (h.match(/data-cesta-spat/g) || []).length < 2 || !(top(1) > top(15) && top(15) > top(30))) ch("nocna cesta zdola nahor k mesiacu " + [top(1), top(15), top(30)]); }
   if (!h.includes("Úlohy týždňa") || (h.match(/<li class="ct-ul/g) || []).length !== 3 || h.includes("odpočít")) ch("ulohy tyzdna na obrazovke");
   // vyzdvihnutie cez dedinku, nic sa neminie ani nepadne po mesiaci
   { const r = Dedinka.cestaVezmi(1); if (!r.ok || !Dedinka.batoh()[r.odmena.id] && !r.hviezdy) ch("odmena zastavky 1 do batohu"); }
