@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-lnU0xweLUCdQG7RaGLwjmXIYw18LLl57dXYifvb9MTI=' 'sha256-P1UflrmsDxk2W9bIF/Pn/YXCbteDF6WRwZ4z9fuLLcU=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-dXm2YjO4c/tHQH7rPSqtYMCudZEto+p9Od2zkuncnWs=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -6772,17 +6772,17 @@ function prehladRodica(d = st) {
     ${prehladPriatelov(d)}
   </section>`;
 }
-/* Súkromie a zákon: súhlas rodiča, texty sukromie.html a podmienky.html priamo v appke, rodičovská brána pred odkazmi von,
+/* Súkromie a zákon: súhlas rodiča, texty sukromie.html, podmienky.html, cookies.html a licencie.html priamo v appke, súhrn o používaní so súhlasom, rodičovská brána pred odkazmi von,
    zmazanie účtu a stiahnutie údajov. Databázovú časť robí kod/33-cloud-pravne.js.
    Pri podstatnej zmene textov zvýšiť SUHLAS_VERZIA: appka si od rodiča vypýta súhlas znova. */
 const SUHLAS_VERZIA = 1;
-const PR_TEXTY = { sukromie: 'Zásady ochrany osobných údajov', podmienky: 'Podmienky používania' };
+const PR_TEXTY = { sukromie: 'Zásady ochrany osobných údajov', podmienky: 'Podmienky používania', cookies: 'Cookies a ukladanie v zariadení', licencie: 'O appke a licencie' };
 const PR_SUHLAS_CHYBA = 'Bez súhlasu rodiča sa účet nedá vytvoriť.';
 const Pravne = {
   zmaz: null, // obrazovka zmazania účtu: { odkial, pracuje, chyba }
   subor: null, // stiahnutie údajov: { pracuje } alebo { text }
   chyba: '', // chyba na obrazovke súhlasu
-  odkazy: () => `<div class="zk-odkazy">${Object.entries(PR_TEXTY).map(([k, n]) => `<button type="button" class="link" data-pr-text="${k}">${n}</button>`).join('')}</div>`,
+  odkazy: () => `<div class="zk-odkazy">${Object.entries(PR_TEXTY).filter(([k]) => k !== 'licencie').map(([k, n]) => `<button type="button" class="link" data-pr-text="${k}">${n}</button>`).join('')}</div>`,
   suhlasPole(chyba) {
     return `<div class="pole zk-suhlas${chyba ? ' zle' : ''}"><label class="zk-volba"><input type="checkbox" id="suhlas"${st.suhlas ? ' checked' : ''}${chyba ? ' aria-describedby="suhlas-chyba"' : ''}>
       <span>Som rodič alebo zákonný zástupca dieťaťa. Súhlasím s podmienkami používania a so spracúvaním údajov mojich detí podľa zásad ochrany osobných údajov.</span></label>
@@ -6790,11 +6790,14 @@ const Pravne = {
   },
   // dva bloky v Nastaveniach panela rodiča
   panel() {
-    const f = this.subor, sip = ikn('sipka', 'rd-sip');
+    const f = this.subor, sip = ikn('sipka', 'rd-sip'), C = window.Cloud, stat = !!(C && C.statPovolene && C.statPovolene());
     return `<section class="rd-blok"><h2 class="rd-h">Súkromie a údaje</h2>
       ${Object.entries(PR_TEXTY).map(([k, n]) => `<button class="rd-riadok" data-pr-text="${k}">${ikn('stit')}<span class="rd-t"><b>${n}</b></span>${sip}</button>`).join('')}
       ${f && f.text ? `<button class="rd-riadok" data-pr-uloz>${ikn('obalka')}<span class="rd-t"><b>Uložiť súbor s údajmi</b><small>Údaje sú pripravené</small></span>${sip}</button>`
         : `<button class="rd-riadok" data-pr-export${f && f.pracuje ? ' disabled' : ''}>${ikn('obalka')}<span class="rd-t"><b>${f && f.pracuje ? 'Pripravujú sa údaje…' : 'Stiahnuť moje údaje'}</b><small>Účet, deti, priatelia a správy v jednom súbore</small></span>${sip}</button>`}</section>
+    <section class="rd-blok"><h2 class="rd-h">Nepovinné</h2>
+      <div class="rd-riadok"><span class="rd-t"><b>Súhrn o používaní</b><small>Pomôže zlepšovať appku</small></span>${rdPrep(stat, 'data-pr-stat', 'Súhrn o používaní')}</div>
+      <p class="rd-pozn">Ak ho zapnete, prevádzkovateľ dostane e-mail účtu, počty detí podľa veku, prebraté témy, hrané hry a dni používania. Bez mien detí a bez správ. Po vypnutí sa zmaže.</p></section>
     <section class="rd-blok rd-nebez"><h2 class="rd-h">Zmazať účet</h2>
       <p class="rd-pozn">Natrvalo zmaže účet, všetky deti, ich pokrok, priateľov a správy.</p>
       <div class="rd-vnutri rd-vpravo"><button class="rd-akc cerv" data-pr-zmazat>Zmazať účet a všetky údaje</button></div></section>`;
@@ -6858,6 +6861,12 @@ const Pravne = {
     const C = window.Cloud;
     if (d.prText) { Zvuk.play('tap'); this.ukaz(d.prText); }
     else if (!C) return true;
+    // údaje a nastavenia v paneli len pre odomknutého rodiča (panel sa po 5 minútach sám zamkne)
+    else if ((d.prStat !== undefined || d.prExport !== undefined || d.prUloz !== undefined) && !Rodic.jeOdomknute()) Rodic.chod('rodicPin');
+    else if (d.prStat !== undefined) {
+      const v = !C.statPovolene();
+      C.statNastav(v).then(() => { Zvuk.play('tap'); toast(v ? 'Súhrn o používaní je zapnutý.' : 'Súhrn o používaní je vypnutý a zmazaný.'); if (st.faza === 'rodicNastavenia') renderTicho(); }, e => { Zvuk.play('bad'); toast(C.chybaText(e)); });
+    }
     else if (d.prSuhlasim !== undefined) {
       if (!st.suhlas) { this.chyba = 'Najprv zaškrtnite súhlas.'; Zvuk.play('bad'); renderTicho(); return true; }
       this.chyba = ''; Zvuk.play('ok'); C.suhlasPotvrd();
@@ -7203,7 +7212,7 @@ const views = {
         <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>
         ${Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`}`}
       </section>
-      <p class="ja-pata">${maRodica() ? '' : `Verzia appky ${VERZIA_NAZOV} · ${vsetky} tém. Pokrok každého dieťaťa sa ukladá do cloudu k účtu rodiča.<br>`}Obrázky emoji: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licencia CC BY-SA 4.0).</p>`;
+      <p class="ja-pata">${maRodica() ? '' : `Verzia appky ${VERZIA_NAZOV} · ${vsetky} tém. Pokrok každého dieťaťa sa ukladá do cloudu k účtu rodiča.<br>`}Obrázky emoji: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licencia CC BY-SA 4.0). <button type="button" class="link" data-pr-text="licencie">O appke a licencie</button></p>`;
   },
 };
 
@@ -11576,8 +11585,8 @@ const Cloud = {
     this.deti = this.deti.filter(x => x.id !== id);
     deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id)).catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
-    // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; keď neostane žiadne, zmaže sa
-    if (this.deti.length) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
+    // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže
+    if (this.deti.length && statPovolene()) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
     if (st.dietaId === id) { st.dietaId = null; S.set('aktivne', null); }
     st.faza = this.deti.length ? 'vyber' : 'tvorba';
     if (st.faza === 'tvorba') st.upravuje = noveUpravovanie(false);
@@ -11798,12 +11807,14 @@ function zapis(id, d) {
   z.then(() => { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); },
     e => { Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); });
 }
-// Anonymné štatistiky pre vlastníka (admin.html): len počty a id tém, bez mena a obsahu; pravidlá `statistiky/{uid}`
+// Súhrn o používaní pre vlastníka (admin.html): e-mail, počty a id tém, bez mien detí a obsahu; pravidlá `statistiky/{uid}`.
+// Len so súhlasom rodiča (panel rodiča, Súkromie a údaje): bez neho sa nič nezbiera ani nečíta zo zariadenia (zákon 452/2021 § 109).
+const statPovolene = () => !!Cloud.pouzivatel && S.get('stat-' + Cloud.pouzivatel.uid, false) === true;
 let statOtlacok = '';
 function zapisStat() {
   try {
-    if (!Cloud.pouzivatel || !Cloud.deti.length) return;
-    const dnes = key(new Date()), D = /^d{4}-dd-dd$/;
+    if (!statPovolene() || !Cloud.deti.length) return;
+    const dnes = key(new Date()), D = /^\d{4}-\d\d-\d\d$/;
     const dni = [...new Set(Cloud.deti.flatMap(x => x.dni || []).concat(dnes))].filter(x => D.test(x)).sort();
     const hry = [...new Set([...(S.get('statHry', []) || []), ...HRY_VID().filter(h => S.get(rekordKluc(h.id), null) != null).map(h => h.id)])].slice(0, 60);
     S.set('statHry', hry);
@@ -11865,6 +11876,7 @@ function zobrazPoNacitani() {
   });
 }
 function zobrazAppku() {
+  statNacitaj();
   const a = Cloud.deti.find(x => x.id === S.get('aktivne', null));
   if (a) { nastavAktivne(a); noveOdznaky(); socStart(a.id); Object.assign(st, { faza: 'appka', view: 'domov' }); }
   else if (Cloud.deti.length) st.faza = 'vyber';
@@ -11950,18 +11962,26 @@ getRedirectResult(auth).catch(e => { Cloud.chyba = chybaText(e); }).finally(() =
   if (!Cloud.pouzivatel && (bolo || Cloud.chyba)) { Object.assign(st, { faza: 'prihlasenie', sprava: '' }); render(); }
 });
 // ---- Súhlas rodiča, zmazanie údajov a ich stiahnutie (obrazovky sú v kod/10b-rodic-pravne.js) ----
-// Súhlas: rodiny/<uid>/rodic/suhlas = { verzia, upravene }; v zariadení si ho appka pamätá, aby sa nepýtala bez internetu.
+// Súhlas: rodiny/<uid>/rodic/suhlas = { verzia, stat, upravene }; v zariadení si ho appka pamätá, aby sa nepýtala bez internetu.
+// stat = nepovinný súhlas so súhrnom o používaní (predvolene nie), platí pre celý účet.
 const suhlasMam = u => S.get('suhlas-' + u.uid, 0) >= SUHLAS_VERZIA;
 function suhlasZapis() {
   const u = Cloud.pouzivatel; if (!u) return;
   S.set('suhlas-' + u.uid, SUHLAS_VERZIA);
-  setDoc(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas'), { verzia: SUHLAS_VERZIA, upravene: serverTimestamp() }).catch(() => {});
+  return setDoc(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas'), { verzia: SUHLAS_VERZIA, stat: statPovolene(), upravene: serverTimestamp() }).catch(() => {});
+}
+// súhlas so súhrnom podľa cloudu (rodič ho mohol zmeniť na inom telefóne); bez internetu ostáva posledný známy
+function statPrevezmi(u, s) { if (s.exists()) S.set('stat-' + u.uid, s.data().stat === true); }
+function statNacitaj() {
+  const u = Cloud.pouzivatel; if (!u) return;
+  getDocFromServer(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas')).then(s => { if (Cloud.pouzivatel === u) statPrevezmi(u, s); }).catch(() => {});
 }
 // treba sa na súhlas spýtať? Bez odpovede zo servera (bez internetu) sa appka neblokuje a spýta sa nabudúce.
 async function suhlasTreba(u) {
   if (Date.now() - (S.get('suhlas-novy', 0) || 0) < 180000) { S.set('suhlas-novy', 0); suhlasZapis(); return false; } // práve zaškrtol pri vytváraní účtu
   try {
     const s = await sLimitom(getDocFromServer(doc(db, 'rodiny', u.uid, 'rodic', 'suhlas')), 6000);
+    statPrevezmi(u, s);
     if (s.exists() && s.data().verzia >= SUHLAS_VERZIA) { S.set('suhlas-' + u.uid, SUHLAS_VERZIA); return false; }
     return true;
   } catch (e) { return false; }
@@ -12005,6 +12025,17 @@ Object.assign(Cloud, {
   zmazRozrobene: false,
   chybaText,
   suhlasPotvrd() { suhlasZapis(); zobrazAppku(); },
+  statPovolene,
+  // rodič zapne alebo vypne súhrn o používaní; po vypnutí sa to, čo už bolo odoslané, zmaže
+  async statNastav(v) {
+    const u = this.pouzivatel; if (!u) return;
+    if (!navigator.onLine) throw { code: 'auth/network-request-failed' };
+    if (!v) await sLimitom(deleteDoc(doc(db, 'statistiky', u.uid)), 8000);
+    S.set('stat-' + u.uid, !!v);
+    suhlasZapis();
+    if (v) { statOtlacok = ''; zapisStat(); }
+    else ['statHry', 'statAng', 'statPri'].forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} });
+  },
   // celý účet: potvrdenie heslom (Google: okno Googlu), potom údaje, nakoniec samotný účet
   async zmazUcet(heslo) {
     if (!navigator.onLine) throw { code: 'auth/network-request-failed' };
@@ -12057,7 +12088,7 @@ Object.assign(Cloud, {
         ucet: { email: u.email, id: uid, prihlasenie: u.providerData.map(x => ({ sposob: x.providerId, meno: x.displayName, email: x.email, fotka: x.photoURL })), vytvoreny: u.metadata.creationTime, naposledyPrihlaseny: u.metadata.lastSignInTime },
         rodic, suhlas: await jeden('rodiny', uid, 'rodic', 'suhlas'), deti, starsiPokrok: await jeden('pokrok', uid),
         // statistiky číta len prevádzkovateľ (pravidlá), preto sa tu len popíšu
-        prehladPrePrevadzkovatela: 'Prevádzkovateľ má o účte súhrn: e-mail, počty detí podľa veku, prebraté a obľúbené témy, hry, dni používania, počet priateľov a verziu appky. Kópiu pošle na požiadanie.',
+        prehladPrePrevadzkovatela: statPovolene() ? 'Súhrn o používaní je zapnutý: prevádzkovateľ má e-mail, počty detí podľa veku, prebraté a obľúbené témy, hry, dni používania, počet priateľov a verziu appky. Kópiu pošle na požiadanie.' : 'Súhrn o používaní je vypnutý, nič sa neposiela.',
         vZariadeni,
       };
     };

@@ -210,6 +210,8 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('súhlas: neznámy kľúč neprejde', setDoc(su(fa), s({ hocico: 1 })), false);
     await t('súhlas: bez času servera neprejde', setDoc(su(fa), s({ upravene: 5 })), false);
     await t('súhlas: verzia 0 neprejde', setDoc(su(fa), s({ verzia: 0 })), false);
+    await t('súhlas: so súhrnom áno aj nie prejde', setDoc(su(fa), s({ stat: true })), true);
+    await t('súhlas: súhrn musí byť áno alebo nie', setDoc(su(fa), s({ stat: 'ano' })), false);
     await t('súhlas: iný dokument v rodic neprejde', setDoc(doc(fa, 'rodiny', 'ua', 'rodic', 'iny'), s()), false);
     const E = 'zmazee01', F = 'zmazff01', r2 = [E, F].sort().join('_');
     await env.withSecurityRulesDisabled(async c => { const f = c.firestore();

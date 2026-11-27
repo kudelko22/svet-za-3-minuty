@@ -2,7 +2,7 @@
 
 Stav k 26. 11. 2026. Zatiaľ sa nevydáva, nič sa neinštaluje a žiadne účty sa nezakladajú.
 Pravidlá Apple sa menia: pred vydaním ich overiť na developer.apple.com (App Review Guidelines).
-Právne texty (`sukromie.html`, `podmienky.html`) má pred vydaním skontrolovať právnik.
+Právne texty (`sukromie.html`, `podmienky.html`, `cookies.html`, `licencie.html`) má pred vydaním skontrolovať právnik. Zákony: `pravne-kontrola.md`.
 
 ## 1. Čo treba mimo kódu
 
@@ -16,7 +16,7 @@ Právne texty (`sukromie.html`, `podmienky.html`) má pred vydaním skontrolova�
 | Kontakt a prevádzkovateľ | doplniť `[DOPLŇ …]` v `sukromie.html` a `podmienky.html` |
 | Adresa zásad (povinná) | `https://svet-za-3-minuty.web.app/sukromie.html` (funguje po nasadení) |
 | Adresa podpory (povinná) | stránka s kontaktom; stačí krátka podpora alebo časť zásad |
-| Región databázy | pozrieť vo Firebase konzole a prípadne doplniť do zásad |
+| Región databázy | eur3 (EÚ), v zásadách uvedené |
 | Zmluva s Google | vo Firebase konzole prijať podmienky spracúvania údajov (Data Processing and Security Terms), ak sa to žiada |
 
 ## 2. Zabalenie cez Capacitor (až keď sa rozhodne vydávať)
@@ -54,11 +54,11 @@ Všetko je **spojené s používateľom** (Linked to You), **nič sa nepoužíva
 
 | Kategória Apple | Čo to je u nás | Účel |
 |---|---|---|
-| Contact Info: Email Address | e-mail rodiča; aj v súhrne pre prevádzkovateľa | App Functionality, Analytics |
+| Contact Info: Email Address | e-mail rodiča; v nepovinnom súhrne pre prevádzkovateľa | App Functionality, Analytics |
 | Contact Info: Name | meno alebo prezývka dieťaťa, meno rodiča (nepovinné), meno z účtu Google | App Functionality |
 | User Content: Other User Content | postavička, dedinka, správy medzi priateľmi | App Functionality |
 | Identifiers: User ID | identifikátor účtu a profilu, kód priateľa | App Functionality, Analytics |
-| Usage Data: Product Interaction | pokrok, témy, hry, dni používania, súhrn pre prevádzkovateľa | App Functionality, Analytics |
+| Usage Data: Product Interaction | pokrok, témy, hry, dni používania; nepovinný súhrn pre prevádzkovateľa (predvolene vypnutý) | App Functionality, Analytics |
 
 Nezbiera sa: poloha, kontakty, fotky, mikrofón, kamera, platby, nákupy, reklamné údaje, hlásenia o pádoch.
 Obrázok z účtu Google si ukladá Firebase Authentication (appka ho neukazuje): v natívnej verzii buď nežiadať, alebo uviesť.
@@ -90,6 +90,7 @@ a nesleduje na reklamu. Vlastný e-mail a heslo to nespĺňajú (e-mail sa nedá
 | Súhlas rodiča pri vytvorení účtu | hotové (zaškrtnutie, záznam v databáze; starým účtom sa ukáže raz) |
 | Zmazanie účtu priamo v appke (5.1.1 v) | hotové |
 | Stiahnutie údajov | hotové (JSON); súhrn pre prevádzkovateľa sa len popíše, kópiu posiela prevádzkovateľ |
+| Cookies a licencie | hotové (`cookies.html`, `licencie.html`); lišta so súhlasom netreba |
 | Rodičovská brána pred odkazmi von a zdieľaním (1.3) | hotové (PIN rodiča) |
 | Rodičovská brána pred nákupmi | nákupy nie sú; pri pridaní volať `Pravne.brana(...)` a použiť nákup cez Apple (3.1.1) |
 | Reklamy a analytika tretích strán | nie sú |
@@ -101,7 +102,7 @@ a nesleduje na reklamu. Vlastný e-mail a heslo to nespĺňajú (e-mail sa nedá
 
 ## 8. Na rozhodnutie
 
-1. E-mail rodiča v súhrne pre prevádzkovateľa (`statistiky`): bez neho by súhrn bol naozaj anonymný a ľahšie obhájiteľný (údajová minimalizácia, Kids).
+1. E-mail rodiča v nepovinnom súhrne (`statistiky`): bez neho by bol súhrn ľahšie obhájiteľný (minimalizácia, Kids).
 2. Voľné písanie medzi deťmi v iOS verzii: ponechať s nahlasovaním, alebo vypnúť.
 3. Kategória Kids, alebo Vzdelávanie.
 4. Google v iOS: skryť, alebo pridať Apple.

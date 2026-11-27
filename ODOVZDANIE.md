@@ -673,3 +673,16 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
   priečinku má vlastník necommitnutú zmenu `firebase.json` (kvôli `video\`), táto vetva mení v `firebase.json` hlavičky (CSP,
   nosniff, Permissions-Policy). Pri nasadení obe zmeny spojiť, nič neprepísať. Hlavičky po nasadení pozrieť v prehliadači (Sieť → index.html).
 - Vstavaný prehliadač appky Claude sa na emulátor tejto session nedostane (podáva len starú kópiu zo service workera), preto headless Chrome.
+
+### Právo, druhé kolo (27. 11., tá istá vetva, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+- Nové stránky `cookies.html` a `licencie.html` (aj v okne v appke; odkaz v profile Ja, v paneli rodiča a pri registrácii). V `sw.js` `JADRO`.
+- **Zmena správania:** súhrn o používaní (`statistiky`) sa posiela **len so súhlasom rodiča** (panel → Nastavenia → Nepovinné, predvolene
+  vypnutý, vypnutie ho zmaže). `admin.html` uvidí (a vie zablokovať) len rodiny, ktoré ho zapli. Novinka z 4.5 o „anonymných počtoch“ neplatí.
+- **Opravená stará chyba:** vzor dátumu v `zapisStat` nemal spätné lomky, takže súhrn sa od 4.5 nikdy neodoslal (preto môže byť
+  `admin.html` prázdny). Vlastník nech v konzole overí, že `statistiky` sú prázdne.
+- Overené (druhé kolo): `test`, `test:rules` 173/173, emulátor: prepínač súhrnu (predvolene vypnutý, zapnutie dokument vytvorí, vypnutie
+  zmaže), nové texty v okne, odkaz v profile Ja, v prehliadači žiadne cookies. Proces `test` po „OK“ ostáva visieť (stará vec).
+- `firestore.rules`: k trom zmenám vyššie pribudlo v `platnySuhlas` nepovinné pole `stat` (áno alebo nie) a upravený komentár pri `statistiky`.
+- `zdroj/pravne-kontrola.md`: zákony, čo spĺňame, čo chýba, záznam o spracúvaní, návrh DPIA, postup pri úniku, kde doplniť `[DOPLŇ …]`.
+- Čaká na vlastníka: forma prevádzkovateľa, kontakt, či budú platby.

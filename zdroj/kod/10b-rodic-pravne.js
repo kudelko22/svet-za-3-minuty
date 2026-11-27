@@ -1,14 +1,14 @@
-/* Súkromie a zákon: súhlas rodiča, texty sukromie.html a podmienky.html priamo v appke, rodičovská brána pred odkazmi von,
+/* Súkromie a zákon: súhlas rodiča, texty sukromie.html, podmienky.html, cookies.html a licencie.html priamo v appke, súhrn o používaní so súhlasom, rodičovská brána pred odkazmi von,
    zmazanie účtu a stiahnutie údajov. Databázovú časť robí kod/33-cloud-pravne.js.
    Pri podstatnej zmene textov zvýšiť SUHLAS_VERZIA: appka si od rodiča vypýta súhlas znova. */
 const SUHLAS_VERZIA = 1;
-const PR_TEXTY = { sukromie: 'Zásady ochrany osobných údajov', podmienky: 'Podmienky používania' };
+const PR_TEXTY = { sukromie: 'Zásady ochrany osobných údajov', podmienky: 'Podmienky používania', cookies: 'Cookies a ukladanie v zariadení', licencie: 'O appke a licencie' };
 const PR_SUHLAS_CHYBA = 'Bez súhlasu rodiča sa účet nedá vytvoriť.';
 const Pravne = {
   zmaz: null, // obrazovka zmazania účtu: { odkial, pracuje, chyba }
   subor: null, // stiahnutie údajov: { pracuje } alebo { text }
   chyba: '', // chyba na obrazovke súhlasu
-  odkazy: () => `<div class="zk-odkazy">${Object.entries(PR_TEXTY).map(([k, n]) => `<button type="button" class="link" data-pr-text="${k}">${n}</button>`).join('')}</div>`,
+  odkazy: () => `<div class="zk-odkazy">${Object.entries(PR_TEXTY).filter(([k]) => k !== 'licencie').map(([k, n]) => `<button type="button" class="link" data-pr-text="${k}">${n}</button>`).join('')}</div>`,
   suhlasPole(chyba) {
     return `<div class="pole zk-suhlas${chyba ? ' zle' : ''}"><label class="zk-volba"><input type="checkbox" id="suhlas"${st.suhlas ? ' checked' : ''}${chyba ? ' aria-describedby="suhlas-chyba"' : ''}>
       <span>Som rodič alebo zákonný zástupca dieťaťa. Súhlasím s podmienkami používania a so spracúvaním údajov mojich detí podľa zásad ochrany osobných údajov.</span></label>
@@ -16,11 +16,14 @@ const Pravne = {
   },
   // dva bloky v Nastaveniach panela rodiča
   panel() {
-    const f = this.subor, sip = ikn('sipka', 'rd-sip');
+    const f = this.subor, sip = ikn('sipka', 'rd-sip'), C = window.Cloud, stat = !!(C && C.statPovolene && C.statPovolene());
     return `<section class="rd-blok"><h2 class="rd-h">Súkromie a údaje</h2>
       ${Object.entries(PR_TEXTY).map(([k, n]) => `<button class="rd-riadok" data-pr-text="${k}">${ikn('stit')}<span class="rd-t"><b>${n}</b></span>${sip}</button>`).join('')}
       ${f && f.text ? `<button class="rd-riadok" data-pr-uloz>${ikn('obalka')}<span class="rd-t"><b>Uložiť súbor s údajmi</b><small>Údaje sú pripravené</small></span>${sip}</button>`
         : `<button class="rd-riadok" data-pr-export${f && f.pracuje ? ' disabled' : ''}>${ikn('obalka')}<span class="rd-t"><b>${f && f.pracuje ? 'Pripravujú sa údaje…' : 'Stiahnuť moje údaje'}</b><small>Účet, deti, priatelia a správy v jednom súbore</small></span>${sip}</button>`}</section>
+    <section class="rd-blok"><h2 class="rd-h">Nepovinné</h2>
+      <div class="rd-riadok"><span class="rd-t"><b>Súhrn o používaní</b><small>Pomôže zlepšovať appku</small></span>${rdPrep(stat, 'data-pr-stat', 'Súhrn o používaní')}</div>
+      <p class="rd-pozn">Ak ho zapnete, prevádzkovateľ dostane e-mail účtu, počty detí podľa veku, prebraté témy, hrané hry a dni používania. Bez mien detí a bez správ. Po vypnutí sa zmaže.</p></section>
     <section class="rd-blok rd-nebez"><h2 class="rd-h">Zmazať účet</h2>
       <p class="rd-pozn">Natrvalo zmaže účet, všetky deti, ich pokrok, priateľov a správy.</p>
       <div class="rd-vnutri rd-vpravo"><button class="rd-akc cerv" data-pr-zmazat>Zmazať účet a všetky údaje</button></div></section>`;
@@ -84,6 +87,12 @@ const Pravne = {
     const C = window.Cloud;
     if (d.prText) { Zvuk.play('tap'); this.ukaz(d.prText); }
     else if (!C) return true;
+    // údaje a nastavenia v paneli len pre odomknutého rodiča (panel sa po 5 minútach sám zamkne)
+    else if ((d.prStat !== undefined || d.prExport !== undefined || d.prUloz !== undefined) && !Rodic.jeOdomknute()) Rodic.chod('rodicPin');
+    else if (d.prStat !== undefined) {
+      const v = !C.statPovolene();
+      C.statNastav(v).then(() => { Zvuk.play('tap'); toast(v ? 'Súhrn o používaní je zapnutý.' : 'Súhrn o používaní je vypnutý a zmazaný.'); if (st.faza === 'rodicNastavenia') renderTicho(); }, e => { Zvuk.play('bad'); toast(C.chybaText(e)); });
+    }
     else if (d.prSuhlasim !== undefined) {
       if (!st.suhlas) { this.chyba = 'Najprv zaškrtnite súhlas.'; Zvuk.play('bad'); renderTicho(); return true; }
       this.chyba = ''; Zvuk.play('ok'); C.suhlasPotvrd();
