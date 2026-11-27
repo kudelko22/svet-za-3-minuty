@@ -697,3 +697,20 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 - **Hlavný priečinok ostal na 5.1:** lokálny `main` je checknutý v `Documents\svet-za-3-minuty` a vlastník tam má necommitnutý
   `firebase.json` (pridané `video/**` do `ignore`) a `.gitignore`. Pred `git pull` treba jeho zmenu odložiť, po ňom do nového
   `firebase.json` (s hlavičkami) znova doplniť `"video/**"` do `ignore` a nasadzovať až potom, inak by deploy z hlavného priečinka poslal `video\` na web.
+
+## Dedinka: nové otváranie truhličky (session `ded-truhla`, vetva `claude/ded-truhla-7169ac`, NENASADENÉ, verzia nezmenená)
+
+- Nové súbory: `zdroj/kod/27b-dedinka-truhla.js` (kresba `truhla`, `truhlaSvg`, `batohSvg`, `mesecSvg` a celé `otvor`) a
+  `zdroj/styly/62b-dedinka-truhla.css` (farby podľa druhu cez `.tr-k-drevo` a ďalšie, deň aj noc, okno a všetky animácie). Zaradené
+  v `zdroj/appka.html` hneď za `27-dedinka-cesta.js` a `62-dedinka-cesta.css`. Zo starých súborov som vybral len starú kresbu a starý
+  `otvor` (a `TRUHLA_FARBY`), zvyšok Cesty mesiaca je nedotknutý, aby sa to dalo spojiť s `ded-cesta-mesiaca`.
+- Tok: truhlička priletí a dopadne (prach, tieň), čaká a hojdá sa, svieti. Drevená a uvítacia sa otvorí na 2 ťuknutia, strieborná
+  a zlatá na 3 (bodky ukazujú postup, veko poskočí a spod neho svieti). Veko sa pružne odklopí, lúče, iskry, konfety (`FX`), pri zlatej
+  záblesk a dážď konfiet. Tri veci vyskočia z truhlice jedna po druhej (strieborná a zlatá s odleskom a lemom). Po výbere „Super!“:
+  vec letí do batohu, hviezdy do mešca (kreslené ciele dole), potom sa okno zavrie. „Preskočiť“ a ťuk počas animácie idú rovno na
+  výber. Obmedzený pohyb: jedno ťuknutie, bez letov. Pohyb len `transform` a `opacity` (lúče na pozadí sa točia ako jedna vrstva).
+- Logika a dáta odmien bez zmeny (`Dedinka.truhlaNabidka`, `truhlaOtvor`). Test, build prešli. Overené snímkami po fázach (deň, noc,
+  zlatá, drevená, uvítacia, široká obrazovka) a na emulátore skutočnými ťuknutiami (uvítacia truhlička, vec v batohu).
+- Snímky a skript: `side-session-notes\local_269d6fc2-…\truhla\` a `truhla-snimky.js` (statický server `zaklad-50-server.js` z hlavnej
+  zložky poznámok, port 5072; od 5.2 treba v CDP `Page.setBypassCSP`, inak pomocné skripty nefungujú).
+- Pozor pri skúšaní: service worker drží starú verziu, po builde treba v prehliadači odregistrovať SW alebo tvrdo obnoviť.
