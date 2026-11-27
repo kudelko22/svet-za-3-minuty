@@ -73,6 +73,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .hi small { display: none; }
 .hi b { display: block; font: 800 1.3rem/1.08 var(--fd); color: var(--text); white-space: normal; overflow-wrap: anywhere; } /* meno sa vždy ukáže celé, v prípade potreby na dvoch riadkoch */
 #pozdrav { display: flex; flex-direction: column; align-items: flex-start; overflow-wrap: normal; word-break: normal; hyphens: none; }
+#pozdrav[hidden] { display: none; }
 .hi #pozdrav, #pozdrav .pz-w { overflow-wrap: normal; word-break: normal; }
 #pozdrav .pz-w { display: block; white-space: nowrap; }
 #pozdrav .pz-ahoj { font: 700 .8rem/1.15 var(--fb); color: var(--muted); }
