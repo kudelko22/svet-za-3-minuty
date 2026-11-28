@@ -64,84 +64,11 @@
 .ct-velka .osr-luce g { animation-duration: 36s; }
 .ct-oslava .osr-karta { padding-top: 22px; }
 
-/* truhlička: otvorenie a výber 1 z 3 */
-.tr-okno { position: fixed; inset: 0; z-index: 57; display: grid; place-items: center; overflow: hidden auto; padding: 16px; background: linear-gradient(var(--dv-nebo), var(--dv-kopec1)); animation: osIn .3s ease-out both; }
-.tr-okno.pryc { animation: osOut .3s ease-in both; }
-.tr-luce { opacity: 0; transition: opacity .5s; } .tr-luce g { fill: color-mix(in srgb, var(--sun) 55%, transparent); transform-origin: 180px 210px; animation: spin 40s linear infinite; }
-.tr-okno.otvorena .tr-luce { opacity: 1; }
-.tr-pozdejsie { position: absolute; top: 12px; right: 12px; z-index: 2; }
-.tr-obsah { position: relative; display: grid; justify-items: center; gap: 8px; width: min(100%, 380px); }
-.tr-n { margin: 0; font: 800 1.5rem/1.1 var(--fd); color: var(--text); text-align: center; }
-.tr-tx { margin: 0; min-height: 1.3em; font-weight: 700; color: var(--text); text-align: center; }
-.tr-truhla { margin-top: 10px; position: relative; display: grid; place-items: end center; width: 168px; height: 128px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
-.tr-truhla:focus-visible { outline: 3px solid var(--sky); outline-offset: 4px; border-radius: 16px; }
-.tr-truhla .tr-svg { grid-area: 1 / 1; display: block; width: 100%; height: auto; overflow: visible; }
-.tr-truhla .tr-otv { display: none; }
-.tr-okno.otvorena .tr-truhla .tr-svg:not(.tr-otv) { display: none; } .tr-okno.otvorena .tr-truhla .tr-otv { display: block; }
-.tr-otv .tr-veko { transform-box: fill-box; transform-origin: 0 100%; transform: translate(-2px, -4px) rotate(-17deg); }
-.tr-okno.vyber .tr-truhla, .tr-okno.hotovo .tr-truhla { cursor: default; pointer-events: none; height: 104px; width: 136px; }
-@media (prefers-reduced-motion: no-preference) {
-  .tr-okno:not(.otvorena):not(.tras) .tr-truhla { animation: trHojda 4.5s ease-in-out infinite; }
-  .tr-okno.tras .tr-truhla { animation: trTras .5s ease-in-out; }
-  .tr-okno.otvorena .tr-truhla { animation: trSkok .45s var(--spring, ease-out); }
-}
-@keyframes trTras { 15% { transform: translateX(-5px) rotate(-4deg); } 35% { transform: translateX(5px) rotate(4deg); } 55% { transform: translateX(-4px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(2deg); } }
-@keyframes trSkok { 0% { transform: scale(.94, 1.05); } 55% { transform: scale(1.08, .94) translateY(-6px); } 100% { transform: none; } }
-.tr-karty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: -6px; visibility: hidden; }
-.tr-okno.vyber .tr-karty, .tr-okno.hotovo .tr-karty { visibility: visible; }
-.tr-karta { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 4px; min-height: 118px; padding: 8px 4px 8px; border-radius: 18px; border: var(--obrys, 2.5px solid var(--ink)); background: var(--card); color: var(--text); cursor: pointer;
-  box-shadow: 0 3px 0 var(--ink); font: 700 .8rem/1.15 var(--fb); text-align: center; -webkit-tap-highlight-color: transparent; transition: transform .2s var(--spring, ease), opacity .3s; }
-.tr-karta-ik { display: grid; place-items: center; width: 100%; height: 74px; } .tr-karta-ik .dv-svg { display: block; width: 100%; height: 100%; }
-.tr-karta:active { transform: scale(.96); }
-.tr-karta:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
-.tr-karta.vybrana { background: var(--sun-l); transform: translateY(-6px) scale(1.04); box-shadow: 0 3px 0 var(--ink), 0 0 0 5px color-mix(in srgb, var(--sun) 60%, transparent); }
-.tr-okno.hotovo .tr-karta { pointer-events: none; } .tr-okno.hotovo .tr-karta:not(.vybrana) { opacity: .25; }
-@media (prefers-reduced-motion: no-preference) {
-  .tr-okno.vyber .tr-karta, .tr-okno.hotovo .tr-karta { animation: trKarta .5s var(--spring, ease-out) calc(var(--k) * .12s) both; }
-  .tr-okno.hotovo .tr-karta.vybrana { animation: trVybrana .5s var(--spring, ease-out) both; }
-}
-@keyframes trKarta { from { opacity: 0; transform: translateY(-70px) scale(.5); } }
-@keyframes trVybrana { 50% { transform: translateY(-14px) scale(1.1); } }
-.tr-vysl { margin: 0; min-height: 1.3em; font-weight: 700; color: var(--text); text-align: center; }
-.tr-akcie { width: 100%; visibility: hidden; } .tr-okno.vyber .tr-akcie, .tr-okno.hotovo .tr-akcie { visibility: visible; } .tr-akcie .btn { width: 100%; }
-.tr-hv { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 3px 12px; border-radius: 999px; background: var(--card); border: 2.5px solid var(--ink); font-weight: 700; font-size: .88rem; color: var(--text); }
-.tr-hv .ikn { width: 18px; height: 18px; }
-@media (prefers-reduced-motion: reduce) { .tr-okno, .tr-okno.pryc, .tr-karta, .ct-pas-v { animation: none; transition: none; } }
+/* truhlička: otváranie je v 62b-dedinka-truhla.css */
+@media (prefers-reduced-motion: reduce) { .ct-pas-v { animation: none; transition: none; } }
 
 /* zlúčenie 5.1: v dedinke je Stavať hore pod Všetky hry (na oblohe), dole by zakrylo smerovník Cesta a truhličku; v izbe ostáva dole */
 .ds:not(.ds-izba) > .dst-stavat { top: 62px; bottom: auto; }
-
-/* 5.1 vizuál truhličiek: žiara, iskry, priblíženie, dvojité zatrasenie, pružiace veko, odlet vybranej veci */
-.tr-v-dedinke .tr-zar, .tr-truhla .tr-zar { opacity: .7; }
-.tr-t-zlato .tr-truhla .tr-zar { opacity: 1; }
-.tr-otv .tr-luc { transform-box: fill-box; transform-origin: 50% 100%; }
-.tr-truhla { overflow: visible; }
-.tr-iskra { position: absolute; left: 50%; top: 40%; width: 9px; height: 9px; margin: -4px; background: var(--sun); border: 2px solid var(--ink); border-radius: 2px; transform: rotate(45deg) scale(0); opacity: 0; pointer-events: none; }
-.tr-iskra.b { background: #fff; width: 6px; height: 6px; margin: -3px; }
-.tr-zlata-osl, .tr-okno.zlata-osl::before { content: ''; }
-.tr-okno.zlata-osl::before { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--sun) 70%, transparent), transparent 60%); opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .tr-v-dedinke .tr-zar, .tr-okno:not(.otvorena) .tr-truhla .tr-zar { animation: trZar 3.2s ease-in-out infinite; }
-  .tr-v-dedinke { animation-duration: 8s !important; }
-  .tr-okno:not(.otvorena):not(.tras) .tr-truhla { animation-duration: 8s; }
-  .tr-okno.tras .tr-truhla { animation: trTras2 .7s ease-in-out both; }
-  .tr-okno.otvorena .tr-truhla { animation: trSkok .5s var(--spring, ease-out); }
-  .tr-okno.otvorena .tr-otv .tr-veko { animation: trVeko .55s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .tr-okno.otvorena .tr-iskra { animation: trIskra .9s ease-out var(--d, 0s) both; }
-  .tr-okno.zlata-osl::before { animation: trZablesk 1s ease-out; }
-  .tr-okno.hotovo .tr-karta.vybrana { animation: trOdlet .75s cubic-bezier(.5, -.2, .7, .2) both; }
-  .tr-okno.hotovo .tr-karta:not(.vybrana) { animation: trZmizni .35s ease-in both; }
-  .tr-okno.otvorena .tr-luc { animation: trLuc 1s ease-out both; }
-}
-@keyframes trZar { 50% { opacity: 1; } }
-@keyframes trTras2 { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 40% { transform: scale(1.12) translateX(-5px) rotate(-4deg); } 50% { transform: scale(1.12) translateX(5px) rotate(4deg); } 62% { transform: scale(1.12) translateX(-4px) rotate(-3deg); } 74% { transform: scale(1.12) translateX(4px) rotate(3deg); } 100% { transform: scale(1.1); } }
-@keyframes trVeko { 0% { transform: translate(0, 0) rotate(0); } 55% { transform: translate(-2px, -4px) rotate(-30deg); } 100% { transform: translate(-2px, -4px) rotate(-17deg); } }
-@keyframes trIskra { 0% { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(225deg) scale(1); } }
-@keyframes trZablesk { 0% { opacity: 0; } 25% { opacity: .9; } 100% { opacity: 0; } }
-@keyframes trLuc { 0% { opacity: 0; transform: scaleY(.3); } 100% { opacity: .5; transform: none; } }
-@keyframes trOdlet { 0% { transform: none; } 30% { transform: translateY(-14px) scale(1.25); } 100% { transform: translate(40vw, 60vh) scale(.2); opacity: 0; } }
-@keyframes trZmizni { to { opacity: 0; transform: scale(.6); } }
-.tr-okno.hotovo .tr-karta.vybrana { opacity: 1; }
 
 /* vstup na Cestu v dedinke: vľavo pod nadpisom, súmerne so Stavať */
 .ds-cesta-vstup { position: absolute; top: 134px; left: max(16px, calc(50% - 50vw + 16px)); z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding-inline: 10px 12px; background: var(--card); color: var(--text); }
