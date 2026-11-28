@@ -820,3 +820,19 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   `zdroj/`, `firestore.rules`, `test-out-46.txt` vracajú 404. Appka sa načíta bez chýb CSP (jediné 404 je `a/zoznam.json`, hlas mimo repozitára, aj v 5.2),
   kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
 - Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
+
+## Dizajn od dizajnérov (vetva claude/dizajn-dizajneri-afbdb4, 28. 11. 2026, nenasadené)
+
+Zdroj: Figma „alex appka“ (odkaz má vlastník). Návrh je zatiaľ len 4 obrazovky na telefón: Prihlásenie, Domov, Témy,
+Priatelia (prázdna). Ostatné rámy sú snímky starej appky a obrázok sovy zo Shutterstocku (licencia, nepoužiť).
+Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey` (priblíženie) a ťahanie rukou.
+
+- Vetva stojí na `origin/main` 5.3. Verzia ani `NOVINKY` nie sú zvýšené (urobí zlúčenie). Pri vydaní zvýšiť `VERZIA` v `sw.js`,
+  aby si telefóny stiahli nové písma.
+- Písmo **Mali** (OFL, `pisma/mali-*`, rodina „Svetom Ruka“) na nadpisy aj text. Písmo z návrhu (Gochi Hand) nemá Ľ, ď, ť.
+- `zdroj/styly/70-dizajn.css`: tenké teplé sivé obrysy, mäkké tiene, pastelové plochy, plávajúca spodná lišta, deň aj Mesačný režim.
+- Prihlásenie: bez krajiny, veľký nápis Svetom a Múdra na písmene S (`04-ucet-brana-postavicka.js`).
+- Domov: bez krajiny a smerovníka k dedinke, dve tlačidlá **Prejsť si tému** a **Spustiť kvíz** (`data-tema-kviz` ide rovno
+  na otázky dnešnej témy, `22-zaklad-udalosti.js`).
+- Témy: oblasti sú rozbaľovacie (`details.dz-akord`, otvorené si pamätá `TEMY_OTV` v `13-priatelia.js`), témy v mriežke.
+- Ešte v starom štýle: kvíz, téma, hry, Dedinka, Ja, Priatelia (tam majú tvrdé atramentové tiene). Čakajú na ďalšie návrhy.

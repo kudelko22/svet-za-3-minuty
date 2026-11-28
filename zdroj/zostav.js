@@ -51,7 +51,8 @@ let html = `<!doctype html>
 <meta name="theme-color" content="#FFF6E3">
 <script>(function(){try{var v=JSON.parse(localStorage.getItem('svet3:rezim'));if(v==='mesacny'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.rezim='mesacny';document.querySelector('meta[name=theme-color]').content='#18143F';}}catch(e){}})()</script>
 <link rel="preload" href="pisma/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="pisma/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pisma/mali-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pisma/mali-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikony/ikona-192.png" type="image/png">
 <link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">

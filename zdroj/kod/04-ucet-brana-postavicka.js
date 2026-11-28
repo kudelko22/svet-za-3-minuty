@@ -130,8 +130,9 @@ const brany = {
       </form>
       ${google('Pokračovať cez Google')}
       ${vseobecna}</div></div>`;
-    return `<div class="brana vstup vs-vitaj"><div class="vs-sc vs-sc-vitaj">${kresbaVitaj()}<div class="vs-mudra">${mudra('ahoj', { tien: false })}</div></div>
-      <div class="vs-telo vs-stred">${logo()}<p class="podtitul">${PODTITUL}</p>
+    // 5.2 dizajn od dizajnérov: bez krajiny, veľký ručne písaný nápis Svetom a Múdra sedí na písmene S
+    return `<div class="brana vstup vs-vitaj dz-vitaj">
+      <div class="vs-telo vs-stred"><div class="dz-logo"><span class="dz-logo-sova">${mudra('ahoj', { tien: false })}</span><h1 class="dz-nazov">Svetom</h1></div><p class="podtitul">${PODTITUL}</p>
       <p class="tx vs-muted">Krátke témy o svete na rozhovor s deťmi.</p>
       <button type="button" class="btn wide" data-uvod="novy">${sipkaTl('Som tu nový')}</button>
       <button type="button" class="btn dve wide" data-uvod="mam">Mám účet</button>

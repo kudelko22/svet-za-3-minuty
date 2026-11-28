@@ -141,6 +141,12 @@ document.addEventListener('click', e => {
   }
   else if (d.socOdober) { const C = window.Cloud, p = socC().profily[d.socOdober]; if (confirm('Naozaj odstrániť ' + (p ? p.meno : 'priateľa') + ' z priateľov? Správy medzi vami sa zmažú.')) socAkcia(C.soc.odober(d.socOdober), () => { toast('Odstránené z priateľov.'); go('priatelia'); }); }
   else if (d.kviz !== undefined) startKviz(d.kviz);
+  else if (d.temaKviz !== undefined) {
+    // 5.2: Spustiť kvíz na Domove ide rovno na otázky dnešnej témy (úvod, príklad a rozhovor preskočí)
+    startTema(d.temaKviz);
+    const i = st.flow ? st.flow.kroky.findIndex(k => k.t === 'q') : -1;
+    if (i > 0) { st.flow.i = i; render(); window.scrollTo(0, 0); }
+  }
   else if (d.nahodna !== undefined) {
     const nove = TV().filter(t => !st.done.includes(t.id) && t.id !== (f && f.id));
     startTema(pick(nove.length ? nove : TV().filter(t => t.id !== (f && f.id))).id);
