@@ -742,3 +742,18 @@ Stavanie (27-dedinka-stavanie.js, 62-dedinka-stavanie.css):
 
 Skúšanie: vlastný emulátor a skripty v zdieľaných poznámkach `mobil\` (porty 9399, 8380, server 5093, `statik.js` vyhodí CSP, lebo prepisuje porty v skripte). `p2.js` = 12 veľkostí (aj `FONT=130%`), `p3.js` = stavanie s ťahaním. Snímky `mobil\shots\c-*`, `f-*`, `s-*`.
 Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstup()` a `DedStav.tlacidlo()` do `.ds-panel`; staré absolútne pozície v `62-dedinka-cesta.css` prebije `.ds-panel .ds-cesta-vstup`.
+## Dedinka farby (vetva `claude/ded-farby-ff67de`, vychádza z 5.2 `f6ecb93`, verzia NEZVÝŠENÁ, NENASADENÉ, nezlúčené)
+
+Úloha: Dedinka farebnejšia a veselšia, deň aj noc. Funkcie ani dáta sa nemenili.
+- **Steny** (`obrazky.js`, `stF` pri `stena()`, hríb, mlyn): bledé pastely palety (`*-l`, `card`) sa v Dedinke kreslia sýtejšou omietkou
+  `--dv-st-sun/coral/sky/teal/leaf/violet/krem` (deň aj noc v `60-dedinka-kresby.css`). Platí aj pre budovy hier a pre farby, ktoré si dieťa vyberie.
+  Krúžky farieb v šuflíku (`dstFarba`, `27-dedinka-stavanie.js`) ešte ukazujú pôvodné bledé `--*-l`; kto robí stavanie, môže ich prepnúť na `--dv-st-*`.
+- **Každý domček iný:** `ODTIENE` a `odtien()` v `obrazky.js`: domček bez farieb od dieťaťa dostane podľa miesta (`miesto: kl`, jediný riadok
+  v `26-dedinka-scena.js` `veci()`) jednu zo 6 až 7 ladiacich kombinácií stena/strecha/dvere (hodnoty z `VOLBY`, prvá = pôvodná kresba).
+  Farby vybrané dieťaťom majú prednosť. Hlavný dom sa nemení. Náhľad „Pôvodná“ v šuflíku ukazuje základnú kresbu, nie odtieň miesta.
+- **Okenice** na hlavnom dome (`okenice()`, farba dverí, inak tyrkysová).
+- **Polia na druhom kopci** (`DedScena.polia()`): repka, levanduľa, maky, obilie, zelenina; zakrivené okraje, riadky kvetov ako bodky,
+  medze z kríkov. Farby `--ds-pole*` (v noci tlmené, bodky svietia ako svetlušky). Na lúke viac kvietkov a 6 farieb.
+- Test: `farba steny` čaká `--dv-st-coral`; nový test: susedné domčeky majú iné farby a voľba dieťaťa má prednosť.
+- Snímky pred a po (deň, noc, telefón, počítač): zdieľaný priečinok poznámok `ded-farby\`.
+- Skúšanie: vlastný emulátor (porty 9395/8395) a statický server, ktorý v `index.html` vyhodí CSP (inak hash nesedí po prepise portov).

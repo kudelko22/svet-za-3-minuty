@@ -1620,7 +1620,9 @@ const pruhy = (x, y, w, h, k = 6, zvisle) => { let d = ''; if (!zvisle) for (let
 const tehly = (x, y, w, h, kh = 5, kw = 9) => { let d = '', r = 0; for (let t = y + kh; t < y + h - .5; t += kh) d += `M${f1(x + .5)} ${f1(t)}h${f1(w - 1)}`; for (let t = y; t < y + h - 1; t += kh, r++) for (let s = x + (r % 2 ? kw / 2 : kw); s < x + w - 2; s += kw) d += `M${f1(s)} ${f1(t + .6)}v${f1(Math.min(kh, y + h - t) - 1.2)}`; return d; };
 const omietka = (x, y, w, h) => `M${f1(x + w * .16)} ${f1(y + h * .3)}h3M${f1(x + w * .52)} ${f1(y + h * .6)}h4M${f1(x + w * .28)} ${f1(y + h * .82)}h2.5M${f1(x + w * .8)} ${f1(y + h * .22)}h2`;
 /* stena so svetlou hranou vľavo a tieňom vpravo; tex: omietka, drevo (vodorovné dosky), doska (zvislé), kamen (tehly) */
-const stena = (x, y, w, h, f, tex = 'omietka', rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>` + cary(tex === 'drevo' ? pruhy(x, y, w, h, 5.5) : tex === 'doska' ? pruhy(x, y, w, h, 6, 1) : tex === 'kamen' ? tehly(x, y, w, h) : omietka(x, y, w, h), tex === 'omietka' ? .32 : .2) + `<rect x="${f1(x + w * .7)}" y="${y + 1}" width="${f1(w * .3 - 1)}" height="${h - 1}" ${SH}/>` + lesk(`M${x + 2.6} ${y + h - 3}V${y + 3}`, .55);
+/* 5.2 farby: steny nie sú bledé pastely z palety (vyzerali skoro biele), ale sýtejšie omietky Dedinky (--dv-st-*, deň aj noc v 60-dedinka-kresby.css) */
+const stF = c => { const m = /^var\(--(sun|sky|coral|teal|leaf|violet)-l\)$/.exec(c || ''); return m ? `var(--dv-st-${m[1]})` : c === D.card ? 'var(--dv-st-krem)' : c; };
+const stena = (x, y, w, h, f, tex = 'omietka', rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f = stF(f)}"/>` + cary(tex === 'drevo' ? pruhy(x, y, w, h, 5.5) : tex === 'doska' ? pruhy(x, y, w, h, 6, 1) : tex === 'kamen' ? tehly(x, y, w, h) : omietka(x, y, w, h), tex === 'omietka' ? .32 : .2) + `<rect x="${f1(x + w * .7)}" y="${y + 1}" width="${f1(w * .3 - 1)}" height="${h - 1}" ${SH}/>` + lesk(`M${x + 2.6} ${y + h - 3}V${y + 3}`, .55);
 const podmur = (x, w, h = 5) => `<rect x="${x}" y="${-h}" width="${w}" height="${h}" rx="1.5" fill="${T.stone}"/>` + cary(tehly(x, -h, w, h, h, 8), .3, 1) + `<rect x="${f1(x + w * .7)}" y="${-h + 1}" width="${f1(w * .3 - 1)}" height="${h - 1}" ${SH}/>`;
 /* trojuholníková strecha so škridlou, tieňom vpravo, svetlou hranou vľavo a tmavšou podstrešnou doskou */
 const strecha = (xl, xr, yb, xt, yt, f, skridla = true) => { let r = '';
@@ -1635,6 +1637,8 @@ const okno = (x, y, w = 11, h = 11, kv) => { const T2 = OKNO_TVAR, cx = x + w / 
   const truh = kv ? `<rect x="${x - .5}" y="${f1(y + h - 3.2)}" width="${w + 1}" height="3.6" rx="1" fill="${D.wood}" stroke-width="1.1"/>` + [[x + 2, D.coral], [cx, D.pink], [x + w - 2, D.sun]].map(([a, f]) => `<circle cx="${f1(a)}" cy="${f1(y + h - 4.2)}" r="1.7" fill="${f}" stroke-width=".9"/>`).join('') : '';
   return sklo + zav + lesk(`M${f1(x + w * .6)} ${f1(y + h * .78)}l${f1(w * .22)} ${f1(-h * .24)}`, .9, 1.2) + kriz + `<rect x="${x - 1.5}" y="${f1(y + h - .3)}" width="${w + 3}" height="2.6" rx="1" fill="${D.woodD}" stroke-width="1.1"/>` + truh
     + `<rect class="dv-noc" x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" rx="6" fill="${T.svetlo}" opacity=".2" stroke="none"/>`; };
+/* 5.2 farby: okenice po bokoch okna (dosky so štrbinami), farba ladí s dverami */
+const okenice = (x, y, w, h, c) => [x - 4.4, x + w + .9].map(a => `<rect x="${f1(a)}" y="${f1(y - .5)}" width="3.5" height="${f1(h + 1)}" rx=".8" fill="${c}" stroke-width="1.1"/>` + cary(`M${f1(a + .7)} ${f1(y + h * .25)}h2.1M${f1(a + .7)} ${f1(y + h * .5)}h2.1M${f1(a + .7)} ${f1(y + h * .75)}h2.1`, .4, .9)).join("");
 const dvere = (x = 0, c = D.violetD, h = 18) => `<rect x="${x - 8}" y="-1.8" width="16" height="2.8" rx="1.2" fill="${T.stone}" stroke-width="1.1"/><path d="M${x - 6} 0V${-h + 6}a6 6 0 0 1 12 0V0z" fill="${c}"/>` + cary(`M${x - 2} -1.5V${-h + 2.5}M${x + 2} -1.5V${-h + 2.5}`, .3, 1) + tienP(`M${x + 2.5} 0V${-h + .6}a6 6 0 0 1 3.5 5.4V0z`) + `<circle cx="${x + 3.4}" cy="${f1(-h * .42)}" r="1.2" fill="${D.sun}" stroke-width=".8"/>`;
 const komin = (x, y, w, h, c = D.coralD) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>` + cary(`M${x} ${y + 6}h${w}M${x} ${y + 12}h${w}M${f1(x + w / 2)} ${y + 1}v5M${f1(x + w * .3)} ${y + 6}v6M${f1(x + w * .72)} ${y + 12}v5`, .35, 1) + `<rect x="${f1(x + w * .62)}" y="${y + 1}" width="${f1(w * .38)}" height="${h - 1}" ${SH}/><rect x="${x - 1.5}" y="${y - 3}" width="${w + 3}" height="4" rx="1.5" fill="${D.coral}"/>`;
 /* dym: tri obláčiky vychádzajú z komína (x, y), stúpajú, zväčšujú sa, unášajú doprava a miznú (60-dedinka-kresby.css); bez pohybu stoja nad sebou */
@@ -1655,7 +1659,7 @@ Object.assign(DOM, {
     + `<path d="M0 -94v-8" stroke-width="1.8"/><path d="M0 -102h8l-2.5 2.5 2.5 2.5H0z" fill="${D.coral}" stroke-width="1.2"/><circle cy="-94" r="2.4" fill="${D.sun}" stroke-width="1.2"/>`
     + `<circle class="dv-noc" cy="-45" r="10" fill="${T.svetlo}" opacity=".2" stroke="none"/><circle cy="-45" r="6.5" fill="${T.okno}" stroke-width="2"/><path d="M0 -51.5v13M-6.5 -45h13" stroke-width="1.3"/>` + lesk('M-3.6 -47.6a4 4 0 0 1 2.8-2.4', .9, 1.3)
     + okno(-5, -32, 10, 9) + dvere(0, c.dvere || D.coralD, 16) + [[-15, -12], [-13, -19], [-16, -25], [-13, -31], [-15, -37]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2" fill="${i % 2 ? T.leafD : T.leaf}" stroke-width="1" transform="rotate(${i % 2 ? 30 : -30} ${x} ${y})"/>`).join(''),
-  hrib: (c = {}) => `<path d="M-15 0c1-10 1-20 2-29h26c1 9 1 19 2 29z" fill="${c.stena || D.card}"/>` + tienP('M5 -28h8c1 9 1 19 2 28H6z') + lesk('M-11 -4c0-8 .5-15 1.4-22', .6) + cary('M-8 -10h2M4 -18h3M-4 -22h2', .3)
+  hrib: (c = {}) => `<path d="M-15 0c1-10 1-20 2-29h26c1 9 1 19 2 29z" fill="${stF(c.stena || D.card)}"/>` + tienP('M5 -28h8c1 9 1 19 2 28H6z') + lesk('M-11 -4c0-8 .5-15 1.4-22', .6) + cary('M-8 -10h2M4 -18h3M-4 -22h2', .3)
     + okno(4, -18, 7, 7) + dvere(-4, c.dvere || D.teal, 15)
     + `<path d="M-30 -26c0-20 13-32 30-32s30 12 30 32c0 3-3 5-6 5h-48c-3 0-6-2-6-5z" fill="${c.strecha || D.coral}"/>` + tienP('M30 -26c0-13-6-23-16-28 7 7 10 16 9 26-.5 4-3 7-6 7h7c3 0 6-2 6-5z') + cary('M-25 -22c9 2.5 41 2.5 50 0', .3, 1.2) + lesk('M-22 -32c1-8 7-15 15-18', .75, 2)
     + [[-14, -40, 4.5], [6, -49, 3.6], [18, -34, 4], [-2, -31, 2.6], [-24, -29, 2.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--dv-biela)" stroke-width="1.1"/>`).join('') + `<path d="M-8 -54q4-2 8-2" fill="none" stroke="var(--dv-biela)" stroke-width="1.6" opacity=".7"/>`,
@@ -1665,7 +1669,7 @@ Object.assign(DOM, {
       + `<rect x="-12" y="-27" width="24" height="27" fill="${c.dvere || D.card}"/><path d="M0 -27V0M-12 -27L0 0M0 -27L-12 0M0 -27L12 0M12 -27L0 0" stroke-width="1.5"/>` + tienP('M6 -26.5h6V0H6z')
       + `<circle cx="0" cy="-30.5" r="2" fill="${T.svetlo}" stroke-width="1"/><circle class="dv-noc" cy="-30" r="8" fill="${T.svetlo}" opacity=".25" stroke="none"/>` + [-22, 15].map(x => `<rect x="${x}" y="-25" width="7" height="7" rx="1" fill="${T.okno}" stroke-width="1.4"/><path d="M${x + 3.5} -25v7" stroke-width="1"/>`).join('')
       + `<path d="M17 0c0-6 3-9 7-9s7 3 7 9z" fill="${D.sun}"/>` + cary('M19 -3l2-4M23 -6l1-3M27 -3l1-3', .35); },
-  mlyn: (c = {}) => `<path d="M-14 0l5-52h18l5 52z" fill="${c.stena || D.card}"/>` + cary('M-13.2 -8h26.4M-12.4 -16h24.8M-11.7 -24h23.4M-11 -32h22M-10.2 -40h20.4M-9.4 -48h18.8M-6 -8v8M4 -16v8M-3 -24v8M6 -32v8M-2 -40v8', .22) + tienP('M4 -52h5l5 52H6z') + lesk('M-11 -3l4.2-46', .6)
+  mlyn: (c = {}) => `<path d="M-14 0l5-52h18l5 52z" fill="${stF(c.stena || D.card)}"/>` + cary('M-13.2 -8h26.4M-12.4 -16h24.8M-11.7 -24h23.4M-11 -32h22M-10.2 -40h20.4M-9.4 -48h18.8M-6 -8v8M4 -16v8M-3 -24v8M6 -32v8M-2 -40v8', .22) + tienP('M4 -52h5l5 52H6z') + lesk('M-11 -3l4.2-46', .6)
     + strecha(-13, 13, -50, 0, -66, c.strecha || D.teal) + okno(-4, -40, 8, 8) + dvere(0, D.woodD, 14)
     + `<g transform="translate(0 -56)"><g class="vrtula">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a + 20})"><path d="M0 -4V-40" stroke-width="2.4"/><rect x="1" y="-39" width="9" height="31" rx="1.5" fill="${D.paper}"/>${cary('M1 -31h9M1 -23.5h9M1 -16h9M5.5 -39v31', .45, 1)}</g>`).join('')}</g><circle r="4.2" fill="${D.sun}"/><circle r="1.4" fill="${D.woodD}" stroke="none"/></g>`,
   iglu: () => `<path d="M-30 0a30 30 0 0 1 60 0z" fill="var(--dv-sneh)"/>` + cary('M-29.3 -7h58.6M-26.8 -14h53.6M-22 -21h44M-13 -27h26M-20 -7V0M-4 -7V0M14 -7V0M-14 -14v7M6 -14v7M22 -14v7M-8 -21v7M12 -21v7M0 -27v6', .28) + tienP('M14 -26a30 30 0 0 1 16 26H18c0-10-1.5-18-4-26z') + lesk('M-24 -12a26 26 0 0 1 14-14', .9, 2)
@@ -1684,7 +1688,7 @@ Object.assign(DOM, {
     return (k === 'ziadny' ? '' : komin(19, -100, 11, 32)) + stena(-46, -66, 24, 66, st) + podmur(-46, 24, 6) + strecha(-51, -17, -64, -34, -98, D.violet) + `<circle cx="-34" cy="-98" r="2.5" fill="${D.sun}" stroke-width="1.2"/>` + okno(-40, -54, 11, 11, 1) + okno(-40, -33, 11, 11)
       + stena(-34, -56, 68, 56, st) + podmur(-34, 68, 6) + strecha(-42, 42, -52, 0, -90, sr)
       + `<circle class="dv-noc" cy="-66" r="11" fill="${T.svetlo}" opacity=".22" stroke="none"/><circle cy="-66" r="6.5" fill="${T.okno}" stroke-width="2"/><path d="M0 -72.5v13M-6.5 -66h13" stroke-width="1.4"/>` + lesk('M-3.6 -68.4a4 4 0 0 1 2.8-2.4', .9, 1.3)
-      + okno(-28, -42, 12, 12, 1) + okno(16, -42, 12, 12, 1)
+      + okenice(-28, -42, 12, 12, c.dvere || D.teal) + okenice(16, -42, 12, 12, c.dvere || D.teal) + okno(-28, -42, 12, 12, 1) + okno(16, -42, 12, 12, 1)
       + `<rect x="-13" y="-24" width="3" height="22" fill="${D.wood}" stroke-width="1.2"/><rect x="10" y="-24" width="3" height="22" fill="${D.wood}" stroke-width="1.2"/><path d="M-16 -23h32l-4-8h-24z" fill="${tm(sr, D.coralD)}"/>` + cary('M-13 -27h26', .3) + dvere(0, c.dvere, 21)
       + `<path d="M0 -90v-14" stroke-width="2.2"/><path d="M0 -104h16l-4 5 4 5H0z" fill="${D.sun}" stroke-width="1.4"/>` + `<rect x="18" y="-17" width="9" height="6" rx="1" fill="${D.card}" stroke-width="1.1"/><path d="M20 -14h5" stroke-width="1" opacity=".6"/>`
       + kvietky([[-25, D.coral], [-20, D.sun], [21, D.pink], [26, D.coral]]) + (k === 'ziadny' ? '' : dym(24.5, -106)); },
@@ -1914,11 +1918,11 @@ Object.assign(HRA, {
     + `<ellipse cy="-28" rx="5.4" ry="3.8" fill="${D.pink}" stroke-width="1.3"/>` + oci(-6, -34, 2.2) + oci(6, -34, 2.2) + `<path d="M-2.4 -23.6h4.8v3.6h-4.8zM0 -23.6v3.6" fill="var(--dv-biela)" stroke-width="1"/>` + lic(-9, -27.6, 2.2) + lic(9, -27.6, 2.2)
     + `<ellipse cx="-13" cy="-14.6" rx="4.6" ry="3" fill="${D.pink}" stroke-width="1.2"/><ellipse cx="13" cy="-14.6" rx="4.6" ry="3" fill="${D.pink}" stroke-width="1.2"/>`,
   // Čo je iné?: stánok so štyrmi kartami, tri rovnaké a jedna iná
-  ine: () => kolik(-29, 48, D.woodD) + kolik(29, 48, D.woodD) + `<rect x="-32" y="-46" width="64" height="34" rx="2" fill="${D.tealL}"/>`
+  ine: () => kolik(-29, 48, D.woodD) + kolik(29, 48, D.woodD) + `<rect x="-32" y="-46" width="64" height="34" rx="2" fill="${stF(D.tealL)}"/>`
     + [[-30, -44, 0], [1, -44, 0], [-30, -28, 0], [1, -28, 1]].map(([x, y, j]) => `<rect x="${x}" y="${y}" width="29" height="14.6" rx="2.6" fill="${j ? D.sun : D.card}"/>` + (j ? `<path d="M${x + 14.5} ${y + 2}l6 10.4h-12z" fill="${D.coral}" stroke-width="1.3"/>` : `<circle cx="${x + 14.5}" cy="${y + 7.3}" r="4.8" fill="${D.teal}" stroke-width="1.3"/>`)).join('')
     + `<rect x="-34" y="-13" width="68" height="13" rx="1.5" fill="${D.wood}"/>` + cary('M-33 -6.5h66', .3) + tienP('M16 -12.4h18V0H16z') + markiza(-36, 72, -60, 13, D.coral, 'var(--dv-biela)', 6),
   // Opakuj farby: veža so štvorfarebným kolesom
-  opakuj: () => stena(-23, -58, 46, 58, D.card, 'kamen') + podmur(-23, 46) + strecha(-28, 28, -56, 0, -80, D.violet)
+  opakuj: () => stena(-23, -58, 46, 58, D.skyL, 'kamen') + podmur(-23, 46) + strecha(-28, 28, -56, 0, -80, D.violet)
     + `<circle cy="-34" r="21" fill="${D.woodD}"/><path d="M0 -34H-19A19 19 0 0 1 0 -53z" fill="${D.coral}"/><path d="M0 -34V-53A19 19 0 0 1 19 -34z" fill="${D.sun}"/><path d="M0 -34H19A19 19 0 0 1 0 -15z" fill="${D.sky}"/><path d="M0 -34V-15A19 19 0 0 1 -19 -34z" fill="${D.teal}"/><circle cy="-34" r="5.4" fill="${D.card}"/>`
     + lesk('M-14 -39a14 14 0 0 1 9-9', .9, 1.8) + `<circle class="dv-noc" cx="7" cy="-43" r="14" fill="${D.sunL}" opacity=".3" stroke="none"/>` + dvere(0, D.violetD, 11),
   // Počítanie bublín: fontána a bubliny s číslami
@@ -2036,13 +2040,27 @@ function sezona(k, sez) {
   return [pred, po];
 }
 /* o = { farby: {stena, strecha, dvere}, okna, komin, farba, sezona, plod, material, aktivne }; všetky voľby sú nepovinné a neplatná hodnota sa preskočí */
+/* 5.2 farby: domček v dedinke bez farieb vybraných dieťaťom dostane podľa svojho miesta (o.miesto, napr. 'r2c3') jednu z ladiacich kombinácií,
+   aby dva rovnaké domčeky neboli rovnaké; prvá kombinácia je pôvodná kresba. Hodnoty sú z VOLBY, takže dieťa si ich môže vybrať aj samo. */
+const ODTIENE = {
+  dom: [{}, { stena: 'coral-l', strecha: 'teal', dvere: 'violet-d' }, { stena: 'sky-l', strecha: 'coral', dvere: 'sun-d' }, { stena: 'leaf-l', strecha: 'violet', dvere: 'coral-d' },
+    { stena: 'violet-l', strecha: 'sun-d', dvere: 'teal-d' }, { stena: 'teal-l', strecha: 'coral', dvere: 'violet-d' }, { stena: 'sun-l', strecha: 'sky', dvere: 'coral-d' }],
+  stodola: [{}, { stena: 'teal', strecha: 'teal-d' }, { stena: 'sun', strecha: 'coral-d' }, { stena: 'sky', strecha: 'violet-d' }, { stena: 'violet', strecha: 'violet-d' }, { stena: 'leaf', strecha: 'leaf-d' }],
+  stan: [{}, { stena: 'teal', dvere: 'coral' }, { stena: 'coral', dvere: 'sun' }, { stena: 'sky', dvere: 'sun' }, { stena: 'violet', dvere: 'sun' }, { stena: 'leaf', dvere: 'coral' }],
+};
+const odtien = (holy, miesto) => {
+  if (!miesto || holy === 'domov') return {};
+  const zoz = ODTIENE[holy] || ODTIENE.dom, n = [...String(miesto)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7), v = zoz[n % zoz.length], V = VOLBY[holy] || {}, o = {};
+  Object.keys(v).forEach(k => { if ((V['farby.' + k] || []).includes(v[k])) o[k] = v[k]; });
+  return o;
+};
 function telo(kluc, o = {}) {
   if (kluc === 'prazdne') return miesto(0, -4, 24, o.aktivne);
   const h = najdi(kluc); if (!h) return '';
   const holy = kluc.replace(/^\w+\./, '');
   if (kluc === 'mudrost') return h.f(Number.isInteger(o.stupen) ? Math.max(0, Math.min(4, o.stupen)) : 4);
   OKNO_TVAR = OKNA.includes(o.okna) ? o.okna : 'stvorec';
-  if (h.skupina === 'dom') { const fa = o.farby || {}; return h.f({ stena: fc(fa.stena), strecha: fc(fa.strecha), dvere: fc(fa.dvere), komin: KOMINY.includes(o.komin) ? o.komin : undefined }, o); }
+  if (h.skupina === 'dom') { const fa = { ...odtien(holy, o.miesto), ...(o.farby || {}) }; return h.f({ stena: fc(fa.stena), strecha: fc(fa.strecha), dvere: fc(fa.dvere), komin: KOMINY.includes(o.komin) ? o.komin : undefined }, o); }
   if (h.skupina === 'strom') { const sez = SEZONY.includes(o.sezona) ? o.sezona : null, col = fc(o.farba) || (sez && (holy === 'ceresna' ? SEZ_CER : SEZ)[sez]) || undefined, [pred, po] = sezona(holy, sez); return pred + h.f(col, { ...o, sezona: sez }) + po; }
   return h.f(fc(o.farba), o);
 }
