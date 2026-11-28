@@ -835,4 +835,10 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
 - Domov: bez krajiny a smerovníka k dedinke, dve tlačidlá **Prejsť si tému** a **Spustiť kvíz** (`data-tema-kviz` ide rovno
   na otázky dnešnej témy, `22-zaklad-udalosti.js`).
 - Témy: oblasti sú rozbaľovacie (`details.dz-akord`, otvorené si pamätá `TEMY_OTV` v `13-priatelia.js`), témy v mriežke.
-- Ešte v starom štýle: kvíz, téma, hry, Dedinka, Ja, Priatelia (tam majú tvrdé atramentové tiene). Čakajú na ďalšie návrhy.
+- Ešte v starom štýle: kvíz, téma, hry, Ja, Priatelia (tam majú tvrdé atramentové tiene). Čakajú na ďalšie návrhy.
+- Kolo 2 (pokyny vlastníka): Témy majú oblasti len raz (rozbaľovací zoznam s pásikom postupu), Príroda má ikonu zemegule.
+  Domov bez Ďalšej odmeny, Režimu do auta a Pasu (presunuté do Ja, sprievodca ukazuje tam). Nové kresby Angličtina a Objavuj,
+  nové ikony lišty (`appka.html`). `zdroj/kod/20b-dizajn.js`: strom múdrosti za lístkom (tlačidlo so stromčekom posunie obsah
+  Domova dole, `DomStrom`, ťuknutia rieši `Strom.klik`), Múdra letí na bidielko pri posune (`DzLet`), pri posúvaní Dedinky
+  a Cesty mesiaca stoja animácie v kresbách (`body.dz-tah`). Dedinka siaha po vrch obrazovky, Cesta mesiaca má hornú hranu
+  rozmazanú a bez rozmazania pozadia (sekala sa).

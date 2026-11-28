@@ -25,7 +25,7 @@ const TyzStrom = {
     b.setAttribute('aria-label', 'Môj strom. ' + (hot ? 'Dnes je poliaty.' : hn ? 'Strom je smädný, dnes ešte nie je poliaty.' : 'Dnes ešte nie je poliaty.'));
   },
   obnov() { Strom.obnov(); },
-  ukaz(od) { Strom.ukaz(od); },
+  ukaz(od) { if (st.view === 'domov' && DomStrom.sc()) DomStrom.prepni(); else Strom.ukaz(od); }, // 5.2: na Domove sa lístok posunie a odkryje strom
 };
 const Okruh = {
   ukaz() {

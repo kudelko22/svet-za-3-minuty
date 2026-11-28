@@ -3,7 +3,8 @@ const views = {
     // 5.0: krajina s cestou k cieľu dnešnej témy, Múdra s odkazom, téma dňa ako lístok na výpravu (pomocník Domov je v 11-domov-tyzden.js)
     const t = tD(), k = KAT[t.k], dnes = key(new Date()), hot = st.kedy[t.id] === dnes;
     const datum = new Date().toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
-    return `${Domov.krajina(t, hot)}
+    DomStrom.zavri(true); DzLet.reset();
+    return `${DomStrom.html()}${Domov.krajina(t, hot)}
       <section class="dom-start" aria-label="Dnes">
         <div class="dom-hore"><p class="odkaz dom-rec">${Domov.odkaz(t, hot)}</p>
           <button class="dom-mud" data-sova aria-label="Sovička Múdra">${mudra(Domov.vyraz(hot))}</button>${Domov.smerovnik()}${StromKrajina.html()}</div>
@@ -24,13 +25,9 @@ const views = {
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dom-nal">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${ikn('lupa')}</span><b>Objavuj</b><small>Kvízy, iná téma a všetky oblasti</small></button></div>
-      ${Domov.odmena()}
-      ${Plocha.karta()}
-      <div class="dom-mini">
-        <button class="btn maly dve auto-mala" data-auto-start="${t.id}">${ikn('auto')}Režim do auta</button>
-        <button class="btn maly dve" data-go="odznaky">${ikn('odznak')}Odznaky</button>
-      </div>`;
+      <div class="dz-bidlo" aria-hidden="true">${DzKresby.bidlo()}<div class="dz-bidlo-miesto"></div></div>
+      <div class="dom-nal">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b><small>Kvízy, iná téma a všetky oblasti</small></button></div>
+`;
   },
   objavuj() {
     const t = tD(), v = TV(), dalsie = [...Array(v.length).keys()].map(i => v[(denCislo() + 1 + i) % v.length]).filter(x => x !== t && !st.done.includes(x.id)).slice(0, 6);
@@ -76,6 +73,9 @@ const views = {
         <div><h2 class="n2">Prebraté témy</h2><p class="tx">${h === vsetky ? 'Všetky. Žiadna nechýba.' : `${h} z ${vsetky}. Každá téma pridá hviezdy a kúsok kruhu.`}</p></div>
       </section>
       ${kartaOdznakov()}
+      ${Domov.odmena()}
+      <div class="dom-mini ja-mini"><button class="btn maly dve auto-mala" data-auto-start="${tD().id}">${ikn('auto')}Režim do auta</button></div>
+      ${Plocha.karta()}
       <div class="ja-vzhlad">${Rezim.karta()}${Pozadie.karta()}</div>
       <button class="ja-spr spr-karta" data-sprievodca><span class="ja-spr-sova">${mudra('ahoj', { tien: false })}</span><span class="odkaz"><b>Sprievodca appkou</b>Znova ti ukážem, čo kde je.</span><span class="btn kruh mud" aria-hidden="true">${ikn('hraj')}</span></button>
       ${maRodica() ? '' : prehladRodica()}

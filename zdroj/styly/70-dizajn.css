@@ -14,6 +14,10 @@
   --dz-t3: 0 6px 16px rgb(84 60 20 / .2);
   --dz-bub: #4B2FA8;          /* text v bubline od Múdrej */
   --dz-zel: #6CC56F; --dz-zel-d: #3E9A47;
+  --dz-ink: #2A2356; --dz-tien-zem: rgb(84 60 20 / .2);
+  --dz-trava: #8ED67E; --dz-trava-l: #B9EBA8; --dz-trava-d: #4FA24A;
+  --dz-drevo: #C98A4E; --dz-drevo-l: #E8B47A; --dz-drevo-d: #8F5A2C; --dz-povraz: #F3DFAE;
+  --dz-list: #5BC56B; --dz-list-l: #8FDB8F; --dz-list-d: #2F9A49; --dz-miska: #52B6FF;
   --line: var(--dz-obr); --shc: rgb(84 60 20 / .18);
   --obrys: 2px solid var(--dz-obr); --obrys-m: 2px solid var(--dz-obr);
   --sh: var(--dz-t2);
@@ -24,6 +28,10 @@
   --dz-t1: 0 2px 4px rgb(6 4 24 / .4); --dz-t2: 0 3px 8px rgb(6 4 24 / .45); --dz-t3: 0 6px 16px rgb(6 4 24 / .5);
   --dz-bub: #D9CFFF; --dz-zel: #4FB65A; --dz-zel-d: #2E8A3D;
   --shc: rgb(6 4 24 / .45);
+  --dz-ink: #0E0B2E; --dz-tien-zem: rgb(4 2 20 / .45);
+  --dz-trava: #2E8A5A; --dz-trava-l: #46A874; --dz-trava-d: #1C5E3C;
+  --dz-drevo: #8A5A34; --dz-drevo-l: #B07C4E; --dz-drevo-d: #5A381E; --dz-povraz: #C9B48A;
+  --dz-list: #3E9A57; --dz-list-l: #5BB874; --dz-list-d: #22663A; --dz-miska: #6E6AB8;
 }
 
 /* Písmo: Mali má hrúbky 400, 600 a 700. Nadpisy 700, tlačidlá a štítky 600. */
@@ -112,11 +120,35 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dom-nal .nalepka { min-height: 100px; padding: 12px 12px 12px; }
 .dom-nal .nalepka b { font-size: 1.3rem; }
 .dom-nal .nalepka small { font-weight: 400; color: var(--muted); }
-.dom-nal .ikb { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; margin: 0; border: 0; background: none; rotate: 6deg; }
-.dom-nal .ikb .ikn { width: 34px; height: 34px; }
-.dom-nal .nalepka > b { padding-right: 40px; }
+.dom-nal .ikb { position: absolute; right: 6px; top: 6px; width: 54px; height: 44px; margin: 0; border: 0; background: none; rotate: 0deg; }
+.dom-nal .ikb .dz-kr { display: block; width: 100%; height: 100%; overflow: visible; }
+.dom-nal .nalepka > b { display: flex; align-items: center; min-height: 46px; padding-right: 52px; }
+.dom-nal .nalepka > small { padding-right: 4px; }
+.anim .dom-nal .dz-kr { animation: dzKr .5s var(--spring) .35s both; }
+@keyframes dzKr { from { transform: scale(.5) rotate(-12deg); opacity: 0; } }
 .ang-karta { --nb: color-mix(in srgb, var(--sky) 75%, var(--card)); }
 .objavuj-karta { --nb: color-mix(in srgb, var(--sun-d) 80%, var(--card)); }
+
+/* ===== Bidielko: Múdra sem priletí, keď dieťa posunie Domov nižšie (20b-dizajn.js, DzLet) ===== */
+.dz-bidlo { position: relative; height: 150px; margin: -10px 0 -14px; pointer-events: none; }
+.dz-bidlo-svg { position: absolute; right: 2px; bottom: 0; width: 150px; height: 120px; overflow: visible; }
+.dz-bidlo-miesto { position: absolute; right: 40px; bottom: 82px; width: 76px; height: 88px; pointer-events: auto; }
+.dz-bidlo-miesto .dom-mud { left: 0; bottom: -9px; width: 76px; }
+.dom-mud { will-change: transform; }
+
+/* ===== Strom múdrosti za lístkom Domova: tlačidlo so stromčekom posunie obsah dole a odkryje strom ===== */
+main.gut { position: relative; }
+.dz-strom-sc { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: 10px; z-index: 0;
+  visibility: hidden; opacity: 0; scale: .96; transform-origin: 50% 0; animation: none !important; transition: opacity .35s, scale .45s var(--spring), visibility 0s .45s; }
+.dz-strom-sc .ms-karta { width: 100%; max-height: none; overflow: visible; padding: 8px 14px 16px; border: var(--obrys); border-radius: 20px; background: var(--card); box-shadow: var(--dz-t2); animation: none; }
+.dz-strom-sc .ms-ucho { display: none; }
+.dz-strom-sc .ms-sc { height: 230px; }
+.dz-strom-sc .ms-str { width: 170px; }
+body.domov-v.dz-strom-on .dz-strom-sc { visibility: visible; opacity: 1; scale: 1; transition: opacity .3s .1s, scale .5s var(--spring) .05s, visibility 0s; }
+main.gut > :not(.dz-strom-sc) { transition: translate .55s var(--spring); }
+body.domov-v.dz-strom-on main.gut > :not(.dz-strom-sc):not(.dom-krajina) { translate: 0 calc(var(--dz-sh, 600px) + 18px); }
+body.domov-v.dz-strom-on .dom-start { cursor: pointer; }
+body.domov-v.dz-strom-on .dom-listok { box-shadow: 0 -4px 14px rgb(84 60 20 / .18); }
 
 /* ===== Témy: hľadanie s lupou, štyri oblasti, rozbaľovacie oblasti s mriežkou tém ===== */
 .search { padding: 12px 14px 12px 44px; border: 2px solid var(--dz-obr); border-radius: 14px; box-shadow: var(--dz-t1); font: 400 1rem var(--fb);
@@ -132,10 +164,16 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-akord { display: grid; gap: 10px; }
 .dz-akord-h { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 14px 6px 8px; border: 2px solid var(--cd); border-radius: 14px; background: var(--c); box-shadow: var(--dz-t2); list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dz-akord-h::-webkit-details-marker { display: none; }
-.dz-akord-h b { flex: 1; min-width: 0; font: 700 1.12rem/1.15 var(--fd); color: var(--text); }
+.dz-akord-t { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding-block: 4px; }
+.dz-akord-t b { grid-column: 1 / -1; font: 700 1.12rem/1.15 var(--fd); color: var(--text); }
+.dz-akord-t .pruh { height: 11px; }
+.dz-akord-t .pruh i { background: var(--cd); }
+.dz-akord-h { min-height: 64px; }
 .dz-akord-h .ikb { width: 36px; height: 36px; margin: 0; rotate: -4deg; background: var(--card); }
 .dz-akord-h .ikb .ikn { width: 24px; height: 24px; }
-.dz-akord-h small { font: 600 .85rem/1 var(--fd); color: var(--muted); }
+.dz-akord-h small { font: 400 .78rem/1 var(--fd); color: var(--muted); white-space: nowrap; }
+.dz-akord-h .ikb { width: 44px; height: 44px; }
+.dz-akord-h .ikb .ikn { width: 30px; height: 30px; }
 .dz-akord-h .dz-sip { width: 22px; height: 22px; color: var(--text); rotate: -90deg; transition: rotate .25s var(--spring); }
 .dz-akord[open] > .dz-akord-h .dz-sip { rotate: 0deg; }
 .dz-akord-h:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
@@ -165,13 +203,13 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
   border: 2px solid var(--dz-obr); border-radius: 20px; background: var(--card); box-shadow: var(--dz-t3); }
 .nav .gut { padding: 6px 4px 5px; align-items: center; }
 .nav button { gap: 1px; font: 600 .7rem/1.1 var(--fb); color: var(--muted); }
-.nav button:not([aria-current="page"]) .ikn { --sun: #FFC533; --coral: #FF6A4D; --teal: #14B8A6; --sky: #52B6FF; --violet: #7A5AF8; --sky-l: #DDF1FF; }
-:root[data-rezim="mesacny"] .nav button:not([aria-current="page"]) .ikn { --sun: #FFD45C; --coral: #FF7A5E; --teal: #2BC7B5; --sky: #62BDFF; --violet: #9279FF; --sky-l: #263F8A; }
-.nav .ni { display: grid; place-items: center; width: 44px; height: 36px; border-radius: 12px; transition: background-color .2s; }
-.nav .ikn { width: 30px; height: 30px; }
+:root[data-rezim="mesacny"] .nav .ni { display: grid; place-items: center; width: 44px; height: 36px; border-radius: 12px; transition: background-color .2s; }
+.nav .ikn { width: 32px; height: 32px; }
+.nav button:not([aria-current="page"]) .ikn { opacity: .92; }
+.anim-nav .nav .ikn, .nav button:active .ikn { transform: scale(.92); }
 .nav button[aria-current="page"] { color: var(--text); font-weight: 700; }
 .nav button[aria-current="page"] .ni { width: 44px; height: 36px; margin-top: 0; border: 0; border-radius: 12px; background: var(--sun-l); box-shadow: none; animation: jelly .6s; }
-.nav button[aria-current="page"] .ikn { width: 30px; height: 30px; margin-top: 0; }
+.nav button[aria-current="page"] .ikn { width: 32px; height: 32px; margin-top: 0; }
 .nav button.novinka[aria-current="page"]::after { top: -13px; }
 main.gut { padding-bottom: 132px; }
 .toast { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
@@ -184,6 +222,24 @@ main.gut { padding-bottom: 132px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  main.gut > :not(.dz-strom-sc), .dz-strom-sc { transition: none !important; }
+  .dom-nal .dz-kr { animation: none !important; }
   .dz-logo-sova, .dz-akord[open] > .dz-mriezka, .nav button[aria-current="page"] .ni { animation: none !important; }
   .dz-akord-h .dz-sip { transition: none; }
 }
+
+/* ===== Dedinka: scéna siaha až po vrch obrazovky (obloha pod hlavičkou, nie useknutý okraj) a dole končí pod plávajúcou lištou ===== */
+body.ded-v #top { position: relative; z-index: 4; }
+body.ded-v .ds-scena { margin-top: calc(-1 * var(--top-v, 84px)); height: 100vh; height: 100dvh; padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
+  background: linear-gradient(var(--dv-nebo) 55%, var(--dv-kopec3) 55%); }
+body.ded-v .ds-svg { height: 100%; }
+body.ded-v .ds-hore { top: 6px; }
+body.ded-v .ds-n, body.ded-v .ds-panel .btn { box-shadow: var(--dz-t2); }
+
+/* ===== Cesta mesiaca: horný okraj scény sa stratí v oblohe (žiadna ostrá hrana), menej náročné efekty, pri posúvaní stoja animácie ===== */
+.ct-scena { -webkit-mask-image: linear-gradient(transparent 0, #000 110px); mask-image: linear-gradient(transparent 0, #000 110px); contain: paint; }
+.ct-noc .ct-hlava { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(rgb(44 36 108 / .97), rgb(28 23 74 / .97)); box-shadow: var(--dz-t2), inset 0 2px 0 rgb(255 255 255 / .14); border-width: 2px; }
+.ct-noc .ct-stop::before { filter: none; background: radial-gradient(closest-side, rgb(9 7 32 / .5), transparent); }
+body.ct-noc-on #top { position: relative; z-index: 9; }
+.ct-spat { border-width: 2px; box-shadow: var(--dz-t2); }
+body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: paused !important; }

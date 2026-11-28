@@ -188,8 +188,9 @@ function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
   const kk = kats(), q = bez(st.q.trim()), g = q || st.kat === 'fav' ? null : SKUPINY.find(x => x.id === st.skupina);
   const chip = k => `<button class="chip" data-kat="${k.id}" aria-pressed="${st.kat === k.id}">${k.ikona || ''}${k.nazov}</button>`;
-  const hf = `<div class="skupiny${g ? ' vybrana' : ''}">${SKUPINY.map((x, i) => skupinaKarta(x, kk, i)).join('')}</div>
-    <div class="chips">${g ? [{ id: '', nazov: 'Celá oblasť', ikona: ikn(SK_IKN[g.id] || 'kompas') }, ...g.kat.map(id => kk.find(k => k.id === id)).filter(Boolean)].map(chip).join('') : ''}${chip({ id: 'fav', nazov: 'Uložené', ikona: ikn('srdce') })}</div>`;
+  // 5.2: oblasti sú v Témach len raz (rozbaľovací zoznam nižšie); vybraná oblasť (z Objavuj) má štítok na návrat ku všetkým
+  const hf = `<div class="chips">${g ? `<button class="chip" data-skupina="${g.id}" aria-pressed="false">${ikn('spat')}Všetky oblasti</button>` + [{ id: '', nazov: g.nazov, ikona: ikn(SK_IKN[g.id] || 'kompas') }, ...g.kat.map(id => kk.find(k => k.id === id)).filter(Boolean)].map(chip).join('') : ''}${chip({ id: 'fav', nazov: 'Uložené', ikona: ikn('srdce') })}</div>`;
+  const post = x => { const k = x.kat.map(id => kk.find(y => y.id === id)).filter(Boolean), n = k.reduce((a, y) => a + y.n, 0), h = k.reduce((a, y) => a + y.hotovo, 0); return { n, h }; };
   if (f._h !== hf) { f.innerHTML = hf; f._h = hf; } // nezmenený zoznam sa neprekreslí (nebliká, ostane scroll)
   const poradie = SKUPINY.flatMap(x => x.kat);
   const list = TV().sort((a, b) => poradie.indexOf(a.k) - poradie.indexOf(b.k))
@@ -197,7 +198,7 @@ function fillTemy() {
   // 5.2 dizajn: bez hľadania a bez vybranej oblasti sú oblasti rozbaľovacie (otvorené si pamätá TEMY_OTV)
   const akord = !q && !g && st.kat !== 'fav';
   const html = akord ? SKUPINY.map(x => (tt => tt.length ? `<details class="dz-akord" data-akord="${x.id}" style="--c:${skFarba(x.id)};--cd:${skFarba(x.id, '-d')}"${TEMY_OTV.has(x.id) ? ' open' : ''}>
-      <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><b>${x.nazov}</b><small class="cis">${tt.length}</small>${ikn('dole', 'dz-sip')}</summary>
+      <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><span class="dz-akord-t"><b>${x.nazov}</b>${(p => `<span class="pruh"><i style="width:${p.n ? Math.round(p.h / p.n * 100) : 0}%"></i></span><small class="cis">${p.h} z ${p.n} tém</small>`)(post(x))}</span>${ikn('dole', 'dz-sip')}</summary>
       <div class="dz-mriezka">${tt.map(row).join('')}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
     : q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
     : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(row).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))

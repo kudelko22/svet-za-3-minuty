@@ -669,8 +669,8 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
 { for (const zar of Object.keys(PLOCHA)) { if (!PLOCHA[zar].length) chyby.push("plocha " + zar);
     for (const k of PLOCHA[zar]) if (!String(k.obr()).startsWith("<svg") || !k.n || !k.p) chyby.push("plocha krok " + zar); Plocha.navod(zar); }
   if (Plocha.zariadenie() !== "pocitac") chyby.push("plocha zariadenie " + Plocha.zariadenie());
-  Object.assign(st, { faza: "appka", dietaId: "d1", flow: null, hra: null, auto: null, view: "domov" }); render();
-  if (main.innerHTML.includes("data-plocha")) chyby.push("plocha karta na pocitaci bez instalacie");
+  Object.assign(st, { faza: "appka", dietaId: "d1", flow: null, hra: null, auto: null, view: "ja" }); render();
+  if (main.innerHTML.includes("plocha-karta")) chyby.push("plocha karta na pocitaci bez instalacie");
   Plocha.udalost = { prompt() {}, userChoice: Promise.resolve({ outcome: "dismissed" }) }; render();
   if (!main.innerHTML.includes("data-plocha") || !main.innerHTML.includes("plocha-karta")) chyby.push("plocha karta");
   Plocha.navod(); if (Plocha.udalost) chyby.push("plocha instalacia");
@@ -856,7 +856,9 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   if (h.includes("Misia dňa") || !h.includes("Téma dňa")) throw new Error("domov: nazov Tema dna");
   // 5.0: týždeň je na Domove znova ako cestička zo siedmich dní s okruhom; krajina, lístok a Múdra; ciele, na ktoré ukazuje sprievodca
   if (h.includes("data-tyz-den=") || h.includes("strom-pas") || h.includes("dom-tyz") || !h.includes("data-strom") || !h.includes('data-go="objavuj"')) throw new Error("domov 5.1: tyzden je v okne stromu, strom v krajine a objavuj");
-  if (!h.includes('class="dom-krajina') || !h.includes("dom-listok hero") || !h.includes("ang-karta") || !h.includes("objavuj-karta") || !h.includes("data-sova") || !h.includes('data-go="anglictina"') || !h.includes("data-auto-start=") || !h.includes('data-go="odznaky"')) throw new Error("domov 5.0: krajina, listok, nalepky, mudra, odkazy");
+  if (!h.includes('class="dom-krajina') || !h.includes("dom-listok hero") || !h.includes("ang-karta") || !h.includes("objavuj-karta") || !h.includes("data-sova") || !h.includes('data-go="anglictina"')) throw new Error("domov 5.0: krajina, listok, nalepky, mudra, odkazy");
+  if (!h.includes("dz-bidlo") || !h.includes("dz-strom-sc") || !h.includes("data-tema-kviz=") || h.includes("data-auto-start=")) throw new Error("domov 5.2: bidielko, strom za listkom, kviz, auto je v Ja");
+  { const v0 = st.view; st.view = "ja"; render(); const j = main.innerHTML; if (!j.includes("data-auto-start=") || !j.includes('data-go="odznaky"')) throw new Error("ja 5.2: rezim do auta a odznaky"); st.view = v0; render(); }
   ['sopka', 'hora', 'hrad', 'hvezdaren', 'dom'].forEach(c => { if (!Domov.cielSvg(c).includes('<')) throw new Error("krajina: ciel " + c); });
   TyzStrom.maluj();
   if (h.includes("data-kviz") || h.includes("data-skupina")) throw new Error("domov: kvizy a oblasti maju byt v Objavuj");

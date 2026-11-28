@@ -284,8 +284,12 @@ const Strom = {
     const kl = e => { if (e.key === 'Escape' && !document.querySelector('.okruh-okno')) zavri(); };
     const zavri = () => { document.removeEventListener('keydown', kl); el.classList.add('pryc'); setTimeout(() => el.remove(), 320); };
     document.addEventListener('keydown', kl);
-    el.addEventListener('click', e => {
-      e.stopPropagation();
+    el.addEventListener('click', e => { e.stopPropagation(); Strom.klik(e, el, zavri); });
+    const x = el.querySelector('[data-strom-zavri]'); if (x && x.focus) x.focus({ preventScroll: true });
+  },
+  // ťuknutia v okne stromu; 5.2 ich používa aj strom za lístkom Domova (20b-dizajn.js)
+  klik(e, el, zavri) {
+    {
       if (e.target === el || e.target.closest('[data-strom-zavri]')) { Zvuk.play('zavri'); zavri(); return; }
       if (e.target.closest('[data-strom-tema]')) { zavri(); startTema(temaDna().id); return; }
       const den = e.target.closest('[data-tyz-den]'); if (den) { Zvuk.play('pop'); zavri(); Tyzden.otvor(den.dataset.tyzDen); return; }
@@ -293,8 +297,7 @@ const Strom = {
       if (e.target.closest('[data-tyz-prehlad]')) { Zvuk.play('tap'); TyzPrehlad.ukaz(); return; }
       if (e.target.closest('.ms-sova')) { Zvuk.play('hoot'); vibruj(20); return; }
       tukniNaStrom(el, e);
-    });
-    const x = el.querySelector('[data-strom-zavri]'); if (x && x.focus) x.focus({ preventScroll: true });
+    }
   },
 };
 // strom v krajine Domova (variant B): stojí na kopci vpravo od cesty; ťuknutím sa otvorí okno stromu

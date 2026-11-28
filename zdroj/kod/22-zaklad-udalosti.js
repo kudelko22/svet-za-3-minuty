@@ -19,7 +19,7 @@ document.addEventListener('click', e => {
     return;
   }
   const strom = e.target.closest('[data-strom]');
-  if (strom && !e.target.closest('button')) { Zvuk.play('pop'); Strom.ukaz(); return; }
+  if (strom && !e.target.closest('button')) { Zvuk.play('pop'); if (st.view === 'domov' && DomStrom.sc()) DomStrom.otvor(); else Strom.ukaz(); return; }
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset, f = st.flow;
