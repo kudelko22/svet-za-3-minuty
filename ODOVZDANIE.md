@@ -849,4 +849,7 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   Ja (nad preukazom). Bidielko zrušené.
 - Kolo 4: domček je malá búdka na konári z pravého okraja (zaberá málo miesta). Zvuk krídel je skutočná nahrávka CC0
   (`z/kridla.wav`, prvé mávnutie z OpenGameArt „Large Wings Flap“, zdroj freesound 127197), zvuk `kridla`, zapísaná v `licencie.html`.
-  Otvorené: let Múdrej sa na slabšom zariadení môže sekať (iskričky, getBoundingClientRect počas letu), doladiť.
+  Let doladený: iskričky vo vlastnej vrstve `.dz-iskry` (contain: strict) a poloha z dráhy letu (žiadne meranie počas letu),
+  Múdra má vlastnú vrstvu (will-change), v lete sa v kresbe hýbu len krídla, kontrola pri posune 6-krát za sekundu,
+  Témy kreslia len otvorené oblasti a riadky mimo obrazovky preskočia (content-visibility). Namerané 60 snímok/s, bez zaseknutia
+  počas letu (prehliadač na počítači; skutočný telefón neoverený).

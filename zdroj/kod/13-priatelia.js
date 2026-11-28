@@ -183,6 +183,8 @@ document.addEventListener('toggle', e => {
   if (!d.matches || !d.matches('details.dz-akord')) return;
   if (d.open) TEMY_OTV.add(d.dataset.akord); else TEMY_OTV.delete(d.dataset.akord);
   if (d.open && window.Zvuk) Zvuk.play('karta');
+  // témy zatvorenej oblasti sa nekreslia (rýchlejšie otvorenie Tém); po otvorení sa doplnia
+  if (d.open && !d.querySelector('.row')) fillTemy();
 }, true);
 function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
@@ -199,7 +201,7 @@ function fillTemy() {
   const akord = !q && !g && st.kat !== 'fav';
   const html = akord ? SKUPINY.map(x => (tt => tt.length ? `<details class="dz-akord" data-akord="${x.id}" style="--c:${skFarba(x.id)};--cd:${skFarba(x.id, '-d')}"${TEMY_OTV.has(x.id) ? ' open' : ''}>
       <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><span class="dz-akord-t"><b>${x.nazov}</b>${(p => `<span class="pruh"><i style="width:${p.n ? Math.round(p.h / p.n * 100) : 0}%"></i></span><small class="cis">${p.h} z ${p.n} tém</small>`)(post(x))}</span>${ikn('dole', 'dz-sip')}</summary>
-      <div class="dz-mriezka">${tt.map(row).join('')}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
+      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(row).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
     : q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
     : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(row).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
     : list.map(row).join('');

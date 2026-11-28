@@ -136,7 +136,7 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 /* ===== Jedna Múdra pre celú appku (20b-dizajn.js, DzSova): miesta na obrazovkách, let, iskričky, prach ===== */
 .dz-miesto { display: block; aspect-ratio: 184 / 222; pointer-events: none; }
 .dom-mud.dz-miesto { left: 8px; bottom: -14px; width: 92px; }
-.dz-sova { position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
+.dz-sova { will-change: transform; position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
 .dz-sova:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 16px; }
 .dz-sova.prec { visibility: hidden; }
 .dz-sova.leti { z-index: 70; pointer-events: none; }
@@ -147,14 +147,17 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-sova.leti .mudra .ow-wl, .dz-sova.leti .mudra .ow-wr { animation: dzMav .15s ease-in-out infinite alternate !important; }
 .dz-sova.pristava .mudra .ow-wl, .dz-sova.pristava .mudra .ow-wr { animation: dzPlachti .28s ease-in-out infinite alternate !important; }
 .dz-sova.leti svg.mudra { animation: none !important; }
+/* v lete sa v kresbe hýbu len krídla (pokojové pohyby hlavy, očí a šatky stoja, menej prekresľovania) */
+.dz-sova.leti .mudra :is(.mz-cele, .mz-hlava, .mz-oko, .mz-otv, .ow-blink, .mz-pierko, .mz-satka, .mz-extra) { animation: none !important; }
+.dz-iskry { position: fixed; inset: 0; z-index: 69; pointer-events: none; contain: strict; overflow: hidden; }
 @keyframes dzHup { to { transform: translateY(-5px); } }
 @keyframes dzMav { from { transform: rotate(-42deg); } to { transform: rotate(30deg); } }
 @keyframes dzPlachti { from { transform: rotate(-78deg); } to { transform: rotate(-62deg); } }
-.dz-iskra { position: fixed; z-index: 69; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: var(--f); pointer-events: none;
+.dz-iskra { position: absolute; will-change: transform, opacity; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: var(--f); pointer-events: none;
   clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); filter: drop-shadow(0 0 1.5px rgb(42 35 86 / .55));
   animation: dzIskra .85s ease-out forwards; }
 @keyframes dzIskra { from { transform: rotate(var(--r)) scale(1.1); opacity: 1; } to { transform: translate(var(--dx), 30px) rotate(calc(var(--r) + 140deg)) scale(0); opacity: 0; } }
-.dz-prach { position: fixed; z-index: 69; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--dz-prach); border: 1.5px solid var(--dz-prach-o); pointer-events: none; animation: dzPrach .65s ease-out both; }
+.dz-prach { position: absolute; will-change: transform, opacity; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--dz-prach); border: 1.5px solid var(--dz-prach-o); pointer-events: none; animation: dzPrach .65s ease-out both; }
 @keyframes dzPrach { from { transform: scale(.35); opacity: .95; } to { transform: translate(var(--dx), -12px) scale(1.5); opacity: 0; } }
 
 /* miesta na obrazovkách (veľkosť miesta = veľkosť Múdrej) */
@@ -229,6 +232,7 @@ body.domov-v.dz-strom-on .dom-listok { box-shadow: 0 -4px 14px rgb(84 60 20 / .1
 .dz-mriezka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 6px; }
 .dz-mriezka .row { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 8px 10px; border: var(--obrys); border-radius: 14px; box-shadow: var(--dz-t2); }
 .dz-mriezka .row:nth-child(2n) { border-radius: 14px; }
+.dz-mriezka .row { content-visibility: auto; contain-intrinsic-size: auto 210px; } /* témy mimo obrazovky sa nekreslia */
 .dz-mriezka .thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 2px solid var(--cd); border-radius: 10px; box-shadow: none; rotate: 0deg; }
 .dz-mriezka .row:nth-child(2n) .thumb { rotate: 0deg; }
 .dz-mriezka .thumb svg { display: block; width: 100%; height: 100%; }

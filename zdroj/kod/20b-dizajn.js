@@ -153,18 +153,24 @@ const DzSova = {
     const s = this.svg(); if (!s || this.vyraz === v) return;
     this.vyraz = v; try { Mudra.zmen(s, v); } catch (e) { /* stará Múdra */ }
   },
+  // iskričky a prach sú vo vlastnej pevnej vrstve (contain: strict), pridanie prvku neprepočítava celú stránku
+  vrstva() {
+    if (this.vrs && this.vrs.isConnected) return this.vrs;
+    const d = document.createElement('div'); d.className = 'dz-iskry'; d.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(d); return (this.vrs = d);
+  },
   iskry(x, y) {
     const i = document.createElement('i'), F = ['#FFC533', '#FF8FB1', '#52B6FF', '#5BC56B', '#FFFFFF', '#B9A8FF'];
     i.className = 'dz-iskra'; i.style.left = x + 'px'; i.style.top = y + 'px';
     i.style.setProperty('--f', F[Math.floor(Math.random() * F.length)]); i.style.setProperty('--r', Math.round(Math.random() * 180) + 'deg');
     i.style.setProperty('--dx', Math.round(Math.random() * 30 - 15) + 'px');
-    document.body.appendChild(i); setTimeout(() => i.remove(), 900);
+    this.vrstva().appendChild(i); setTimeout(() => i.remove(), 900);
   },
   prach(x, y) {
     for (let k = 0; k < 4; k++) {
       const i = document.createElement('i'); i.className = 'dz-prach';
       i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.setProperty('--dx', (k < 2 ? -1 : 1) * (14 + k % 2 * 12) + 'px'); i.style.animationDelay = (k % 2) * 60 + 'ms';
-      document.body.appendChild(i); setTimeout(() => i.remove(), 800);
+      this.vrstva().appendChild(i); setTimeout(() => i.remove(), 800);
     }
   },
   // let z bodu a (súradnice okna) na miesto c: vzlet, oblúk, pristátie
@@ -176,10 +182,11 @@ const DzSova = {
     // kubická krivka: obe kontrolné body nad cestou, Múdra najprv vyletí hore a zhora pristane
     const c1 = { x: a.x + dx * .25, y: Math.min(a.y, b.y) - vyska }, c2 = { x: b.x - dx * .2, y: Math.min(a.y, b.y) - vyska * .7 };
     const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
-    const k = [], N = 24, smer = dx >= 0 ? 1 : -1;
+    const k = [], body = [], N = 24, smer = dx >= 0 ? 1 : -1;
     for (let i = 0; i <= N; i++) {
       const u = i / N, t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; // pomalý vzlet aj pristátie
       const x = B(t, a.x, c1.x, c2.x, b.x), y = B(t, a.y, c1.y, c2.y, b.y);
+      body.push([x, y]);
       const t2 = Math.min(1, t + .03), vx = B(t2, a.x, c1.x, c2.x, b.x) - x, vy = B(t2, a.y, c1.y, c2.y, b.y) - y;
       const naklon = u > .92 ? 0 : Math.max(-18, Math.min(18, vx * .9 + (vy > 0 ? 5 : -3) * smer));
       const velk = a.w ? (a.w + (w - a.w) * u) / w : 1, sc = (1 + .14 * Math.sin(Math.PI * u)) * velk;
@@ -194,14 +201,18 @@ const DzSova = {
     const vnut = el.querySelector('.dz-sv-in');
     // vzlet: prikrčí sa a odrazí
     vnut.animate([{ transform: 'none' }, { transform: 'scale(1.14, .8)', offset: .45 }, { transform: 'scale(.9, 1.12)' }], { duration: 220, easing: 'ease-out' });
-    let iskT = 0; const lt = performance.now();
+    // iskričky padajú z miesta, kde Múdra práve je: poloha sa počíta z dráhy letu (bez merania stránky počas letu)
+    let iskT = 0; const lt = performance.now() + 150, vy = w * 1.2;
     const iskraj = () => {
       if (!el.classList.contains('leti')) return;
-      const r = el.getBoundingClientRect();
-      if (performance.now() - lt > 150) this.iskry(r.left + r.width * (.3 + Math.random() * .4), r.top + r.height * .7);
-      iskT = setTimeout(iskraj, 75);
+      const u = (performance.now() - lt) / dur;
+      if (u > .05 && u < .95) {
+        const f = u * N, i0 = Math.floor(f), q = f - i0, p0 = body[i0], p1 = body[Math.min(N, i0 + 1)];
+        this.iskry(p0[0] + (p1[0] - p0[0]) * q + w * (.3 + Math.random() * .4), p0[1] + (p1[1] - p0[1]) * q + vy * .72);
+      }
+      iskT = setTimeout(iskraj, 95);
     };
-    iskraj();
+    iskT = setTimeout(iskraj, 200);
     const an = el.animate(k, { duration: dur, easing: 'linear', delay: 150, fill: 'backwards' });
     this.leti = an;
     setTimeout(() => { if (this.leti === an) el.classList.add('pristava'); }, 150 + dur * .76);
@@ -210,8 +221,7 @@ const DzSova = {
       el.classList.remove('leti', 'pristava');
       try { Zvuk.play('kridla'); } catch (e) { /* bez zvuku */ }
       this.poloz(c);
-      const r = el.getBoundingClientRect();
-      this.prach(r.left + r.width / 2, r.bottom - r.width * .05);
+      this.prach(b.x + w / 2, b.y + w * 1.15);
       // dosadnutie s pružením, potom reakcia podľa miesta (zamáva, poskočí, zvedavo sa pozrie)
       vnut.animate([{ transform: 'scale(1.16, .78)' }, { transform: 'scale(.94, 1.08)', offset: .45 }, { transform: 'scale(1.03, .97)', offset: .75 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
       const s = this.svg(); this.vyraz = v;
@@ -257,7 +267,8 @@ const DzSova = {
 };
 if (typeof addEventListener === 'function' && typeof requestAnimationFrame === 'function') {
   let posT = 0;
-  addEventListener('scroll', () => { if (!posT) posT = requestAnimationFrame(() => { posT = 0; DzSova.posun(); }); }, { passive: true });
+  // pri posune stačí kontrola zhruba 6-krát za sekundu (Múdra je v súradniciach stránky a posúva sa sama)
+  addEventListener('scroll', () => { if (!posT) posT = setTimeout(() => requestAnimationFrame(() => { posT = 0; DzSova.posun(); }), 160); }, { passive: true });
   addEventListener('resize', () => DzSova.naplanuj(true));
   setInterval(() => { if (!document.hidden) DzSova.dorovnaj(); }, 900);
 }
