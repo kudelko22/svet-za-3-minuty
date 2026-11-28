@@ -949,7 +949,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
 /* DEDINKA 5.1: obrazovka (scéna, miesta vecí a hier, voľby, izba, smerovník) */
 { const ch = t => chyby.push("dedinka obrazovka: " + t), b0 = st.body, v0 = st.view;
   st.body = 0; st.view = "dedinka"; render(); let h = main.innerHTML;
-  if (!h.includes('data-ded="strom"') || !h.includes('data-ded="dom"') || !h.includes('data-go="hry"') || (h.match(/data-ded="hra:/g) || []).length !== 1 || !h.includes('ds-stavba')) ch("nova dedinka: strom, dom, Vsetky hry, jedno stavenisko");
+  if (!h.includes('data-ded="strom"') || !h.includes('data-ded="dom"') || !DedScena.menuHtml().includes('data-go="hry"') || !h.includes('data-ded-menu') || h.includes('class="ds-n"') || (h.match(/data-ded="hra:/g) || []).length !== 1 || !h.includes('ds-stavba')) ch("nova dedinka: strom, dom, menu so Vsetkymi hrami, bez nadpisu, jedno stavenisko");
   st.body = 700; render(); h = main.innerHTML; const n = DedScena.miestaHier();
   if (n.filter(m => m.stav === "stavba").length !== 1 || n.length !== DedScena.hry().filter(x => x.cena <= 700).length + 1) ch("odomknute hry a jedno stavenisko");
   if (new Set(DS_HRY_MIESTA.map(m => m.slice(0, 2).join())).size !== DS_HRY_MIESTA.length || DS_HRY_MIESTA.length < Math.max(HRY.filter(x => x.len !== "starsi").length, HRY.filter(x => x.len !== "mladsi").length)) ch("kazda hra ma svoje miesto");
@@ -992,6 +992,9 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   D.reset(); D._skrol = Date.now(); tuk("vec:r1c2"); if (D.oznac) ch("tuk hned po posuvani sceny"); D._skrol = 0;
   tuk("vec:r1c2"); if (D.oznac !== "r1c2" || !D.posun || !main.innerHTML.includes("dst-ok")) ch("tuk na vec ju zdvihne"); tuk("vec:r1c2"); if (D.oznac || D.posun) ch("druhy tuk ju pusti");
   akc("vec", { id: "kvety", z: "obchod" }); if (main.innerHTML.includes("dst-nie") || !main.innerHTML.includes("dst-vyb") || !main.innerHTML.includes("ostane ti")) ch("pasik s cenou, bez sivych miest"); D.reset();
+  // 5.4: ťuk na voľné miesto ukáže, čo sa sem zmestí; ťuk na vec ju tu hneď postaví
+  tuk("miesto:r1c3"); if (D.miesto !== "r1c3" || !main.innerHTML.includes("Čo tu postavíme")) ch("tuk na volne miesto ukaze vyber");
+  akc("vec", { id: "kvety", z: "obchod" }); if (!d.miesta.r1c3 || d.miesta.r1c3[0] !== "kvety" || D.miesto || D.oznac !== "r1c3") ch("vec z vyberu hned stoji na mieste"); akc("spat"); if (d.miesta.r1c3) ch("Spat po vybere miesta"); D.reset();
   // uschovanie a predaj (raz sa opýta), darček sa nepredá
   D.oznac = "r1c2"; akc("uschovaj"); if (d.miesta.r1c2 || Dedinka.batoh().jablon !== 1) ch("uschovat"); akc("spat"); if (!d.miesta.r1c2) ch("Spat uschovania");
   D.oznac = "r1c2"; akc("predaj"); if (!d.miesta.r1c2 || D.istota !== "r1c2") ch("predaj sa najprv opyta");

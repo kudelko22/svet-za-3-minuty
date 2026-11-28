@@ -164,3 +164,28 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
   .dst-akcie { grid-template-columns: repeat(2, 1fr); }
 }
 @media (orientation: landscape) and (max-width: 900px) { .dst-zap .dst-n { display: none; } .dst-zap .dst-hore { justify-content: space-between; } }
+
+/* 5.4: voľné miesta pri stavaní sú jasne vidieť (biele s plusom, pomaly dýchajú); ťuknuté miesto svieti, kým dieťa vyberá */
+.dst-volne .dst-el { fill: var(--dv-biela); fill-opacity: .72; stroke: var(--ink); stroke-opacity: .55; stroke-width: 2.2; stroke-dasharray: 6 4; }
+.dst-volne .dst-plus { stroke: var(--ink); stroke-opacity: .7; stroke-width: 2.6; }
+.dst-m.tu .dst-el { fill: var(--sun); fill-opacity: 1; stroke: var(--ink); stroke-width: 3.4; stroke-dasharray: none; }
+.dst-m.tu .dst-plus { stroke-width: 3.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .dst-volne .dst-el { animation: dstVolne 2.4s ease-in-out infinite; }
+  .dst-m.tu { animation: dstTu 1s ease-in-out infinite; }
+  .dst-iskry path { transform-box: fill-box; transform-origin: 50% 50%; animation: dstIskra .9s cubic-bezier(.2, .8, .3, 1) var(--d, 0s) both; }
+}
+.dst-iskry path { opacity: 0; }
+@keyframes dstVolne { 0%, 100% { fill-opacity: .55; } 50% { fill-opacity: .9; } }
+@keyframes dstTu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes dstIskra { 0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(90deg); } }
+/* hlavička výberu pre ťuknuté miesto */
+.dst-tu { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 8px 7px 8px; border-radius: 18px; border: 2.5px solid var(--ink); background: var(--sun-l); box-shadow: 0 3px 0 var(--ink); color: var(--text); }
+.dst-tu-ik { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sun); border: 2.5px solid var(--ink); box-shadow: inset 0 -3px 0 var(--sun-d); }
+.dst-tu-ik .ikn { width: 28px; height: 28px; }
+.dst-tu > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dst-tu b { font: 800 1.15rem/1.1 var(--fd); }
+.dst-tu small { font: 700 .88rem/1.25 var(--fb); }
+@media (prefers-reduced-motion: no-preference) { .dst-tu { animation: dstVyb .32s cubic-bezier(.3, 1.4, .5, 1) both; } }
+/* karty pri výbere pre miesto sú o kúsok väčšie (menej vecí, väčší cieľ) */
+.s-tu .dst-k { width: 108px; height: 128px; }

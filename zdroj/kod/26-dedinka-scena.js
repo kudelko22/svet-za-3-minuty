@@ -211,6 +211,8 @@ const DedScena = {
     for (let i = 0; i < 16; i++) { const y = 260 + rnd() * 380, x = rnd() * W, s = dsMier(y); if (!volne(x, y, 16)) continue;
       tex += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})" stroke="var(--ink)" stroke-width="1.6"><ellipse cx="0" cy="-2.5" rx="7" ry="4.2" fill="var(--dv-kamen)"/><path d="M-4 -4q2-2 5-2" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/>${i % 2 ? '<ellipse cx="8" cy="-1" rx="3.6" ry="2.4" fill="var(--dv-kamen)"/>' : ''}</g>`; }
     // lúka pri ceste: pár kvetov a krík (nie sú dieťaťa, len krajina)
+    // 5.4 farby: záhony pestrých kvetov po lúke (nie na ceste, jazierku a námestí), každý záhon v inej farbe
+    let kyt = ''; for (let i = 0, n = 0; i < 60 && n < 16; i++) { const y = 300 + rnd() * 330, x = 30 + rnd() * (W - 60); if (!volne(x, y, 26)) continue; kyt += this.kytica(x, y, dsMier(y) * 1.05, n++); }
     const luka = [[485, 470, .55, 'kvety'], [626, 532, .6, 'tulipany'], [672, 574, .7, 'ker'], [430, 560, .55, 'kvety']].map(([x0, y, s, k]) => { const x = dsSx(x0); return dsZem(x, y, s, 18) + dedinkaVec(k, { x, y, s }); }).join('');
     return `<defs><linearGradient id="ds-obzor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dv-oblak)" stop-opacity="0"/><stop offset="1" stop-color="var(--dv-oblak)" stop-opacity=".55"/></linearGradient></defs>
       <rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" fill="var(--dv-nebo)"/><rect x="-10" y="110" width="${W + 20}" height="120" fill="url(#ds-obzor)"/>
@@ -218,6 +220,7 @@ const DedScena = {
       <g class="dv-den"><circle cx="${X - 20}" cy="147" r="19" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X - 20}" cy="147" r="27" fill="none" stroke="var(--sun)" stroke-width="5" stroke-dasharray=".1 10.5" stroke-linecap="round" opacity=".8"/></g>
       <g class="dv-noc"><path transform="translate(${X - 20} 147) scale(.72)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="var(--sun-l)" stroke="var(--ink)" stroke-width="2.5"/>${hv}</g>
       <path d="${hd} V240 H-30Z" fill="var(--ds-hora)"/>${sneh}
+      ${this.balon(480, 122, .78, 0)}${this.balon(1010, 96, .56, 1)}
       <g class="ds-mrak" style="--t:46s">${dedinkaVec('oblak1', { x: dsSx(210), y: 116, s: .7 })}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${dedinkaVec('oblak3', { x: dsSx(760), y: 70, s: .62 })}</g><g class="ds-mrak" style="--t:64s">${dedinkaVec('oblak2', { x: dsSx(980), y: 150, s: .45 })}</g>
       ${kopec(214, 34, 'var(--dv-kopec1)', 3)}
       ${koruny}<g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${les}</g>
@@ -227,7 +230,54 @@ const DedScena = {
       ${kopec(552, 16, 'var(--dv-zem)', 2, ' stroke="var(--ink)" stroke-width="2.4"')}
       <g class="ds-tex" stroke-linecap="round">${tex}</g>${jazero}
       <g class="ds-cesta" stroke-linejoin="round" stroke-linecap="round">${cesta}</g>
-      <g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${luka}</g>`;
+      <g class="ds-kyt" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round">${kyt}</g>
+      <g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${luka}</g>${this.motyle()}`;
+  },
+  // 5.4 farby. Spoločné svetlo zľava zhora: svetlý odlesk vľavo, tieň vpravo dole; obrys ako všetky kresby; noc dostane vlastné svetlá.
+  // teplovzdušný balón: pruhy (gule), pás, odlesk, tieň, košík s lanami; v noci svieti horák
+  balon(x, y, k, i) {
+    const P = [['var(--coral)', 'var(--sun)', 'var(--coral-l, #FF9E8A)', 'var(--violet)'], ['var(--teal)', 'var(--sun)', 'var(--leaf)', 'var(--coral)']][i % 2], id = 'ds-bal' + i;
+    const obal = 'M0 -42C24 -42 35 -24 33 -8C31 6 16 15 9 25H-9C-16 15 -31 6 -33 -8C-35 -24 -24 -42 0 -42Z';
+    return `<g class="ds-balon${i ? ' b2' : ''}" transform="translate(${x.toFixed(0)} ${y}) scale(${k})"><g class="ds-bal-l" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round">
+      <defs><clipPath id="${id}"><path d="${obal}"/></clipPath></defs>
+      <path d="M-8 25L-6 36M8 25L6 36" stroke-width="1.8" fill="none"/>
+      <path d="${obal}" fill="${P[0]}" stroke="none"/>
+      <g clip-path="url(#${id})" stroke="none"><path d="M0 -44C13 -44 19 -24 18 -8C17 6 10 15 5 27H-5C-10 15 -17 6 -18 -8C-19 -24 -13 -44 0 -44Z" fill="${P[1]}"/><path d="M0 -44C5 -44 7 -24 7 -8C7 6 4 15 2 27H-2C-4 15 -7 6 -7 -8C-7 -24 -5 -44 0 -44Z" fill="${P[0]}"/>
+        <path d="M-40 -14Q0 -6 40 -14V-4Q0 4 -40 -4Z" fill="${P[3]}"/><path d="M-40 -14Q0 -6 40 -14" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/>
+        <path d="M12 -40C30 -30 34 -6 20 14L40 14V-44Z" fill="var(--ds-tien)" opacity=".16"/><ellipse cx="-17" cy="-24" rx="6" ry="11" transform="rotate(24 -17 -24)" fill="#fff" opacity=".42"/></g>
+      <path d="${obal}" fill="none" stroke-width="2.4"/><path d="M-9 25H9" stroke-width="2.4"/>
+      <g class="dv-noc"><circle cy="31" r="9" fill="var(--sun)" opacity=".35" stroke="none"/><path d="M0 26c3 2 3 5 0 7c-3-2-3-5 0-7z" fill="var(--sun-l)" stroke="none"/></g>
+      <path d="M-7.5 35h15l-1.6 9.5h-11.8z" fill="var(--dv-drevo)" stroke-width="2"/><path d="M-6 39h12M-2 35.5v8.5M2.5 35.5v8.5" stroke="var(--dv-drevo-d)" stroke-width="1.2" fill="none"/></g></g>`;
+  },
+  // záhon: päť kvetov so stonkami a listami, v jednom farebnom ladení; svetlo zľava (odlesk na lupeňoch)
+  kytica(x, y, k, n) {
+    const L = [['var(--coral)', 'var(--sun-l)'], ['var(--violet)', 'var(--sun)'], ['var(--sky)', 'var(--sun-l)'], ['var(--dv-ruzova)', 'var(--sun)'], ['var(--sun)', 'var(--coral)'], ['#fff', 'var(--sun)'], ['var(--coral-l, #FF9E8A)', 'var(--violet)']][n % 7];
+    const K = [[-11, -9, .9], [-4, -15, 1.05], [4, -10, .95], [10, -16, 1], [14, -7, .85]].map(([dx, dy, z], j) => {
+      return `<path d="M${dx * .6} 0Q${dx * .8} ${dy * .5} ${dx} ${dy}" fill="none" stroke="var(--dv-lis-d)" stroke-width="1.7"/>
+        <g transform="translate(${dx} ${dy}) scale(${z})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-3.6" rx="2.6" ry="3.6" transform="rotate(${a})" fill="${L[0]}" stroke-width="1.1"/>`).join('')}
+        <circle r="2.1" fill="${L[1]}" stroke-width="1"/><circle cx="-.7" cy="-.7" r=".7" fill="#fff" stroke="none" opacity=".8"/></g>`; }).join('');
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><ellipse cx="2" cy="1" rx="19" ry="4" fill="var(--ds-tien)" opacity=".13" stroke="none"/>
+      <path d="M-14 0q-3-6 1-9q3 4-1 9zM15 0q4-6 0-9q-3 4 0 9zM-2 0q-5-5-2-10q4 3 2 10z" fill="var(--leaf)" stroke="var(--dv-lis-d)" stroke-width="1.2"/>${K}</g>`;
+  },
+  // cez deň motýle nad lúkou (krídla mávajú), v noci svetlušky (blikajú); pri obmedzení pohybu stoja
+  motyle() {
+    const M = [[dsSx(470), 452, 'var(--coral)', 'var(--sun)'], [dsSx(700), 520, 'var(--violet)', 'var(--sky-l)'], [dsSx(300), 560, 'var(--sun)', 'var(--coral)'], [dsSx(860), 430, 'var(--sky)', 'var(--sun-l)']];
+    const mot = M.map(([x, y, a, b], i) => `<g transform="translate(${x.toFixed(0)} ${y})"><g class="ds-motyl" style="--d:${(i * 1.7).toFixed(1)}s;--t:${(9 + i * 2.3).toFixed(1)}s">
+      <g class="ds-kr"><path d="M0 0C-4 -9 -13 -11 -12 -4C-11 0 -5 1 0 0ZM0 0C-3 5 -10 8 -9 3C-8 0 -4 0 0 0Z" fill="${a}"/><path d="M0 0C4 -9 13 -11 12 -4C11 0 5 1 0 0ZM0 0C3 5 10 8 9 3C8 0 4 0 0 0Z" fill="${a}"/>
+      <circle cx="-7" cy="-5" r="1.8" fill="${b}" stroke="none"/><circle cx="7" cy="-5" r="1.8" fill="${b}" stroke="none"/></g><path d="M0 -4v7" stroke-width="2.4"/><path d="M0 -4l-2-4M0 -4l2-4" stroke-width="1" fill="none"/></g></g>`).join('');
+    const sv = [[dsSx(120), 470], [dsSx(240), 520], [dsSx(380), 440], [dsSx(520), 590], [dsSx(610), 480], [dsSx(760), 560], [dsSx(880), 470], [dsSx(980), 530], [dsSx(1040), 600], [dsSx(80), 600], [dsSx(330), 610], [dsSx(800), 410]]
+      .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="7" fill="var(--sun)" opacity=".28"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2.4" fill="var(--sun-l)"/></g>`).join('');
+    return `<g class="dv-den" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${mot}</g><g class="dv-noc" stroke="none">${sv}</g>`;
+  },
+  // vlajočky medzi lampami námestia (oblúk nad kamenným kruhom); v noci medzi nimi svietia žiarovky
+  girlanda() {
+    const x0 = DS_X - 100, x1 = DS_X + 100, y0 = 372, cy = 388, F = ['var(--coral)', 'var(--sun)', 'var(--teal)', 'var(--violet)', 'var(--sky)', 'var(--dv-ruzova)'];
+    const bod = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * DS_X + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0];
+    let vl = '', zi = ''; const n = 13;
+    for (let i = 1; i < n; i++) { const [x, y] = bod(i / n), [xa] = bod((i - .4) / n), [xb] = bod((i + .4) / n);
+      vl += `<path d="M${xa.toFixed(1)} ${(y - .5).toFixed(1)}L${xb.toFixed(1)} ${(y - .5).toFixed(1)}L${x.toFixed(1)} ${(y + 14).toFixed(1)}Z" fill="${F[i % 6]}"/><path d="M${(xa + 2).toFixed(1)} ${(y + 1).toFixed(1)}L${x.toFixed(1)} ${(y + 9).toFixed(1)}" stroke="#fff" stroke-width="1.2" opacity=".55" fill="none"/>`;
+      const [xz, yz] = bod((i + .5) / n); if (i < n - 1) zi += `<circle cx="${xz.toFixed(1)}" cy="${(yz + 1).toFixed(1)}" r="7" fill="var(--sun)" opacity=".35" stroke="none"/><circle cx="${xz.toFixed(1)}" cy="${(yz + 1).toFixed(1)}" r="2.8" fill="var(--sun-l)" stroke-width="1"/>`; }
+    return `<g class="ds-girlanda" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"><path d="M${x0} ${y0}Q${DS_X} ${cy} ${x1} ${y0}" fill="none" stroke-width="1.6"/>${vl}<g class="dv-noc">${zi}</g></g>`;
   },
   // námestie: kamenný kruh s trávnikom, strom múdrosti z údajov stromu, dve lampy po stranách
   namestie() {
@@ -257,6 +307,7 @@ const DedScena = {
       [-1, 1].forEach(z => v.push({ y, html: this.tuk('zem', 'Ďalšia zem: pribudne, keď strom múdrosti vyrastie', this.tabulka(DS_X + z * (g + 2.1 * DS_RADY[r][3]), y, s), ' ds-zem') })); }
     // hlavný dom
     { const [dx, y, s] = DS_DOM; v.push({ y, html: dsZem(DS_X + dx, y, s, 76) + this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s }), ' ds-dom') }); }
+    v.push({ y: DS_STROM[1] + .5, html: this.girlanda() }); // vlajočky medzi lampami nad námestím
     // lampy pri námestí
     [-1, 1].forEach(z => v.push({ y: 420, html: dsZem(DS_X + z * 100, 418, .58, 14) + dedinkaVec('lampa', { x: DS_X + z * 100, y: 418, s: .58, zrkadlo: z > 0 }) }));
     // miesta hier
@@ -279,8 +330,27 @@ const DedScena = {
     return `<section class="ds${DedStav.zap ? ' dst-zap' : ''}" aria-label="Moja dedinka">
       <div class="ds-scena" id="ds-scena"><svg class="ds-svg" viewBox="0 ${DS_Y0} ${DS_W} ${DS_H - DS_Y0}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Dedinka"><g stroke-linejoin="round" stroke-linecap="round">
         ${this.krajina(this.chodniky())}<g stroke="var(--ink)" stroke-width="2.2">${this.veci()}</g></g></svg></div>
-      ${DedStav.zap ? DedStav.hore('Stavanie') + DedStav.suflik() : `<div class="ds-hore ds-panel"><h1 class="ds-n">Moja dedinka</h1>${DedCesta.vstup()}<button class="btn maly dve ds-vsetky" data-go="hry">${ikn('hry')}Všetky hry</button>${DedStav.tlacidlo()}</div>`}
+      ${DedStav.zap ? DedStav.hore('Stavanie') + DedStav.suflik() : `<h1 class="ds-vh">Moja dedinka</h1><div class="ds-hore ds-panel">${this.roh()}<div class="ds-prava">${DedCesta.vstup()}${DedStav.tlacidlo()}</div></div>`}
     </section>`;
+  },
+  // 5.4: dedinka cez celú obrazovku. Na očiach ostanú len hviezdy, menu, Cesta mesiaca a Stavať; horná lišta appky (avatar, zvuk, týždeň)
+  // a Všetky hry sú schované v menu (nič nezmizlo). Položky menu volajú tie isté tlačidlá ako predtým (data-go, data-deti, #snd, data-tyz-strom).
+  menu: false,
+  roh(izba) {
+    const hv = typeof hviezdyNaMinanie === 'function' ? hviezdyNaMinanie() : st.body;
+    return `<div class="ds-roh">${izba ? '' : `<button class="btn kruh ds-menu-tl" data-ded-menu aria-label="Menu" aria-haspopup="menu" aria-expanded="${this.menu}">${ikn('menu')}</button>`}
+      <span class="ds-hv-st" role="status" aria-label="Máš ${esc(hviezdText(hv))}">${ikn('hviezda')}<b>${hv}</b></span>${this.menu && !izba ? this.menuHtml() : ''}</div>`;
+  },
+  menuHtml() {
+    const tyz = document.getElementById && document.getElementById('tyz-strom'), zv = typeof Zvuk === 'undefined' || Zvuk.on !== false;
+    const pol = [['hry', 'Všetky hry', 'data-go="hry"'], ['zvuk', zv ? 'Zvuky: zapnuté' : 'Zvuky: vypnuté', 'data-ded-zvuk aria-pressed="' + zv + '"'],
+      tyz && !tyz.hidden ? ['kalendar', 'Tento týždeň', 'data-ded-tyzden'] : null, ['priatelia', 'Zmeniť dieťa', 'data-deti']].filter(Boolean);
+    return `<div class="ds-menu" role="menu" aria-label="Menu dedinky">${pol.map(([i, n, a]) => `<button class="ds-mp${i === 'zvuk' && !zv ? ' vyp' : ''}" role="menuitem" ${a}><span class="ds-mi">${ikn(i)}</span>${n}</button>`).join('')}</div>`;
+  },
+  menuPrepni(on) {
+    this.menu = on; const r = document.querySelector('.ds-roh'); if (!r) return;
+    const izba = st.view === 'izba', n = document.createElement('div'); n.innerHTML = this.roh(izba); r.replaceWith(n.firstElementChild);
+    if (on) { const p = document.querySelector('.ds-menu .ds-mp'); if (p && p.focus) p.focus({ preventScroll: true }); }
   },
   // po vykreslení: výška scény podľa obrazovky, posun do strán (na strom alebo späť na miesto), hviezdy po hre
   rozmer() {
@@ -370,7 +440,7 @@ const DedIzba = {
         <g transform="translate(640 330)"><path d="M-40 0V-170a40 40 0 0 1 80 0V0z" fill="var(--violet-d)"/><path d="M-30 -10V-164a30 30 0 0 1 60 0V-10z" fill="var(--violet)" opacity=".5"/><circle cx="24" cy="-80" r="4" fill="var(--sun)"/></g>
         ${DedStav.izbaVeci()}
       </g></svg></div>
-      ${DedStav.zap ? DedStav.hore('Môj domček') + DedStav.suflik() : `<div class="ds-hore"><button class="btn kruh dve" data-izba-spat aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="ds-n">Môj domček</h1></div>
+      ${DedStav.zap ? DedStav.hore('Môj domček') + DedStav.suflik() : `<h1 class="ds-vh">Môj domček</h1><div class="ds-hore"><button class="btn kruh dve" data-izba-spat aria-label="Späť do dedinky">${ikn('spat')}</button>${DedScena.roh(true)}</div>
       ${Object.keys((Dedinka.ziskaj() || {}).izba || {}).length ? '' : '<p class="ds-izba-tx">Izba je zatiaľ prázdna. Ťukni na Stavať a postav si posteľ, poličku aj akvárium.</p>'}${DedStav.tlacidlo()}`}
     </section>`;
   },
@@ -404,9 +474,15 @@ const Prechod = {
 };
 
 document.addEventListener('click', e => {
-  const t = e.target && e.target.closest && e.target.closest('[data-ded], [data-izba-spat]'); if (!t || Prechod.bezi) return;
+  const c = e.target && e.target.closest ? e.target : null;
+  if (c && c.closest('[data-ded-menu]')) { e.stopImmediatePropagation(); Zvuk.play('tap'); DedScena.menuPrepni(!DedScena.menu); return; }
+  if (c && c.closest('[data-ded-zvuk]')) { e.stopImmediatePropagation(); Zvuk.toggle(); Hlas.stop(); paintHead(); DedScena.menuPrepni(true); return; }
+  if (c && c.closest('[data-ded-tyzden]')) { e.stopImmediatePropagation(); DedScena.menuPrepni(false); const b = document.getElementById('tyz-strom'); if (b) TyzStrom.ukaz(b); return; }
+  if (DedScena.menu && !(c && c.closest('.ds-menu'))) { DedScena.menuPrepni(false); if (!(c && c.closest('button, [data-ded]'))) { e.stopImmediatePropagation(); return; } } // ťuk vedľa menu ho len zavrie
+  else if (DedScena.menu) setTimeout(() => DedScena.menuPrepni(false)); // položka menu: urobí svoje (data-go, data-deti) a menu sa zavrie
+  const t = c && c.closest('[data-ded], [data-izba-spat]'); if (!t || Prechod.bezi) return;
   if (t.hasAttribute('data-izba-spat')) { Zvuk.play('whoosh'); Prechod.spusti('Moja dedinka', () => { st.view = 'dedinka'; Render.nova = true; render(); }); return; }
   e.stopImmediatePropagation(); DedScena.klik(t);
 }, true);
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-ded]')) { e.preventDefault(); e.stopImmediatePropagation(); DedScena.klik(e.target); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DedScena.menu) { DedScena.menuPrepni(false); const b = document.querySelector('[data-ded-menu]'); if (b) b.focus(); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-ded]')) { e.preventDefault(); e.stopImmediatePropagation(); DedScena.klik(e.target); } }, true);
 try { window.addEventListener('resize', () => { if (st.view === 'dedinka' || st.view === 'izba') DedScena.rozmer(); }); } catch (e) { /* test bez prehliadača */ }

@@ -13,13 +13,51 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }
 .ds-svg { display: block; flex: none; height: 100%; width: auto; min-width: 100%; }
-/* panel hore: nadpis, Cesta mesiaca, Všetky hry a Stavať v mriežke (dva rady na výšku, jeden rad na nízkom displeji na šírku).
-   Okraje rátajú s výrezom displeja (env safe-area) aj so širokým displejom (panel je zarovnaný so stĺpcom appky). */
-.ds-hore { --ds-ok: max(16px, env(safe-area-inset-left, 0px)); --ds-okp: max(16px, env(safe-area-inset-right, 0px));
-  position: absolute; z-index: 2; top: 10px; left: max(0px, calc(50% - 50vw + var(--ds-ok))); right: max(0px, calc(50% - 50vw + var(--ds-okp))); display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+/* 5.4: dedinka cez celú obrazovku. Horná lišta appky sa v dedinke a izbe skryje (avatar, zvuk a týždeň sú v menu), nadpis je len pre čítačku.
+   Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
+body.ded-v #top { display: none; }
+body.ded-v::before { background: transparent; } /* na iPhone (appka na ploche) je pod hodinami obloha, nie pruh */
+.ds-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-hore { --ds-ok: max(14px, env(safe-area-inset-left, 0px)); --ds-okp: max(14px, env(safe-area-inset-right, 0px));
+  position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(50% - 50vw + var(--ds-ok)); right: calc(50% - 50vw + var(--ds-okp));
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 10px; pointer-events: none; }
 .ds-hore > * { pointer-events: auto; }
-.ds-panel { display: grid; grid-template-columns: minmax(0, auto) 1fr auto; grid-template-areas: "n . h" "c . s"; gap: 8px 8px; align-items: center; }
-.ds-panel .ds-n { grid-area: n; justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-panel .ds-cesta-vstup { position: relative; top: auto; left: auto; margin-left: auto; max-width: none; white-space: nowrap; }
+.ds-roh { position: relative; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.ds-roh > * { pointer-events: auto; }
+.ds-menu-tl { width: 50px; height: 50px; background: var(--card); color: var(--text); box-shadow: 0 4px 0 var(--ink); }
+.ds-menu-tl .ikn { width: 26px; height: 26px; }
+.ds-menu-tl[aria-expanded="true"] { background: var(--sun); box-shadow: inset 0 -4px 0 var(--sun-d), 0 2px 0 var(--ink); transform: translateY(2px); }
+/* hviezdy: vždy na očiach, rovnaké číslo ako v hornej lište appky */
+.ds-hv-st { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--card); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  font: 800 1.15rem/1 var(--fd); color: var(--text); }
+.ds-hv-st .ikn { width: 24px; height: 24px; }
+/* menu: karta pod tlačidlom, veľké riadky s farebnou kresbou */
+.ds-menu { position: absolute; top: calc(100% + 10px); left: 0; z-index: 4; display: grid; gap: 4px; min-width: 236px; padding: 8px; border-radius: 22px; background: var(--card); border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink), 0 14px 30px rgba(20, 16, 60, .22); transform-origin: 24px 0; }
+.ds-menu::before { content: ''; position: absolute; top: -9px; left: 17px; width: 14px; height: 14px; background: var(--card); border: 2.5px solid var(--ink); border-width: 2.5px 0 0 2.5px; transform: rotate(45deg); border-radius: 3px 0 0 0; }
+.ds-mp { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 14px 6px 6px; border: 0; border-radius: 16px; background: none; font: 800 1.02rem/1.15 var(--fd); color: var(--text); text-align: left; cursor: pointer; }
+.ds-mp:hover, .ds-mp:focus-visible { background: var(--sun-l); }
+.ds-mp:active { transform: scale(.98); }
+.ds-mi { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--sky-l); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+.ds-mp:nth-child(2) .ds-mi { background: var(--sun-l); } .ds-mp:nth-child(3) .ds-mi { background: var(--teal-l); } .ds-mp:nth-child(4) .ds-mi { background: var(--coral-l, #FFE1E1); }
+.ds-mi .ikn { width: 24px; height: 24px; }
+.ds-mp.vyp { color: var(--muted); } .ds-mp.vyp .ds-mi { background: var(--card); opacity: .7; }
+@media (prefers-reduced-motion: no-preference) { .ds-menu { animation: dsMenu .28s cubic-bezier(.3, 1.4, .5, 1) both; } }
+@keyframes dsMenu { from { opacity: 0; transform: translateY(-6px) scale(.92); } }
+/* vpravo hore pod sebou Cesta mesiaca a veľké Stavať: na telefóne je tam voľná obloha, nič v dedinke nezakryjú (truhlička a domček sú dole) */
+.ds-prava { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin-left: auto; pointer-events: none; }
+.ds-prava > * { pointer-events: auto; }
+.ds-prava .ds-cesta-vstup { margin-left: 0; }
+.ds-prava .dst-stavat { position: relative; top: auto; right: auto; bottom: auto; min-height: 62px; padding-inline: 20px 26px; font-size: 1.25rem; box-shadow: inset 0 -5px 0 var(--cta-d), 0 5px 0 var(--ink), 0 10px 24px rgba(20, 16, 60, .22); }
+.ds-prava .dst-stavat .ikn { width: 30px; height: 30px; }
+/* stavanie a nízky displej na šírku */
+body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
+@media (max-height: 520px) and (orientation: landscape) {
+  body.ded-v .ds-hore { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .ds-prava { flex-direction: row; align-items: center; } .ds-prava .dst-stavat { min-height: 52px; }
+}
+.ds-n { grid-area: n; justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ds-panel .ds-vsetky { grid-area: h; white-space: nowrap; }
 .ds-panel .ds-cesta-vstup { grid-area: c; justify-self: start; position: relative; top: auto; left: auto; max-width: 100%; white-space: nowrap; }
 .ds-panel .dst-stavat { grid-area: s; position: relative; top: auto; right: auto; bottom: auto; white-space: nowrap; }
@@ -71,7 +109,7 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 
 /* izba */
 .ds-izba .ds-scena { background: var(--sun-l); }
-.ds-izba-tx { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(92%, 420px); margin: 0; padding: 10px 14px; text-align: center; border-radius: 16px;
+.ds-izba-tx { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); width: min(92%, 420px); margin: 0; padding: 10px 14px; text-align: center; border-radius: 16px;
   background: var(--card); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--text); font-weight: 600; }
 
 /* presun s obláčikmi */
@@ -101,3 +139,16 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .dom-smer:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 10px; }
 .anim .dom-smer { animation: mudIn .55s var(--spring) .5s both; }
 @media (prefers-reduced-motion: reduce) { .anim .dom-smer { animation: none; } }
+
+/* 5.4 farby: balóny pomaly plávajú, motýle mávajú krídlami a poletujú, svetlušky blikajú (len bez obmedzenia pohybu) */
+:root[data-rezim="mesacny"] .ds-bal-l { filter: brightness(.72) saturate(.85); }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-balon > g { animation: dsBalon 14s ease-in-out infinite alternate; } .ds-balon.b2 > g { animation-duration: 19s; animation-direction: alternate-reverse; }
+  .ds-motyl { animation: dsLet var(--t, 10s) ease-in-out var(--d, 0s) infinite alternate; }
+  .ds-kr { transform-box: fill-box; transform-origin: 50% 50%; animation: dsMava .32s ease-in-out infinite alternate; }
+  .ds-svet { animation: dsSvet 3s ease-in-out var(--d, 0s) infinite; }
+}
+@keyframes dsBalon { from { transform: translate(-18px, 4px); } to { transform: translate(22px, -6px); } }
+@keyframes dsLet { 0% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(26px, -14px) rotate(8deg); } 100% { transform: translate(-18px, -6px) rotate(-4deg); } }
+@keyframes dsMava { to { transform: scaleX(.35); } }
+@keyframes dsSvet { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }

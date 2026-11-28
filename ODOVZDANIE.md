@@ -820,3 +820,13 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   `zdroj/`, `firestore.rules`, `test-out-46.txt` vracajú 404. Appka sa načíta bez chýb CSP (jediné 404 je `a/zoznam.json`, hlas mimo repozitára, aj v 5.2),
   kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
 - Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
+
+## Dedinka cez celú obrazovku (vetva `claude/ded-celoplosna`, z 5.3 `d863f2c`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+- Horný pruh appky sa v dedinke a izbe skryje (`body.ded-v #top`), nadpis „Moja dedinka“ je len pre čítačku (`.ds-vh`). Pod hodinami na iPhone je obloha.
+- Na očiach: vľavo hore menu a hviezdy (`hviezdyNaMinanie`), vpravo hore Cesta mesiaca a pod ňou veľké Stavať (na šírku v jednom rade).
+  V menu (`DedScena.roh/menuHtml/menuPrepni`): Všetky hry, Zvuky (volá `Zvuk.toggle` ako #snd), Tento týždeň (ak je), Zmeniť dieťa (`data-deti`). Nič nezmizlo.
+- Stavanie: ťuk na biele voľné miesto otvorí „Čo tu postavíme?“ (`DedStav.miesto`), ukáže len veci, ktoré sa sem zmestia, a skupinu, kde si dieťa môže niečo kúpiť; ťuk na vec ju tu hneď postaví (dopad, prach, farebné iskry) a otvorí farby. Ťahanie a výber z pásu ostali ako doplnok.
+  Iskry sú v obale s `transform` (CSS animácia by inak prepísala atribút a pokazila meranie polohy).
+- Farby (26-dedinka-scena.js): dva teplovzdušné balóny, vlajočky nad námestím (v noci žiarovky), 16 kvetinových záhonov v rôznych farbách, motýle cez deň, svetlušky v noci.
+- Testy: menu namiesto tlačidla Všetky hry, ťuk na voľné miesto a postavenie z výberu. Snímky `mobil\shots\pred-*`, `po-*`, `t-*`, `m-*`, `d-*`, `g-*` (130 % písma).
