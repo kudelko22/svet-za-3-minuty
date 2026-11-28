@@ -792,3 +792,24 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
 - Snímky a skript: `side-session-notes\local_269d6fc2-…\truhla\` a `truhla-snimky.js` (statický server `zaklad-50-server.js` z hlavnej
   zložky poznámok, port 5072; od 5.2 treba v CDP `Page.setBypassCSP`, inak pomocné skripty nefungujú).
 - Pozor pri skúšaní: service worker drží starú verziu, po builde treba v prehliadači odregistrovať SW alebo tvrdo obnoviť.
+
+## Zlúčenie 5.3 (vetva `claude/zlucenie-53-0549be` z 5.2 `f6ecb93`, NENASADENÉ, nezlúčené do `main`, nepushnuté)
+
+- Zlúčené v poradí: `bezpecnost-2` (70552e3), `ded-mobil-stavanie-8f610a` (812d7e7), `ded-farby-ff67de` (cb1e831),
+  `ded-cesta-mesiaca-0bff71` (3481f8e), `ded-truhla-7169ac` (f1399fc). Konflikty: `ODOVZDANIE.md` (obe časti), `index.html`
+  (znovu zostavený), `zdroj/appka.html` (zaradené oba nové súbory: `62c-dedinka-cesta-noc.css` aj `62b-dedinka-truhla.css`,
+  `27b-dedinka-cesta-noc.js` aj `27b-dedinka-truhla.js`), `26-dedinka-scena.js`: vetva mobil uložila 5 súborov s CRLF
+  (03, 26, 27-stavanie, 61, 62-stavanie), vrátené na LF a zmeny farieb doplnené čisto.
+- Mešec: dáta Dedinky (`25-dedinka-data.js`) žiadna vetva nemenila, `start` sa po založení nemení, nové stavanie aj truhlica idú cez
+  `Dedinka`. Overené v databáze emulátora: kúpa 60 → `minute: 60`, `start: 0`, mešec 40, pravidlá zápis prijali.
+- 5.3: `VERZIA_APPKY` 71, `VERZIA_NAZOV` '5.3', cache `svet3-v35`, 4 novinky (farebnejšia dedinka, ľahšie stavanie, Cesta mesiaca v noci, nová truhlička).
+- Testy: `test` TESTY HOTOVE, `test:rules` 188/188, `build` OK.
+- Emulátor (390×844, 360×640, 844×390, 1280×800; deň aj Mesačný režim): nový účet so súhlasom, PIN rodiča, novinky 5.3, uvítacia truhlička
+  (2 ťuknutia, vec v batohu), stavanie (kúpa 100 → 40, „−60“, Späť vráti hviezdy, opätovná kúpa, Hotovo, po obnovení a v databáze rovnako),
+  súhrn o používaní (so súhlasom `stat: true` sa zapíše `statistiky/uid`), prechod a nočná Cesta mesiaca zdola k mesiacu, scéna sa zmestí
+  nad spodnú lištu, na šírku šuflík vpravo. Prechod 5.2 → 5.3: súbory 5.2 (cache v34) podložené, potom 5.3 → nový SW, cache v35, dáta ostali,
+  okno noviniek 5.3. Snímky: zdieľané poznámky `zlucenie-53\` (01–29.jpg).
+- Konzola: žiadne chyby appky. Len emulátorové: 404 `a/zoznam.json` (hlas je mimo repozitára) a CSP blokuje rámik emulátora prihlásenia
+  `127.0.0.1:9199` (ostrá CSP povoľuje len firebaseapp.com; zlúčením sa CSP nemenila).
+- Neoverené: skutočný telefón (iPhone, Android). Ostáva z farieb: krúžky farieb v šuflíku stále ukazujú bledé `--*-l` (dizajn som nemenil).
+- Nasadenie len na slovo vlastníka: zlúčiť do `main`, push, `zdroj\spusti.cmd deploy`.
