@@ -813,3 +813,10 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   `127.0.0.1:9199` (ostrá CSP povoľuje len firebaseapp.com; zlúčením sa CSP nemenila).
 - Neoverené: skutočný telefón (iPhone, Android). Ostáva z farieb: krúžky farieb v šuflíku stále ukazujú bledé `--*-l` (dizajn som nemenil).
 - Nasadenie len na slovo vlastníka: zlúčiť do `main`, push, `zdroj\spusti.cmd deploy`.
+
+### 5.3 nasadená (28. 11., na slovo vlastníka „Áno, nasaď“ cez hlavnú session)
+- `main` = `e87038f` (fast-forward z `f6ecb93`), pushnuté. `zdroj\spusti.cmd deploy` z worktree: hosting (3 zmenené súbory), `firestore.rules`, auth. `storage.rules` nie.
+- Web overený: verzia 5.3, cache `svet3-v35`, hlavičky (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy) sedia, `video/`, `ODOVZDANIE.md`,
+  `zdroj/`, `firestore.rules`, `test-out-46.txt` vracajú 404. Appka sa načíta bez chýb CSP (jediné 404 je `a/zoznam.json`, hlas mimo repozitára, aj v 5.2),
+  kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
+- Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
