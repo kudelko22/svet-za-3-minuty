@@ -757,3 +757,22 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
 - Test: `farba steny` čaká `--dv-st-coral`; nový test: susedné domčeky majú iné farby a voľba dieťaťa má prednosť.
 - Snímky pred a po (deň, noc, telefón, počítač): zdieľaný priečinok poznámok `ded-farby\`.
 - Skúšanie: vlastný emulátor (porty 9395/8395) a statický server, ktorý v `index.html` vyhodí CSP (inak hash nesedí po prepise portov).
+## Cesta mesiaca v noci (vetva `claude/ded-cesta-mesiaca-0bff71`, z 5.2 `f6ecb93`, verzia NEZVÝŠENÁ, nenasadené, nezlúčené)
+
+- Cesta mesiaca je nočná scéna: tmavomodrá a fialová obloha, hviezdy (trblietajú sa), súhvezdia, padajúce hviezdy, oblaky
+  s odleskom mesiaca, vznášajúce sa papierové lampáše, svetlušky. Cesta ide **zdola nahor**: od námestíčka a brány v dedinke
+  dole cez kopce so stromami a domčekmi (kresby z `obrazky.js`, farby `.dv-nocny`) oblohou až k veľkému žiariacemu mesiacu
+  (svätožiara dýcha, krúžky, krátery). Hore je cesta užšia a zastávky menšie (perspektíva). Prejdená časť je zlatá so žiarou.
+- Kresba scény: nový `zdroj/kod/27b-dedinka-cesta-noc.js` (`DedCestaNoc`), štýly nový `zdroj/styly/62c-dedinka-cesta-noc.css`.
+  Obrazovku skladá `DedCesta.html` (27-dedinka-cesta.js): hore Späť (lepí sa navrch) a hlavička s postupom, scéna, dole na tráve
+  Úlohy týždňa a Späť do dedinky. Nočné pozadie robí trieda `ct-noc-on` na `body` (zapína `DedCesta.po`, vypína `render`).
+- Po príchode sa pohľad postaví dole k dedinke a plynulo vyjde na aktuálnu zastávku (`DedCesta.prisiel`); pri prekreslení
+  (vyzdvihnutie) ostane na mieste. Prechod z dedinky `DedCestaNoc.prechod`: dedinka klesne, zhora sa spustí noc, vyjde mesiac
+  s nápisom, potom sa noc rozplynie do scény. Späť ide starým prechodom s oblakmi.
+- Tlačidlo Cesta mesiaca v dedinke je nočné (tmavomodré, kreslený mesiačik s trblietavými hviezdičkami); poloha ostala z 62-dedinka-cesta.css.
+- Pri `prefers-reduced-motion` nič nebliká ani sa nehýbe, prechod je len krátke zatmenie a scéna skočí rovno na zastávku (overené).
+- Logika postupu, truhličiek, odmien a dáta sa nemenili. Otváranie truhlice nechané na `ded-truhla`.
+- Test: nová kontrola v `zdroj/test.js` (nočná scéna, mesiac, dve tlačidlá Späť, zastávka 1 nižšie ako 15 a tá nižšie ako 30).
+- Snímky: priečinok poznámok sessions `ded-cesta-mesiaca\` (telefón 375, počítač 1280, prechod).
+- Zlučovanie: v `27-dedinka-cesta.js` sa menili len `vstup` (ikona), `klik('cesta')`, `html`, `po`, `spat` a klik na `data-cesta-mes`;
+  v `62-dedinka-cesta.css` len odstránené pravidlá starej vlnovky. `ded-farby` môže meniť `--dv-*`: scéna ich berie cez `.dv-nocny`.

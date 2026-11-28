@@ -31,13 +31,8 @@
 .ct-stare { display: grid; }
 .ct-stare .btn { width: 100%; }
 
-/* cesta: vlnovka a medailóny zhora nadol */
+/* cesta: medailóny zastávok (nočná scéna a cesta zdola nahor: 62c-dedinka-cesta-noc.css) */
 .ct-cesta { position: relative; width: 100%; }
-.ct-vlnka { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ct-vlnka path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.ct-obrys { stroke: var(--ink); stroke-width: 21px; }
-.ct-zakl { stroke: var(--dv-cesta); stroke-width: 14px; }
-.ct-hotova { stroke: var(--sun); stroke-width: 14px; }
 .ct-stop { position: absolute; width: 120px; transform: translate(-50%, -32px); display: grid; justify-items: center; gap: 3px; pointer-events: none; }
 .ct-stop > * { pointer-events: auto; }
 .ct-med { position: relative; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border-radius: 50%; cursor: pointer; border: 3px solid var(--ink); background: var(--card); box-shadow: 0 3px 0 var(--ink);
