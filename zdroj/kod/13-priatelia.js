@@ -42,7 +42,7 @@ const prFarba = id => { let h = 0; for (const c of String(id || '')) h = (h * 31
 const prAv = (a, id, tr = '') => `<span class="pr-av${tr ? ' ' + tr : ''}" style="--c:${prFarba(id)}">${avatarMaly(a)}</span>`;
 const prPl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const prBody = n => n + ' ' + prPl(n, 'hviezda', 'hviezdy', 'hviezd');
-const prHlava = n => `<div class="pr-hl"><h1 class="n0">Priatelia</h1>${n ? `<span class="st cis" aria-label="Počet priateľov: ${n}">${ikn('priatelia')}${n}</span>` : ''}</div>`;
+const prHlava = n => `<div class="pr-hl"><h1 class="n0">Priatelia</h1><span class="dz-miesto dz-m-pr" data-miesto="priatelia-hore" data-vyraz="radost"></span>${n ? `<span class="st cis" aria-label="Počet priateľov: ${n}">${ikn('priatelia')}${n}</span>` : ''}</div>`;
 function chatHtml(fid) {
   const So = socC(), m = (So && So.spravy[fid]) || [], p = So && So.profily[fid];
   if (!m.length) return `<div class="dm-prazdny">${prAv(p && p.avatar, fid, 'velky')}<b>${esc(p ? p.meno : '')}</b><div class="odkaz">Pošli prvú nálepku alebo vetu. Sú dole.</div><span class="dm-dole">${ikn('dole')}</span></div>`;
@@ -83,7 +83,7 @@ function rebricekHtml() {
     ${prMudra(moje === 0 ? 'radost' : 'povzbudenie', povz)}
     <p class="pr-mala">Hviezdy za tento týždeň. V pondelok sa začína odznova.</p>`;
 }
-const prMudra = (vyraz, text) => `<div class="pr-povz"><span class="pr-m">${mudra(vyraz)}</span><div class="odkaz">${text}</div></div>`;
+const prMudra = (vyraz, text) => `<div class="pr-povz"><span class="pr-m dz-miesto" data-miesto="priatelia" data-prio="1" data-vyraz="${vyraz}"></span><div class="odkaz">${text}</div></div>`;
 Object.assign(views, {
   priatelia() {
     const So = socC();

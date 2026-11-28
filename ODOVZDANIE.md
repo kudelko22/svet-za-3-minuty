@@ -842,3 +842,8 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   Domova dole, `DomStrom`, ťuknutia rieši `Strom.klik`), Múdra letí na bidielko pri posune (`DzLet`), pri posúvaní Dedinky
   a Cesty mesiaca stoja animácie v kresbách (`body.dz-tah`). Dedinka siaha po vrch obrazovky, Cesta mesiaca má hornú hranu
   rozmazanú a bez rozmazania pozadia (sekala sa).
+- Kolo 3: **jedna Múdra pre celú appku** (`DzSova` v `20b-dizajn.js`). Obrazovky majú miesta `.dz-miesto` (data-miesto,
+  data-vyraz, data-prio); po `render()` Múdra preletí (vzlet, oblúk, mávanie, iskričky, pristátie s prachom, reakcia
+  z `24-mudra.js`), kde miesto nie je, odletí. Domov: nad lístkom, pri posune nižšie letí do domčeka (`DzKresby.domcek`,
+  v noci svieti vchod a lampáš), pri otvorenom strome letí do scény stromu. Miesta: Témy, Dedinka (na nápise), Priatelia,
+  Ja (nad preukazom). Bidielko zrušené.

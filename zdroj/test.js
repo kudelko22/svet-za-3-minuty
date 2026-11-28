@@ -857,7 +857,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   // 5.0: týždeň je na Domove znova ako cestička zo siedmich dní s okruhom; krajina, lístok a Múdra; ciele, na ktoré ukazuje sprievodca
   if (h.includes("data-tyz-den=") || h.includes("strom-pas") || h.includes("dom-tyz") || !h.includes("data-strom") || !h.includes('data-go="objavuj"')) throw new Error("domov 5.1: tyzden je v okne stromu, strom v krajine a objavuj");
   if (!h.includes('class="dom-krajina') || !h.includes("dom-listok hero") || !h.includes("ang-karta") || !h.includes("objavuj-karta") || !h.includes("data-sova") || !h.includes('data-go="anglictina"')) throw new Error("domov 5.0: krajina, listok, nalepky, mudra, odkazy");
-  if (!h.includes("dz-bidlo") || !h.includes("dz-strom-sc") || !h.includes("data-tema-kviz=") || h.includes("data-auto-start=")) throw new Error("domov 5.2: bidielko, strom za listkom, kviz, auto je v Ja");
+  if (!h.includes("dz-bydlo") || !h.includes("dom-mud dz-miesto") || !h.includes("dz-m-dom") || !h.includes("dz-strom-sc") || !h.includes("data-tema-kviz=") || h.includes("data-auto-start=")) throw new Error("domov 5.2: domcek a miesta Mudrej, strom za listkom, kviz, auto je v Ja");
   { const v0 = st.view; st.view = "ja"; render(); const j = main.innerHTML; if (!j.includes("data-auto-start=") || !j.includes('data-go="odznaky"')) throw new Error("ja 5.2: rezim do auta a odznaky"); st.view = v0; render(); }
   ['sopka', 'hora', 'hrad', 'hvezdaren', 'dom'].forEach(c => { if (!Domov.cielSvg(c).includes('<')) throw new Error("krajina: ciel " + c); });
   TyzStrom.maluj();

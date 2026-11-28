@@ -130,6 +130,7 @@ try { if (typeof MutationObserver === 'function' && document.body && document.bo
 const Render = { nova: false, pocet: 0 }; // pocet: počítadlo prekreslení (na meranie v konzole)
 function render(tichy) {
   Uvod.skontroluj();
+  DzSova.naplanuj(); // 5.2: jedna Múdra preletí na miesto novej obrazovky (alebo odletí)
   Rezim.pouzi(); Pozadie.pouzi();
   const brana = st.faza !== 'appka', auto = !brana && !!st.auto, hra = !brana && !auto && !!st.hra, flow = !brana && !auto && !hra && !!st.flow;
   const dm = !brana && !auto && !hra && !flow && st.view === 'priatel'; // rozhovor na celú obrazovku

@@ -18,6 +18,8 @@
   --dz-trava: #8ED67E; --dz-trava-l: #B9EBA8; --dz-trava-d: #4FA24A;
   --dz-drevo: #C98A4E; --dz-drevo-l: #E8B47A; --dz-drevo-d: #8F5A2C; --dz-povraz: #F3DFAE;
   --dz-list: #5BC56B; --dz-list-l: #8FDB8F; --dz-list-d: #2F9A49; --dz-miska: #52B6FF;
+  --dz-dom: #8ED3F0; --dz-dom-d: #4FA6CF; --dz-diera: #3B2A1E; --dz-krem: #FFF3D6; --dz-strecha: #FF6A4D; --dz-strecha-d: #C9472F; --dz-strecha-l: #FFA48F;
+  --dz-lampas: #FFC533; --dz-prach: #FFFFFF; --dz-prach-o: #D9CDB6;
   --line: var(--dz-obr); --shc: rgb(84 60 20 / .18);
   --obrys: 2px solid var(--dz-obr); --obrys-m: 2px solid var(--dz-obr);
   --sh: var(--dz-t2);
@@ -32,6 +34,8 @@
   --dz-trava: #2E8A5A; --dz-trava-l: #46A874; --dz-trava-d: #1C5E3C;
   --dz-drevo: #8A5A34; --dz-drevo-l: #B07C4E; --dz-drevo-d: #5A381E; --dz-povraz: #C9B48A;
   --dz-list: #3E9A57; --dz-list-l: #5BB874; --dz-list-d: #22663A; --dz-miska: #6E6AB8;
+  --dz-dom: #3E5FA8; --dz-dom-d: #2B4483; --dz-diera: #1A1230; --dz-krem: #E9E2FF; --dz-strecha: #CF472F; --dz-strecha-d: #8E2E1E; --dz-strecha-l: #E8735C;
+  --dz-lampas: #FFE08A; --dz-prach: #8C83D6; --dz-prach-o: #5B529F;
 }
 
 /* Písmo: Mali má hrúbky 400, 600 a 700. Nadpisy 700, tlačidlá a štítky 600. */
@@ -129,12 +133,47 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .ang-karta { --nb: color-mix(in srgb, var(--sky) 75%, var(--card)); }
 .objavuj-karta { --nb: color-mix(in srgb, var(--sun-d) 80%, var(--card)); }
 
-/* ===== Bidielko: Múdra sem priletí, keď dieťa posunie Domov nižšie (20b-dizajn.js, DzLet) ===== */
-.dz-bidlo { position: relative; height: 150px; margin: -10px 0 -14px; pointer-events: none; }
-.dz-bidlo-svg { position: absolute; right: 2px; bottom: 0; width: 150px; height: 120px; overflow: visible; }
-.dz-bidlo-miesto { position: absolute; right: 40px; bottom: 82px; width: 76px; height: 88px; pointer-events: auto; }
-.dz-bidlo-miesto .dom-mud { left: 0; bottom: -9px; width: 76px; }
-.dom-mud { will-change: transform; }
+/* ===== Jedna Múdra pre celú appku (20b-dizajn.js, DzSova): miesta na obrazovkách, let, iskričky, prach ===== */
+.dz-miesto { display: block; aspect-ratio: 184 / 222; pointer-events: none; }
+.dom-mud.dz-miesto { left: 8px; bottom: -14px; width: 92px; }
+.dz-sova { position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
+.dz-sova:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 16px; }
+.dz-sova.prec { visibility: hidden; }
+.dz-sova.leti { z-index: 70; pointer-events: none; }
+.dz-sv-let, .dz-sv-in { display: block; transform-origin: 50% 96%; }
+.dz-sova svg.mudra { display: block; width: 100%; height: auto; }
+/* v lete: rýchle mávanie, jemné pohupovanie; pred pristátím roztiahnuté krídla (plachtí) */
+.dz-sova.leti .dz-sv-let { animation: dzHup .3s ease-in-out infinite alternate; }
+.dz-sova.leti .mudra .ow-wl, .dz-sova.leti .mudra .ow-wr { animation: dzMav .15s ease-in-out infinite alternate !important; }
+.dz-sova.pristava .mudra .ow-wl, .dz-sova.pristava .mudra .ow-wr { animation: dzPlachti .28s ease-in-out infinite alternate !important; }
+.dz-sova.leti svg.mudra { animation: none !important; }
+@keyframes dzHup { to { transform: translateY(-5px); } }
+@keyframes dzMav { from { transform: rotate(-42deg); } to { transform: rotate(30deg); } }
+@keyframes dzPlachti { from { transform: rotate(-78deg); } to { transform: rotate(-62deg); } }
+.dz-iskra { position: fixed; z-index: 69; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: var(--f); pointer-events: none;
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); filter: drop-shadow(0 0 1.5px rgb(42 35 86 / .55));
+  animation: dzIskra .85s ease-out forwards; }
+@keyframes dzIskra { from { transform: rotate(var(--r)) scale(1.1); opacity: 1; } to { transform: translate(var(--dx), 30px) rotate(calc(var(--r) + 140deg)) scale(0); opacity: 0; } }
+.dz-prach { position: fixed; z-index: 69; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--dz-prach); border: 1.5px solid var(--dz-prach-o); pointer-events: none; animation: dzPrach .65s ease-out both; }
+@keyframes dzPrach { from { transform: scale(.35); opacity: .95; } to { transform: translate(var(--dx), -12px) scale(1.5); opacity: 0; } }
+
+/* miesta na obrazovkách (veľkosť miesta = veľkosť Múdrej) */
+.dz-bydlo { position: relative; height: 150px; margin: -6px 0 -12px; pointer-events: none; }
+.dz-dom-svg { position: absolute; right: 0; bottom: 0; width: 180px; height: 150px; overflow: visible; }
+.dz-m-dom { position: absolute; right: 70px; bottom: 60px; width: 62px; }
+.dz-noc { display: none; }
+:root[data-rezim="mesacny"] .dz-noc { display: inline; }
+main.gut > .dz-m-temy { position: absolute; right: 22px; top: -2px; width: 62px; }
+.ds-n { position: relative; overflow: visible; }
+.dz-m-ded { position: absolute; left: calc(100% - 22px); bottom: 62%; width: 46px; }
+.pr-m.dz-miesto { width: 100%; }
+.ja-spr-ik { display: grid; place-items: center; aspect-ratio: 1; border: var(--obrys); border-radius: 50%; background: var(--sun-l); }
+.ja-spr-ik .ikn { width: 60%; height: 60%; }
+.dz-m-ja { position: absolute; left: 50%; top: -66px; width: 56px; margin-left: -28px; }
+.pr-hl { position: relative; }
+.dz-m-pr { position: absolute; left: 148px; bottom: -2px; width: 50px; }
+.dz-m-strom { position: absolute; left: 12px; bottom: 6px; width: 78px; }
+.dz-strom-sc .ms-sova { visibility: hidden; }
 
 /* ===== Strom múdrosti za lístkom Domova: tlačidlo so stromčekom posunie obsah dole a odkryje strom ===== */
 main.gut { position: relative; }
@@ -224,6 +263,8 @@ main.gut { padding-bottom: 132px; }
 @media (prefers-reduced-motion: reduce) {
   main.gut > :not(.dz-strom-sc), .dz-strom-sc { transition: none !important; }
   .dom-nal .dz-kr { animation: none !important; }
+  .dz-sova .dz-sv-let, .dz-sova .mudra .ow-wl, .dz-sova .mudra .ow-wr { animation: none !important; }
+  .dz-iskra, .dz-prach { display: none; }
   .dz-logo-sova, .dz-akord[open] > .dz-mriezka, .nav button[aria-current="page"] .ni { animation: none !important; }
   .dz-akord-h .dz-sip { transition: none; }
 }
