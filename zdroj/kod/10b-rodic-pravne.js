@@ -142,9 +142,11 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'suhl
 document.addEventListener('click', e => {
   const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || a.hasAttribute('download')) return;
   let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
-  if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname || u.hostname === 'svet-za-3-minuty.web.app') return;
+  // vlastná adresa appky prejde; všetko ostatné (iná stránka, mailto:, tel:, iná appka) ide cez bránu
+  if (/^https?:$/.test(u.protocol) && (u.hostname === location.hostname || u.hostname === 'svet-za-3-minuty.web.app')) return;
+  if (/^(javascript|data|blob):$/.test(u.protocol)) { e.preventDefault(); return; }
   e.preventDefault(); e.stopPropagation();
-  Pravne.brana(() => window.open(u.href, '_blank', 'noopener'));
+  Pravne.brana(() => { if (/^https?:$/.test(u.protocol)) window.open(u.href, '_blank', 'noopener'); else location.href = u.href; });
 }, true);
 // po zmazaní účtu sa stránka načíta nanovo a toto to potvrdí
 if (S.get('ucet-zmazany', false)) { S.set('ucet-zmazany', false); setTimeout(() => toast('Účet a údaje sú zmazané.'), 1800); }

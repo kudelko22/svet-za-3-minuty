@@ -60,7 +60,8 @@ service cloud.firestore {
         && d.start is int && d.start >= 0 && d.start <= 1000000
         && d.dar is int && d.dar >= 0 && d.dar <= 100000
         && d.minute is int && d.minute >= 0 && d.minute <= 1000000
-        && d.minute <= get(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta)).data.body + d.dar
+        // mešec = body - start + dar - minute nesmie ísť do mínusu (ako v appke)
+        && d.minute <= get(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta)).data.body - d.start + d.dar
         && d.zem is int && d.zem >= 2 && d.zem <= 5
         && d.miesta is map && d.miesta.size() <= 120
         && d.batoh is map && d.batoh.size() <= 200
@@ -78,7 +79,9 @@ service cloud.firestore {
     match /rodiny/{uid}/deti/{dieta}/hra/{dok} {
       allow read, delete: if jeMoj(uid);
       allow create, update: if smiePisat(uid) && dok == 'dedinka' && dieta.matches('^[a-z0-9]{6,32}$')
-        && exists(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta)) && platnaDedinka(request.resource.data, uid, dieta);
+        && exists(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta)) && platnaDedinka(request.resource.data, uid, dieta)
+        // štart (hviezdy pri založení dedinky) sa už nemení, inak by sa dal mešec nafúknuť
+        && (resource == null || request.resource.data.start == resource.data.start);
     }
 
     // ---- Profil rodiča (verzia 3.5): jeden na rodinu, PIN len ako PBKDF2 hash; nikdy sa nezverejňuje (nie je v profily, kody ani správach) ----
@@ -260,7 +263,9 @@ service cloud.firestore {
     }
     match /statistiky/{uid} {
       allow read: if jeVlastnik();
-      allow create, update: if smiePisat(uid) && platnaStat(request.resource.data);
+      // len keď rodič súhrn zapol (rodiny/{uid}/rodic/suhlas.stat == true); bez súhlasu sa nič neuloží
+      allow create, update: if smiePisat(uid) && platnaStat(request.resource.data)
+        && get(/databases/$(database)/documents/rodiny/$(uid)/rodic/suhlas).data.get('stat', false) == true;
       allow delete: if jeMoj(uid);
     }
 

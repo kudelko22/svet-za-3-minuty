@@ -697,3 +697,27 @@ Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
 - **Hlavný priečinok ostal na 5.1:** lokálny `main` je checknutý v `Documents\svet-za-3-minuty` a vlastník tam má necommitnutý
   `firebase.json` (pridané `video/**` do `ignore`) a `.gitignore`. Pred `git pull` treba jeho zmenu odložiť, po ňom do nového
   `firebase.json` (s hlavičkami) znova doplniť `"video/**"` do `ignore` a nasadzovať až potom, inak by deploy z hlavného priečinka poslal `video\` na web.
+
+## Bezpečnosť, 2. kolo (vetva `claude/bezpecnost-2` z `claude/zlucenie-52-c1b458`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Prejdené novinky 5.2 (zmazanie a export účtu, súhlas rodiča, rodičovská brána, stránky so zásadami, súhrn o používaní) a znova Dedinka.
+Overené: `test` (TESTY HOTOVE), `test:rules` 188/188 (7 nových „bezpečnosť: …“), `build`, emulátor: nový účet so súhlasom,
+kúpa v Dedinke sa uloží do cloudu a vráti po načítaní, zapnutie súhrnu bez chyby, žiadne chyby pravidiel ani CSP v konzole.
+
+**Zmeny pravidiel (`firestore.rules`):**
+- `statistiky/{uid}` create/update: navyše `get(rodiny/uid/rodic/suhlas).data.get('stat', false) == true`. Súhrn o používaní
+  sa do databázy dostane len so súhlasom rodiča (predtým to strážila len appka; stará 5.1 by ho zapisovala aj bez súhlasu).
+- Dedinka (`rodiny/{uid}/deti/{dieta}/hra/{dok}`): `minute <= body - start + dar` (predtým `body + dar`, teda bez odpočítania
+  štartu; dalo sa minúť viac, než ukazuje mešec) a pri zmene sa `start` nesmie meniť (zmena štartu by nafúkla mešec).
+  Kód Dedinky sa nemenil; sessions `ded-*` nech `start` po založení nemenia a mešec nech ostáva `body - start + dar - minute`.
+
+**Kód:** `10b-rodic-pravne.js`: rodičovská brána teraz chráni aj odkazy `mailto:`, `tel:` a iné mimo webu (predtým len http/https);
+`javascript:`, `data:` a `blob:` odkazy sa vôbec neotvoria (stiahnutie s `download` ide ďalej).
+
+**Prejdené bez nálezu:** export (PIN sa nedáva, len vlastné dáta a spoločné rozhovory), zmazanie účtu (najprv potvrdenie heslom,
+po ňom zmazanie kópie v zariadení), mazanie rozhovorov (môže len rodič jedného z dvoch detí), súhlas (len vlastník, len známe polia),
+zásady v appke sa vkladajú z vlastných súborov bez odkazov, export ide cez Blob a `download`.
+
+**Čo ostáva (nedá sa bez servera):** hviezdy (`body`), dar z truhličiek (`dar`) a čakajúce truhličky si zapisuje appka sama,
+horné hranice sú v pravidlách. Kto má nástroje vývojára a prihlásený účet, vie si ich pridať vo vlastnom účte (iným to neuškodí,
+priatelia vidia len vyšší počet). Plná ochrana by potrebovala Cloud Functions (plán Blaze).

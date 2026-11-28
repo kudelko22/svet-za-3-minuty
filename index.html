@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-dXm2YjO4c/tHQH7rPSqtYMCudZEto+p9Od2zkuncnWs=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-oqwn91XtsG1VMxpF3AQIBhBK1ZnPaRkfxI9oVoWZWcU=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -6916,9 +6916,11 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'suhl
 document.addEventListener('click', e => {
   const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || a.hasAttribute('download')) return;
   let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
-  if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname || u.hostname === 'svet-za-3-minuty.web.app') return;
+  // vlastná adresa appky prejde; všetko ostatné (iná stránka, mailto:, tel:, iná appka) ide cez bránu
+  if (/^https?:$/.test(u.protocol) && (u.hostname === location.hostname || u.hostname === 'svet-za-3-minuty.web.app')) return;
+  if (/^(javascript|data|blob):$/.test(u.protocol)) { e.preventDefault(); return; }
   e.preventDefault(); e.stopPropagation();
-  Pravne.brana(() => window.open(u.href, '_blank', 'noopener'));
+  Pravne.brana(() => { if (/^https?:$/.test(u.protocol)) window.open(u.href, '_blank', 'noopener'); else location.href = u.href; });
 }, true);
 // po zmazaní účtu sa stránka načíta nanovo a toto to potvrdí
 if (S.get('ucet-zmazany', false)) { S.set('ucet-zmazany', false); setTimeout(() => toast('Účet a údaje sú zmazané.'), 1800); }
