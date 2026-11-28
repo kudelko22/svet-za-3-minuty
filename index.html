@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-DA+jF6l88vI0herYmH0UJQr98x6VAs9OPyX3ogu1NyE=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-k9zu9Oexa1Td5tfUsvpcJOQIG9ioQE5Zgg03VW/UFDU=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4040,6 +4040,13 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-dom-svg { position: absolute; right: 0; bottom: 0; width: 180px; height: 150px; overflow: visible; }
 .dz-m-dom { position: absolute; right: 70px; bottom: 60px; width: 62px; }
 .dz-noc { display: none; }
+/* bublina Domova zmizne, keď Múdra odletí do domčeka alebo k stromu; pri domčeku povie „Tu bývam!“ */
+.dom-rec { transition: opacity .3s, scale .35s var(--spring); transform-origin: 0 100%; }
+body.domov-v.dz-sova-prec .dom-rec { opacity: 0; scale: .7; pointer-events: none; }
+.dz-dom-bub { position: absolute; right: 136px; bottom: 112px; z-index: 5; padding: 6px 10px 5px; font-size: .86rem; white-space: nowrap;
+  opacity: 0; scale: .5; transform-origin: 100% 100%; border-radius: 12px 12px 4px 12px; transition: opacity .25s, scale .3s var(--spring); }
+body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animation: dzBubPrec .4s ease-in 3.8s forwards; }
+@keyframes dzBubPrec { to { opacity: 0; scale: .6; } }
 :root[data-rezim="mesacny"] .dz-noc { display: inline; }
 main.gut > .dz-m-temy { position: absolute; right: 22px; top: -2px; width: 62px; }
 .ds-n { position: relative; overflow: visible; }
@@ -7724,7 +7731,7 @@ const views = {
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dz-bydlo" aria-hidden="true">${DzKresby.domcek()}<span class="dz-miesto dz-m-dom" data-miesto="dom" data-vyraz="radost"></span></div>
+      <div class="dz-bydlo" aria-hidden="true">${DzKresby.domcek()}<span class="dz-miesto dz-m-dom" data-miesto="dom" data-vyraz="radost"></span><span class="odkaz dz-dom-bub">Tu bývam!</span></div>
       <div class="dom-nal">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b><small>Kvízy, iná téma a všetky oblasti</small></button></div>
 `;
   },
@@ -9795,10 +9802,10 @@ const DzKresby = {
       <path d="M100 46q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0M107 39q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0M114 32q3.6 3.2 7.2 0q3.6 3.2 7.2 0q3.6 3.2 7.2 0q3.6 3.2 7.2 0M121 25.5q3 2.8 6 0q3 2.8 6 0" fill="none" stroke="var(--dz-strecha-d)" stroke-width="1.6"/>
       <path d="M99 44l22-19" fill="none" stroke="var(--dz-strecha-l)" stroke-width="2" opacity=".85"/>
       <circle cx="127" cy="19" r="3.4" fill="var(--dz-strecha-d)"/>
-      <path d="M95 53v6" fill="none" stroke="var(--dz-ink)" stroke-width="1.4"/>
-      <circle class="dz-noc" cx="95" cy="66" r="13" fill="url(#dz-dom-ziara)" stroke="none"/>
-      <path d="M91.5 59h7l1 2.5v7.5l-1 2h-7l-1-2v-7.5z" fill="var(--dz-lampas)"/><path d="M91 59h8M91 71h8" stroke-width="2.4"/>
-      <path d="M93.5 62v6M96.5 62v6" fill="none" stroke="var(--dz-ink)" stroke-width="1" opacity=".5"/>
+      <path d="M158 51v8" fill="none" stroke="var(--dz-ink)" stroke-width="1.4"/>
+      <circle class="dz-noc" cx="158" cy="66" r="13" fill="url(#dz-dom-ziara)" stroke="none"/>
+      <path d="M154.5 59h7l1 2.5v7.5l-1 2h-7l-1-2v-7.5z" fill="var(--dz-lampas)"/><path d="M154 59h8M154 71h8" stroke-width="2.4"/>
+      <path d="M156.5 62v6M159.5 62v6" fill="none" stroke="var(--dz-ink)" stroke-width="1" opacity=".5"/>
       <path d="M33 86l-3-12h16l-3 12z" fill="#E07A4F"/><path d="M29 74h18" stroke-width="2.6"/>
       <path d="M38 73c-1-6-5-9-9-9 0 5 4 8 9 9zM39 73c1-7 5-11 10-11 0 6-4 10-10 11z" fill="var(--dz-list)" stroke-width="1.5"/>
       <circle cx="38.5" cy="64" r="3.2" fill="#FF8FB1" stroke-width="1.5"/><circle cx="38.5" cy="64" r="1.1" fill="#FFC533" stroke="none"/>
@@ -9888,6 +9895,7 @@ const DzSova = {
       const prec = this.el.classList.contains('prec');
       const odkial = prec ? { x: innerWidth + 30, y: -ciel.w * 1.4, w: ciel.w } : (this.posl || ciel);
       this.miesto = c;
+      document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
       if (okamzite || this.ticho()) { this.el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); return; }
       this.let(odkial, c, v);
     } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
@@ -9897,6 +9905,7 @@ const DzSova = {
     const r = this.rect(c), s = this.el.style;
     s.position = 'absolute'; s.left = (r.x + scrollX) + 'px'; s.top = (r.y + scrollY) + 'px'; s.width = r.w + 'px';
     this.posl = r; this.el.classList.toggle('na-bydle', c.dataset.miesto === 'dom');
+    document.body.classList.toggle('dz-v-dome', c.dataset.miesto === 'dom');
   },
   nastavVyraz(v) {
     const s = this.svg(); if (!s || this.vyraz === v) return;
@@ -9935,6 +9944,9 @@ const DzSova = {
       k.push({ offset: u, transform: `translate(${(x - b.x).toFixed(1)}px, ${(y - b.y).toFixed(1)}px) rotate(${naklon.toFixed(1)}deg) scale(${sc.toFixed(3)})` });
     }
     el.classList.remove('prec', 'na-bydle');
+    document.body.classList.remove('dz-v-dome');
+    document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
+    try { Zvuk.play('krid'); setTimeout(() => Zvuk.play('krid'), 170); } catch (e) { /* bez zvuku */ }
     el.style.position = 'fixed'; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = w + 'px';
     el.classList.add('leti');
     const vnut = el.querySelector('.dz-sv-in');
@@ -9954,6 +9966,7 @@ const DzSova = {
     an.onfinish = () => {
       clearTimeout(iskT); this.leti = null;
       el.classList.remove('leti', 'pristava');
+      try { Zvuk.play('krid'); } catch (e) { /* bez zvuku */ }
       this.poloz(c);
       const r = el.getBoundingClientRect();
       this.prach(r.left + r.width / 2, r.bottom - r.width * .05);

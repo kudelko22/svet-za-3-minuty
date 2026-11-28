@@ -162,6 +162,13 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-dom-svg { position: absolute; right: 0; bottom: 0; width: 180px; height: 150px; overflow: visible; }
 .dz-m-dom { position: absolute; right: 70px; bottom: 60px; width: 62px; }
 .dz-noc { display: none; }
+/* bublina Domova zmizne, keď Múdra odletí do domčeka alebo k stromu; pri domčeku povie „Tu bývam!“ */
+.dom-rec { transition: opacity .3s, scale .35s var(--spring); transform-origin: 0 100%; }
+body.domov-v.dz-sova-prec .dom-rec { opacity: 0; scale: .7; pointer-events: none; }
+.dz-dom-bub { position: absolute; right: 136px; bottom: 112px; z-index: 5; padding: 6px 10px 5px; font-size: .86rem; white-space: nowrap;
+  opacity: 0; scale: .5; transform-origin: 100% 100%; border-radius: 12px 12px 4px 12px; transition: opacity .25s, scale .3s var(--spring); }
+body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animation: dzBubPrec .4s ease-in 3.8s forwards; }
+@keyframes dzBubPrec { to { opacity: 0; scale: .6; } }
 :root[data-rezim="mesacny"] .dz-noc { display: inline; }
 main.gut > .dz-m-temy { position: absolute; right: 22px; top: -2px; width: 62px; }
 .ds-n { position: relative; overflow: visible; }

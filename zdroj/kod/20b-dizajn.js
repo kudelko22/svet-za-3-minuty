@@ -54,10 +54,10 @@ const DzKresby = {
       <path d="M100 46q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0q4.5 4 9 0M107 39q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0q4 3.6 8 0M114 32q3.6 3.2 7.2 0q3.6 3.2 7.2 0q3.6 3.2 7.2 0q3.6 3.2 7.2 0M121 25.5q3 2.8 6 0q3 2.8 6 0" fill="none" stroke="var(--dz-strecha-d)" stroke-width="1.6"/>
       <path d="M99 44l22-19" fill="none" stroke="var(--dz-strecha-l)" stroke-width="2" opacity=".85"/>
       <circle cx="127" cy="19" r="3.4" fill="var(--dz-strecha-d)"/>
-      <path d="M95 53v6" fill="none" stroke="var(--dz-ink)" stroke-width="1.4"/>
-      <circle class="dz-noc" cx="95" cy="66" r="13" fill="url(#dz-dom-ziara)" stroke="none"/>
-      <path d="M91.5 59h7l1 2.5v7.5l-1 2h-7l-1-2v-7.5z" fill="var(--dz-lampas)"/><path d="M91 59h8M91 71h8" stroke-width="2.4"/>
-      <path d="M93.5 62v6M96.5 62v6" fill="none" stroke="var(--dz-ink)" stroke-width="1" opacity=".5"/>
+      <path d="M158 51v8" fill="none" stroke="var(--dz-ink)" stroke-width="1.4"/>
+      <circle class="dz-noc" cx="158" cy="66" r="13" fill="url(#dz-dom-ziara)" stroke="none"/>
+      <path d="M154.5 59h7l1 2.5v7.5l-1 2h-7l-1-2v-7.5z" fill="var(--dz-lampas)"/><path d="M154 59h8M154 71h8" stroke-width="2.4"/>
+      <path d="M156.5 62v6M159.5 62v6" fill="none" stroke="var(--dz-ink)" stroke-width="1" opacity=".5"/>
       <path d="M33 86l-3-12h16l-3 12z" fill="#E07A4F"/><path d="M29 74h18" stroke-width="2.6"/>
       <path d="M38 73c-1-6-5-9-9-9 0 5 4 8 9 9zM39 73c1-7 5-11 10-11 0 6-4 10-10 11z" fill="var(--dz-list)" stroke-width="1.5"/>
       <circle cx="38.5" cy="64" r="3.2" fill="#FF8FB1" stroke-width="1.5"/><circle cx="38.5" cy="64" r="1.1" fill="#FFC533" stroke="none"/>
@@ -147,6 +147,7 @@ const DzSova = {
       const prec = this.el.classList.contains('prec');
       const odkial = prec ? { x: innerWidth + 30, y: -ciel.w * 1.4, w: ciel.w } : (this.posl || ciel);
       this.miesto = c;
+      document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
       if (okamzite || this.ticho()) { this.el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); return; }
       this.let(odkial, c, v);
     } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
@@ -156,6 +157,7 @@ const DzSova = {
     const r = this.rect(c), s = this.el.style;
     s.position = 'absolute'; s.left = (r.x + scrollX) + 'px'; s.top = (r.y + scrollY) + 'px'; s.width = r.w + 'px';
     this.posl = r; this.el.classList.toggle('na-bydle', c.dataset.miesto === 'dom');
+    document.body.classList.toggle('dz-v-dome', c.dataset.miesto === 'dom');
   },
   nastavVyraz(v) {
     const s = this.svg(); if (!s || this.vyraz === v) return;
@@ -194,6 +196,9 @@ const DzSova = {
       k.push({ offset: u, transform: `translate(${(x - b.x).toFixed(1)}px, ${(y - b.y).toFixed(1)}px) rotate(${naklon.toFixed(1)}deg) scale(${sc.toFixed(3)})` });
     }
     el.classList.remove('prec', 'na-bydle');
+    document.body.classList.remove('dz-v-dome');
+    document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
+    try { Zvuk.play('krid'); setTimeout(() => Zvuk.play('krid'), 170); } catch (e) { /* bez zvuku */ }
     el.style.position = 'fixed'; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = w + 'px';
     el.classList.add('leti');
     const vnut = el.querySelector('.dz-sv-in');
@@ -213,6 +218,7 @@ const DzSova = {
     an.onfinish = () => {
       clearTimeout(iskT); this.leti = null;
       el.classList.remove('leti', 'pristava');
+      try { Zvuk.play('krid'); } catch (e) { /* bez zvuku */ }
       this.poloz(c);
       const r = el.getBoundingClientRect();
       this.prach(r.left + r.width / 2, r.bottom - r.width * .05);
