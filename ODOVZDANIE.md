@@ -847,3 +847,6 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   z `24-mudra.js`), kde miesto nie je, odletí. Domov: nad lístkom, pri posune nižšie letí do domčeka (`DzKresby.domcek`,
   v noci svieti vchod a lampáš), pri otvorenom strome letí do scény stromu. Miesta: Témy, Dedinka (na nápise), Priatelia,
   Ja (nad preukazom). Bidielko zrušené.
+- Kolo 4: domček je malá búdka na konári z pravého okraja (zaberá málo miesta). Zvuk krídel je skutočná nahrávka CC0
+  (`z/kridla.wav`, prvé mávnutie z OpenGameArt „Large Wings Flap“, zdroj freesound 127197), zvuk `kridla`, zapísaná v `licencie.html`.
+  Otvorené: let Múdrej sa na slabšom zariadení môže sekať (iskričky, getBoundingClientRect počas letu), doladiť.
