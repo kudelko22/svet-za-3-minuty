@@ -1,6 +1,11 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.3: krajšia dedinka, nočná Cesta mesiaca, nová truhlička, bezpečnosť (28. 11.)
+  { v: 71, obr: () => dedinkaKresby.svg('chalupka', { popis: '' }), n: 'Farebnejšia dedinka', p: 'Každý domček má iné farby. Na kopci pribudli kvitnúce polia a na lúke viac kvietkov.' },
+  { v: 71, obr: () => ikn('plus'), n: 'Ľahšie stavanie', p: 'Vyber vec a potiahni ju do dedinky. Hneď vidíš, koľko hviezd ti ostane. Dedinka sa zmestí na každý telefón.' },
+  { v: 71, obr: () => ikn('hviezda'), n: 'Cesta mesiaca v noci', p: 'Cesta vedie zdola cez hviezdnu oblohu až k žiariacemu mesiacu.' },
+  { v: 71, obr: () => DedCesta.truhlaSvg('zlato'), n: 'Nová truhlička', p: 'Truhličku otvoríš ťuknutím. Veci z nej vyskočia jedna po druhej a letia do batohu.' },
   // 5.2: súkromie, bezpečnosť, opravy dedinky (26. 11.)
   { v: 70, obr: () => ikn('zamok'), n: 'Súkromie a bezpečnosť', p: 'Pribudli zásady ochrany súkromia a podmienky. Rodič v nastaveniach stiahne všetky údaje alebo zmaže celý účet.' },
   { v: 70, obr: () => dedinkaKresby.svg('chalupka', { popis: '' }), n: 'Opravená dedinka', p: 'Dedinka sa lepšie zmestí na obrazovku, truhličky a šuflík fungujú správne a hviezdy za hru sa vždy zarátajú.' },
