@@ -821,7 +821,7 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
 - Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
 
-## Dizajn od dizajnérov (vetva claude/dizajn-dizajneri-afbdb4, 28. 11. 2026, nenasadené)
+## Dizajn od dizajnérov (vetva claude/dizajn-dizajneri-afbdb4, 28. 11. 2026, NASADENÉ ako 5.4 na pokyn vlastníka)
 
 Zdroj: Figma „alex appka“ (odkaz má vlastník). Návrh je zatiaľ len 4 obrazovky na telefón: Prihlásenie, Domov, Témy,
 Priatelia (prázdna). Ostatné rámy sú snímky starej appky a obrázok sovy zo Shutterstocku (licencia, nepoužiť).
@@ -858,3 +858,8 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   posúva celok (nič sa neprekresľuje). Krátky oblúk 650 až 1100 ms, kĺzanie, krídla hore pred pristátím, jemné usadenie.
   Bez iskričiek, pierok, prachu a bez zvukov (nahrávka krídel zmazaná). Náhľadový prehliadač bez fokusu nekreslí snímky,
   let treba overiť okom na emulátore alebo telefóne.
+- **Vydané 5.4** (verzia 72, cache `svet3-v36`, novinky 72), `origin/main` = commit 5.4, nasadené (hosting, pravidlá bez zmeny).
+  Lokálna vetva `main` v hlavnom priečinku nie je posunutá (je tam necommitnutá práca), treba `git pull`.
+  Let po meraní v headless Chrome (CPU 1× aj 4×): skoky štart/pristátie 0 až 3 px, jeden štart na prechod, 16,7 ms na snímku.
+  Ostáva doladiť: na Témach Múdra ~0,6 s pred letom sedí pripnutá nad poľom Hľadať (čaká na dokreslenie), pri posune do domčeka
+  má na začiatku letu ~0,3 s odrezanú hlavu (štartuje z polohy nad oknom). Merací skript: scratchpad `let-meranie/meraj3.mjs`.
