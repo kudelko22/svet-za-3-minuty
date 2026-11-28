@@ -1,5 +1,5 @@
 /* Režim do auta: appka prečíta tému, príklad, otázky na rozhovor aj kvíz; rodič za volantom nemusí nič ťukať */
-const vetyZ = txt => txt.split(/(?<=[.!?…])\s+/).filter(Boolean);
+const vetyZ = txt => txt.replace(/([.!?…])\s+/g, '$1\u0001').split('\u0001').filter(Boolean); // bez lookbehind (starší Safari)
 let drzanie = null; // obrazovka počas jazdy nezhasne
 async function drzObrazovku(zapni) {
   try {

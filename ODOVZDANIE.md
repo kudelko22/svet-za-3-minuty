@@ -721,3 +721,24 @@ zásady v appke sa vkladajú z vlastných súborov bez odkazov, export ide cez B
 **Čo ostáva (nedá sa bez servera):** hviezdy (`body`), dar z truhličiek (`dar`) a čakajúce truhličky si zapisuje appka sama,
 horné hranice sú v pravidlách. Kto má nástroje vývojára a prihlásený účet, vie si ich pridať vo vlastnom účte (iným to neuškodí,
 priatelia vidia len vyšší počet). Plná ochrana by potrebovala Cloud Functions (plán Blaze).
+## Dedinka: telefóny a jednoduchšie stavanie (vetva `claude/ded-mobil-stavanie-8f610a`, vychádza z 5.2 `f6ecb93`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Telefóny (príčiny, nie jedna veľkosť):
+- Staršie iPhony (Safari pred iOS 16.4): lookbehind `(?<=` v `teaser` (03) a `vetyZ` (06) zhodil celý skript appky. Prepísané, test stráži, aby sa nevrátil.
+- Na šírku zaliezal spodok scény pod spodnú lištu (výpočet ju ignoroval pri nízkej scéne, min. výška 300). `DedScena.rozmer` teraz ráta lištu vždy, na nízkom displeji na šírku sa skryje horná lišta appky.
+- Panel hore (nadpis, Cesta mesiaca, Všetky hry, Stavať) je jedna mriežka `.ds-panel` (2 rady na výšku, 1 rad na šírku), nič sa neprekrýva ani pri 320 px a 130 % písma.
+- Bezpečné okraje: panel hore pri stavaní a na šírku pod hodinami/výrezom (`env(safe-area-inset-*)`), šuflík vpravo s okrajom.
+- `dvh` má náhradu `vh` (staršie prehliadače), nástup Dedinky je len prelínanie (posun `rise` kazil meranie a pevný šuflík).
+- Posun scény sa pamätá ako podiel (stred pohľadu), takže pri otočení, stavaní a návrate z hry ostane ten istý kus dedinky.
+
+Stavanie (27-dedinka-stavanie.js, 62-dedinka-stavanie.css):
+- Jeden rad skupín s kresbou (Batoh s počtom, Domčeky, Stromy a kvety…) namiesto kariet Batoh/Obchod + skupín.
+- Pásik vybranej veci: kresba, cena, „ostane ti N hviezd“ (z batohu „zadarmo“, predaj), veľké Zrušiť.
+- Ťahanie z pásu do dedinky (pointer events), prichytí sa k najbližšiemu žltému miestu; spustí sa len pohybom k dedinke, posúvanie pásu ho nespustí. Pustenie mimo miesta nič nekúpi.
+- Svietia len miesta, kam sa vec zmestí (väčšie, s pulzujúcou žiarou); ťuk do 220 ms po posunutí scény sa nepočíta.
+- Ťuk na postavenú vec ju hneď zdvihne (ťuk na žlté miesto ju presunie), druhý ťuk ju pustí. Tlačidlo sa volá Presunúť.
+- Po kúpe vyletí „−cena“, mešec hore zablikne.
+- Na šírku (telefón aj tablet, šírka od 560) je šuflík panel vpravo, scéna ostane na celú výšku.
+
+Skúšanie: vlastný emulátor a skripty v zdieľaných poznámkach `mobil\` (porty 9399, 8380, server 5093, `statik.js` vyhodí CSP, lebo prepisuje porty v skripte). `p2.js` = 12 veľkostí (aj `FONT=130%`), `p3.js` = stavanie s ťahaním. Snímky `mobil\shots\c-*`, `f-*`, `s-*`.
+Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstup()` a `DedStav.tlacidlo()` do `.ds-panel`; staré absolútne pozície v `62-dedinka-cesta.css` prebije `.ds-panel .ds-cesta-vstup`.

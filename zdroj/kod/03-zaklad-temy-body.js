@@ -12,7 +12,7 @@ const st = {
 };
 const main = document.getElementById('main');
 const byId = id => T.find(t => t.id === id);
-const teaser = t => t.m.split(/(?<=[.?!])\s/)[0];
+const teaser = t => (t.m.match(/^[^]*?[.?!](?=\s|$)/) || [t.m])[0]; // prvá veta; bez lookbehind, ten starší Safari (pred iOS 16.4) nepozná a celý skript by spadol
 const bez = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

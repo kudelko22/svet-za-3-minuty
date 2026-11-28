@@ -7,13 +7,36 @@ body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
 /* nástup scény nesmie po skončení nechať transform: inak sa pevný šuflík stavania ráta od scény a na šírku (alebo po otočení) je mimo obrazovky */
-.anim > .ds { animation-fill-mode: backwards; }
-.ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
+.anim > .ds { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
+@keyframes dsIn { from { opacity: 0; } }
+.ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100vh - 160px); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }
 .ds-svg { display: block; flex: none; height: 100%; width: auto; min-width: 100%; }
-.ds-hore { position: absolute; top: 10px; left: max(0px, calc(50% - 50vw + 16px)); right: max(0px, calc(50% - 50vw + 16px)); display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+/* panel hore: nadpis, Cesta mesiaca, Všetky hry a Stavať v mriežke (dva rady na výšku, jeden rad na nízkom displeji na šírku).
+   Okraje rátajú s výrezom displeja (env safe-area) aj so širokým displejom (panel je zarovnaný so stĺpcom appky). */
+.ds-hore { --ds-ok: max(16px, env(safe-area-inset-left, 0px)); --ds-okp: max(16px, env(safe-area-inset-right, 0px));
+  position: absolute; z-index: 2; top: 10px; left: max(0px, calc(50% - 50vw + var(--ds-ok))); right: max(0px, calc(50% - 50vw + var(--ds-okp))); display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .ds-hore > * { pointer-events: auto; }
+.ds-panel { display: grid; grid-template-columns: minmax(0, auto) 1fr auto; grid-template-areas: "n . h" "c . s"; gap: 8px 8px; align-items: center; }
+.ds-panel .ds-n { grid-area: n; justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-panel .ds-vsetky { grid-area: h; white-space: nowrap; }
+.ds-panel .ds-cesta-vstup { grid-area: c; justify-self: start; position: relative; top: auto; left: auto; max-width: 100%; white-space: nowrap; }
+.ds-panel .dst-stavat { grid-area: s; position: relative; top: auto; right: auto; bottom: auto; white-space: nowrap; }
+/* stavanie a nízky displej na šírku: horná lišta appky sa skryje, panel sa odsunie spod hodín a výrezu (appka na ploche iPhonu) */
+body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
+@media (max-height: 520px) and (orientation: landscape) {
+  body.ded-v #top { display: none; }
+  body.ded-v .ds-hore { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .ds-panel { grid-template-columns: minmax(0, auto) auto 1fr auto auto; grid-template-areas: "n c . h s"; }
+  .ds-panel .ds-n { font-size: 1rem; }
+  .ds-panel .ds-cesta-vstup { max-width: none; }
+  body.ded-v .ds-panel { left: calc(50% - 50vw + var(--ds-ok)); right: calc(50% - 50vw + var(--ds-okp)); } /* na šírku celá šírka displeja, nie len stĺpec appky */
+  .ds-panel .btn { min-height: 44px; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 720px) { .ds-panel .ds-n { display: none; } } /* názov je aj v spodnej lište */
+/* veľmi úzky telefón alebo zväčšené písmo: menšie tlačidlá, nič sa neprekrýva */
+@media (max-width: 359px) { .ds-panel { gap: 6px; } .ds-panel .ds-n { font-size: 1rem; padding-inline: 10px; } .ds-panel .dst-stavat { padding-inline: 12px 14px; } }
 .ds-n { margin: 0; font: 800 1.15rem/1.1 var(--fd); color: var(--text); padding: 6px 14px; border-radius: 999px; background: var(--card); border: var(--obrys, 2.5px solid var(--ink)); }
 .ds-vsetky { box-shadow: 0 3px 0 var(--ink); }
 .ds-izba .ds-hore { justify-content: flex-start; }
