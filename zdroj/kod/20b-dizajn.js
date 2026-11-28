@@ -94,8 +94,8 @@ document.addEventListener('click', e => {
 
 // ===== Jedna Múdra pre celú appku =====
 // Obrazovky majú pre ňu miesta (.dz-miesto, data-miesto, data-vyraz). Múdra je jeden prvok #dz-sova nad stránkou: po zmene
-// obrazovky alebo posune Domova vzlietne (prikrčí sa a odrazí), letí oblúkom s mávaním krídel a iskričkami, pred pristátím
-// roztiahne krídla, dosadne s pružením a obláčikom prachu a zareaguje. Kde miesto nie je (téma, kvíz, hra), odletí preč.
+// obrazovky alebo posune Domova pokojne preletí krátkym oblúkom (mávne, kĺže, jemne sa usadí) a zareaguje.
+// Kde miesto nie je (téma, kvíz, hra), odletí preč.
 // Pokoj na mieste (dýchanie, žmurkanie, obzeranie, spánok) robí 24-mudra.js. Pri obmedzení pohybu sa len presunie.
 const DzSova = {
   el: null, miesto: null, vyraz: '', dole: false, leti: null, posl: null, rafId: 0,
@@ -105,7 +105,7 @@ const DzSova = {
     if (this.el) return this.el;
     const b = document.createElement('button');
     b.id = 'dz-sova'; b.className = 'dz-sova prec'; b.type = 'button'; b.setAttribute('data-sova', ''); b.setAttribute('aria-label', 'Sovička Múdra');
-    b.innerHTML = `<span class="dz-sv-let"><span class="dz-sv-in">${mudra('ahoj')}</span></span>`;
+    b.innerHTML = `<span class="dz-sv-let"><span class="dz-sv-in">${mudra('ahoj')}</span><span class="dz-sv-snimky"></span></span>`;
     document.body.appendChild(b); this.el = b; return b;
   },
   svg() { return this.el && this.el.querySelector('svg.mudra'); },
@@ -163,105 +163,51 @@ const DzSova = {
     const s = this.svg(); if (!s || this.vyraz === v) return;
     this.vyraz = v; try { Mudra.zmen(s, v); } catch (e) { /* stará Múdra */ }
   },
-  // iskričky a prach sú vo vlastnej pevnej vrstve (contain: strict), pridanie prvku neprepočítava celú stránku
-  vrstva() {
-    if (this.vrs && this.vrs.isConnected) return this.vrs;
-    const d = document.createElement('div'); d.className = 'dz-iskry'; d.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(d); return (this.vrs = d);
+  // na let sa Múdra vopred „odfotí“ do troch hotových obrázkov (krídla dole, v strede, hore). V lete sa len prepínajú
+  // a posúvajú: prehliadač nič neprekresľuje, pohyb je plynulý aj na slabom telefóne.
+  snimky() {
+    if (this.sn) return;
+    const box = this.el.querySelector('.dz-sv-snimky'); if (!box) return;
+    const z = mudra('radost').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const poza = a => z.replace(/<g class="ow-w([lr])">/g, (m, s) => `<g class="ow-w${s}" transform="rotate(${a})">`);
+    box.innerHTML = [-40, 22, 58].map((a, i) => `<img class="dz-sn dz-sn${i}" alt="" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(poza(a))}">`).join('');
+    this.sn = true;
   },
-  iskry(x, y) {
-    const i = document.createElement('i'), F = ['#FFC533', '#FF8FB1', '#52B6FF', '#5BC56B', '#FFB020', '#9B7BFF'];
-    i.className = 'dz-iskra'; i.style.left = x + 'px'; i.style.top = y + 'px';
-    i.style.setProperty('--f', F[Math.floor(Math.random() * F.length)]); i.style.setProperty('--r', Math.round(Math.random() * 180) + 'deg');
-    i.style.setProperty('--dx', Math.round(Math.random() * 30 - 15) + 'px');
-    this.vrstva().appendChild(i); setTimeout(() => i.remove(), 900);
-  },
-  prach(x, y) {
-    for (let k = 0; k < 4; k++) {
-      const i = document.createElement('i'); i.className = 'dz-prach';
-      i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.setProperty('--dx', (k < 2 ? -1 : 1) * (14 + k % 2 * 12) + 'px'); i.style.animationDelay = (k % 2) * 60 + 'ms';
-      this.vrstva().appendChild(i); setTimeout(() => i.remove(), 800);
-    }
-  },
-  // pierko, ktoré pri vzlete vypadne a kolíše sa dolu
-  pero(x, y, k) {
-    const i = document.createElement('i'); i.className = 'dz-pero';
-    i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.setProperty('--dx', (k % 2 ? 1 : -1) * (12 + k * 7) + 'px');
-    i.style.setProperty('--r', (k % 2 ? 1 : -1) * (20 + k * 15) + 'deg'); i.style.animationDelay = k * 90 + 'ms';
-    i.innerHTML = '<svg viewBox="0 0 14 24" aria-hidden="true"><path d="M7 1C2 6 1 13 5 22c1 1 3 1 4 0 4-9 3-16-2-21z" fill="var(--m1,#7A5AF8)" stroke="#2A2356" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 3v19M7 9l-3-2M7 13l3-2M7 17l-3-2" fill="none" stroke="#2A2356" stroke-width="1" stroke-linecap="round" opacity=".6"/></svg>';
-    this.vrstva().appendChild(i); setTimeout(() => i.remove(), 1900);
-  },
-  // let z bodu a (súradnice okna) na miesto c. Fázy: príprava (pozrie sa a prikrčí), vzlet s rýchlym mávaním,
-  // plachtenie s roztiahnutými krídlami, znova mávanie, brzdenie pred pristátím (zaklonená, krídla hore), dosadnutie.
-  // Telo stúpa pri každom zábere krídel, pri plachtení kĺže; náklon podľa smeru a rýchlosti letu.
+  // pokojný let z bodu a (súradnice okna) na miesto c: krátky oblúk, mávanie, kĺzanie s roztiahnutými krídlami, jemné usadenie
   let(a, c, v) {
     const el = this.el, b = this.rect(c), w = b.w;
     const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
     if (dist < 3) { el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); return; }
-    const vyska = Math.max(60, Math.min(210, dist * .5)), dur = Math.round(Math.min(1700, 850 + dist * .75));
-    const PRIP = 260, MAV = .3, F1 = .36, F2 = .66, F3 = .84; // príprava (ms), perióda mávnutia (s), hranice fáz
-    // kubická krivka s kontrolnými bodmi nad cestou: Múdra najprv vyletí hore, v strede kĺže a zhora pristane
-    const c1 = { x: a.x + dx * .22, y: Math.min(a.y, b.y) - vyska }, c2 = { x: b.x - dx * .25, y: Math.min(a.y, b.y) - vyska * .55 };
+    this.snimky();
+    const dur = Math.round(Math.max(650, Math.min(1100, 520 + dist * .55))), vyska = 30 + Math.min(110, dist * .3);
+    const c1 = { x: a.x + dx * .3, y: Math.min(a.y, b.y) - vyska }, c2 = { x: b.x - dx * .3, y: Math.min(a.y, b.y) - vyska * .6 };
     const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
-    const ease = u => u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
-    const k = [], body = [], N = 60, smer = dx >= 0 ? 1 : -1;
+    const ease = u => -(Math.cos(Math.PI * u) - 1) / 2;
+    const k = [], N = 30, smer = dx >= 0 ? 1 : -1;
     for (let i = 0; i <= N; i++) {
-      const u = i / N, t = ease(u), s = u * dur / 1000;
-      let x = B(t, a.x, c1.x, c2.x, b.x), y = B(t, a.y, c1.y, c2.y, b.y);
-      body.push([x, y]);
-      const t2 = Math.min(1, t + .02), vx = B(t2, a.x, c1.x, c2.x, b.x) - x, vy = B(t2, a.y, c1.y, c2.y, b.y) - y;
-      // telo: pri mávaní stúpa so záberom krídel, pri plachtení pomaly kĺže hore-dole
-      const mava = u < F1 || (u > F2 && u < F3), utlm = Math.min(1, u * 8, (1 - u) * 6);
-      y += (mava ? -3.4 * Math.sin(2 * Math.PI * s / MAV) : -1.6 * Math.sin(2 * Math.PI * s / .9)) * utlm;
-      // náklon: dopredu podľa vodorovnej rýchlosti, pri stúpaní mierne hore; pri brzdení sa zakloní
-      let naklon = Math.max(-16, Math.min(16, vx * .8 + (vy < 0 ? -3 : 3) * smer));
-      if (u > F3) naklon = naklon * (1 - (u - F3) / (1 - F3)) - 10 * smer * Math.sin(Math.PI * (u - F3) / (1 - F3));
-      const velk = a.w ? (a.w + (w - a.w) * u) / w : 1, sc = (1 + .13 * Math.sin(Math.PI * u)) * velk;
+      const u = i / N, t = ease(u), x = B(t, a.x, c1.x, c2.x, b.x), y = B(t, a.y, c1.y, c2.y, b.y);
+      const naklon = 9 * smer * Math.sin(Math.PI * u) * (u < .8 ? 1 : (1 - u) / .2);
+      const velk = a.w ? (a.w + (w - a.w) * u) / w : 1, sc = (1 + .05 * Math.sin(Math.PI * u)) * velk;
       k.push({ offset: u, transform: `translate(${(x - b.x).toFixed(1)}px, ${(y - b.y).toFixed(1)}px) rotate(${naklon.toFixed(1)}deg) scale(${sc.toFixed(3)})` });
     }
-    el.classList.remove('prec', 'na-bydle', 'plachti', 'pristava', 'dosad');
+    el.classList.remove('prec', 'na-bydle', 'plachti', 'pristava');
     document.body.classList.remove('dz-v-dome');
     document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
     el.style.position = 'fixed'; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = w + 'px';
-    el.style.transform = `translate(${(a.x - b.x).toFixed(1)}px, ${(a.y - b.y).toFixed(1)}px)`;
-    const vnut = el.querySelector('.dz-sv-in');
-    // príprava: pozrie sa a nakloní k cieľu, prikrčí sa, odrazí
-    vnut.animate([{ transform: 'none' }, { transform: `rotate(${-7 * smer}deg) scale(1.04, .96)`, offset: .35 }, { transform: `rotate(${-5 * smer}deg) scale(1.15, .8)`, offset: .78 }, { transform: `rotate(${6 * smer}deg) scale(.9, 1.14)` }], { duration: PRIP + 80, easing: 'ease-in-out' });
-    const casy = [];
-    const po = (ms, f) => casy.push(setTimeout(f, ms));
-    po(PRIP - 30, () => {
-      el.classList.add('leti');
-      try { Zvuk.play('kridla'); } catch (e) { /* bez zvuku */ }
-      for (let i = 0; i < 3; i++) this.pero(a.x + w * (.3 + i * .2), a.y + w * .8, i);
-    });
-    po(PRIP + dur * F1, () => el.classList.add('plachti'));
-    po(PRIP + dur * F2, () => { el.classList.remove('plachti'); try { Zvuk.play('kridla'); } catch (e) { /* bez zvuku */ } });
-    po(PRIP + dur * F3, () => el.classList.add('pristava'));
-    // iskričky padajú z miesta, kde Múdra práve je (poloha z dráhy letu, bez merania stránky)
-    const lt = performance.now() + PRIP, vy = w * 1.2;
-    const iskraj = () => {
-      if (!el.classList.contains('leti')) return;
-      const u = (performance.now() - lt) / dur;
-      if (u > .05 && u < .92) {
-        const f = u * N, i0 = Math.floor(f), q = f - i0, p0 = body[i0], p1 = body[Math.min(N, i0 + 1)];
-        this.iskry(p0[0] + (p1[0] - p0[0]) * q + w * (.3 + Math.random() * .4), p0[1] + (p1[1] - p0[1]) * q + vy * .72);
-      }
-      casy.push(setTimeout(iskraj, 95));
-    };
-    po(PRIP + 60, iskraj);
-    const an = el.animate(k, { duration: dur, easing: 'linear', delay: PRIP, fill: 'backwards' });
+    el.classList.add('leti');
+    const casy = [], po = (ms, f) => casy.push(setTimeout(f, ms));
+    po(dur * .45, () => el.classList.add('plachti'));
+    po(dur * .8, () => { el.classList.remove('plachti'); el.classList.add('pristava'); });
+    const an = el.animate(k, { duration: dur, easing: 'linear' });
     this.leti = an; this.casy = casy;
-    const koniec = () => { casy.forEach(clearTimeout); el.style.transform = ''; el.classList.remove('leti', 'plachti', 'pristava'); };
+    const koniec = () => { casy.forEach(clearTimeout); el.classList.remove('leti', 'plachti', 'pristava'); };
     an.onfinish = () => {
       koniec(); this.leti = null;
       this.poloz(c);
-      this.prach(b.x + w / 2, b.y + w * 1.15);
-      try { Zvuk.play('kridla'); } catch (e) { /* bez zvuku */ }
-      // dosadnutie: pruženie, krátke zatrepotanie krídel a ich zloženie, potom reakcia podľa miesta
-      el.classList.add('dosad'); setTimeout(() => el.classList.remove('dosad'), 380);
-      vnut.animate([{ transform: `rotate(${-6 * smer}deg) scale(1.16, .78)` }, { transform: 'scale(.94, 1.08)', offset: .45 }, { transform: 'scale(1.03, .97)', offset: .75 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+      const vnut = el.querySelector('.dz-sv-in');
+      vnut.animate([{ transform: 'scale(1.06, .94)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
       const s = this.svg(); this.vyraz = v;
-      try { if (s) Mudra.reaguj(s, v, { oneskorenie: 420 }); } catch (e) { /* bez reakcie */ }
+      try { if (s) Mudra.reaguj(s, v, { oneskorenie: 250 }); } catch (e) { /* bez reakcie */ }
       this.naplanuj(true);
     };
     an.oncancel = koniec;
