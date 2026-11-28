@@ -142,19 +142,29 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-sova.leti { z-index: 70; pointer-events: none; }
 .dz-sv-let, .dz-sv-in { display: block; transform-origin: 50% 96%; }
 .dz-sova svg.mudra { display: block; width: 100%; height: auto; }
-/* v lete: rýchle mávanie, jemné pohupovanie; pred pristátím roztiahnuté krídla (plachtí) */
-.dz-sova.leti .dz-sv-let { animation: dzHup .3s ease-in-out infinite alternate; }
-.dz-sova.leti .mudra .ow-wl, .dz-sova.leti .mudra .ow-wr { animation: dzMav .15s ease-in-out infinite alternate !important; }
-.dz-sova.pristava .mudra .ow-wl, .dz-sova.pristava .mudra .ow-wr { animation: dzPlachti .28s ease-in-out infinite alternate !important; }
+/* krídla podľa fázy letu: mávanie (záber dolu a späť), plachtenie (roztiahnuté, jemne sa vlnia), brzdenie pred pristátím
+   (zdvihnuté hore, rýchly trepot), dosadnutie (krátko zatrepocú a zložia sa) */
+.dz-sova.leti .mudra .ow-wl, .dz-sova.leti .mudra .ow-wr { animation: dzMav .15s cubic-bezier(.45, 0, .55, 1) infinite alternate !important; }
+.dz-sova.leti.plachti .mudra .ow-wl, .dz-sova.leti.plachti .mudra .ow-wr { animation: dzPlachti .9s ease-in-out infinite alternate !important; }
+.dz-sova.leti.pristava .mudra .ow-wl, .dz-sova.leti.pristava .mudra .ow-wr { animation: dzBrzdi .1s ease-in-out infinite alternate !important; }
+.dz-sova.dosad .mudra .ow-wl, .dz-sova.dosad .mudra .ow-wr { animation: dzTrepot .38s ease-out 1 !important; }
+@keyframes dzMav { from { transform: rotate(-46deg); } to { transform: rotate(32deg); } }
+@keyframes dzPlachti { from { transform: rotate(-66deg); } to { transform: rotate(-54deg); } }
+@keyframes dzBrzdi { from { transform: rotate(-96deg); } to { transform: rotate(-74deg); } }
+@keyframes dzTrepot { 0% { transform: rotate(-70deg); } 25% { transform: rotate(-20deg); } 50% { transform: rotate(-50deg); } 75% { transform: rotate(-8deg); } 100% { transform: none; } }
+.dz-pero { position: absolute; width: 11px; height: 19px; margin: -9px 0 0 -5px; will-change: transform, opacity; animation: dzPero 1.6s ease-in both; }
+.dz-pero svg { display: block; width: 100%; height: 100%; }
+@keyframes dzPero {
+  0% { transform: translate(0, 0) rotate(var(--r)); opacity: 0; } 10% { opacity: 1; }
+  35% { transform: translate(var(--dx), 22px) rotate(calc(var(--r) * -1)); }
+  65% { transform: translate(calc(var(--dx) * -.4), 46px) rotate(var(--r)); opacity: .95; }
+  100% { transform: translate(var(--dx), 70px) rotate(calc(var(--r) * -.5)); opacity: 0; } }
 .dz-sova.leti svg.mudra { animation: none !important; }
 /* v lete sa v kresbe hýbu len krídla (pokojové pohyby hlavy, očí a šatky stoja, menej prekresľovania) */
 .dz-sova.leti .mudra :is(.mz-cele, .mz-hlava, .mz-oko, .mz-otv, .ow-blink, .mz-pierko, .mz-satka, .mz-extra) { animation: none !important; }
 .dz-iskry { position: fixed; inset: 0; z-index: 69; pointer-events: none; contain: strict; overflow: hidden; }
-@keyframes dzHup { to { transform: translateY(-5px); } }
-@keyframes dzMav { from { transform: rotate(-42deg); } to { transform: rotate(30deg); } }
-@keyframes dzPlachti { from { transform: rotate(-78deg); } to { transform: rotate(-62deg); } }
 .dz-iskra { position: absolute; will-change: transform, opacity; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: var(--f); pointer-events: none;
-  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); filter: drop-shadow(0 0 1.5px rgb(42 35 86 / .55));
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
   animation: dzIskra .85s ease-out forwards; }
 @keyframes dzIskra { from { transform: rotate(var(--r)) scale(1.1); opacity: 1; } to { transform: translate(var(--dx), 30px) rotate(calc(var(--r) + 140deg)) scale(0); opacity: 0; } }
 .dz-prach { position: absolute; will-change: transform, opacity; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--dz-prach); border: 1.5px solid var(--dz-prach-o); pointer-events: none; animation: dzPrach .65s ease-out both; }
@@ -275,7 +285,7 @@ main.gut { padding-bottom: 132px; }
   main.gut > :not(.dz-strom-sc), .dz-strom-sc { transition: none !important; }
   .dom-nal .dz-kr { animation: none !important; }
   .dz-sova .dz-sv-let, .dz-sova .mudra .ow-wl, .dz-sova .mudra .ow-wr { animation: none !important; }
-  .dz-iskra, .dz-prach { display: none; }
+  .dz-iskra, .dz-prach, .dz-pero { display: none; }
   .dz-logo-sova, .dz-akord[open] > .dz-mriezka, .nav button[aria-current="page"] .ni { animation: none !important; }
   .dz-akord-h .dz-sip { transition: none; }
 }

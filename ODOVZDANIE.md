@@ -853,3 +853,7 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   Múdra má vlastnú vrstvu (will-change), v lete sa v kresbe hýbu len krídla, kontrola pri posune 6-krát za sekundu,
   Témy kreslia len otvorené oblasti a riadky mimo obrazovky preskočia (content-visibility). Namerané 60 snímok/s, bez zaseknutia
   počas letu (prehliadač na počítači; skutočný telefón neoverený).
+- Kolo 5, let ako vták (`DzSova.let`): príprava (pozrie sa k cieľu, prikrčí sa), fázy mávanie / plachtenie / mávanie /
+  brzdenie (triedy `leti`, `plachti`, `pristava`), dosadnutie s trepotom (`dosad`), telo stúpa so záberom krídel, pierka
+  pri vzlete (`pero`). Vzlet čaká, kým sa nová obrazovka dokreslí (`naplanuj`). Pozor pri meraní: náhľadový prehliadač
+  bez fokusu kreslí 1 snímku za sekundu, merania okolo 1000 ms sú chyba merania, nie appky.
