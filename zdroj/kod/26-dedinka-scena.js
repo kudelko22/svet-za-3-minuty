@@ -339,7 +339,7 @@ const DedScena = {
   roh(izba) {
     const hv = typeof hviezdyNaMinanie === 'function' ? hviezdyNaMinanie() : st.body;
     return `<div class="ds-roh">${izba ? '' : `<button class="btn kruh ds-menu-tl" data-ded-menu aria-label="Menu" aria-haspopup="menu" aria-expanded="${this.menu}">${ikn('menu')}</button>`}
-      <span class="ds-hv-st" role="status" aria-label="Máš ${esc(hviezdText(hv))}">${ikn('hviezda')}<b>${hv}</b></span>${this.menu && !izba ? this.menuHtml() : ''}</div>`;
+      <span class="ds-hv-st" role="status" aria-label="Máš ${esc(hviezdText(hv))}">${ikn('hviezda')}<b>${hv}</b>${izba ? '' : '<span class="dz-miesto dz-m-ded" data-miesto="dedinka" data-vyraz="radost"></span>'}</span>${this.menu && !izba ? this.menuHtml() : ''}</div>`;
   },
   menuHtml() {
     const tyz = document.getElementById && document.getElementById('tyz-strom'), zv = typeof Zvuk === 'undefined' || Zvuk.on !== false;
@@ -361,7 +361,7 @@ const DedScena = {
     let suf = document.getElementById('dst-suflik'); const sr = suf && suf.getBoundingClientRect(); if (sr && sr.top < innerHeight * .35) suf = null; // bočný panel
     const nr = nav && !nav.hidden && nav.offsetHeight ? nav.getBoundingClientRect() : null;
     const dole = suf ? sr.top + 18 : nr && nr.top > top + 40 ? nr.top : innerHeight, h = Math.max(150, Math.round(dole - top) + 2);
-    const pod = suf ? Math.max(0, Math.round(innerHeight - dole)) : 0;
+    const pod = Math.max(0, Math.round(innerHeight - dole)); // pod šuflíkom aj pod plávajúcou lištou (5.4) pokračuje zem, scéna ide až po spodok
     // mierka: podľa výšky, najviac 0,95 (na telefóne vidieť viac dedinky, hore pokračuje obloha); široký displej vyplní šírku. Izba má vlastný rozmer 800 × 480.
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;
     let k = Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : .95); // telefón: na šírku sa zmestí hlavný dom aj strom, vyšší telefón = menej prázdnej oblohy

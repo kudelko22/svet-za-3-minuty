@@ -29,7 +29,7 @@ body.ded-v::before { background: transparent; } /* na iPhone (appka na ploche) j
 .ds-menu-tl .ikn { width: 26px; height: 26px; }
 .ds-menu-tl[aria-expanded="true"] { background: var(--sun); box-shadow: inset 0 -4px 0 var(--sun-d), 0 2px 0 var(--ink); transform: translateY(2px); }
 /* hviezdy: vždy na očiach, rovnaké číslo ako v hornej lište appky */
-.ds-hv-st { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--card); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+.ds-hv-st { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--card); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
   font: 800 1.15rem/1 var(--fd); color: var(--text); }
 .ds-hv-st .ikn { width: 24px; height: 24px; }
 /* menu: karta pod tlačidlom, veľké riadky s farebnou kresbou */
@@ -152,3 +152,15 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 @keyframes dsLet { 0% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(26px, -14px) rotate(8deg); } 100% { transform: translate(-18px, -6px) rotate(-4deg); } }
 @keyframes dsMava { to { transform: scaleX(.35); } }
 @keyframes dsSvet { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+/* 5.4 dizajn + celá obrazovka: horná lišta je v dedinke skrytá, scéna sa preto neposúva pod ňu (margin z 70-dizajn.css) a panel hore ráta s výrezom */
+body.ded-v .ds .ds-scena { margin-top: 0; }
+body.ded-v .ds .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
+@media (max-height: 520px) and (orientation: landscape) { body.ded-v .ds .ds-hore { top: calc(8px + env(safe-area-inset-top, 0px)); } }
+body.ded-v .ds-hv-st, body.ded-v .ds-menu-tl, body.ded-v .ds-prava .btn { box-shadow: var(--dz-t2, 0 4px 0 var(--ink)); }
+/* pod plávajúcou lištou (5.4) pokračuje predná zem; Múdra sedí vedľa hviezd na oblohe */
+body.ded-v .ds:not(.ds-izba):not(.dst-zap) .ds-scena { background: linear-gradient(var(--dv-nebo) 50%, var(--dv-zem) 50%); }
+.ds-hv-st .dz-m-ded { left: calc(100% + 2px); bottom: -10px; width: 44px; }
+/* izba v 5.4: vlastné farby (stena, podlaha), Stavať a text nad plávajúcou lištou */
+body.ded-v .ds-izba .ds-scena { background: linear-gradient(var(--sun-l) 55%, var(--dv-drevo) 55%); }
+body.ded-v .ds-izba > .dst-stavat { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }

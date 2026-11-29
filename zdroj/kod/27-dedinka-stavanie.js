@@ -299,6 +299,8 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const cil = this.oznac && this.oznac !== this._o ? this.oznac : this.vyber && this.vyber.id !== this._v ? '*' : null;
     this._o = this.oznac; this._v = this.vyber && this.vyber.id; this.novy = null; this.otocene = null;
     if (cil && this.zap) setTimeout(() => this.ukaz(cil), 40);
+    else if (this.zap && !this._zap && !this.izba()) setTimeout(() => this.ukaz('volne'), 120); // po Stavať: ak nevidno žiadne voľné miesto, scéna sa k najbližšiemu posunie
+    this._zap = this.zap;
     if (!this.zap) this._m = null;
     try {
       const sc = document.getElementById('ds-scena');
@@ -357,7 +359,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     try {
       const sc = document.getElementById('ds-scena'); if (!sc) return;
       const s = sc.getBoundingClientRect(), vid = r => r.left >= s.left + 10 && r.right <= s.right - 10;
-      const els = cil === '*' ? [...sc.querySelectorAll('.dst-ok')] : [sc.querySelector('[data-ded="vec:' + cil + '"]')].filter(Boolean);
+      const els = cil === '*' ? [...sc.querySelectorAll('.dst-ok')] : cil === 'volne' ? [...sc.querySelectorAll('.dst-volne')] : [sc.querySelector('[data-ded="vec:' + cil + '"]')].filter(Boolean);
       if (!els.length || els.some(e => vid(e.getBoundingClientRect()))) return;
       const r = els.map(e => e.getBoundingClientRect()).sort((a, b) => Math.abs(a.left - s.left - s.width / 2) - Math.abs(b.left - s.left - s.width / 2))[0];
       sc.scrollTo({ left: sc.scrollLeft + r.left + r.width / 2 - s.left - sc.clientWidth / 2, behavior: tiche ? 'auto' : 'smooth' });

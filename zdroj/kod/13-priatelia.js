@@ -42,7 +42,7 @@ const prFarba = id => { let h = 0; for (const c of String(id || '')) h = (h * 31
 const prAv = (a, id, tr = '') => `<span class="pr-av${tr ? ' ' + tr : ''}" style="--c:${prFarba(id)}">${avatarMaly(a)}</span>`;
 const prPl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const prBody = n => n + ' ' + prPl(n, 'hviezda', 'hviezdy', 'hviezd');
-const prHlava = n => `<div class="pr-hl"><h1 class="n0">Priatelia</h1>${n ? `<span class="st cis" aria-label="Počet priateľov: ${n}">${ikn('priatelia')}${n}</span>` : ''}</div>`;
+const prHlava = n => `<div class="pr-hl"><h1 class="n0">Priatelia</h1><span class="dz-miesto dz-m-pr" data-miesto="priatelia-hore" data-vyraz="radost"></span>${n ? `<span class="st cis" aria-label="Počet priateľov: ${n}">${ikn('priatelia')}${n}</span>` : ''}</div>`;
 function chatHtml(fid) {
   const So = socC(), m = (So && So.spravy[fid]) || [], p = So && So.profily[fid];
   if (!m.length) return `<div class="dm-prazdny">${prAv(p && p.avatar, fid, 'velky')}<b>${esc(p ? p.meno : '')}</b><div class="odkaz">Pošli prvú nálepku alebo vetu. Sú dole.</div><span class="dm-dole">${ikn('dole')}</span></div>`;
@@ -83,7 +83,7 @@ function rebricekHtml() {
     ${prMudra(moje === 0 ? 'radost' : 'povzbudenie', povz)}
     <p class="pr-mala">Hviezdy za tento týždeň. V pondelok sa začína odznova.</p>`;
 }
-const prMudra = (vyraz, text) => `<div class="pr-povz"><span class="pr-m">${mudra(vyraz)}</span><div class="odkaz">${text}</div></div>`;
+const prMudra = (vyraz, text) => `<div class="pr-povz"><span class="pr-m dz-miesto" data-miesto="priatelia" data-prio="1" data-vyraz="${vyraz}"></span><div class="odkaz">${text}</div></div>`;
 Object.assign(views, {
   priatelia() {
     const So = socC();
@@ -177,17 +177,32 @@ function socNovaSprava(f) {
 }
 function socAkcia(sl, ok, zle) { sl.then(x => { if (ok) ok(x); }, e => { Zvuk.play('bad'); toast(typeof e === 'string' ? e : 'Nepodarilo sa. Skúste to, keď bude internet.'); if (zle) zle(e); }); }
 
+const TEMY_OTV = new Set([SKUPINY[0].id]);
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.dz-akord')) return;
+  if (d.open) TEMY_OTV.add(d.dataset.akord); else TEMY_OTV.delete(d.dataset.akord);
+  if (d.open && window.Zvuk) Zvuk.play('karta');
+  // témy zatvorenej oblasti sa nekreslia (rýchlejšie otvorenie Tém); po otvorení sa doplnia
+  if (d.open && !d.querySelector('.row')) fillTemy();
+}, true);
 function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
   const kk = kats(), q = bez(st.q.trim()), g = q || st.kat === 'fav' ? null : SKUPINY.find(x => x.id === st.skupina);
   const chip = k => `<button class="chip" data-kat="${k.id}" aria-pressed="${st.kat === k.id}">${k.ikona || ''}${k.nazov}</button>`;
-  const hf = `<div class="skupiny${g ? ' vybrana' : ''}">${SKUPINY.map((x, i) => skupinaKarta(x, kk, i)).join('')}</div>
-    <div class="chips">${g ? [{ id: '', nazov: 'Celá oblasť', ikona: ikn(SK_IKN[g.id] || 'kompas') }, ...g.kat.map(id => kk.find(k => k.id === id)).filter(Boolean)].map(chip).join('') : ''}${chip({ id: 'fav', nazov: 'Uložené', ikona: ikn('srdce') })}</div>`;
+  // 5.2: oblasti sú v Témach len raz (rozbaľovací zoznam nižšie); vybraná oblasť (z Objavuj) má štítok na návrat ku všetkým
+  const hf = `<div class="chips">${g ? `<button class="chip" data-skupina="${g.id}" aria-pressed="false">${ikn('spat')}Všetky oblasti</button>` + [{ id: '', nazov: g.nazov, ikona: ikn(SK_IKN[g.id] || 'kompas') }, ...g.kat.map(id => kk.find(k => k.id === id)).filter(Boolean)].map(chip).join('') : ''}${chip({ id: 'fav', nazov: 'Uložené', ikona: ikn('srdce') })}</div>`;
+  const post = x => { const k = x.kat.map(id => kk.find(y => y.id === id)).filter(Boolean), n = k.reduce((a, y) => a + y.n, 0), h = k.reduce((a, y) => a + y.hotovo, 0); return { n, h }; };
   if (f._h !== hf) { f.innerHTML = hf; f._h = hf; } // nezmenený zoznam sa neprekreslí (nebliká, ostane scroll)
   const poradie = SKUPINY.flatMap(x => x.kat);
   const list = TV().sort((a, b) => poradie.indexOf(a.k) - poradie.indexOf(b.k))
     .filter(t => q ? bez(t.t + ' ' + t.m).includes(q) : st.kat === 'fav' ? st.fav.includes(t.id) : st.kat ? t.k === st.kat : !g || g.kat.includes(t.k));
-  const html = q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
+  // 5.2 dizajn: bez hľadania a bez vybranej oblasti sú oblasti rozbaľovacie (otvorené si pamätá TEMY_OTV)
+  const akord = !q && !g && st.kat !== 'fav';
+  const html = akord ? SKUPINY.map(x => (tt => tt.length ? `<details class="dz-akord" data-akord="${x.id}" style="--c:${skFarba(x.id)};--cd:${skFarba(x.id, '-d')}"${TEMY_OTV.has(x.id) ? ' open' : ''}>
+      <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><span class="dz-akord-t"><b>${x.nazov}</b>${(p => `<span class="pruh"><i style="width:${p.n ? Math.round(p.h / p.n * 100) : 0}%"></i></span><small class="cis">${p.h} z ${p.n} tém</small>`)(post(x))}</span>${ikn('dole', 'dz-sip')}</summary>
+      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(row).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
+    : q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
     : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(row).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
     : list.map(row).join('');
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;

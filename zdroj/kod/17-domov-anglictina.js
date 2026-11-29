@@ -63,7 +63,7 @@ const Ang = {
   karta() {
     const ok = this.splnenaDnes();
     // 5.0: nálepka na Domove vedľa Objavuj (trieda ang-karta ostáva, ukazuje na ňu sprievodca)
-    return `<button class="nalepka ang-karta${ok ? ' hotova' : ''}" data-go="anglictina" style="--c:var(--sky-l)"><span class="ikb">${ikn('bublina')}</span><b>Angličtina</b><small>${ok ? 'Dnes hotovo, môžeš znova' : 'Dnešné slovíčka, 2 až 3 minúty'}</small>${ok ? `<span class="nal-ok" aria-label="Hotovo">${ikn('check')}</span>` : ''}</button>`;
+    return `<button class="nalepka ang-karta${ok ? ' hotova' : ''}" data-go="anglictina" style="--c:var(--sky-l)"><span class="ikb">${DzKresby.ang()}</span><b>Angličtina</b><small>${ok ? 'Dnes hotovo, môžeš znova' : 'Dnešné slovíčka, 2 až 3 minúty'}</small>${ok ? `<span class="nal-ok" aria-label="Hotovo">${ikn('check')}</span>` : ''}</button>`;
   },
   kvizKarta(ik, nazov, pocet, hotovo, atr, i, farba) {
     return `<button class="ang-kv${hotovo ? ' hotova' : ''}" ${atr} style="--i:${i};--c:${farba}"><span class="ang-ik">${ik}</span>

@@ -821,6 +821,48 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
 - Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
 
+## Dizajn od dizajnérov (vetva claude/dizajn-dizajneri-afbdb4, 28. 11. 2026, NASADENÉ ako 5.4 na pokyn vlastníka)
+
+Zdroj: Figma „alex appka“ (odkaz má vlastník). Návrh je zatiaľ len 4 obrazovky na telefón: Prihlásenie, Domov, Témy,
+Priatelia (prázdna). Ostatné rámy sú snímky starej appky a obrázok sovy zo Shutterstocku (licencia, nepoužiť).
+Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey` (priblíženie) a ťahanie rukou.
+
+- Vetva stojí na `origin/main` 5.3. Verzia ani `NOVINKY` nie sú zvýšené (urobí zlúčenie). Pri vydaní zvýšiť `VERZIA` v `sw.js`,
+  aby si telefóny stiahli nové písma.
+- Písmo **Mali** (OFL, `pisma/mali-*`, rodina „Svetom Ruka“) na nadpisy aj text. Písmo z návrhu (Gochi Hand) nemá Ľ, ď, ť.
+- `zdroj/styly/70-dizajn.css`: tenké teplé sivé obrysy, mäkké tiene, pastelové plochy, plávajúca spodná lišta, deň aj Mesačný režim.
+- Prihlásenie: bez krajiny, veľký nápis Svetom a Múdra na písmene S (`04-ucet-brana-postavicka.js`).
+- Domov: bez krajiny a smerovníka k dedinke, dve tlačidlá **Prejsť si tému** a **Spustiť kvíz** (`data-tema-kviz` ide rovno
+  na otázky dnešnej témy, `22-zaklad-udalosti.js`).
+- Témy: oblasti sú rozbaľovacie (`details.dz-akord`, otvorené si pamätá `TEMY_OTV` v `13-priatelia.js`), témy v mriežke.
+- Ešte v starom štýle: kvíz, téma, hry, Ja, Priatelia (tam majú tvrdé atramentové tiene). Čakajú na ďalšie návrhy.
+- Kolo 2 (pokyny vlastníka): Témy majú oblasti len raz (rozbaľovací zoznam s pásikom postupu), Príroda má ikonu zemegule.
+  Domov bez Ďalšej odmeny, Režimu do auta a Pasu (presunuté do Ja, sprievodca ukazuje tam). Nové kresby Angličtina a Objavuj,
+  nové ikony lišty (`appka.html`). `zdroj/kod/20b-dizajn.js`: strom múdrosti za lístkom (tlačidlo so stromčekom posunie obsah
+  Domova dole, `DomStrom`, ťuknutia rieši `Strom.klik`), Múdra letí na bidielko pri posune (`DzLet`), pri posúvaní Dedinky
+  a Cesty mesiaca stoja animácie v kresbách (`body.dz-tah`). Dedinka siaha po vrch obrazovky, Cesta mesiaca má hornú hranu
+  rozmazanú a bez rozmazania pozadia (sekala sa).
+- Kolo 3: **jedna Múdra pre celú appku** (`DzSova` v `20b-dizajn.js`). Obrazovky majú miesta `.dz-miesto` (data-miesto,
+  data-vyraz, data-prio); po `render()` Múdra preletí (vzlet, oblúk, mávanie, iskričky, pristátie s prachom, reakcia
+  z `24-mudra.js`), kde miesto nie je, odletí. Domov: nad lístkom, pri posune nižšie letí do domčeka (`DzKresby.domcek`,
+  v noci svieti vchod a lampáš), pri otvorenom strome letí do scény stromu. Miesta: Témy, Dedinka (na nápise), Priatelia,
+  Ja (nad preukazom). Bidielko zrušené.
+- Kolo 4: domček je malá búdka na konári z pravého okraja (zaberá málo miesta). Zvuk krídel je skutočná nahrávka CC0
+  (`z/kridla.wav`, prvé mávnutie z OpenGameArt „Large Wings Flap“, zdroj freesound 127197), zvuk `kridla`, zapísaná v `licencie.html`.
+  Let doladený: iskričky vo vlastnej vrstve `.dz-iskry` (contain: strict) a poloha z dráhy letu (žiadne meranie počas letu),
+  Múdra má vlastnú vrstvu (will-change), v lete sa v kresbe hýbu len krídla, kontrola pri posune 6-krát za sekundu,
+  Témy kreslia len otvorené oblasti a riadky mimo obrazovky preskočia (content-visibility). Namerané 60 snímok/s, bez zaseknutia
+  počas letu (prehliadač na počítači; skutočný telefón neoverený).
+- Kolo 6 (vlastník: let nebol plynulý, zvuky zlé, efekty od veci): let zjednodušený. Pred letom sa Múdra „odfotí“ do troch
+  obrázkov `<img>` (krídla -40°, 22°, 58° k pôvodnému uhlu, `DzSova.snimky`), v lete sa len prepína ich priehľadnosť a
+  posúva celok (nič sa neprekresľuje). Krátky oblúk 650 až 1100 ms, kĺzanie, krídla hore pred pristátím, jemné usadenie.
+  Bez iskričiek, pierok, prachu a bez zvukov (nahrávka krídel zmazaná). Náhľadový prehliadač bez fokusu nekreslí snímky,
+  let treba overiť okom na emulátore alebo telefóne.
+- **Vydané 5.4** (verzia 72, cache `svet3-v36`, novinky 72), `origin/main` = commit 5.4, nasadené (hosting, pravidlá bez zmeny).
+  Lokálna vetva `main` v hlavnom priečinku nie je posunutá (je tam necommitnutá práca), treba `git pull`.
+  Let po meraní v headless Chrome (CPU 1× aj 4×): skoky štart/pristátie 0 až 3 px, jeden štart na prechod, 16,7 ms na snímku.
+  Ostáva doladiť: na Témach Múdra ~0,6 s pred letom sedí pripnutá nad poľom Hľadať (čaká na dokreslenie), pri posune do domčeka
+  má na začiatku letu ~0,3 s odrezanú hlavu (štartuje z polohy nad oknom). Merací skript: scratchpad `let-meranie/meraj3.mjs`.
 ## Dedinka cez celú obrazovku (vetva `claude/ded-celoplosna`, z 5.3 `d863f2c`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
 
 - Horný pruh appky sa v dedinke a izbe skryje (`body.ded-v #top`), nadpis „Moja dedinka“ je len pre čítačku (`.ds-vh`). Pod hodinami na iPhone je obloha.
@@ -830,3 +872,10 @@ Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstu
   Iskry sú v obale s `transform` (CSS animácia by inak prepísala atribút a pokazila meranie polohy).
 - Farby (26-dedinka-scena.js): dva teplovzdušné balóny, vlajočky nad námestím (v noci žiarovky), 16 kvetinových záhonov v rôznych farbách, motýle cez deň, svetlušky v noci.
 - Testy: menu namiesto tlačidla Všetky hry, ťuk na voľné miesto a postavenie z výberu. Snímky `mobil\shots\pred-*`, `po-*`, `t-*`, `m-*`, `d-*`, `g-*` (130 % písma).
+
+### Zlúčené s 5.4 (`origin/main` `81be739`), 29. 11.
+- Moje súbory mali omylom CRLF (Python na Windowse); vrátené na LF, preto bol konflikt v celom súbore.
+- Múdra (`dz-m-ded`) sedí vedľa štítku s hviezdami, lebo nadpis Moja dedinka je preč.
+- 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
+- Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
+- Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).

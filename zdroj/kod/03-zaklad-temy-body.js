@@ -28,7 +28,7 @@ const SKUPINY = [
 const skupinaKat = id => SKUPINY.find(g => g.kat.includes(id));
 // 5.0: oblasti tém ako nálepky na mape: farba a ikona z palety (nie stará farba z SKUPINY.c), pásik prebratých tém
 const SK_FARBA = { priroda: 'teal', ludia: 'coral', svet: 'sun', veda: 'violet' };
-const SK_IKN = { priroda: 'strom', ludia: 'priatelia', svet: 'mapa', veda: 'raketa' };
+const SK_IKN = { priroda: 'zem', ludia: 'priatelia', svet: 'mapa', veda: 'raketa' };
 const skFarba = (id, t = '-l') => `var(--${SK_FARBA[id] || 'sky'}${t})`;
 const skupinaKarta = (g, kk, i) => {
   const k = g.kat.map(id => kk.find(x => x.id === id)).filter(Boolean), n = k.reduce((a, x) => a + x.n, 0), h = k.reduce((a, x) => a + x.hotovo, 0);
