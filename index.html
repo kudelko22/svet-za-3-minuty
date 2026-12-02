@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-AnjK6M8ybPcBmDF3sKQLqLZ02a1J/vYZtcp+Nh69iN8=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-TDQdQdiV8V/cvfxqf8BwRhAJ1688/vUCrfCSdRETd0w=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -996,26 +996,44 @@ body.ang-rezim .ang-dalej-bar { bottom: 0; padding-bottom: max(14px, env(safe-ar
 body.ang-rezim main.gut { padding-block: max(14px, env(safe-area-inset-top)) 120px; }
 .ang-koniec { display: grid; gap: 6px; }
 .ang-koniec p { margin: 0; }
-/* Úvodná obrazovka pri spustení (rozmery v px sedia s obrázkami ikony/start z generátora) */
+/* Úvodná obrazovka pri spustení (5.4): Múdra sedí na nápise Svetom, za nimi žiara, okolo bodkovaná dráha s drobnosťami
+   (hviezdička, srdiečko, lístok, kvapka), blikajú štyri hviezdičky, dole skáču tri bodky. Všetko je kreslené v stránke
+   (žiadny obrázok, štart nič nezdrží), farby z premenných (deň aj Mesačný režim). Rozmery v px sedia s obrázkami ikony/start
+   (zdroj/uvod-obrazky.js): stred je v 44 % výšky. Rovnaký obraz ukazuje aj načítanie po prihlásení (.uvod.v-appke). */
 .uvod { position: fixed; inset: 0; z-index: 80; overflow: hidden; background: var(--bg); }
-.uvod.pryc { pointer-events: none; animation: uvodPryc .55s ease-in forwards; }
-.uvod.pryc .uvod-in { transition: transform .55s ease-in; transform: translateY(-26px) scale(1.06); }
+.uvod.v-appke { z-index: 6; }
+.uvod.pryc { pointer-events: none; animation: uvodPryc .5s ease-in forwards; }
+.uvod.pryc .uvod-in { transition: transform .5s ease-in; transform: scale(1.04); }
 @keyframes uvodPryc { to { opacity: 0; } }
 .uvod-in { position: absolute; left: 50%; top: var(--uy, 44vh); width: 0; height: 0; }
-.uvod-in > * { position: absolute; }
-.uvod-kruh { left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; background: var(--sun-l); }
-.uvod-sova { left: -75px; top: -98px; width: 150px; height: 181px; }
-.uvod-sova svg { display: block; width: 100%; height: 100%; animation: hop 1.6s ease-in-out .35s infinite; }
-.uvod-hv { left: calc(var(--x) - 13px); top: calc(var(--y) - 13px); width: 26px; height: 26px; animation: uvodHv 2.4s ease-in-out infinite; animation-delay: calc(.3s + var(--k) * .35s); }
+.uvod-in > * { position: absolute; display: block; }
+/* žiara za Múdrou: cez deň slnečná, v noci mesačná */
+.uvod-halo { left: -130px; top: -170px; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--sun-l) 0 58%, color-mix(in srgb, var(--sun-l) 45%, transparent) 76%, transparent);
+  animation: uvodHalo 4s ease-in-out infinite; }
+@keyframes uvodHalo { 50% { transform: scale(1.06); } }
+.uvod-obeh { left: -160px; top: -200px; width: 320px; height: 320px; overflow: visible; animation: uvodObeh 40s linear infinite; }
+.uvod-obeh-g path { transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes uvodObeh { to { transform: rotate(360deg); } }
+.uvod-hv { left: calc(var(--x) - 12px); top: calc(var(--y) - 12px); width: 24px; height: 24px; animation: uvodHv 2.6s ease-in-out infinite; animation-delay: calc(.3s + var(--k) * .45s); }
 .uvod-hv svg { display: block; width: 100%; height: 100%; }
 @keyframes uvodHv { 50% { transform: scale(1.3) rotate(24deg); } }
-.uvod-nazov { left: -200px; top: 122px; width: 400px; height: 48px; text-align: center; white-space: nowrap; font: 900 44px/48px var(--fd); color: var(--text); }
-.uvod-pod { left: -200px; top: 174px; width: 400px; height: 24px; text-align: center; font: 700 17px/24px var(--fd); color: var(--muted); }
-.uvod-bodky { left: -32px; top: 216px; width: 64px; display: flex; justify-content: space-between; animation: osIn .3s .6s both; }
-.uvod-bodky i { width: 13px; height: 13px; border: 2.5px solid var(--dk); border-radius: 50%; background: var(--sun); animation: uvodBodka 1s ease-in-out infinite; }
+/* nápis Svetom a Múdra sediaca na písmene S */
+.uvod-logo { left: 0; top: -18px; translate: -50% 0; white-space: nowrap; }
+.uvod-nazov { display: block; font: 700 64px/68px var(--fd); letter-spacing: -.01em; color: var(--text); }
+.uvod-sova { position: absolute; left: -12px; top: -112px; width: 100px; }
+.uvod-sova svg { display: block; width: 100%; height: auto; }
+.uvod-pod { left: -200px; top: 60px; width: 400px; height: 24px; text-align: center; font: 700 18px/24px var(--fd); color: var(--muted); }
+.uvod-bodky { left: -30px; top: 132px; width: 60px; display: flex; justify-content: space-between; animation: osIn .3s .5s both; }
+.uvod-bodky i { width: 12px; height: 12px; border: 2px solid var(--dz-obr-t, var(--dk)); border-radius: 50%; background: var(--sun); animation: uvodBodka 1s ease-in-out infinite; }
 .uvod-bodky i:nth-child(2) { background: var(--coral); animation-delay: .15s; }
 .uvod-bodky i:nth-child(3) { background: var(--violet); animation-delay: .3s; }
 @keyframes uvodBodka { 40% { transform: translateY(-9px); } }
+/* stav pod bodkami pri načítaní po prihlásení */
+.uvod-stav { left: -180px; top: 164px; width: 360px; text-align: center; font: 400 15px/21px var(--fb); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .uvod-halo, .uvod-obeh, .uvod-hv, .uvod-bodky i, .uvod.pryc .uvod-in { animation: none !important; transition: none !important; }
+}
 /* Strom múdrosti 5.0: kresba (stromSvg), pohyb, strom v krajine Domova, okno stromu. Veľká oslava je v 16-oslavy-tema-dna.css. */
 .os-strom { display: block; width: 100%; height: auto; overflow: visible; }
 .os-zem { transform-box: fill-box; transform-origin: 50% 100%; animation: osZem .5s cubic-bezier(.3, 1.4, .5, 1) both; }
@@ -4221,7 +4239,7 @@ body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: pau
 </head>
 <body>
 <!-- Úvodná obrazovka pri spustení: rovnaká ako obrázky ikony/start (iPhone ich ukáže ešte pred appkou), potom sa rozplynie -->
-<div id="uvod" class="uvod" aria-hidden="true"><div class="uvod-in"><i class="uvod-kruh"></i><i class="uvod-hv" style="--x:-118px;--y:-70px;--k:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:112px;--y:-84px;--k:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:-100px;--y:86px;--k:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:122px;--y:62px;--k:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><div class="uvod-sova"><svg class="owl mudra" data-m="hi" data-v="ahoj" viewBox="8 -2 184 222" aria-hidden="true"><g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 0)"><path d="M52 172q-18 6-24 22q18 2 30-8z" fill="var(--m2,#5536CC)"/>
+<div id="uvod" class="uvod" aria-hidden="true"><div class="uvod-in"><i class="uvod-halo"></i><svg class="uvod-obeh" viewBox="-160 -160 320 320" aria-hidden="true"><circle r="148" fill="none" stroke="var(--dz-obr,#BDB3A2)" stroke-width="2.5" stroke-dasharray="2 11" stroke-linecap="round"/><g class="uvod-obeh-g" stroke="var(--dz-ink,#2A2356)" stroke-width="2" stroke-linejoin="round"><path transform="translate(0 -148)" d="M0-9l2.6 5.6 6.2.7-4.6 4.2 1.2 6.1L0 4.6l-5.4 3 1.2-6.1-4.6-4.2 6.2-.7z" fill="#FFC533"/><path transform="translate(148 0) rotate(90)" d="M0 7C-7 2-9-1-9-4a4.3 4.3 0 0 1 9-1 4.3 4.3 0 0 1 9 1c0 3-2 6-9 11z" fill="#FF8FA3"/><path transform="translate(0 148) rotate(180)" d="M-7 6C-8-3-2-8 7-8 8 1 2 7-7 6z" fill="#5BC56B"/><path transform="translate(0 148) rotate(180)" d="M-5 4L4-5" fill="none"/><path transform="translate(-148 0) rotate(-90)" d="M0-9C-4-3-6 0-6 3a6 6 0 0 0 12 0c0-3-2-6-6-12z" fill="#52B6FF"/></g></svg><i class="uvod-hv" style="--x:-118px;--y:-158px;--k:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:126px;--y:-142px;--k:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:-156px;--y:96px;--k:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><i class="uvod-hv" style="--x:154px;--y:112px;--k:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC533" stroke="#2A2356" stroke-width="2" stroke-linejoin="round"/></svg></i><span class="uvod-logo"><i class="uvod-sova"><svg class="owl mudra" data-m="hi" data-v="ahoj" viewBox="8 -2 184 222" aria-hidden="true"><g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 0)"><path d="M52 172q-18 6-24 22q18 2 30-8z" fill="var(--m2,#5536CC)"/>
     <path d="M100 116C140 116 152 150 150 176C148 198 128 206 100 206C72 206 52 198 50 176C48 150 60 116 100 116Z" fill="var(--m1,#7A5AF8)"/>
     <path d="M100 146C122 146 131 164 129 181C127 196 115 201 100 201C85 201 73 196 71 181C69 164 78 146 100 146Z" fill="#FFF3D6"/>
     <path d="M86 172q5 6 10 0M104 172q5 6 10 0M95 185q5 6 10 0" fill="none" stroke-width="3"/>
@@ -4233,7 +4251,7 @@ body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: pau
     <path d="M44 62C52 46 66 36 84 31" fill="none" stroke="#A893FF" stroke-width="6"/>
     <path d="M100 64C112 44 152 40 162 68C171 94 150 120 124 118C112 117 104 110 100 102C96 110 88 117 76 118C50 120 29 94 38 68C48 40 88 44 100 64Z" fill="#FFF3D6"/>
     <circle cx="41" cy="109" r="8" fill="#FF8FA3" stroke="none" opacity=".9"/><circle cx="159" cy="109" r="8" fill="#FF8FA3" stroke="none" opacity=".9"/>
-    <circle cx="70" cy="86" r="23" fill="#fff"/><g class="ow-blink"><circle cx="73" cy="88" r="14.5" fill="#FFB020" stroke-width="3.5"/><circle cx="73" cy="88" r="8.5" fill="var(--mink,#2A2356)" stroke="none"/><path d="M78.5 76.5C78.5 80.35 80.15 82 84 82C80.15 82 78.5 83.65 78.5 87.5C78.5 83.65 76.85 82 73 82C76.85 82 78.5 80.35 78.5 76.5Z" fill="#fff" stroke="none"/><circle cx="68" cy="93" r="2" fill="#fff" stroke="none"/></g><circle cx="130" cy="86" r="23" fill="#fff"/><g class="ow-blink"><circle cx="129" cy="88" r="14.5" fill="#FFB020" stroke-width="3.5"/><circle cx="129" cy="88" r="8.5" fill="var(--mink,#2A2356)" stroke="none"/><path d="M134.5 76.5C134.5 80.35 136.15 82 140 82C136.15 82 134.5 83.65 134.5 87.5C134.5 83.65 132.85 82 129 82C132.85 82 134.5 80.35 134.5 76.5Z" fill="#fff" stroke="none"/><circle cx="124" cy="93" r="2" fill="#fff" stroke="none"/></g><path d="M89 102Q100 94 111 102Q108 114 100 118Q92 114 89 102Z" fill="#FFA928"/></g></g></svg></div><b class="uvod-nazov"><span class="logo" style="--ls:44px" role="img" aria-label="Svetom">Svet<span class="o"><svg viewBox="0 0 48 48" aria-hidden="true"><clipPath id="gl1"><circle cx="24" cy="24" r="19"/></clipPath><g stroke="var(--lo, #2A2356)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="19" fill="#52B6FF"/><g clip-path="url(#gl1)" stroke="none" fill="#5BC56B"><path d="M4 16c5-6 13-6 17-2 3 3 0 7-4 9-4 2-5 7-10 6-4-1-5-8-3-13z"/><path d="M27 27c4-3 11-3 15 1 2 4 1 12-3 15-5 3-11 0-13-5-1-4-2-8 1-11z"/><path d="M30 6c4 0 8 2 10 5-3 2-7 1-9-1-1-1-2-3-1-4z"/></g><circle cx="24" cy="24" r="19" fill="none"/><path d="M10.5 19c1-4.5 4-7.5 8-8.8" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M39 6C45 -13 63 -21 81 -15" fill="none" stroke-width="4" stroke-dasharray=".1 8.5"/></g><path d="M91.0 -21.0L93.4 -15.3L99.6 -14.8L94.9 -10.7L96.3 -4.7L91.0 -7.9L85.7 -4.7L87.1 -10.7L82.4 -14.8L88.6 -15.3Z" fill="#FFC533" stroke="var(--lo, #2A2356)" stroke-width="3.5" stroke-linejoin="round"/></svg></span>m</span></b><small class="uvod-pod">Každý deň objav niečo nové.</small><span class="uvod-bodky"><i></i><i></i><i></i></span></div></div>
+    <circle cx="70" cy="86" r="23" fill="#fff"/><g class="ow-blink"><circle cx="73" cy="88" r="14.5" fill="#FFB020" stroke-width="3.5"/><circle cx="73" cy="88" r="8.5" fill="var(--mink,#2A2356)" stroke="none"/><path d="M78.5 76.5C78.5 80.35 80.15 82 84 82C80.15 82 78.5 83.65 78.5 87.5C78.5 83.65 76.85 82 73 82C76.85 82 78.5 80.35 78.5 76.5Z" fill="#fff" stroke="none"/><circle cx="68" cy="93" r="2" fill="#fff" stroke="none"/></g><circle cx="130" cy="86" r="23" fill="#fff"/><g class="ow-blink"><circle cx="129" cy="88" r="14.5" fill="#FFB020" stroke-width="3.5"/><circle cx="129" cy="88" r="8.5" fill="var(--mink,#2A2356)" stroke="none"/><path d="M134.5 76.5C134.5 80.35 136.15 82 140 82C136.15 82 134.5 83.65 134.5 87.5C134.5 83.65 132.85 82 129 82C132.85 82 134.5 80.35 134.5 76.5Z" fill="#fff" stroke="none"/><circle cx="124" cy="93" r="2" fill="#fff" stroke="none"/></g><path d="M89 102Q100 94 111 102Q108 114 100 118Q92 114 89 102Z" fill="#FFA928"/></g></g></svg></i><b class="uvod-nazov">Svetom</b></span><i class="uvod-pod">Každý deň objav niečo nové</i><i class="uvod-bodky"><i></i><i></i><i></i></i></div></div>
 <script>(function(){var u=document.getElementById("uvod"),s=screen.height,h=innerHeight,d=s-h;u.style.setProperty("--uy",(navigator.standalone&&d>=0&&d<90?s*.44-d:h*.44)+"px")})()</script>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="hviezdy"><i style="--x:0.0%;--y:88.4%;--r:2.9px;--d:-0.67s"></i><i style="--x:71.5%;--y:51.1%;--r:3.0px;--d:-2.41s"></i><i style="--x:74.0%;--y:52.1%;--r:4.1px;--d:-2.03s"></i><i style="--x:80.0%;--y:23.2%;--r:3.1px;--d:-2.27s"></i><i style="--x:68.4%;--y:5.2%;--r:4.1px;--d:-1.50s"></i><i style="--x:90.4%;--y:77.5%;--r:2.4px;--d:-1.64s"></i><i style="--x:90.5%;--y:66.1%;--r:3.9px;--d:-1.85s"></i><i style="--x:89.4%;--y:87.2%;--r:3.1px;--d:-1.07s"></i><i style="--x:82.0%;--y:31.9%;--r:2.5px;--d:-0.95s"></i><i style="--x:42.0%;--y:28.3%;--r:4.8px;--d:-1.78s"></i><i style="--x:71.5%;--y:84.3%;--r:2.2px;--d:-0.88s"></i><i style="--x:54.9%;--y:48.8%;--r:3.3px;--d:-0.62s"></i><i style="--x:89.1%;--y:5.3%;--r:3.1px;--d:-1.10s"></i><i style="--x:65.1%;--y:88.7%;--r:3.5px;--d:-0.53s"></i><i style="--x:39.8%;--y:27.2%;--r:3.1px;--d:-1.36s"></i><i style="--x:32.6%;--y:51.0%;--r:3.8px;--d:-0.75s"></i><i style="--x:88.8%;--y:44.0%;--r:4.6px;--d:-2.03s"></i><i style="--x:62.2%;--y:49.6%;--r:3.5px;--d:-2.20s"></i><i style="--x:92.1%;--y:38.1%;--r:4.1px;--d:-0.80s"></i><i style="--x:57.5%;--y:33.7%;--r:3.0px;--d:-1.25s"></i><i style="--x:77.9%;--y:84.2%;--r:2.3px;--d:-2.62s"></i><i style="--x:7.6%;--y:39.1%;--r:2.5px;--d:-0.25s"></i><i style="--x:97.6%;--y:21.1%;--r:3.9px;--d:-0.46s"></i><i style="--x:44.8%;--y:56.9%;--r:2.4px;--d:-2.95s"></i><i style="--x:86.7%;--y:85.5%;--r:4.7px;--d:-2.90s"></i><i style="--x:74.6%;--y:26.4%;--r:2.0px;--d:-0.79s"></i></span><svg class="luna" viewBox="0 0 64 64"><path d="M40 6C24 8 12 21 12 36c0 15 12 26 27 26 8 0 14-3 18-8-18 3-33-9-33-25 0-9 5-17 16-23z" fill="#FFE27A" stroke="#FFF3B0" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="38" r="3.2" fill="#F2C94C"/><circle cx="34" cy="50" r="2.4" fill="#F2C94C"/><circle cx="22" cy="26" r="2" fill="#F2C94C"/></svg></div>
 
@@ -4967,7 +4985,7 @@ const vstupNadpis = (dop, h, p) => `<div class="vs-nadp">${dop ? `<span class="d
 const sipkaTl = text => `${text}${ikn('sipka', 'ikn-po')}`;
 
 const brany = {
-  nacitava: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('hi')}</div>${logo()}<p class="podtitul">${PODTITUL}</p><p class="tx vs-muted"><span class="koliesko"></span>${st.sprava || 'Načítava sa…'}</p></div>`,
+  nacitava: () => Uvod.scena(st.sprava || 'Načítava sa…') || `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('hi')}</div>${logo()}<p class="podtitul">${PODTITUL}</p><p class="tx vs-muted"><span class="koliesko"></span>${st.sprava || 'Načítava sa…'}</p></div>`,
   bezNetu: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('oops')}</div><h1 class="n0">Treba internet</h1>
       <p class="tx vs-muted">Na prvé prihlásenie potrebuje appka internet. Potom už pôjde aj bez neho.</p><button class="btn wide" data-reload>${ikn('znova')}Skúsiť znova</button></div>`,
   chybaNacitania: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('oops')}</div><h1 class="n0">Nepodarilo sa načítať</h1>
@@ -9894,6 +9912,8 @@ const DzSova = {
   naplanuj(okamzite) {
     if (!this.ok() || typeof requestAnimationFrame !== 'function') return;
     const v = (typeof st === 'object' && st) ? st.faza + '|' + st.view + '|' + (st.flow ? 'f' : '') + (st.hra ? 'h' : '') : '';
+    // Múdra z úvodnej obrazovky: prvý let appky začne tam, kde sedí na nápise Svetom
+    if (!this.el || this.el.classList.contains('prec')) { const us = document.querySelector('.uvod:not(.pryc) .uvod-sova'); if (us) { const r = us.getBoundingClientRect(); if (r.width) this.zUvodu = { x: r.left + scrollX, y: r.top + scrollY, w: r.width }; } }
     if (v !== this.pohlad) { this.pohlad = v; this.pripni(); }
     cancelAnimationFrame(this.rafId);
     if (okamzite) { this.rafId = requestAnimationFrame(() => this.sync(true)); return; }
@@ -9921,7 +9941,8 @@ const DzSova = {
       // to isté miesto: let nech dobehne, inak sa len dorovná
       if (c === this.miesto) { if (!this.leti) { this.poloz(c); this.nastavVyraz(v); } return; }
       const prec = this.el.classList.contains('prec'), b = this.miera(c);
-      const odkial = prec ? { x: scrollX + innerWidth + 30, y: scrollY - b.w * 1.4, w: b.w } : this.vidno();
+      const odkial = prec ? (this.zUvodu || { x: scrollX + innerWidth + 30, y: scrollY - b.w * 1.4, w: b.w }) : this.vidno();
+      this.zUvodu = null;
       if (this.leti) { const l = this.leti; this.leti = null; l.cancel(); }
       this.miesto = c;
       document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
@@ -10066,6 +10087,13 @@ addEventListener('scroll', () => {
 }, { passive: true, capture: true });
 // úvodná obrazovka: zmizne najskôr 1,1 s po otvorení, keď je appka pripravená (najneskôr po 3,5 s)
 const Uvod = {
+  // 5.4: obsah úvodnej obrazovky z appka.html (rovnaký obraz ukáže aj načítanie po prihlásení, brany.nacitava)
+  html: (() => { try { const u = typeof document === 'object' && document.getElementById && document.getElementById('uvod'); return u && u.innerHTML || ''; } catch (e) { return ''; } })(),
+  scena(text) {
+    if (!this.html) return '';
+    const uy = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * .44);
+    return `<div class="uvod v-appke" style="--uy:${uy}px" aria-busy="true">${this.html.replace(/<\/div>\s*$/, `<i class="uvod-stav" role="status">${esc(text)}</i></div>`)}</div>`;
+  },
   skry() { const u = document.getElementById('uvod'); if (!u || !u.isConnected || u.classList.contains('pryc')) return; u.classList.add('pryc'); setTimeout(() => u.remove(), 600); },
   skontroluj() { if (this.bolo) return; const t = performance.now(); if (st.faza === 'nacitava' && t < 3500) return; this.bolo = true; setTimeout(() => this.skry(), Math.max(0, 1100 - t)); },
 };

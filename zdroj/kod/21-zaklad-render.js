@@ -1,5 +1,12 @@
 // úvodná obrazovka: zmizne najskôr 1,1 s po otvorení, keď je appka pripravená (najneskôr po 3,5 s)
 const Uvod = {
+  // 5.4: obsah úvodnej obrazovky z appka.html (rovnaký obraz ukáže aj načítanie po prihlásení, brany.nacitava)
+  html: (() => { try { const u = typeof document === 'object' && document.getElementById && document.getElementById('uvod'); return u && u.innerHTML || ''; } catch (e) { return ''; } })(),
+  scena(text) {
+    if (!this.html) return '';
+    const uy = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * .44);
+    return `<div class="uvod v-appke" style="--uy:${uy}px" aria-busy="true">${this.html.replace(/<\/div>\s*$/, `<i class="uvod-stav" role="status">${esc(text)}</i></div>`)}</div>`;
+  },
   skry() { const u = document.getElementById('uvod'); if (!u || !u.isConnected || u.classList.contains('pryc')) return; u.classList.add('pryc'); setTimeout(() => u.remove(), 600); },
   skontroluj() { if (this.bolo) return; const t = performance.now(); if (st.faza === 'nacitava' && t < 3500) return; this.bolo = true; setTimeout(() => this.skry(), Math.max(0, 1100 - t)); },
 };

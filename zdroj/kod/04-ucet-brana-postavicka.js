@@ -90,7 +90,7 @@ const vstupNadpis = (dop, h, p) => `<div class="vs-nadp">${dop ? `<span class="d
 const sipkaTl = text => `${text}${ikn('sipka', 'ikn-po')}`;
 
 const brany = {
-  nacitava: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('hi')}</div>${logo()}<p class="podtitul">${PODTITUL}</p><p class="tx vs-muted"><span class="koliesko"></span>${st.sprava || 'Načítava sa…'}</p></div>`,
+  nacitava: () => Uvod.scena(st.sprava || 'Načítava sa…') || `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('hi')}</div>${logo()}<p class="podtitul">${PODTITUL}</p><p class="tx vs-muted"><span class="koliesko"></span>${st.sprava || 'Načítava sa…'}</p></div>`,
   bezNetu: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('oops')}</div><h1 class="n0">Treba internet</h1>
       <p class="tx vs-muted">Na prvé prihlásenie potrebuje appka internet. Potom už pôjde aj bez neho.</p><button class="btn wide" data-reload>${ikn('znova')}Skúsiť znova</button></div>`,
   chybaNacitania: () => `<div class="brana vstup vs-stred"><div class="brana-owl">${owl('oops')}</div><h1 class="n0">Nepodarilo sa načítať</h1>

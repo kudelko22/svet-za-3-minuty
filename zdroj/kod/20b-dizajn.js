@@ -131,6 +131,8 @@ const DzSova = {
   naplanuj(okamzite) {
     if (!this.ok() || typeof requestAnimationFrame !== 'function') return;
     const v = (typeof st === 'object' && st) ? st.faza + '|' + st.view + '|' + (st.flow ? 'f' : '') + (st.hra ? 'h' : '') : '';
+    // Múdra z úvodnej obrazovky: prvý let appky začne tam, kde sedí na nápise Svetom
+    if (!this.el || this.el.classList.contains('prec')) { const us = document.querySelector('.uvod:not(.pryc) .uvod-sova'); if (us) { const r = us.getBoundingClientRect(); if (r.width) this.zUvodu = { x: r.left + scrollX, y: r.top + scrollY, w: r.width }; } }
     if (v !== this.pohlad) { this.pohlad = v; this.pripni(); }
     cancelAnimationFrame(this.rafId);
     if (okamzite) { this.rafId = requestAnimationFrame(() => this.sync(true)); return; }
@@ -158,7 +160,8 @@ const DzSova = {
       // to isté miesto: let nech dobehne, inak sa len dorovná
       if (c === this.miesto) { if (!this.leti) { this.poloz(c); this.nastavVyraz(v); } return; }
       const prec = this.el.classList.contains('prec'), b = this.miera(c);
-      const odkial = prec ? { x: scrollX + innerWidth + 30, y: scrollY - b.w * 1.4, w: b.w } : this.vidno();
+      const odkial = prec ? (this.zUvodu || { x: scrollX + innerWidth + 30, y: scrollY - b.w * 1.4, w: b.w }) : this.vidno();
+      this.zUvodu = null;
       if (this.leti) { const l = this.leti; this.leti = null; l.cancel(); }
       this.miesto = c;
       document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
