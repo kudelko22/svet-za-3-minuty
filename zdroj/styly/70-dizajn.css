@@ -142,31 +142,28 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-sova.dz-leti { z-index: 70; pointer-events: none; }
 .dz-sv-let, .dz-sv-in { display: block; transform-origin: 50% 96%; }
 .dz-sova svg.mudra { display: block; width: 100%; height: auto; }
-/* v lete sa namiesto živej kresby ukážu hotové obrázky (krídla dole, v strede, hore) a len sa prepínajú: mávanie,
-   kĺzanie s roztiahnutými krídlami, pred pristátím krídla hore. Prepína sa len priehľadnosť, nič sa neprekresľuje. */
+/* v lete sa namiesto živej kresby ukážu hotové obrázky (päť polôh krídel); ktorý je vidno, prepína kód (trieda .on),
+   mení sa len priehľadnosť, nič sa neprekresľuje. Telo pred vzletom a po dosadnutí stláča kód cez .dz-sv-let. */
 .dz-sv-let { position: relative; }
 .dz-sv-snimky { position: absolute; inset: 0; visibility: hidden; }
-.dz-sn { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; will-change: opacity; }
-.dz-sova.dz-leti:not(.dz-leti-zivo) .dz-sv-in { visibility: hidden; }
-.dz-sova.dz-leti:not(.dz-leti-zivo) .dz-sv-snimky { visibility: visible; }
-.dz-sova.dz-leti .dz-sn0 { animation: dzS0 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn1 { animation: dzS1 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn2 { animation: dzS2 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn3 { animation: dzS3 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn4 { animation: dzS4 .32s linear infinite; }
-@keyframes dzS0 { 0.00%, 12.49% { opacity: 1; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS1 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 1; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 1; } }
-@keyframes dzS2 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 1; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 1; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS3 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 1; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 1; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS4 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 1; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-.dz-sova.dz-leti.dz-plachti .dz-sn, .dz-sova.dz-leti.dz-pristava .dz-sn { animation: none; opacity: 0; }
-.dz-sova.dz-leti.dz-plachti .dz-sn3, .dz-sova.dz-leti.dz-pristava .dz-sn4 { opacity: 1; }
+/* obrázok letu má širší rám (-52 -30 304 262) ako živá kresba (8 -2 184 222), aby sa roztiahnuté krídla neorezali */
+.dz-sn { position: absolute; left: -32.609%; top: -12.613%; width: 165.217%; max-width: none; height: auto; opacity: 0; }
+.dz-sn.on { opacity: 1; }
+.dz-sova.dz-obr .dz-sv-in { visibility: hidden; }
+.dz-sova.dz-obr .dz-sv-snimky { visibility: visible; }
 /* kým obrázky nie sú pripravené (prvý let po zmene výrazu), letí živá kresba a krídla mávajú cez CSS */
-.dz-sova.dz-leti-zivo .mudra .ow-wl, .dz-sova.dz-leti-zivo .mudra .ow-wr { animation: dzMavZ .16s ease-in-out infinite alternate !important; }
-.dz-sova.dz-leti-zivo.dz-plachti .mudra .ow-wl, .dz-sova.dz-leti-zivo.dz-plachti .mudra .ow-wr { animation: none !important; transform: rotate(-30deg); }
-@keyframes dzMavZ { from { transform: rotate(-40deg); } to { transform: rotate(25deg); } }
+.dz-sova.dz-leti-zivo .mudra .ow-wl, .dz-sova.dz-leti-zivo .mudra .ow-wr { animation: dzMavZ .15s ease-in-out infinite alternate !important; }
+@keyframes dzMavZ { from { transform: rotate(-10deg); } to { transform: rotate(95deg); } }
 /* počas letu stoja pokojové pohyby skrytej živej kresby */
-.dz-sova.dz-leti:not(.dz-leti-zivo) .mudra, .dz-sova.dz-leti:not(.dz-leti-zivo) .mudra * { animation-play-state: paused !important; }
+.dz-sova.dz-obr .mudra, .dz-sova.dz-obr .mudra * { animation-play-state: paused !important; }
+/* na bidle: pazúriky okolo dreva a jemné pohupovanie s bidlom */
+.dz-sova.na-bydle .mudra .mz-pazury { display: inline; }
+.dz-sova.na-bydle:not(.dz-leti) .dz-sv-in { animation: dzHupBidlo 5.4s ease-in-out infinite; }
+@keyframes dzHupBidlo { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 70% { transform: rotate(-1.2deg); } }
+.dz-konar { transform-box: view-box; transform-origin: 204px 54px; }
+.dz-dom-tien { opacity: 0; transition: opacity .4s; }
+body.dz-v-dome .dz-dom-tien { opacity: .16; transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .dz-sova .dz-sv-in { animation: none !important; } }
 
 /* miesta na obrazovkách (veľkosť miesta = veľkosť Múdrej) */
 .dz-bydlo { position: relative; height: 78px; margin: -6px 0 -18px; pointer-events: none; }

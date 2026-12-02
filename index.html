@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-uaikCr6d9/JJbFtMG1MgR/FJB5sXZps1Iw/LT+5iCFM=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-4SWli8D3KqbFQ7AokU3G//dIWnPKCkH0EWsKWwO0QYM=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -2899,6 +2899,22 @@ svg.mudra { overflow: visible; }
 @keyframes mzUsad { 0%, 100% { transform: none; } 40% { transform: scale(1.05, .94); } }
 @keyframes mzHuk { 0%, 3%, 41%, 50%, 93%, 100% { transform: none; } 10%, 32%, 57%, 84% { transform: scale(1.12, 1.35); } }
 
+/* sama od seba v pokoji (DzSova.nuda): čistí si perie pod krídlom, rozhliadne sa, prešľapne a pohupne sa */
+.mudra.mz-p-cisti .mz-hlava { animation: mzCistiHlava 2.3s ease-in-out; }
+.mudra.mz-p-cisti .ow-wr { animation: mzCistiKridlo 2.3s ease-in-out; }
+.mudra.mz-p-cisti .mz-otv { animation: mzCistiOci 2.3s ease-in-out; }
+.mudra.mz-p-cisti .mz-cele { animation: mzStras 2.3s ease-out; }
+.mudra.mz-p-rozhliadni .mz-hlava { animation: mzRozhliadni 2.6s ease-in-out; }
+.mudra.mz-p-rozhliadni .mz-otv .ow-blink { animation: mzRozhliadniOci 2.6s ease-in-out; }
+.mudra.mz-p-pohupni .mz-cele { animation: mzPohupni 1.8s ease-in-out; }
+@keyframes mzCistiHlava { 0%, 100% { transform: none; } 16% { transform: translate(5px, 7px) rotate(15deg); } 26%, 46% { transform: translate(6px, 9px) rotate(17deg); } 36%, 56% { transform: translate(4px, 6px) rotate(13deg); } 66% { transform: translate(5px, 8px) rotate(16deg); } 80% { transform: rotate(-2deg); } 90% { transform: rotate(1deg); } }
+@keyframes mzCistiKridlo { 0%, 100% { transform: none; } 16%, 64% { transform: rotate(30deg); } 36% { transform: rotate(24deg); } 50% { transform: rotate(32deg); } 76% { transform: rotate(-4deg); } }
+@keyframes mzCistiOci { 0%, 10%, 72%, 100% { transform: none; } 18%, 66% { transform: scaleY(.4); } }
+@keyframes mzStras { 0%, 74%, 100% { transform: none; } 78% { transform: rotate(-3deg) scale(1.03, .98); } 82% { transform: rotate(3deg) scale(1.03, .98); } 86% { transform: rotate(-2deg); } 90% { transform: rotate(1deg); } }
+@keyframes mzRozhliadni { 0%, 100% { transform: none; } 14%, 38% { transform: translateX(-6px) rotate(-8deg); } 52%, 78% { transform: translateX(6px) rotate(7deg); } 88% { transform: rotate(-1deg); } }
+@keyframes mzRozhliadniOci { 0%, 100% { transform: none; } 14%, 38% { transform: translate(-4px, -1px); } 52%, 78% { transform: translate(4px, -1px); } }
+@keyframes mzPohupni { 0%, 100% { transform: none; } 22% { transform: rotate(-4deg); } 50% { transform: rotate(3.5deg); } 74% { transform: rotate(-1.5deg); } }
+
 /* ---------- spánok (Mesačný režim alebo večer, po chvíli bez dotyku) ---------- */
 :where(svg.mudra.mz-spi) { animation-duration: 5.6s; }
 /* spánok: otvorené oko sa pomaly zavrie a zmizne, ostane mäkký oblúčik (.mz-zavrete), oko sa už nepootvára */
@@ -4108,31 +4124,28 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-sova.dz-leti { z-index: 70; pointer-events: none; }
 .dz-sv-let, .dz-sv-in { display: block; transform-origin: 50% 96%; }
 .dz-sova svg.mudra { display: block; width: 100%; height: auto; }
-/* v lete sa namiesto živej kresby ukážu hotové obrázky (krídla dole, v strede, hore) a len sa prepínajú: mávanie,
-   kĺzanie s roztiahnutými krídlami, pred pristátím krídla hore. Prepína sa len priehľadnosť, nič sa neprekresľuje. */
+/* v lete sa namiesto živej kresby ukážu hotové obrázky (päť polôh krídel); ktorý je vidno, prepína kód (trieda .on),
+   mení sa len priehľadnosť, nič sa neprekresľuje. Telo pred vzletom a po dosadnutí stláča kód cez .dz-sv-let. */
 .dz-sv-let { position: relative; }
 .dz-sv-snimky { position: absolute; inset: 0; visibility: hidden; }
-.dz-sn { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; will-change: opacity; }
-.dz-sova.dz-leti:not(.dz-leti-zivo) .dz-sv-in { visibility: hidden; }
-.dz-sova.dz-leti:not(.dz-leti-zivo) .dz-sv-snimky { visibility: visible; }
-.dz-sova.dz-leti .dz-sn0 { animation: dzS0 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn1 { animation: dzS1 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn2 { animation: dzS2 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn3 { animation: dzS3 .32s linear infinite; }
-.dz-sova.dz-leti .dz-sn4 { animation: dzS4 .32s linear infinite; }
-@keyframes dzS0 { 0.00%, 12.49% { opacity: 1; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS1 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 1; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 1; } }
-@keyframes dzS2 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 1; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 1; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS3 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 1; } 50.00%, 62.49% { opacity: 0; } 62.50%, 74.99% { opacity: 1; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-@keyframes dzS4 { 0.00%, 12.49% { opacity: 0; } 12.50%, 24.99% { opacity: 0; } 25.00%, 37.49% { opacity: 0; } 37.50%, 49.99% { opacity: 0; } 50.00%, 62.49% { opacity: 1; } 62.50%, 74.99% { opacity: 0; } 75.00%, 87.49% { opacity: 0; } 87.50%, 99.99% { opacity: 0; } }
-.dz-sova.dz-leti.dz-plachti .dz-sn, .dz-sova.dz-leti.dz-pristava .dz-sn { animation: none; opacity: 0; }
-.dz-sova.dz-leti.dz-plachti .dz-sn3, .dz-sova.dz-leti.dz-pristava .dz-sn4 { opacity: 1; }
+/* obrázok letu má širší rám (-52 -30 304 262) ako živá kresba (8 -2 184 222), aby sa roztiahnuté krídla neorezali */
+.dz-sn { position: absolute; left: -32.609%; top: -12.613%; width: 165.217%; max-width: none; height: auto; opacity: 0; }
+.dz-sn.on { opacity: 1; }
+.dz-sova.dz-obr .dz-sv-in { visibility: hidden; }
+.dz-sova.dz-obr .dz-sv-snimky { visibility: visible; }
 /* kým obrázky nie sú pripravené (prvý let po zmene výrazu), letí živá kresba a krídla mávajú cez CSS */
-.dz-sova.dz-leti-zivo .mudra .ow-wl, .dz-sova.dz-leti-zivo .mudra .ow-wr { animation: dzMavZ .16s ease-in-out infinite alternate !important; }
-.dz-sova.dz-leti-zivo.dz-plachti .mudra .ow-wl, .dz-sova.dz-leti-zivo.dz-plachti .mudra .ow-wr { animation: none !important; transform: rotate(-30deg); }
-@keyframes dzMavZ { from { transform: rotate(-40deg); } to { transform: rotate(25deg); } }
+.dz-sova.dz-leti-zivo .mudra .ow-wl, .dz-sova.dz-leti-zivo .mudra .ow-wr { animation: dzMavZ .15s ease-in-out infinite alternate !important; }
+@keyframes dzMavZ { from { transform: rotate(-10deg); } to { transform: rotate(95deg); } }
 /* počas letu stoja pokojové pohyby skrytej živej kresby */
-.dz-sova.dz-leti:not(.dz-leti-zivo) .mudra, .dz-sova.dz-leti:not(.dz-leti-zivo) .mudra * { animation-play-state: paused !important; }
+.dz-sova.dz-obr .mudra, .dz-sova.dz-obr .mudra * { animation-play-state: paused !important; }
+/* na bidle: pazúriky okolo dreva a jemné pohupovanie s bidlom */
+.dz-sova.na-bydle .mudra .mz-pazury { display: inline; }
+.dz-sova.na-bydle:not(.dz-leti) .dz-sv-in { animation: dzHupBidlo 5.4s ease-in-out infinite; }
+@keyframes dzHupBidlo { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 70% { transform: rotate(-1.2deg); } }
+.dz-konar { transform-box: view-box; transform-origin: 204px 54px; }
+.dz-dom-tien { opacity: 0; transition: opacity .4s; }
+body.dz-v-dome .dz-dom-tien { opacity: .16; transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .dz-sova .dz-sv-in { animation: none !important; } }
 
 /* miesta na obrazovkách (veľkosť miesta = veľkosť Múdrej) */
 .dz-bydlo { position: relative; height: 78px; margin: -6px 0 -18px; pointer-events: none; }
@@ -4528,7 +4541,22 @@ const Zvuk = (() => {
   let stup = 0, stupCas = 0;
   const dalsiStup = c => { const t = c.currentTime; stup = t - stupCas < 1.2 ? Math.min(stup + 1, 5) : 0; stupCas = t; return stup; };
 
-  const hu = (c, t, v = .7) => nahravka(c, 'mudra', t, v) || [0, .38].forEach((x, i) => { osc(c, 'sine', i ? N.C5 : N.G4, c.currentTime + t + x, .28, .32, .04, i ? N.C5 * .97 : N.G4); sum(c, t + x, .3, .03, 900, 900, 1.5); });
+  // Húknutie Múdrej: mäkké „hú-húú“ ako malá sovička. Tón je vyšší a má alikvoty (dutý hlas cez trojuholník a dych),
+  // aby ho bolo počuť aj z malého reproduktora telefónu (starý hlboký tón G4 telefón skoro nezahral). Výška sa zakaždým nepatrne mení.
+  function sovaTon(c, f, t, dl, v) {
+    const t0 = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+    o.type = 'triangle'; o2.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .06); o.frequency.exponentialRampToValueAtTime(f * .94, t0 + dl);
+    o2.frequency.setValueAtTime(f * 2.12, t0); o2.frequency.exponentialRampToValueAtTime(f * 2, t0 + .06); o2.frequency.exponentialRampToValueAtTime(f * 1.88, t0 + dl);
+    vib.frequency.value = 5.5; vg.gain.value = f * .012; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = f * 5; lp.Q.value = .7;
+    const g2 = c.createGain(); g2.gain.value = .35;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .07); g.gain.setValueAtTime(v, t0 + dl * .55); g.gain.exponentialRampToValueAtTime(.0001, t0 + dl);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(out);
+    for (const x of [o, o2, vib]) { x.start(t0); x.stop(t0 + dl + .05); }
+    sum(c, t, Math.min(.18, dl), v * .22, f * 2.2, f * 1.6, 1.4); // dych na začiatku
+  }
+  const hu = (c, t, v = .7) => { const f = 560 * (.97 + Math.random() * .06); sovaTon(c, f, t, .2, .3 * v); sovaTon(c, f * .89, t + .3, .46, .34 * v); };
   const zvuky = {
     // Ťuk: každé tlačidlo. Krátke tiché ťuknutie do dreva, výška sa nepatrne mení, aby neunavovalo.
     tap: c => drevo(c, 1180 * (.96 + Math.random() * .08), 0, .12, .06),
@@ -4567,6 +4595,9 @@ const Zvuk = (() => {
     ton0: c => kal(c, N.C5, 0, .3, 1), ton1: c => kal(c, N.E5, 0, .3, 1), ton2: c => kal(c, N.G5, 0, .3, 1), ton3: c => kal(c, N.A5, 0, .3, 1),
     // Krídla sovy: mäkké mávnutie
     krid: c => sum(c, 0, .09, .09, 700, 1500, .9),
+    // Múdra vzlietne: dve tiché mávnutia perím; pristane: jedno mäkké mávnutie a ťuk pazúrikov o drevo
+    'sova-vzlet': c => { sum(c, 0, .11, .07, 600, 1500, .8); sum(c, .15, .1, .05, 700, 1600, .8); },
+    'sova-pristan': c => { sum(c, 0, .1, .05, 1400, 700, .8); drevo(c, 1500, .1, .035, .03); },
     // Odomknutie, prevzatá odmena: hracia skrinka, tri zvončeky nahor
     cink: c => [N.E6, N.G6, N.C7].forEach((f, i) => { zvon(c, f, i * .07, .1, .9); kal(c, f / 2, i * .07, .06, .5, true); }),
     // Strom rastie, séria: šuchot lístia a tri tóny nahor
@@ -4600,12 +4631,12 @@ const Zvuk = (() => {
   const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
   const meno = n => zvuky[n] ? n : MENA[n];
   // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
-  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
+  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
   const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
   // vyrovnanie hlasitosti (drobné zvuky tichšie ako oslavy, ale počuteľné)
-  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: .8, mudra: .8, ok: 1.1 };
+  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: 1, mudra: 1, ok: 1.1 };
   let znie = [], naposledy = {};
 
   // --- iPhone ---
@@ -4834,47 +4865,55 @@ const Hlas = {
   stop() { Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
 };
 
-/* Efekty: konfety, hviezdičky, srdiečka a ohňostroj na plátne cez celú obrazovku */
+/* Efekty: jemné hviezdičky (iskričky) a srdiečka na plátne cez celú obrazovku. Konfety v appke nie sú (vlastník ich nechce, 12/2026):
+   staré volania burst, rain a ohnostroj ostali, ale kreslia len pár trblietavých hviezdičiek, ktoré sa rozsvietia a zhasnú. */
 const FX = (() => {
   const cv = document.getElementById('fx'), g = cv.getContext('2d');
-  const COL = ['#FFD23F', '#2FBF71', '#4C7DFF', '#FF9F1C', '#FF6FA8', '#B36BFF', '#16BFAE', '#FF5A5F'];
-  let P = [], beh = false, dpr = 1, posl = 0, velkaDo = 0;
+  const COL = ['#FFC533', '#FFD768', '#FFE9A6', '#FFFFFF'];
+  let P = [], beh = false, dpr = 1, posl = 0;
   function size() { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   size(); addEventListener('resize', size);
-  function hviezda(r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); }
+  // štvorcípa iskrička (ako hviezdičky pri Múdrej) a srdiečko
+  function iskra(r) { const k = r * .28; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(k, -k, r, 0); g.quadraticCurveTo(k, k, 0, r); g.quadraticCurveTo(-k, k, -r, 0); g.quadraticCurveTo(-k, -k, 0, -r); g.closePath(); }
   function srdce(r) { g.beginPath(); g.moveTo(0, r * .9); g.bezierCurveTo(-r * 1.4, -r * .1, -r * .7, -r * 1.2, 0, -r * .45); g.bezierCurveTo(r * .7, -r * 1.2, r * 1.4, -r * .1, 0, r * .9); g.closePath(); }
-  // život a pohyb sa rátajú v čase (1 = 1/60 s), nie v snímkach: pomalý telefón ani skryté okno konfety nepredĺžia
+  // život a pohyb sa rátajú v čase (1 = 1/60 s), nie v snímkach: pomalý telefón ani skryté okno efekt nepredĺžia
   function tick(ted) {
     const k = posl ? Math.min(4, Math.max(0, (ted - posl) / (1000 / 60))) : 1; posl = ted;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
-    P = P.filter(p => p.t < p.life && p.y < innerHeight + 60);
-    const tr = Math.pow(.985, k);
+    P = P.filter(p => p.t < p.life);
+    const tr = Math.pow(.94, k);
     for (const p of P) {
-      p.t += k; p.vy += p.g * k; p.vx *= tr; p.vy *= tr; p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k;
-      g.save(); g.globalAlpha = Math.min(1, (p.life - p.t) / 20); g.translate(p.x, p.y); g.rotate(p.rot);
-      g.fillStyle = p.c; g.strokeStyle = '#2A2356'; g.lineWidth = 2;
-      if (p.k === 'star') { hviezda(p.s); g.fill(); g.stroke(); }
-      else if (p.k === 'heart') { srdce(p.s); g.fill(); g.stroke(); }
-      else if (p.k === 'dot') { g.beginPath(); g.arc(0, 0, p.s * .55, 0, 7); g.fill(); g.stroke(); }
-      else { g.scale(1, Math.cos(p.t * .25 + p.ph)); g.fillRect(-p.s * .5, -p.s * .7, p.s, p.s * 1.4); g.strokeRect(-p.s * .5, -p.s * .7, p.s, p.s * 1.4); }
+      p.t += k; if (p.t < 0) continue;
+      p.vy += p.g * k; p.vx *= tr; p.vy *= tr; p.x += p.vx * k; p.y += p.vy * k;
+      const u = p.t / p.life, sv = Math.sin(Math.PI * Math.min(1, u * 1.15)); // rozsvieti sa a zhasne
+      g.save(); g.globalAlpha = Math.max(0, Math.min(1, sv * 1.4)); g.translate(p.x, p.y); g.rotate(p.rot + u * p.vr);
+      g.fillStyle = p.c; g.strokeStyle = '#2A2356'; g.lineWidth = 2; g.lineJoin = 'round';
+      if (p.k === 'heart') { srdce(p.s); g.fill(); g.stroke(); }
+      else { iskra(p.s * (.35 + .65 * sv)); g.fill(); g.stroke(); }
       g.restore();
     }
     if (P.length) requestAnimationFrame(tick); else { beh = false; posl = 0; g.clearRect(0, 0, innerWidth, innerHeight); }
   }
   function add(p) {
-    if (tiche || P.length > 320) return;
-    P.push(Object.assign({ t: 0, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, ph: Math.random() * 6, g: .25, life: 70 + Math.random() * 40, c: COL[Math.floor(Math.random() * COL.length)], s: 7 + Math.random() * 6, k: 'rect' }, p));
+    if (tiche || P.length > 60) return;
+    P.push(Object.assign({ t: 0, rot: (Math.random() - .5) * .5, vr: (Math.random() - .5) * .8, g: 0, life: 46 + Math.random() * 22, c: COL[Math.floor(Math.random() * COL.length)], s: 7 + Math.random() * 6, k: 'iskra' }, p));
     if (!beh) { beh = true; posl = 0; requestAnimationFrame(tick); }
   }
-  // skryté okno: rozpršané konfety sa nedokončia neskôr nad inou obrazovkou
+  // skryté okno: rozpracované efekty sa nedokončia neskôr nad inou obrazovkou
   document.addEventListener('visibilitychange', () => { if (document.hidden) { P = []; posl = 0; } });
-  // kým beží veľký dážď konfiet, ďalšie efekty sú len malé
-  const velka = () => performance.now() < velkaDo;
+  // pár iskričiek okolo bodu: rozletia sa len kúsok, jemne stúpajú a postupne (nie naraz) sa rozsvietia a zhasnú
+  function iskricky(x, y, n, r = 34) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i / n - .5) * Math.PI * 1.7 + (Math.random() - .5) * .5, d = r * (.5 + Math.random() * .6);
+      add({ x: x + Math.cos(a) * d * .35, y: y + Math.sin(a) * d * .35, vx: Math.cos(a) * d * .055, vy: Math.sin(a) * d * .055 - .3, g: -.004, t: -i * 4, s: 6 + Math.random() * 6 });
+    }
+  }
   return {
-    burst(x, y, n = 28, kinds = ['star', 'rect', 'dot'], sila = 9) { if (velka()) n = Math.min(n, 8); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sila * (.4 + Math.random() * .8); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, k: kinds[i % kinds.length] }); } },
-    rain(n = 120) { if (velka()) return; velkaDo = performance.now() + 4500; for (let i = 0; i < n; i++) add({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .7, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, g: .05, life: 220 + Math.random() * 80 }); },
-    hearts(x, y) { for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 4 + Math.random() * 5; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k: 'heart', c: i % 2 ? '#FF5A5F' : '#FF6FA8', g: .12, s: 8 + Math.random() * 5 }); } },
-    ohnostroj(n = 5) { if (velka()) n = Math.min(n, 1); for (let i = 0; i < n; i++) setTimeout(() => { this.burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .35), 34, ['star', 'dot', 'rect'], 8); Zvuk.play('iskra'); }, i * 420); },
+    iskricky,
+    burst(x, y, n = 28, kinds, sila = 9) { iskricky(x, y, Math.max(3, Math.min(7, Math.round(n / 4))), 22 + sila * 3); },
+    rain(n = 120) { const m = Math.max(4, Math.min(9, Math.round(n / 12))); for (let i = 0; i < m; i++) add({ x: innerWidth * (.1 + Math.random() * .8), y: innerHeight * (.08 + Math.random() * .4), vx: 0, vy: -.15, t: -i * 7 - Math.random() * 6, life: 60 + Math.random() * 20, s: 8 + Math.random() * 7 }); },
+    hearts(x, y) { for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2, v = 2.5 + Math.random() * 2.5; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k: 'heart', c: i % 2 ? '#FF5A5F' : '#FF6FA8', g: .04, life: 60, s: 8 + Math.random() * 4, t: -i * 2 }); } },
+    ohnostroj(n = 5) { n = Math.min(n, 3); for (let i = 0; i < n; i++) setTimeout(() => { iskricky(innerWidth * (.2 + Math.random() * .6), innerHeight * (.15 + Math.random() * .3), 5, 40); Zvuk.play('iskra'); }, i * 520); },
   };
 })();
 const stred = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -5865,10 +5904,8 @@ const IK = {
   rodina: IKS(`<path d="M5 38 C5 28 9 24 15 24 C21 24 24 28 24 38Z" fill="#4C7DFF"/><circle cx="15" cy="15" r="6.5" fill="#FFD9B8"/>
     <path d="M24 38 C24 28 27 24 33 24 C39 24 43 28 43 38Z" fill="#FF6FA8"/><circle cx="33" cy="15" r="6.5" fill="#FFD9B8"/>
     <path d="M15 45 C15 38 18.5 34 24 34 C29.5 34 33 38 33 45Z" fill="#FFD23F"/><circle cx="24" cy="27" r="5.5" fill="#FFD9B8"/>`),
-  konfety: IKS(`<path d="M6 43 L14 21 L28 35Z" fill="#FF9F1C"/><path d="M10 32 L18 37 M12 26 L23 34" fill="none" stroke-width="2.2"/>
-    <path d="M21 21 C23 15 19 12 23 7" fill="none" stroke="#B36BFF" stroke-width="3.2"/><circle cx="31" cy="11" r="2.8" fill="#FF5A5F" stroke-width="2"/>
-    <rect x="35" y="19" width="6" height="4" rx="1" transform="rotate(30 38 21)" fill="#4C7DFF" stroke-width="2"/><circle cx="40" cy="33" r="2.8" fill="#2FBF71" stroke-width="2"/>
-    <path d="M28 27 C33 25 35 28 40 25" fill="none" stroke="#FF6FA8" stroke-width="3.2"/><path d="${HV5}" transform="translate(39 8) scale(.42)" fill="#FFD23F" stroke-width="3.5"/>`),
+  // „konfety“ (meno ostáva kvôli uloženým reakciám a odznakom): od 12/2026 trblietavé hviezdičky, konfety v appke nie sú
+  konfety: IKS(`<path d="M20 11Q24.2 21.8 35 26Q24.2 30.2 20 41Q15.8 30.2 5 26Q15.8 21.8 20 11Z" fill="#FFC533"/><path d="M15 21.5Q17 19 20 18.5" fill="none" stroke="#FFF3C4" stroke-width="2.4"/><path d="M37 3Q39.2 8.8 45 11Q39.2 13.2 37 19Q34.8 13.2 29 11Q34.8 8.8 37 3Z" fill="#FFD768"/><path d="M38 31Q39.7 35.3 44 37Q39.7 38.7 38 43Q36.3 38.7 32 37Q36.3 35.3 38 31Z" fill="#fff"/><circle cx="8" cy="9" r="2.6" fill="#FFC533" stroke-width="2"/>`),
   koruna: IKS(`<path d="M6 16 L14 25 L24 10 L34 25 L42 16 L38 39 H10Z" fill="#FFD23F"/><rect x="9" y="34" width="30" height="7" rx="2.5" fill="#F0A800"/>
     <circle cx="24" cy="27" r="3" fill="#FF5A5F" stroke-width="2"/><circle cx="15.5" cy="30" r="2.3" fill="#4C7DFF" stroke-width="2"/><circle cx="32.5" cy="30" r="2.3" fill="#2FBF71" stroke-width="2"/>
     <circle cx="6" cy="15" r="2.6" fill="#FFD23F" stroke-width="2"/><circle cx="24" cy="9" r="2.6" fill="#FFD23F" stroke-width="2"/><circle cx="42" cy="15" r="2.6" fill="#FFD23F" stroke-width="2"/>`),
@@ -9873,7 +9910,8 @@ const DzKresby = {
       <circle cx="8" cy="12" r="2" fill="#FF6A4D" stroke-width="1.4"/></g></svg>`,
   // domček Múdrej: konár vyrastá z pravého okraja obrazovky (lístie stromu mimo obrazovky), na ňom malá búdka so šindľovou
   // strechou a okrúhlym vchodom (v noci svieti), pod konárom visí lampáš. Múdra sedí na konári pred búdkou.
-  domcek: () => `<svg class="dz-dom-svg" viewBox="0 0 200 92" aria-hidden="true"><g stroke="var(--dz-ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  domcek: () => `<svg class="dz-dom-svg" viewBox="0 0 200 92" aria-hidden="true"><g stroke="var(--dz-ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g class="dz-konar">
+      <path d="M204 70C160 67 104 63 46 60" fill="none" stroke="var(--dz-ink)" stroke-width="6" opacity=".08"/>
       <circle class="dz-noc" cx="52" cy="76" r="14" fill="url(#dz-dom-ziara)" stroke="none"/>
       <path d="M52 58v7" fill="none" stroke-width="1.4"/>
       <path d="M48.5 66h7l1 2.3v7l-1 2h-7l-1-2v-7z" fill="var(--dz-lampas)"/><path d="M48 66h8M48 77.3h8" stroke-width="2.2"/>
@@ -9882,6 +9920,13 @@ const DzKresby = {
       <path d="M200 52c-40-.5-92-1.6-150-4.6" fill="none" stroke="var(--dz-drevo-l)" stroke-width="2"/>
       <path d="M196 61c-30-1.4-60-2.6-88-3.6M120 54.5c-10 .4-20 .2-28-.4M82 56c-8 .6-14 .4-20-.2" fill="none" stroke="var(--dz-drevo-d)" stroke-width="1.5" opacity=".85"/>
       <ellipse cx="128" cy="57.5" rx="2.6" ry="1.6" fill="var(--dz-drevo-d)" stroke-width="1.2"/>
+      <path d="M168 58.5q6 .9 12 .2M150 55.6q5 1.2 10 .4M140 60.2q4 .7 8 0M100 53.4q5 .9 9 .2M66 52.4q4 .8 8 .1M186 54q4 .6 8 .2" fill="none" stroke="var(--dz-drevo-d)" stroke-width="1.1" opacity=".8"/>
+      <path d="M86 52.6c3-2.6 12-2.6 15 0M86 56.4c3 2.2 12 2.2 15 0" fill="none" stroke="var(--dz-drevo-d)" stroke-width="1" opacity=".7"/>
+      <ellipse cx="93.5" cy="54.5" rx="3.8" ry="2.3" fill="var(--dz-drevo-d)" stroke-width="1.2"/><ellipse cx="93.2" cy="54.1" rx="1.5" ry=".9" fill="var(--dz-drevo-l)" stroke="none"/>
+      <path d="M128 55.4a1.3.8 0 0 1 1.6-.4" fill="none" stroke="var(--dz-drevo-l)" stroke-width="1" opacity=".9"/>
+      <path d="M112 48.4c-6-1-12-1-17 0" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".35"/>
+      <ellipse class="dz-dom-tien" cx="105" cy="48.6" rx="15" ry="2.4" fill="var(--dz-ink)" stroke="none" opacity=".16"/>
+      <path d="M41 47.5c-5-3-6-8-3-12" fill="none" stroke="var(--dz-drevo-d)" stroke-width="1.6"/><path d="M38.5 36c-5-1-8 1-9 5 4 1.4 7.6-.4 9-5z" fill="var(--dz-list-l)" stroke-width="1.4"/>
       <path d="M78 50c-4-8-4-15 1-21" fill="none" stroke-width="4.6"/><path d="M78 50c-4-8-4-15 1-21" fill="none" stroke="var(--dz-drevo)" stroke-width="2.4"/>
       <path d="M79 29c3-7 10-9 16-7-2 7-9 10-16 7zM77 37c-7-3-13-1-15 4 6 3 12 1 15-4z" fill="var(--dz-list)" stroke-width="1.6"/>
       <path d="M80 28l12-5M76 38l-12 3" fill="none" stroke="var(--dz-list-d)" stroke-width="1.2"/>
@@ -9902,7 +9947,7 @@ const DzKresby = {
       <circle cx="159" cy="8" r="2.6" fill="var(--dz-strecha-d)"/>
       <path d="M186 6c6-4 14-3 18 2-4 5-12 6-18-2zM180 20c4-6 12-8 18-4-3 6-11 8-18 4zM190 30c5-4 11-4 14 0-3 4-9 5-14 0zM176 40c3-5 9-7 14-5-2 5-8 7-14 5z" fill="var(--dz-list)" stroke-width="1.6"/>
       <path d="M187 6.5c5-1 10-.5 15 1.5M181 19.5c5-2 10-3 15-3.5M191 30c4-1 8-1 12 0" fill="none" stroke="var(--dz-list-d)" stroke-width="1.1"/>
-      <defs><radialGradient id="dz-dom-svetlo"><stop offset="0" stop-color="#FFE9A6"/><stop offset=".7" stop-color="#FFC533"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>
+      </g><defs><radialGradient id="dz-dom-svetlo"><stop offset="0" stop-color="#FFE9A6"/><stop offset=".7" stop-color="#FFC533"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>
         <radialGradient id="dz-dom-ziara"><stop offset="0" stop-color="#FFE29A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient></defs></g></svg>`,
 };
 
@@ -9944,16 +9989,23 @@ document.addEventListener('click', e => {
 }, true);
 
 // ===== Jedna Múdra pre celú appku =====
-// Obrazovky majú pre ňu miesta (.dz-miesto, data-miesto, data-vyraz). Múdra je jeden prvok #dz-sova nad stránkou. Po zmene
-// obrazovky alebo posune Domova pokojne preletí krátkym oblúkom (mávne, kĺže, jemne sa usadí). Kde miesto nie je (téma, kvíz, hra),
-// odletí preč. Všetko sa počíta v súradniciach stránky (pri posúvaní sa Múdra hýbe s obsahom, aj počas letu) a miesta sa merajú
-// bez transformácií (nástupné animácie a posun obsahu pri strome nemenia cieľ). V lete sa ukazujú vopred pripravené obrázky
-// s tou istou tvárou a farbami (päť polôh krídel), nič sa neprekresľuje. Pokoj na mieste robí 24-mudra.js.
-const DZ_POZY = [-40, -14, 12, 36, 58]; // uhly krídel v obrázkoch letu (k uhlu kresby)
+// Obrazovky majú pre ňu miesta (.dz-miesto, data-miesto, data-vyraz). Múdra je jeden prvok #dz-sova nad stránkou.
+// Let (12/2026, prepracovaný): ako živý vták. Zo sedu sa prikrčí a odrazí s mávnutím krídel, letí po plynulom oblúku
+// (mávanie, pri dlhšom lete plachtenie), pred cieľom spomalí, brzdí zdvihnutými krídlami, roztiahne ich, chytí sa miesta,
+// zloží krídla a usadí sa (na bidle sa bidlo pod jej váhou prehne). Let riadi jedna slučka requestAnimationFrame:
+// cieľ sa meria v každej snímke (zmena veľkosti okna, posun, prekreslenie obrazovky), Múdra sa drží v okne a nikdy
+// nevyletí mimo obrazovky. Kde miesto nie je (téma, kvíz, hra), vzlietne kúsok hore a v okne sa stratí; ak je miesto
+// mimo okna, stratí sa tak isto a sadne si naň. Hýbe sa len transform a opacity; pri obmedzení pohybu sa len presadí.
+// V lete sa ukazujú vopred pripravené obrázky s tou istou tvárou (päť polôh krídel), nič sa neprekresľuje.
+const DZ_KRIDLA = [14, 46, 80, 104, 124]; // uhly krídel v obrázkoch letu: dole, šikmo, roztiahnuté, hore, celkom hore
+const DZ_MAV = [4, 3, 2, 1, 0, 1, 2, 3]; // jedno mávnutie: zhora dole a späť
 const DzSova = {
-  el: null, miesto: null, vyraz: '', dole: false, leti: null, rafId: 0, pohlad: '', snKluc: '', snPriprava: '',
+  el: null, miesto: null, vyraz: '', dole: false, beh: null, rafId: 0, pohlad: '', snKluc: '', snPriprava: '', snimka: -1, poz: null,
+  zvukCas: 0, nudaT: 0,
+  get leti() { return !!this.beh; },
   ticho() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; },
   ok() { return typeof document === 'object' && !!document.body && typeof document.body.appendChild === 'function' && typeof Element === 'function' && !!Element.prototype.animate; },
+  kluc(v = this.vyraz) { return v + '|' + (document.documentElement.dataset.rezim || ''); },
   priprav() {
     if (this.el) return this.el;
     const b = document.createElement('button');
@@ -9964,10 +10016,26 @@ const DzSova = {
     return b;
   },
   svg() { return this.el && this.el.querySelector('svg.mudra'); },
-  // poloha miesta v stránke bez transformácií predkov (nástupné animácie, posun obsahu pri strome)
-  miera(x) { let l = 0, t = 0, e = x; while (e) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent; } return { x: l, y: t, w: x.offsetWidth }; },
-  // kde Múdru práve vidno (aj uprostred letu), v súradniciach stránky
-  vidno() { const r = this.el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width }; },
+  // poloha miesta v stránke bez transformácií predkov (nástupné animácie, posun obsahu pri strome). Odpočíta posun
+  // vnútorných rolujúcich prvkov; miesto v pevnom paneli (position: fixed) sa počíta od okna (fix).
+  miera(x) {
+    let l = 0, t = 0, e = x, fix = false;
+    while (e) {
+      l += e.offsetLeft; t += e.offsetTop;
+      const p = e.offsetParent;
+      if (!p && e !== document.body && getComputedStyle(e).position === 'fixed') fix = true;
+      e = p;
+    }
+    for (let p = x.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (p.scrollLeft || p.scrollTop) { l -= p.scrollLeft; t -= p.scrollTop; }
+    if (fix) { l += scrollX; t += scrollY; }
+    return { x: l, y: t, w: x.offsetWidth, fix };
+  },
+  // kde Múdru práve vidno, v súradniciach stránky (počas letu z vlastných čísel, bez otáčania)
+  vidno() {
+    if (this.beh && this.poz) return Object.assign({}, this.poz);
+    const r = this.el.getBoundingClientRect();
+    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, op: 1 };
+  },
   // ktoré miesto teraz: strom za lístkom, domček (Domov posunutý nižšie), inak prvé miesto na obrazovke
   ciel() {
     const vs = [...document.querySelectorAll('main .dz-miesto')].filter(x => x.getClientRects().length);
@@ -9977,8 +10045,8 @@ const DzSova = {
     if (document.body.classList.contains('domov-v')) { this.stavPosunu(); return (this.dole ? m('dom') : m('domov')) || vs[0]; }
     return vs.find(x => x.dataset.prio) || vs.find(x => x.dataset.miesto !== 'strom') || null;
   },
-  // volá render(): pri novej obrazovke sa Múdra pripne k oknu (stránka ide hore, ona ostane, kde bola), potom počká,
-  // kým sa nová obrazovka dokreslí (dve snímky za sebou kratšie ako 22 ms, najviac 700 ms), a až potom vzlietne
+  // volá render(): pri novej obrazovke sa Múdra pripne k oknu (stránka ide hore, ona ostane, kde bola; v lete sa vznáša),
+  // potom počká, kým sa nová obrazovka dokreslí (dve snímky za sebou kratšie ako 22 ms, najviac 700 ms), a až potom letí
   naplanuj(okamzite) {
     if (!this.ok() || typeof requestAnimationFrame !== 'function') return;
     const v = (typeof st === 'object' && st) ? st.faza + '|' + st.view + '|' + (st.flow ? 'f' : '') + (st.hra ? 'h' : '') : '';
@@ -9995,7 +10063,8 @@ const DzSova = {
     this.rafId = requestAnimationFrame(cakaj);
   },
   pripni() {
-    const el = this.el; if (!el || el.classList.contains('prec') || this.leti) return;
+    const el = this.el; if (!el || el.classList.contains('prec')) return;
+    if (this.beh) { this.vznasaj(); return; }
     const r = el.getBoundingClientRect();
     el.style.position = 'fixed'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
   },
@@ -10007,20 +10076,29 @@ const DzSova = {
       if (!c) { this.odlet(); return; }
       const v = c.dataset.vyraz || 'ahoj';
       // to isté miesto: let nech dobehne, inak sa len dorovná
-      if (c === this.miesto) { if (!this.leti) { this.poloz(c); this.nastavVyraz(v); } return; }
-      const prec = this.el.classList.contains('prec'), b = this.miera(c);
-      const odkial = prec ? { x: scrollX + innerWidth + 30, y: scrollY - b.w * 1.4, w: b.w } : this.vidno();
-      if (this.leti) { const l = this.leti; this.leti = null; l.cancel(); }
+      if (c === this.miesto) { if (!this.beh) { this.poloz(c); this.nastavVyraz(v); } return; }
       this.miesto = c;
       document.body.classList.toggle('dz-sova-prec', c.dataset.miesto !== 'domov');
-      if (okamzite || this.ticho()) { this.el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); return; }
-      this.let(odkial, c, v);
+      const prec = this.el.classList.contains('prec');
+      const sadni = () => { this.zastav(); this.upokoj(); this.el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); this.nuda(); };
+      if (okamzite || this.ticho()) { sadni(); return; }
+      if (!this.vOkne(this.miera(c))) {
+        // miesto je mimo okna: Múdra sa v okne stratí a sadne si naň (letieť k nemu by znamenalo vyletieť z obrazovky)
+        if (prec) sadni(); else this.vyprchaj(() => { if (this.miesto === c) sadni(); });
+        return;
+      }
+      this.let(prec ? null : this.vidno(), c, v);
     } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
   },
-  // položí Múdru na miesto (súradnice stránky, posúva sa spolu s obsahom)
+  vOkne(b) {
+    const h = b.w * 222 / 184, vw = document.documentElement.clientWidth || innerWidth;
+    return b.y + h > scrollY + 10 && b.y < scrollY + innerHeight - 10 && b.x + b.w > scrollX && b.x < scrollX + vw;
+  },
+  // položí Múdru na miesto (súradnice stránky, posúva sa spolu s obsahom; miesto v pevnom paneli drží k oknu)
   poloz(c) {
     const r = this.miera(c), s = this.el.style;
-    s.position = 'absolute'; s.left = r.x + 'px'; s.top = r.y + 'px'; s.width = r.w + 'px';
+    s.position = r.fix ? 'fixed' : 'absolute';
+    s.left = (r.fix ? r.x - scrollX : r.x) + 'px'; s.top = (r.fix ? r.y - scrollY : r.y) + 'px'; s.width = r.w + 'px';
     this.el.classList.toggle('na-bydle', c.dataset.miesto === 'dom');
     document.body.classList.toggle('dz-v-dome', c.dataset.miesto === 'dom');
   },
@@ -10029,90 +10107,200 @@ const DzSova = {
     this.vyraz = v; try { Mudra.zmen(s, v); } catch (e) { /* stará Múdra */ }
     this.pripravSnimky(v);
   },
-  // obrázky letu pre výraz v a súčasný režim (farby z premenných sa vpíšu priamo, <img> premenné nepozná).
-  // Pripravujú sa vopred v pokoji a čaká sa, kým ich prehliadač rozloží (decode); kým nie sú, letí živá kresba.
+  // obrázky letu pre výraz v a súčasný režim (farby z premenných sa vpíšu priamo, <img> premenné nepozná): tá istá tvár,
+  // veľké letové krídla v piatich uhloch, širší rám (krídla presahujú telo). Pripravujú sa vopred v pokoji; kým nie sú, letí živá kresba s mávaním cez CSS.
   pripravSnimky(v) {
-    const kluc = v + '|' + (document.documentElement.dataset.rezim || ''), box = this.el && this.el.querySelector('.dz-sv-snimky');
+    const kluc = this.kluc(v), box = this.el && this.el.querySelector('.dz-sv-snimky');
     if (!box || this.snKluc === kluc || this.snPriprava === kluc) return;
     this.snPriprava = kluc;
     const robit = () => {
       if (this.snPriprava !== kluc) return;
       const cs = getComputedStyle(document.documentElement);
-      const z = mudra(v).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+),\s*([^)]+)\)/g, (m, n, f) => (cs.getPropertyValue(n) || '').trim() || f);
-      const poza = a => z.replace(/<g class="ow-w([lr])">/g, (m, s) => `<g class="ow-w${s}" transform="rotate(${a})">`);
-      const nove = DZ_POZY.map((a, i) => { const im = new Image(); im.className = 'dz-sn dz-sn' + i; im.alt = ''; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(poza(a)); return im; });
+      const farby = z => z.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+),\s*([^)]+)\)/g, (m, n, f) => (cs.getPropertyValue(n) || '').trim() || f);
+      const nove = DZ_KRIDLA.map((a, i) => { const im = new Image(); im.className = 'dz-sn dz-sn' + i; im.alt = ''; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(farby(mudra(v, { krid: a })).replace('viewBox="8 -2 184 222"', 'viewBox="-52 -30 304 262"')); return im; });
       Promise.all(nove.map(im => im.decode ? im.decode().catch(() => {}) : null)).then(() => {
-        if (this.snPriprava !== kluc || this.leti) { if (this.snPriprava === kluc) setTimeout(robit, 400); return; }
-        box.replaceChildren(...nove); this.snKluc = kluc; this.snPriprava = '';
+        if (this.snPriprava !== kluc || this.beh) { if (this.snPriprava === kluc) setTimeout(robit, 400); return; }
+        box.replaceChildren(...nove); this.snKluc = kluc; this.snPriprava = ''; this.snimka = -1;
       });
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(robit, { timeout: 1200 }); else setTimeout(robit, 200);
   },
-  // pokojný let z bodu a na miesto c (súradnice stránky): krátky oblúk, mávanie, kĺzanie s roztiahnutými krídlami,
-  // pred pristátím krídla hore, jemné usadenie. Fázy sa riadia časom animácie, nie časovačmi.
-  let(a, c, v) {
-    const el = this.el, b = this.miera(c), w = b.w, h = w * 222 / 184;
-    const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
-    if (dist < 3) { el.classList.remove('prec'); this.poloz(c); this.nastavVyraz(v); return; }
-    const dur = Math.round(Math.max(650, Math.min(1100, 520 + dist * .55))), vyska = 30 + Math.min(110, dist * .3);
-    // oblúk nevyletí nad horný okraj okna (hlava by sa odrezala)
-    const strop = scrollY + 8, c1 = { x: a.x + dx * .3, y: Math.max(strop, Math.min(a.y, b.y) - vyska) }, c2 = { x: b.x - dx * .3, y: Math.max(strop, Math.min(a.y, b.y) - vyska * .6) };
-    const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
-    const ease = u => -(Math.cos(Math.PI * u) - 1) / 2;
-    const k = [], N = 30, smer = dx >= 0 ? 1 : -1, ox = .5 * w, oy = .9 * h; // stred otáčania a zväčšenia ako v CSS (50 % 90 %)
-    for (let i = 0; i <= N; i++) {
-      const u = i / N, t = ease(u), x = B(t, a.x, c1.x, c2.x, b.x), y = B(t, a.y, c1.y, c2.y, b.y);
-      const naklon = 9 * smer * Math.sin(Math.PI * u) * (u < .8 ? 1 : (1 - u) / .2);
-      const velk = a.w ? (a.w + (w - a.w) * u) / w : 1, sc = (1 + .05 * Math.sin(Math.PI * u)) * velk;
-      // ľavý horný roh má byť v (x, y): posun vyrovná to, že sa zmenšuje okolo stredu (ox, oy)
-      const tx = x - b.x - ox * (1 - sc), ty = y - b.y - oy * (1 - sc);
-      k.push({ offset: u, transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${naklon.toFixed(1)}deg) scale(${sc.toFixed(3)})` });
-    }
-    const v0 = this.vyraz, obrazky = this.snKluc === v0 + '|' + (document.documentElement.dataset.rezim || '');
-    el.classList.remove('prec', 'na-bydle', 'dz-plachti', 'dz-pristava');
-    el.classList.toggle('dz-leti-zivo', !obrazky);
-    if (!obrazky) this.pripravSnimky(v0);
+  // poloha krídel v lete: obrázok i (0 až 4), alebo -1 = živá kresba
+  krid(i) {
+    const el = this.el, ims = el.querySelectorAll('.dz-sn'), ok = ims.length === DZ_KRIDLA.length && this.snKluc === this.kluc();
+    el.classList.toggle('dz-leti-zivo', i >= 0 && !ok);
+    el.classList.toggle('dz-obr', i >= 0 && ok);
+    if (!ok || i === this.snimka) return;
+    if (this.snimka >= 0 && ims[this.snimka]) ims[this.snimka].classList.remove('on');
+    if (i >= 0) ims[i].classList.add('on');
+    this.snimka = i;
+  },
+  // jedna slučka pohybu naraz: nový let vždy zastaví starý (žiadne dva lety cez seba)
+  spusti(krok) {
+    this.zastav();
+    const beh = { raf: 0 };
+    const tik = ts => { if (this.beh !== beh) return; if (krok(ts) === false) { if (this.beh === beh) this.beh = null; return; } beh.raf = requestAnimationFrame(tik); };
+    this.beh = beh; beh.raf = requestAnimationFrame(tik);
+  },
+  zastav() { const b = this.beh; this.beh = null; if (b) cancelAnimationFrame(b.raf); clearTimeout(this.nudaT); },
+  // späť do pokoja: bez letových tried a inline transformácií
+  upokoj() {
+    const el = this.el, s = el.style, l = el.querySelector('.dz-sv-let');
+    if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
+    this.krid(-1);
+    el.classList.remove('dz-leti', 'dz-leti-zivo', 'dz-obr');
+    s.transform = ''; s.transformOrigin = ''; s.opacity = ''; if (l) l.style.transform = '';
+    this.poz = null;
+  },
+  // Múdra s ľavým horným rohom v (x, y) stránky, zväčšená k-krát a naklonená o r stupňov okolo stredu tela
+  kresli(f, x, y, k, r, op) {
+    const cx = f.w / 2, cy = f.h * .58, s = this.el.style;
+    s.transform = `translate(${(x - f.L + cx * k).toFixed(1)}px, ${(y - f.T + cy * k).toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${k.toFixed(4)}) translate(${-cx}px, ${-cy}px)`;
+    s.opacity = op >= .995 ? '' : Math.max(0, op).toFixed(3);
+    this.poz = { x, y, w: f.w * k, op };
+  },
+  // začiatok pohybu: Múdra sa postaví do stránky na bod a (súradnice stránky) so šírkou w
+  zacni(a, w) {
+    const el = this.el, s = el.style, f = { L: a.x, T: a.y, w, h: w * 222 / 184 };
+    if (el.getAnimations) el.getAnimations().forEach(x => x.cancel());
+    el.classList.remove('prec', 'na-bydle'); el.classList.add('dz-leti');
     document.body.classList.remove('dz-v-dome');
-    el.style.position = 'absolute'; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = w + 'px';
-    el.classList.add('dz-leti');
-    const an = el.animate(k, { duration: dur, easing: 'linear' });
-    this.leti = an;
-    // fázy podľa času animácie: mávanie, kĺzanie, krídla hore pred pristátím
-    const faza = () => {
-      if (this.leti !== an) return;
-      const u = (an.currentTime || 0) / dur;
-      el.classList.toggle('dz-plachti', u > .45 && u <= .8);
-      el.classList.toggle('dz-pristava', u > .8);
-      requestAnimationFrame(faza);
-    };
-    requestAnimationFrame(faza);
-    // triedy zmaže len vlastný let (zrušenie starého letu príde až po štarte nového)
-    const koniec = () => { if (this.leti && this.leti !== an) return; el.classList.remove('dz-leti', 'dz-leti-zivo', 'dz-plachti', 'dz-pristava'); };
-    an.oncancel = koniec;
-    an.onfinish = () => {
-      if (this.leti !== an) return;
-      this.leti = null; koniec();
-      this.poloz(c);
-      el.querySelector('.dz-sv-in').animate([{ transform: 'scale(1.05, .95)' }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
-      // nový výraz až po usadení, jedna pokojná zmena (bez poskokov)
-      if (v !== this.vyraz) setTimeout(() => { if (this.miesto === c) this.nastavVyraz(v); }, 350);
-      else this.pripravSnimky(v);
-    };
+    s.position = 'absolute'; s.left = f.L + 'px'; s.top = f.T + 'px'; s.width = w + 'px'; s.transformOrigin = '0 0';
+    this.kresli(f, a.x, a.y, a.w / w, 0, a.op == null ? 1 : a.op);
+    return f;
+  },
+  // prikrčenie pred vzletom (p od 0 do 1): stlačí sa, zdvihne krídla a odrazí sa (natiahne)
+  prikrc(p) {
+    const l = this.el.querySelector('.dz-sv-let'); if (!l) return;
+    const e = q => q * q * (3 - 2 * q);
+    let sx, sy;
+    if (p < .62) { const q = e(p / .62); sx = 1 + .08 * q; sy = 1 - .13 * q; }
+    else { const q = e((p - .62) / .38); sx = 1.08 - .13 * q; sy = .87 + .19 * q; }
+    l.style.transform = `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    this.krid(p < .5 ? -1 : p < .78 ? 3 : 4);
+  },
+  // let z bodu a (null = prilet: Múdra sa zjaví v okne kúsok nad miestom) na miesto c s výrazom v
+  let(a, c, v) {
+    const el = this.el, b0 = this.miera(c), w = b0.w;
+    const zoSedu = !!a && !this.beh && !(a.op < 1);
+    if (!a) {
+      const vw = document.documentElement.clientWidth || innerWidth, zLava = b0.x + w / 2 > scrollX + vw / 2;
+      a = { x: b0.x + (zLava ? -1 : 1) * Math.min(110, vw * .25), y: Math.max(scrollY + 6, b0.y - 120), w: w * .7, op: 0 };
+    }
+    const dx = b0.x - a.x, dy = b0.y - a.y, dist = Math.hypot(dx, dy), op0 = a.op == null ? 1 : a.op;
+    if (dist < 3 && op0 >= 1 && Math.abs(a.w - w) < 2) { this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, false); return; }
+    const prip = zoSedu ? 230 : 0, dur = Math.round(Math.max(640, Math.min(1200, 560 + dist * .5)));
+    const H = Math.max(34, Math.min(120, 30 + dist * .26)), smer = Math.abs(dx) < 14 ? 0 : Math.sign(dx), plachti = dur > 820;
+    const P1 = { x: a.x + dx * .18, y: a.y - H }, P2 = { x: b0.x - dx * .2, y: b0.y - H * .8 };
+    const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
+    const hl = (q, z, k) => { const t = Math.max(0, Math.min(1, (q - z) / (k - z))); return t * t * (3 - 2 * t); };
+    let posl = b0, t0 = 0;
+    const f = this.zacni(a, w), l = el.querySelector('.dz-sv-let');
+    if (zoSedu) this.zvuk('sova-vzlet');
+    this.spusti(ts => {
+      if (!t0) t0 = ts;
+      const t = ts - t0;
+      if (t < prip) { this.prikrc(t / prip); return; }
+      const T = t - prip, u = Math.min(1, T / dur), sm = u * u * (3 - 2 * u);
+      // po odraze sa natiahnuté telo vráti do tvaru
+      if (l) l.style.transform = prip && T < 150 ? `scale(${(.95 + .05 * T / 150).toFixed(3)}, ${(1.06 - .06 * T / 150).toFixed(3)})` : '';
+      // cieľ v tejto snímke (miesto sa mohlo pohnúť); keď ho prekreslenie zmazalo, platí posledná poloha
+      const b = c.isConnected ? this.miera(c) : posl; posl = b;
+      let x = B(sm, a.x, P1.x, P2.x, b0.x) + (b.x - b0.x) * sm, y = B(sm, a.y, P1.y, P2.y, b0.y) + (b.y - b0.y) * sm;
+      const k = a.w / w + (b.w / w - a.w / w) * sm;
+      // krídla: mávanie, pri dlhom lete plachtenie, pred cieľom brzdenie zdvihnutými krídlami, nakoniec roztiahnuté k miestu
+      const mav = DZ_MAV[Math.floor(T / 36) % 8];
+      let i = mav;
+      if (u > .9) i = 2; else if (u > .72) i = Math.floor(T / 85) % 2 ? 3 : 4; else if (plachti && u > .4 && u < .62) i = 2;
+      this.krid(i);
+      if (u < .72 && i === mav) y -= f.h * k * .03 * Math.sin(T / 288 * Math.PI * 2); // telo sa pri mávaní jemne hojdá
+      // drží sa v okne (na konci už presne na mieste)
+      const vw = document.documentElement.clientWidth || innerWidth, ww = f.w * k, hh = f.h * k, m = hl(u, .82, 1);
+      const cx = Math.min(Math.max(x, scrollX + 2), scrollX + vw - ww - 2), cy = Math.min(Math.max(y, scrollY + 4), scrollY + innerHeight - hh - 4);
+      x = cx + (x - cx) * m; y = cy + (y - cy) * m;
+      // náklon: do smeru letu, pri brzdení dozadu
+      const r = smer * (8 * Math.sin(Math.PI * Math.min(1, u / .72)) - 7 * Math.sin(Math.PI * hl(u, .72, 1)));
+      this.kresli(f, x, y, k, r, op0 + (1 - op0) * hl(u, 0, .3));
+      if (u >= 1) { this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, true); return false; }
+    });
+  },
+  // dosadnutie: telo sa stlačí a narovná, krídla sa zložia, bidlo sa pod váhou prehne; nový výraz až po usadení
+  pristal(c, v, anim) {
+    const el = this.el;
+    if (anim && !this.ticho()) {
+      const l = el.querySelector('.dz-sv-let'), s = this.svg(), V = typeof VYRAZY === 'object' ? VYRAZY : {}, z = V[this.vyraz] || {};
+      if (l) l.animate([{ transform: 'scale(1.09, .88)' }, { transform: 'scale(.97, 1.04)', offset: .45 }, { transform: 'scale(1.01, .99)', offset: .75 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+      if (s) for (const [tr, kl] of [['.ow-wl', 'wl'], ['.ow-wr', 'wr']]) {
+        const wg = s.querySelector(tr), d = Math.max(-150, Math.min(150, DZ_KRIDLA[2] - (z[kl] || 0)));
+        if (wg && Math.abs(d) > 4) wg.animate([{ transform: `rotate(${d}deg)` }, { transform: `rotate(${(-d * .08).toFixed(1)}deg)`, offset: .7 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3, .8, .4, 1)' });
+      }
+      if (c.dataset.miesto === 'dom') { const k = document.querySelector('.dz-konar'); if (k && k.animate) k.animate([{ transform: 'none' }, { transform: 'rotate(-1.4deg)', offset: .3 }, { transform: 'rotate(.5deg)', offset: .62 }, { transform: 'rotate(-.15deg)', offset: .85 }, { transform: 'none' }], { duration: 900, easing: 'ease-out' }); }
+      this.zvuk('sova-pristan');
+    }
+    if (v !== this.vyraz) setTimeout(() => { if (this.miesto === c && !this.beh) this.nastavVyraz(v); }, 380);
+    else this.pripravSnimky(v);
+    this.nuda();
+  },
+  // Múdra v okne kúsok vzlietne a stratí sa (bez miesta, alebo keď je miesto mimo okna); potom hotovo()
+  vyprchaj(hotovo) {
+    const el = this.el;
+    if (this.ticho()) { this.zastav(); this.upokoj(); el.classList.add('prec'); if (hotovo) hotovo(); return; }
+    const a = this.vidno(), zoSedu = !this.beh, w = a.w, prip = zoSedu ? 200 : 0, dur = 620, op0 = a.op == null ? 1 : a.op;
+    const vw = document.documentElement.clientWidth || innerWidth, smer = a.x + w / 2 > scrollX + vw / 2 ? -1 : 1;
+    const f = this.zacni(a, w);
+    if (zoSedu) this.zvuk('sova-vzlet');
+    let t0 = 0;
+    this.spusti(ts => {
+      if (!t0) t0 = ts;
+      const t = ts - t0;
+      if (t < prip) { this.prikrc(t / prip); return; }
+      const T = t - prip, u = Math.min(1, T / dur), e = 1 - (1 - u) ** 2, k = 1 - .2 * e;
+      const l = el.querySelector('.dz-sv-let'); if (l && l.style.transform) l.style.transform = '';
+      this.krid(DZ_MAV[Math.floor(T / 36) % 8]);
+      let x = a.x + smer * 60 * e, y = a.y - 90 * e - f.h * .03 * Math.sin(T / 288 * Math.PI * 2);
+      x = Math.min(Math.max(x, scrollX + 2), scrollX + vw - w * k - 2); y = Math.max(y, scrollY + 4);
+      this.kresli(f, x, y, k, smer * 7 * Math.sin(Math.PI * Math.min(1, u * 1.4)), op0 * (1 - Math.max(0, (u - .2) / .8)));
+      if (u >= 1) { this.zastav(); this.upokoj(); el.classList.add('prec'); if (hotovo) hotovo(); return false; }
+    });
   },
   odlet() {
     if (!this.el || this.el.classList.contains('prec')) return;
-    const el = this.el, a = this.vidno();
     this.miesto = null;
-    if (this.leti) { const l = this.leti; this.leti = null; l.cancel(); }
-    if (this.ticho()) { el.classList.add('prec'); return; }
-    el.style.position = 'absolute'; el.style.left = a.x + 'px'; el.style.top = a.y + 'px';
-    el.classList.toggle('dz-leti-zivo', this.snKluc !== this.vyraz + '|' + (document.documentElement.dataset.rezim || ''));
-    el.classList.add('dz-leti');
-    const tx = scrollX + innerWidth + 40 - a.x, ty = scrollY - a.w * 1.6 - a.y;
-    const an = el.animate([{ transform: 'none' }, { transform: `translate(${(tx * .25).toFixed(0)}px, -40px) rotate(-8deg)`, offset: .3 }, { transform: `translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) rotate(-12deg) scale(.75)` }], { duration: 650, easing: 'ease-in' });
-    this.leti = an;
-    an.oncancel = () => { if (this.leti && this.leti !== an) return; el.classList.remove('dz-leti', 'dz-leti-zivo'); };
-    an.onfinish = () => { if (this.leti !== an) return; this.leti = null; el.classList.remove('dz-leti', 'dz-leti-zivo'); el.classList.add('prec'); };
+    this.vyprchaj();
+  },
+  // nová obrazovka uprostred letu: Múdra sa na mieste vznáša (pripnutá k oknu), kým sa nevie, kam ďalej
+  vznasaj() {
+    const p = this.vidno(), el = this.el, w = p.w, op = p.op == null ? 1 : p.op, vx = p.x - scrollX, vy = p.y - scrollY;
+    this.zastav();
+    if (el.getAnimations) el.getAnimations().forEach(x => x.cancel());
+    const s = el.style; s.position = 'fixed'; s.left = vx + 'px'; s.top = vy + 'px'; s.width = w + 'px'; s.transformOrigin = '0 0';
+    let t0 = 0;
+    this.spusti(ts => {
+      if (!t0) t0 = ts;
+      const T = ts - t0, dy = -w * .04 * Math.sin(T / 288 * Math.PI * 2);
+      this.krid(DZ_MAV[Math.floor(T / 36) % 8]);
+      s.transform = `translateY(${dy.toFixed(1)}px)`; s.opacity = op >= .995 ? '' : op.toFixed(3);
+      this.poz = { x: vx + scrollX, y: vy + dy + scrollY, w, op };
+      if (T > 2500) { this.miesto = null; this.vyprchaj(); return false; } // nikam nepoletela: stratí sa
+    });
+  },
+  // zvuky letu: jemné, najviac raz za 3 s
+  zvuk(n) {
+    const t = Date.now(); if (t - this.zvukCas < 3000) return; this.zvukCas = t;
+    try { Zvuk.hraj(n); } catch (e) { /* bez zvuku */ }
+  },
+  // keď Múdra pokojne sedí, občas si sama niečo urobí: vyčistí si perie, rozhliadne sa, pohupne sa
+  nuda() {
+    clearTimeout(this.nudaT);
+    if (this.ticho()) return;
+    this.nudaT = setTimeout(() => {
+      const s = this.svg(), c = s && s.getAttribute('class') || '';
+      if (!this.beh && s && !document.hidden && !this.el.classList.contains('prec') && !/mz-spi|mz-p-|mz-mimo/.test(c) && typeof Mudra === 'object' && Mudra.pohyb) {
+        const moznosti = ['cisti', 'rozhliadni', 'cisti', 'pohupni'];
+        Mudra.pohyb(s, moznosti[Math.floor(Math.random() * moznosti.length)]);
+      }
+      this.nuda();
+    }, 9000 + Math.random() * 8000);
   },
   // Domov: pri posune nižšie letí do domčeka, pri návrate hore späť nad lístok
   stavPosunu() {
@@ -10125,12 +10313,13 @@ const DzSova = {
     if (document.body.classList.contains('domov-v') && !document.body.classList.contains('dz-strom-on') && this.stavPosunu()) { this.sync(); return; }
     this.dorovnaj();
   },
-  // keď sa miesto pohne (zmenil sa obsah nad ním), Múdra sa k nemu krátko presunie
+  // keď sa miesto pohne (zmenil sa obsah nad ním, iná šírka okna), Múdra sa k nemu krátko presunie
   dorovnaj() {
-    const el = this.el; if (!el || this.leti || !this.miesto || el.classList.contains('prec')) return;
+    const el = this.el; if (!el || this.beh || !this.miesto || el.classList.contains('prec')) return;
     if (!this.miesto.isConnected) return; // nová obrazovka: let spustí render cez naplanuj, nie táto kontrola
-    if (el.style.position === 'fixed') return; // pripnutá pri zmene obrazovky, čaká na let
-    const r = this.miera(this.miesto), x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0, ddx = x - r.x, ddy = y - r.y;
+    const r = this.miera(this.miesto), fixed = el.style.position === 'fixed';
+    if (fixed && !r.fix) return; // pripnutá pri zmene obrazovky, čaká na let
+    const x = (parseFloat(el.style.left) || 0) + (fixed ? scrollX : 0), y = (parseFloat(el.style.top) || 0) + (fixed ? scrollY : 0), ddx = x - r.x, ddy = y - r.y;
     if (Math.abs(ddx) <= 1 && Math.abs(ddy) <= 1 && Math.abs((parseFloat(el.style.width) || 0) - r.w) <= 1) return;
     this.poloz(this.miesto);
     if (Math.hypot(ddx, ddy) < 80 && !this.ticho()) el.animate([{ transform: `translate(${ddx}px, ${ddy}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
@@ -10138,10 +10327,11 @@ const DzSova = {
   reset() { this.dole = false; },
 };
 if (typeof addEventListener === 'function' && typeof requestAnimationFrame === 'function') {
-  let posT = 0;
+  let posT = 0, rozT = 0;
   // pri posune stačí kontrola zhruba 6-krát za sekundu (Múdra je v súradniciach stránky a posúva sa sama)
   addEventListener('scroll', () => { if (!posT) posT = setTimeout(() => requestAnimationFrame(() => { posT = 0; DzSova.posun(); }), 160); }, { passive: true });
-  addEventListener('resize', () => { if (!DzSova.leti) DzSova.naplanuj(true); });
+  // zmena veľkosti okna: počas letu sa cieľ meria sám, po nej sa Múdra dorovná na nové miesto
+  addEventListener('resize', () => { clearTimeout(rozT); rozT = setTimeout(() => { if (!DzSova.leti) DzSova.naplanuj(true); }, 120); });
   setInterval(() => { if (!document.hidden) DzSova.dorovnaj(); }, 900);
 }
 
@@ -10353,7 +10543,7 @@ document.addEventListener('click', e => {
   if (sova) {
     Zvuk.hraj('mudra'); vibruj(30);
     const o = sova.querySelector('.owl'); if (o && o.classList.contains('mudra')) Mudra.tukni(o); else if (o) { o.classList.remove('jump'); void o.getBoundingClientRect(); o.classList.add('jump'); }
-    const [x, y] = stred(sova); FX.burst(x, y, 14, ['star', 'dot'], 6);
+    const [x, y] = stred(sova); FX.iskricky(x, y - sova.offsetHeight * .55, 4, 40);
     return;
   }
   const msg = e.target.closest('[data-soc-msg]');
@@ -10570,6 +10760,7 @@ setTimeout(() => { if (!window.Cloud && st.faza === 'nacitava') { st.faza = 'bez
 //   Mudra.reaguj(prvok, vyraz, { oneskorenie })  plynule zmení výraz (ak treba) a zahrá k nemu pohyb
 //   Mudra.zmen(prvok, vyraz)                      len plynulá zmena výrazu (oči sa otvoria do nového, krídla dorovnajú uhol)
 //   Mudra.tukni(prvok)                            ťuknutie: zahúka a poskočí, zakaždým trochu inak
+//   Mudra.pohyb(svg, typ)                         jeden pohyb (aj sám od seba v pokoji: cisti, rozhliadni, pohupni)
 // prvok je <svg class="mudra"> alebo prvok, v ktorom je. Každá nová Múdra na obrazovke dostane sama pokoj (dýcha, žmurká,
 // obzerá sa) a krátky nástup podľa výrazu; mimo obrazovky a pri skrytom okne stojí, pri obmedzení pohybu sa nehýbe vôbec.
 const Mudra = (() => {
@@ -10579,7 +10770,7 @@ const Mudra = (() => {
   const dom = () => typeof document === 'object' && typeof document.createElementNS === 'function'; // test beží bez skutočného DOM
   // pohyb, ktorý patrí k výrazu, a dĺžky pohybov (ms), po ktorých sa trieda zoberie
   const POHYB = { ahoj: 'mav', stoji: 'usad', radost: 'hop', oslava: 'oslava', povzbudenie: 'pohlad', zvedava: 'zved', premysla: 'mysli' };
-  const DLZKA = { mav: 1100, usad: 500, hop: 720, hop2: 1000, oslava: 1300, pohlad: 1500, zved: 1200, mysli: 1400, tocka: 850, tras: 750, skrc: 800 };
+  const DLZKA = { mav: 1100, usad: 500, hop: 720, hop2: 1000, oslava: 1300, pohlad: 1500, zved: 1200, mysli: 1400, tocka: 850, tras: 750, skrc: 800, cisti: 2300, rozhliadni: 2600, pohupni: 1800 };
   const TUK = ['hop', 'tras', 'skrc', 'hop2']; // otočka (sploštenie) vypadla s milšou Múdrou
   const SPANOK_MS = 30000;
   const sledovane = new Set(), nastupy = new Map();
@@ -10721,7 +10912,7 @@ const Mudra = (() => {
     skenuj(); budik();
   }
   if (typeof document !== 'undefined') { if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); }
-  return { reaguj, zmen, tukni, zobud };
+  return { reaguj, zmen, tukni, zobud, pohyb };
 })();
 /* Moja dedinka (5.1): dáta a výpočty bez vzhľadu. Obrazovky, stavanie, cesta a truhličky na ne nadväzujú cez objekt `Dedinka`.
    Dokument dieťaťa: rodiny/{uid}/deti/{id}/hra/dedinka (samostatný, aby ho stará appka pri uložení dieťaťa nezmazala).

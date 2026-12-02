@@ -6,7 +6,7 @@ document.addEventListener('click', e => {
   if (sova) {
     Zvuk.hraj('mudra'); vibruj(30);
     const o = sova.querySelector('.owl'); if (o && o.classList.contains('mudra')) Mudra.tukni(o); else if (o) { o.classList.remove('jump'); void o.getBoundingClientRect(); o.classList.add('jump'); }
-    const [x, y] = stred(sova); FX.burst(x, y, 14, ['star', 'dot'], 6);
+    const [x, y] = stred(sova); FX.iskricky(x, y - sova.offsetHeight * .55, 4, 40);
     return;
   }
   const msg = e.target.closest('[data-soc-msg]');
