@@ -2719,3 +2719,7 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 ### 5.6 opravy presahov (pred nasadením)
 - Hry: `main.gut` mal pod obsahom rezervu 132 px pre spodnú lištu, ktorá v hre nie je → v `71-hry-lepsie.css` `body.hra-rezim main.gut` má len bezpečný okraj. Dedinka: `26-dedinka-scena.js` pridávalo +1 px k výške scény (odstránené); `.ds-vh` dostal `top/left: 0`; `--top-v` sa zaokrúhľuje nahor. Domov: stĺpec `main.gut` s bidlom je `minmax(0,1fr)` (bidlo presahovalo o 0,6 px), `.dom-nal` je `minmax(0,1fr) minmax(0,1fr)` (na 360 px presahovala nálepka o 15 px). `html { overflow-x: hidden }` ostáva ako poistka, ale bez neho sú už scrollWidth = šírka okna na všetkých skúšaných obrazovkách.
 - Overené 390×844, 360×640, 844×390 (Domov, Témy, Dedinka, Priatelia, Ja, 6 hier): bez bočného presahu, Dedinka presne na výšku okna, hry na výšku okna (na šírku a pri vyššom obsahu sa rolujú, to je bežné).
+
+### 5.6 NASADENÉ (2. 12. 2026)
+- `cce995f` pushnuté na `origin/main` priamo z vetvy `claude/zlucenie-56-675c03` (hlavný priečinok má necommitnuté `firebase.json`, `.gitignore`, `video/`, preto sa lokálny `main` neposunul: `git merge --ff-only` odmietol; po vyriešení ho treba posunúť na `cce995f`; lokálny `main` je ešte na 7e8a423).
+- `deploy` (hosting, firestore rules, auth) prešiel z čistého worktree, `video\` nešlo na web. Web: VERZIA_APPKY 74 / 5.6, cache `svet3-v38`. Záloha zip na ploche `svet-za-3-minuty-5.6.zip`.
