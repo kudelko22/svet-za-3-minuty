@@ -366,7 +366,7 @@ const DedScena = {
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;
     let k = Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : .95); // telefón: na šírku sa zmestí hlavný dom aj strom, vyšší telefón = menej prázdnej oblohy
     if (k * W < sc.clientWidth) k = sc.clientWidth / W; if (izba && suf) k = Math.min(h / vh, sc.clientWidth / 560); // pri zariaďovaní izby skoro celá izba naraz (miesta sú v strede)
-    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top + 1)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px'; svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
+    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px'; svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
     if (sw && sc.scrollWidth !== sw && sc === this._sc) sc.scrollLeft = (sx + (this._cw || sc.clientWidth) / 2) * sc.scrollWidth / sw - sc.clientWidth / 2; // pri zmene veľkosti (otočenie, stavanie) ostane v strede ten istý kus dedinky
     this._cw = sc.clientWidth; this._sc = sc;
     return sc;

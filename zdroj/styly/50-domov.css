@@ -96,7 +96,7 @@ button.dom-misia { cursor: pointer; } button.dom-misia:active { transform: trans
 @keyframes denTu { from { transform: scale(.4); } }
 
 /* Angličtina a Objavuj: dve nálepky */
-.dom-nal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dom-nal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .dom-nal .nalepka { width: 100%; min-height: 124px; font-family: var(--fb); cursor: pointer; }
 .dom-nal .objavuj-karta .ikb { rotate: 5deg; }
 .nal-ok { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border: var(--obrys-m); border-radius: 50%; background: var(--teal); color: #fff; }

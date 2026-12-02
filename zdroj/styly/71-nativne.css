@@ -9,3 +9,5 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 input, textarea, select { font-size: max(16px, 1em) !important; }
 img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 a, button, [data-go] { -webkit-touch-callout: none; }
+/* Domov: stĺpec mriežky nesmie byť širší než okno (bidlo presahovalo o 0,6 px a stránka sa dala posunúť do strany) */
+main.gut:has(> .dz-bydlo) { grid-template-columns: minmax(0, 1fr); }

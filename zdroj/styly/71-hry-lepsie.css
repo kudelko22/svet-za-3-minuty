@@ -52,3 +52,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kolo-nove, .vysl-dalsi { animation: none !important; }
 }
+
+/* hra beží bez spodnej lišty: nepotrebuje rezervu 132 px pod obsahom (inak je stránka vyššia než okno) */
+body.hra-rezim main.gut, main.gut:has(> .hra) { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }

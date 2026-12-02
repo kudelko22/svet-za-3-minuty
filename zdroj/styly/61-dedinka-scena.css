@@ -17,7 +17,7 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
    Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
 body.ded-v #top { display: none; }
 body.ded-v::before { background: transparent; } /* na iPhone (appka na ploche) je pod hodinami obloha, nie pruh */
-.ds-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-vh { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-hore { --ds-ok: max(14px, env(safe-area-inset-left, 0px)); --ds-okp: max(14px, env(safe-area-inset-right, 0px));
   position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(50% - 50vw + var(--ds-ok)); right: calc(50% - 50vw + var(--ds-okp));
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 10px; pointer-events: none; }

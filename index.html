@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-X0JCeXZfNML+/Uz80Si/XD6+CFqyEi+vqLHzXdKKQzg=' 'sha256-WEcFXgCKvv7p0uUFDBVE3j1Ds8qHtTDU/bNI73aJj+8=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-SCrCDjdJhK+BTtk4Egffa7tQG+LQqYG44VXx61u7FvM=' 'sha256-WEcFXgCKvv7p0uUFDBVE3j1Ds8qHtTDU/bNI73aJj+8=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -1536,7 +1536,7 @@ button.dom-misia { cursor: pointer; } button.dom-misia:active { transform: trans
 @keyframes denTu { from { transform: scale(.4); } }
 
 /* Angličtina a Objavuj: dve nálepky */
-.dom-nal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dom-nal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .dom-nal .nalepka { width: 100%; min-height: 124px; font-family: var(--fb); cursor: pointer; }
 .dom-nal .objavuj-karta .ikb { rotate: 5deg; }
 .nal-ok { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border: var(--obrys-m); border-radius: 50%; background: var(--teal); color: #fff; }
@@ -3008,7 +3008,7 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
    Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
 body.ded-v #top { display: none; }
 body.ded-v::before { background: transparent; } /* na iPhone (appka na ploche) je pod hodinami obloha, nie pruh */
-.ds-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-vh { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-hore { --ds-ok: max(14px, env(safe-area-inset-left, 0px)); --ds-okp: max(14px, env(safe-area-inset-right, 0px));
   position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(50% - 50vw + var(--ds-ok)); right: calc(50% - 50vw + var(--ds-okp));
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 10px; pointer-events: none; }
@@ -4352,6 +4352,9 @@ body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: pau
 @media (prefers-reduced-motion: reduce) {
   .kolo-nove, .vysl-dalsi { animation: none !important; }
 }
+
+/* hra beží bez spodnej lišty: nepotrebuje rezervu 132 px pod obsahom (inak je stránka vyššia než okno) */
+body.hra-rezim main.gut, main.gut:has(> .hra) { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
 /* 5.1: pokojnejšia appka. Pohyb ostáva len tam, kde má dôvod (hlavné tlačidlo, odpočet, hra). Dôvody v opravy-51.md. */
 /* 1. kartičky, ikony a medaily nepodskakujú, keď nič nerobia */
 .act-e, .tile-e, .misia-obr, .medaila.velka, .odznak.ma .medaila, .dlazdica:not(.zamknuta) .hr-obr svg,
@@ -4401,6 +4404,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 input, textarea, select { font-size: max(16px, 1em) !important; }
 img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 a, button, [data-go] { -webkit-touch-callout: none; }
+/* Domov: stĺpec mriežky nesmie byť širší než okno (bidlo presahovalo o 0,6 px a stránka sa dala posunúť do strany) */
+main.gut:has(> .dz-bydlo) { grid-template-columns: minmax(0, 1fr); }
 </style>
 </head>
 <body>
@@ -10541,7 +10546,7 @@ function paintHead() {
 }
 // 5.0: kde končí hlavička (--top-v); krajina Domova siaha od vrchu stránky pod hlavičku až k lístku témy dňa
 function vyskaHlavicky() {
-  try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.round(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
+  try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
 // koniec rozbehnutej hry, auta, angličtiny či misie predošlého dieťaťa (zmena dieťaťa, odhlásenie, zmena účtu)
 function zrusAktivity() { try { Hlas.stop(); Hra.zrus(); Auto.zrus(); } catch (e) { /* nič sa nezastaví */ } st.auto = st.ang = st.misia = null; st.flow = null; }
@@ -11726,7 +11731,7 @@ const DedScena = {
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;
     let k = Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : .95); // telefón: na šírku sa zmestí hlavný dom aj strom, vyšší telefón = menej prázdnej oblohy
     if (k * W < sc.clientWidth) k = sc.clientWidth / W; if (izba && suf) k = Math.min(h / vh, sc.clientWidth / 560); // pri zariaďovaní izby skoro celá izba naraz (miesta sú v strede)
-    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top + 1)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px'; svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
+    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px'; svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
     if (sw && sc.scrollWidth !== sw && sc === this._sc) sc.scrollLeft = (sx + (this._cw || sc.clientWidth) / 2) * sc.scrollWidth / sw - sc.clientWidth / 2; // pri zmene veľkosti (otočenie, stavanie) ostane v strede ten istý kus dedinky
     this._cw = sc.clientWidth; this._sc = sc;
     return sc;
