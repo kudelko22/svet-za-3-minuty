@@ -109,7 +109,22 @@ const Zvuk = (() => {
   let stup = 0, stupCas = 0;
   const dalsiStup = c => { const t = c.currentTime; stup = t - stupCas < 1.2 ? Math.min(stup + 1, 5) : 0; stupCas = t; return stup; };
 
-  const hu = (c, t, v = .7) => nahravka(c, 'mudra', t, v) || [0, .38].forEach((x, i) => { osc(c, 'sine', i ? N.C5 : N.G4, c.currentTime + t + x, .28, .32, .04, i ? N.C5 * .97 : N.G4); sum(c, t + x, .3, .03, 900, 900, 1.5); });
+  // Húknutie Múdrej: mäkké „hú-húú“ ako malá sovička. Tón je vyšší a má alikvoty (dutý hlas cez trojuholník a dych),
+  // aby ho bolo počuť aj z malého reproduktora telefónu (starý hlboký tón G4 telefón skoro nezahral). Výška sa zakaždým nepatrne mení.
+  function sovaTon(c, f, t, dl, v) {
+    const t0 = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+    o.type = 'triangle'; o2.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .06); o.frequency.exponentialRampToValueAtTime(f * .94, t0 + dl);
+    o2.frequency.setValueAtTime(f * 2.12, t0); o2.frequency.exponentialRampToValueAtTime(f * 2, t0 + .06); o2.frequency.exponentialRampToValueAtTime(f * 1.88, t0 + dl);
+    vib.frequency.value = 5.5; vg.gain.value = f * .012; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = f * 5; lp.Q.value = .7;
+    const g2 = c.createGain(); g2.gain.value = .35;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .07); g.gain.setValueAtTime(v, t0 + dl * .55); g.gain.exponentialRampToValueAtTime(.0001, t0 + dl);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(out);
+    for (const x of [o, o2, vib]) { x.start(t0); x.stop(t0 + dl + .05); }
+    sum(c, t, Math.min(.18, dl), v * .22, f * 2.2, f * 1.6, 1.4); // dych na začiatku
+  }
+  const hu = (c, t, v = .7) => { const f = 560 * (.97 + Math.random() * .06); sovaTon(c, f, t, .2, .3 * v); sovaTon(c, f * .89, t + .3, .46, .34 * v); };
   const zvuky = {
     // Ťuk: každé tlačidlo. Krátke tiché ťuknutie do dreva, výška sa nepatrne mení, aby neunavovalo.
     tap: c => drevo(c, 1180 * (.96 + Math.random() * .08), 0, .12, .06),
@@ -148,6 +163,9 @@ const Zvuk = (() => {
     ton0: c => kal(c, N.C5, 0, .3, 1), ton1: c => kal(c, N.E5, 0, .3, 1), ton2: c => kal(c, N.G5, 0, .3, 1), ton3: c => kal(c, N.A5, 0, .3, 1),
     // Krídla sovy: mäkké mávnutie
     krid: c => sum(c, 0, .09, .09, 700, 1500, .9),
+    // Múdra vzlietne: dve tiché mávnutia perím; pristane: jedno mäkké mávnutie a ťuk pazúrikov o drevo
+    'sova-vzlet': c => { sum(c, 0, .11, .07, 600, 1500, .8); sum(c, .15, .1, .05, 700, 1600, .8); },
+    'sova-pristan': c => { sum(c, 0, .1, .05, 1400, 700, .8); drevo(c, 1500, .1, .035, .03); },
     // Odomknutie, prevzatá odmena: hracia skrinka, tri zvončeky nahor
     cink: c => [N.E6, N.G6, N.C7].forEach((f, i) => { zvon(c, f, i * .07, .1, .9); kal(c, f / 2, i * .07, .06, .5, true); }),
     // Strom rastie, séria: šuchot lístia a tri tóny nahor
@@ -181,12 +199,12 @@ const Zvuk = (() => {
   const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
   const meno = n => zvuky[n] ? n : MENA[n];
   // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
-  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
+  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
   const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
   // vyrovnanie hlasitosti (drobné zvuky tichšie ako oslavy, ale počuteľné)
-  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: .8, mudra: .8, ok: 1.1 };
+  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: 1, mudra: 1, ok: 1.1 };
   let znie = [], naposledy = {};
 
   // --- iPhone ---
@@ -415,47 +433,55 @@ const Hlas = {
   stop() { Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
 };
 
-/* Efekty: konfety, hviezdičky, srdiečka a ohňostroj na plátne cez celú obrazovku */
+/* Efekty: jemné hviezdičky (iskričky) a srdiečka na plátne cez celú obrazovku. Konfety v appke nie sú (vlastník ich nechce, 12/2026):
+   staré volania burst, rain a ohnostroj ostali, ale kreslia len pár trblietavých hviezdičiek, ktoré sa rozsvietia a zhasnú. */
 const FX = (() => {
   const cv = document.getElementById('fx'), g = cv.getContext('2d');
-  const COL = ['#FFD23F', '#2FBF71', '#4C7DFF', '#FF9F1C', '#FF6FA8', '#B36BFF', '#16BFAE', '#FF5A5F'];
-  let P = [], beh = false, dpr = 1, posl = 0, velkaDo = 0;
+  const COL = ['#FFC533', '#FFD768', '#FFE9A6', '#FFFFFF'];
+  let P = [], beh = false, dpr = 1, posl = 0;
   function size() { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   size(); addEventListener('resize', size);
-  function hviezda(r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); }
+  // štvorcípa iskrička (ako hviezdičky pri Múdrej) a srdiečko
+  function iskra(r) { const k = r * .28; g.beginPath(); g.moveTo(0, -r); g.quadraticCurveTo(k, -k, r, 0); g.quadraticCurveTo(k, k, 0, r); g.quadraticCurveTo(-k, k, -r, 0); g.quadraticCurveTo(-k, -k, 0, -r); g.closePath(); }
   function srdce(r) { g.beginPath(); g.moveTo(0, r * .9); g.bezierCurveTo(-r * 1.4, -r * .1, -r * .7, -r * 1.2, 0, -r * .45); g.bezierCurveTo(r * .7, -r * 1.2, r * 1.4, -r * .1, 0, r * .9); g.closePath(); }
-  // život a pohyb sa rátajú v čase (1 = 1/60 s), nie v snímkach: pomalý telefón ani skryté okno konfety nepredĺžia
+  // život a pohyb sa rátajú v čase (1 = 1/60 s), nie v snímkach: pomalý telefón ani skryté okno efekt nepredĺžia
   function tick(ted) {
     const k = posl ? Math.min(4, Math.max(0, (ted - posl) / (1000 / 60))) : 1; posl = ted;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
-    P = P.filter(p => p.t < p.life && p.y < innerHeight + 60);
-    const tr = Math.pow(.985, k);
+    P = P.filter(p => p.t < p.life);
+    const tr = Math.pow(.94, k);
     for (const p of P) {
-      p.t += k; p.vy += p.g * k; p.vx *= tr; p.vy *= tr; p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k;
-      g.save(); g.globalAlpha = Math.min(1, (p.life - p.t) / 20); g.translate(p.x, p.y); g.rotate(p.rot);
-      g.fillStyle = p.c; g.strokeStyle = '#2A2356'; g.lineWidth = 2;
-      if (p.k === 'star') { hviezda(p.s); g.fill(); g.stroke(); }
-      else if (p.k === 'heart') { srdce(p.s); g.fill(); g.stroke(); }
-      else if (p.k === 'dot') { g.beginPath(); g.arc(0, 0, p.s * .55, 0, 7); g.fill(); g.stroke(); }
-      else { g.scale(1, Math.cos(p.t * .25 + p.ph)); g.fillRect(-p.s * .5, -p.s * .7, p.s, p.s * 1.4); g.strokeRect(-p.s * .5, -p.s * .7, p.s, p.s * 1.4); }
+      p.t += k; if (p.t < 0) continue;
+      p.vy += p.g * k; p.vx *= tr; p.vy *= tr; p.x += p.vx * k; p.y += p.vy * k;
+      const u = p.t / p.life, sv = Math.sin(Math.PI * Math.min(1, u * 1.15)); // rozsvieti sa a zhasne
+      g.save(); g.globalAlpha = Math.max(0, Math.min(1, sv * 1.4)); g.translate(p.x, p.y); g.rotate(p.rot + u * p.vr);
+      g.fillStyle = p.c; g.strokeStyle = '#2A2356'; g.lineWidth = 2; g.lineJoin = 'round';
+      if (p.k === 'heart') { srdce(p.s); g.fill(); g.stroke(); }
+      else { iskra(p.s * (.35 + .65 * sv)); g.fill(); g.stroke(); }
       g.restore();
     }
     if (P.length) requestAnimationFrame(tick); else { beh = false; posl = 0; g.clearRect(0, 0, innerWidth, innerHeight); }
   }
   function add(p) {
-    if (tiche || P.length > 320) return;
-    P.push(Object.assign({ t: 0, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, ph: Math.random() * 6, g: .25, life: 70 + Math.random() * 40, c: COL[Math.floor(Math.random() * COL.length)], s: 7 + Math.random() * 6, k: 'rect' }, p));
+    if (tiche || P.length > 60) return;
+    P.push(Object.assign({ t: 0, rot: (Math.random() - .5) * .5, vr: (Math.random() - .5) * .8, g: 0, life: 46 + Math.random() * 22, c: COL[Math.floor(Math.random() * COL.length)], s: 7 + Math.random() * 6, k: 'iskra' }, p));
     if (!beh) { beh = true; posl = 0; requestAnimationFrame(tick); }
   }
-  // skryté okno: rozpršané konfety sa nedokončia neskôr nad inou obrazovkou
+  // skryté okno: rozpracované efekty sa nedokončia neskôr nad inou obrazovkou
   document.addEventListener('visibilitychange', () => { if (document.hidden) { P = []; posl = 0; } });
-  // kým beží veľký dážď konfiet, ďalšie efekty sú len malé
-  const velka = () => performance.now() < velkaDo;
+  // pár iskričiek okolo bodu: rozletia sa len kúsok, jemne stúpajú a postupne (nie naraz) sa rozsvietia a zhasnú
+  function iskricky(x, y, n, r = 34) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i / n - .5) * Math.PI * 1.7 + (Math.random() - .5) * .5, d = r * (.5 + Math.random() * .6);
+      add({ x: x + Math.cos(a) * d * .35, y: y + Math.sin(a) * d * .35, vx: Math.cos(a) * d * .055, vy: Math.sin(a) * d * .055 - .3, g: -.004, t: -i * 4, s: 6 + Math.random() * 6 });
+    }
+  }
   return {
-    burst(x, y, n = 28, kinds = ['star', 'rect', 'dot'], sila = 9) { if (velka()) n = Math.min(n, 8); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sila * (.4 + Math.random() * .8); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, k: kinds[i % kinds.length] }); } },
-    rain(n = 120) { if (velka()) return; velkaDo = performance.now() + 4500; for (let i = 0; i < n; i++) add({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .7, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, g: .05, life: 220 + Math.random() * 80 }); },
-    hearts(x, y) { for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 4 + Math.random() * 5; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k: 'heart', c: i % 2 ? '#FF5A5F' : '#FF6FA8', g: .12, s: 8 + Math.random() * 5 }); } },
-    ohnostroj(n = 5) { if (velka()) n = Math.min(n, 1); for (let i = 0; i < n; i++) setTimeout(() => { this.burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .35), 34, ['star', 'dot', 'rect'], 8); Zvuk.play('iskra'); }, i * 420); },
+    iskricky,
+    burst(x, y, n = 28, kinds, sila = 9) { iskricky(x, y, Math.max(3, Math.min(7, Math.round(n / 4))), 22 + sila * 3); },
+    rain(n = 120) { const m = Math.max(4, Math.min(9, Math.round(n / 12))); for (let i = 0; i < m; i++) add({ x: innerWidth * (.1 + Math.random() * .8), y: innerHeight * (.08 + Math.random() * .4), vx: 0, vy: -.15, t: -i * 7 - Math.random() * 6, life: 60 + Math.random() * 20, s: 8 + Math.random() * 7 }); },
+    hearts(x, y) { for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2, v = 2.5 + Math.random() * 2.5; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, k: 'heart', c: i % 2 ? '#FF5A5F' : '#FF6FA8', g: .04, life: 60, s: 8 + Math.random() * 4, t: -i * 2 }); } },
+    ohnostroj(n = 5) { n = Math.min(n, 3); for (let i = 0; i < n; i++) setTimeout(() => { iskricky(innerWidth * (.2 + Math.random() * .6), innerHeight * (.15 + Math.random() * .3), 5, 40); Zvuk.play('iskra'); }, i * 520); },
   };
 })();
 const stred = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };

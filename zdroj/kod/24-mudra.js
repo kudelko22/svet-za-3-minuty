@@ -3,6 +3,7 @@
 //   Mudra.reaguj(prvok, vyraz, { oneskorenie })  plynule zmení výraz (ak treba) a zahrá k nemu pohyb
 //   Mudra.zmen(prvok, vyraz)                      len plynulá zmena výrazu (oči sa otvoria do nového, krídla dorovnajú uhol)
 //   Mudra.tukni(prvok)                            ťuknutie: zahúka a poskočí, zakaždým trochu inak
+//   Mudra.pohyb(svg, typ)                         jeden pohyb (aj sám od seba v pokoji: cisti, rozhliadni, pohupni)
 // prvok je <svg class="mudra"> alebo prvok, v ktorom je. Každá nová Múdra na obrazovke dostane sama pokoj (dýcha, žmurká,
 // obzerá sa) a krátky nástup podľa výrazu; mimo obrazovky a pri skrytom okne stojí, pri obmedzení pohybu sa nehýbe vôbec.
 const Mudra = (() => {
@@ -12,7 +13,7 @@ const Mudra = (() => {
   const dom = () => typeof document === 'object' && typeof document.createElementNS === 'function'; // test beží bez skutočného DOM
   // pohyb, ktorý patrí k výrazu, a dĺžky pohybov (ms), po ktorých sa trieda zoberie
   const POHYB = { ahoj: 'mav', stoji: 'usad', radost: 'hop', oslava: 'oslava', povzbudenie: 'pohlad', zvedava: 'zved', premysla: 'mysli' };
-  const DLZKA = { mav: 1100, usad: 500, hop: 720, hop2: 1000, oslava: 1300, pohlad: 1500, zved: 1200, mysli: 1400, tocka: 850, tras: 750, skrc: 800 };
+  const DLZKA = { mav: 1100, usad: 500, hop: 720, hop2: 1000, oslava: 1300, pohlad: 1500, zved: 1200, mysli: 1400, tocka: 850, tras: 750, skrc: 800, cisti: 2300, rozhliadni: 2600, pohupni: 1800 };
   const TUK = ['hop', 'tras', 'skrc', 'hop2']; // otočka (sploštenie) vypadla s milšou Múdrou
   const SPANOK_MS = 30000;
   const sledovane = new Set(), nastupy = new Map();
@@ -154,5 +155,5 @@ const Mudra = (() => {
     skenuj(); budik();
   }
   if (typeof document !== 'undefined') { if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); }
-  return { reaguj, zmen, tukni, zobud };
+  return { reaguj, zmen, tukni, zobud, pohyb };
 })();

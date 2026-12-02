@@ -890,3 +890,33 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   `theme-color` (zostav.js aj 01-zaklad-stav.js), manifeste a úvodných obrázkoch iPhone (pregenerované). `--noc-bg` (vždy tmavé
   plochy hier a auta) ostal. Figma „alex appka“: Priatelia stále prázdni; nové rámy Vitajte späť / Vytvoríme váš účet / Kto sa dnes
   učí sú snímky dnešnej appky v starom vzhľade, čaká sa na vlastníka, či ich prerobiť v štýle 5.4.
+
+
+## Múdra: let, zvuky, bez konfiet, bidlo (vetva `claude/mudra-let-2f8684`, z `claude/ded-celoplosna` `fdc1f6e`, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Úloha od vlastníka: lepšie vzlietanie a pristávanie, Múdra nesmie uletieť, plynulé zmenšovanie, sovie zvuky, preč konfety, krajšie bidlo.
+
+- **Let** (`20b-dizajn.js`, DzSova): jedna slučka `requestAnimationFrame` namiesto WAAPI animácie. Zo sedu prikrčenie a odraz
+  (`.dz-sv-let`), oblúk, mávanie (`DZ_MAV`), pri dlhom lete plachtenie, pred cieľom brzdenie zdvihnutými krídlami, dosadnutie
+  (stlačenie, krídla sa zložia, konár sa prehne `.dz-konar`). Cieľ sa meria v každej snímke (resize, posun, prekreslenie),
+  Múdra sa drží v okne. Bez miesta (téma, kvíz, hra) a pri mieste mimo okna kúsok vzlietne a v okne sa stratí (`vyprchaj`),
+  nikdy neletí za okraj. Nová obrazovka uprostred letu: vznáša sa (`vznasaj`). Veľkosť sa mení plynule s polohou.
+- **Príčiny odletov:** prílet a odlet boli zámerne spoza okraja obrazovky; cieľ sa meral len na začiatku letu (resize alebo
+  prekreslenie → pristála na starom mieste a skočila); `miera` nepočítala s rolujúcimi rodičmi a pevnými panelmi; animácia
+  dorovnania (WAAPI) mohla prebiť let. Všetko opravené.
+- **Obrázky letu:** `mudra(v, { krid })` kreslí veľké letové krídla s letkami za telom (`v.let`), rám obrázka je širší
+  (`-52 -30 304 262`, CSS `.dz-sn`). Uhly `DZ_KRIDLA`.
+- **Zvuky** (`02-...efekty.js`): na počítači hrali, na telefóne bolo húkanie (hlboký tón G4 392 Hz) cez malý reproduktor skoro
+  nepočuť. Nové húkanie `hu` je skladané (vyšší tón s alikvotami a dychom, zakaždým trochu iná výška), plus tiché `sova-vzlet`
+  a `sova-pristan` (najviac raz za 3 s). CSP, cesty, service worker a odomknutie zvuku boli v poriadku. `z/mudra.wav` sa už nepoužíva.
+- **Konfety preč:** `FX` kreslí len pár trblietavých hviezdičiek (`FX.iskricky`; `burst`, `rain`, `ohnostroj` ostali ako mená,
+  volania v hrách a v Dedinke sa nemenili). Múdra pri oslave má `trblietky` namiesto konfiet, ikona `IK.konfety` (meno ostáva
+  pre uložené reakcie) je teraz hviezdičky. Pri ťuknutí na Múdru 4 iskričky nad hlavou.
+- **Bidlo a Múdra:** konár pri domčeku má kôru, suky, ďalší lístok, tieň a kontaktný tieň pod Múdrou; na bidle má pazúriky
+  (`.mz-pazury`, len `.na-bydle`) a jemne sa s ním pohupuje. Sama od seba občas (9 až 17 s) si čistí perie, rozhliadne sa,
+  pohupne sa (`Mudra.pohyb`, `59-mudra.css`). Pri obmedzení pohybu nič z toho.
+- **Overené:** testy, build, snímky v bezhlavom Chrome s ručne riadeným časom (Domov → domček a späť, Témy, odlet pri téme,
+  noc, zmena šírky uprostred letu: vo všetkých pristála presne na mieste). Skript a snímky v zdieľaných poznámkach `mudra-let/`
+  (skript `mudra-snimky.js` je v scratchpade session; server `zaklad-50-server.js` z poznámok hlavnej session).
+- **Neoverené:** skutočný telefón (zvuk naživo, plynulosť), emulátor Firebase (porty držala iná session, skúšané na statickom
+  serveri so skúšobným stavom).

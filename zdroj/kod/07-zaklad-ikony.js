@@ -46,10 +46,8 @@ const IK = {
   rodina: IKS(`<path d="M5 38 C5 28 9 24 15 24 C21 24 24 28 24 38Z" fill="#4C7DFF"/><circle cx="15" cy="15" r="6.5" fill="#FFD9B8"/>
     <path d="M24 38 C24 28 27 24 33 24 C39 24 43 28 43 38Z" fill="#FF6FA8"/><circle cx="33" cy="15" r="6.5" fill="#FFD9B8"/>
     <path d="M15 45 C15 38 18.5 34 24 34 C29.5 34 33 38 33 45Z" fill="#FFD23F"/><circle cx="24" cy="27" r="5.5" fill="#FFD9B8"/>`),
-  konfety: IKS(`<path d="M6 43 L14 21 L28 35Z" fill="#FF9F1C"/><path d="M10 32 L18 37 M12 26 L23 34" fill="none" stroke-width="2.2"/>
-    <path d="M21 21 C23 15 19 12 23 7" fill="none" stroke="#B36BFF" stroke-width="3.2"/><circle cx="31" cy="11" r="2.8" fill="#FF5A5F" stroke-width="2"/>
-    <rect x="35" y="19" width="6" height="4" rx="1" transform="rotate(30 38 21)" fill="#4C7DFF" stroke-width="2"/><circle cx="40" cy="33" r="2.8" fill="#2FBF71" stroke-width="2"/>
-    <path d="M28 27 C33 25 35 28 40 25" fill="none" stroke="#FF6FA8" stroke-width="3.2"/><path d="${HV5}" transform="translate(39 8) scale(.42)" fill="#FFD23F" stroke-width="3.5"/>`),
+  // „konfety“ (meno ostáva kvôli uloženým reakciám a odznakom): od 12/2026 trblietavé hviezdičky, konfety v appke nie sú
+  konfety: IKS(`<path d="M20 11Q24.2 21.8 35 26Q24.2 30.2 20 41Q15.8 30.2 5 26Q15.8 21.8 20 11Z" fill="#FFC533"/><path d="M15 21.5Q17 19 20 18.5" fill="none" stroke="#FFF3C4" stroke-width="2.4"/><path d="M37 3Q39.2 8.8 45 11Q39.2 13.2 37 19Q34.8 13.2 29 11Q34.8 8.8 37 3Z" fill="#FFD768"/><path d="M38 31Q39.7 35.3 44 37Q39.7 38.7 38 43Q36.3 38.7 32 37Q36.3 35.3 38 31Z" fill="#fff"/><circle cx="8" cy="9" r="2.6" fill="#FFC533" stroke-width="2"/>`),
   koruna: IKS(`<path d="M6 16 L14 25 L24 10 L34 25 L42 16 L38 39 H10Z" fill="#FFD23F"/><rect x="9" y="34" width="30" height="7" rx="2.5" fill="#F0A800"/>
     <circle cx="24" cy="27" r="3" fill="#FF5A5F" stroke-width="2"/><circle cx="15.5" cy="30" r="2.3" fill="#4C7DFF" stroke-width="2"/><circle cx="32.5" cy="30" r="2.3" fill="#2FBF71" stroke-width="2"/>
     <circle cx="6" cy="15" r="2.6" fill="#FFD23F" stroke-width="2"/><circle cx="24" cy="9" r="2.6" fill="#FFD23F" stroke-width="2"/><circle cx="42" cy="15" r="2.6" fill="#FFD23F" stroke-width="2"/>`),
