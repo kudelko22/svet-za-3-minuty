@@ -879,3 +879,10 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
 - 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
 - Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
 - Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).
+
+## Hry lepšie (vetva `claude/hry-lepsie-25a294`, z `fdc1f6e`, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+- Texty: preč `.uvodka` na ihrisku a všetky `.hra-pomoc` vety (sova, krtko, bubliny, opakuj, skladačka), výber úrovne ukazuje len kresbu hry. Opakuj: „Pozeraj a opakuj“.
+- Ďalší level: `Hra51.dalsi` (09b), tlačidlo `.vysl-dalsi` (`data-h51="dalsi"`) je na výsledku len keď `h.noveUr`; spustí novú úroveň hneď. Dáta a odmeny nezmenené.
+- Veľkosti a prechody sú v novom `zdroj/styly/71-hry-lepsie.css` (zapojený v `appka.html` za 70-dizajn): vyššie ihriská (dvh), väčšie bubliny, počty, tvary, košíky, šípky, vláčik, hodiny; kolo vchádza zospodu (opacity + translateY), s prefers-reduced-motion bez animácie.
+- Overené v prehliadači na 390 px (statický server, emulátor bol obsadený inou session); testy a build prešli.

@@ -745,7 +745,7 @@ function vysledokHry(h) {
     <div class="vysl-harok"><h2 class="n1" id="vysl-n">${nadpis}</h2><p class="vysl-co">${rekordText(h.id, v.hodnota)}</p>
       ${h.n51 ? Hra51.vysl(h) : ''}${t ? `<p class="vysl-t">Na obrázku je téma „${esc(t.t)}“.</p>` : ''}${rek}
       ${odmenyHtml({ noveOdznaky: v.odznaky || [] })}
-      <div class="vysl-tl"><button class="btn wide" data-hra="${h.id}">${ikn('znova')}Hrať znova</button><button class="btn dve wide" data-hra-spat>${ikn('hry')}Iná hra</button></div></div></div>`;
+      <div class="vysl-tl">${h.n51 && h.noveUr ? `<button class="btn wide vysl-dalsi" data-h51="dalsi">${ikn('hraj')}Ďalší level</button>` : ''}<button class="btn${h.n51 && h.noveUr ? ' dve' : ''} wide" data-hra="${h.id}">${ikn('znova')}Hrať znova</button><button class="btn dve wide" data-hra-spat>${ikn('hry')}Iná hra</button></div></div></div>`;
 }
 // výsledok ide priamo do body: v main by ho animácia obrazovky (transform) zviazala s hrou a nebol by cez celú obrazovku
 const zrusVysledok = () => { try { document.querySelectorAll('.vysl').forEach(x => x.remove()); } catch (e) { /* test bez DOM */ } };
@@ -764,11 +764,9 @@ function renderHra() {
     telo = `<div class="nebo" id="nebo">${startTl(h)}</div>
       <p class="hra-pomoc"><span>${STAR('var(--sun)')}+1</span><span>${STAR('var(--coral)')}+3</span><span>${OBLAK}−2</span></p>`;
   } else if (h.id === 'sova') {
-    telo = `<div class="sova-hra"><canvas id="sova-cv" class="sova-cv" aria-label="Obloha: ťukni a sovička mávne krídlami"></canvas>${startTl(h)}</div>
-      <p class="hra-pomoc">Ťukaj na oblohu a sovička mávne krídlami. Prelet pomedzi ceruzky a zbieraj hviezdy. Máš ${h.mal ? 3 : 2} srdiečka.</p>`;
+    telo = `<div class="sova-hra"><canvas id="sova-cv" class="sova-cv" aria-label="Obloha: ťukni a sovička mávne krídlami"></canvas>${startTl(h)}</div>`;
   } else if (h.id === 'krtko') {
-    telo = `<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${KRT_OBR}${KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>
-      <p class="hra-pomoc">Ťukaj na krtkov, ktorí vykúkajú z dier. Zlatý krtko je za 3 body. Máš 30 sekúnd.</p>`;
+    telo = `<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${KRT_OBR}${KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>`;
   } else if (h.id === 'pocitaj') {
     telo = `<div id="pocitaj" class="pocitaj" data-kolo="${h.i}">${pocitajHtml(h)}</div>`;
   } else if (h.kv) {
@@ -777,16 +775,13 @@ function renderHra() {
     telo = `<div id="hadaj" class="hadaj" data-kolo="${h.i}">${hadajHtml(h)}</div>`;
   } else if (h.id === 'bubliny') {
     telo = `<div class="card priklad" id="priklad">${h.beh ? h.priklad + ' = ?' : h.hotovo ? 'Čas vypršal!' : 'Koľko je…?'}</div>
-      <div class="bub-pole${h.mal ? '' : ' styri'}" id="bubliny">${startTl(h)}</div>
-      <p class="hra-pomoc">Praskni bublinu so správnym výsledkom. Zlá bublina zoberie bod. Máš na to minútu.</p>`;
+      <div class="bub-pole${h.mal ? '' : ' styri'}" id="bubliny">${startTl(h)}</div>`;
   } else if (h.id === 'opakuj') {
-    telo = `<p class="simon-stav" id="simon-stav">${h.beh ? '' : 'Ťukni na Štart'}</p>
+    telo = `<p class="simon-stav" id="simon-stav">${h.beh ? '' : 'Pozeraj a opakuj'}</p>
       <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g stroke="${INK}">${face(0, 0, 1.1)}</g></svg></button>`).join('')}
-      ${startTl(h)}</div>
-      <p class="hra-pomoc">Pozeraj, ktoré farby zasvietia, a potom ich ťukni v rovnakom poradí.</p>`;
+      ${startTl(h)}</div>`;
   } else {
-    telo = `<div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div>
-      <p class="hra-pomoc">Ťukni na dva dieliky a vymenia sa. Zelený rámik znamená, že dielik je na správnom mieste.</p>`;
+    telo = `<div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div>`;
   }
   main.classList.add('anim');
   main.innerHTML = `<div class="hra hra-${h.id}">
@@ -815,7 +810,6 @@ function hryZoznam() {
   const r0 = hore && rek(hore);
   return `<div class="ihrisko">
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
-    <p class="uvodka">Za hviezdy z tém sa odomykajú hry. Hraním sa hviezdy neminú.</p>
     ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} hviezd spí. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
