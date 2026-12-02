@@ -2735,7 +2735,7 @@ Vlastník po 5.6: „tie krídla nie sú také pekné a ani to zmiznutie“.
   8 plachtenie, 9 brzdenie, 10 krídla dopredu pred dosadnutím; po dosadnutí sa živé krídla zložia k telu.
 - **Zmiznutie:** predtým Múdra kúsok vzlietla a v okne vybledla. Teraz (`vyprchaj`) sa prikrčí, odrazí a s mávaním odletí
   oblúkom za horný okraj; zmizne až mimo obrazovky. Prílet ide z toho istého miesta spoza horného okraja (bez blednutia).
-  Vlastníkovi išla otázka (A za okraj, B do domčeka, C ostane v rohu); urobené A, ak vyberie inak, mení sa len `vyprchaj` a prílet v `let`.
+  Vlastník vybral možnosť A (za horný okraj), je to urobené.
 - **Overené:** testy, build, snímky fáz mávania cez deň aj v noci, lety Domov ↔ domček, Témy, odlet pri téme, návrat na Domov,
   zmena šírky v lete (všade presne na mieste). Snímky v zdieľaných poznámkach `mudra-let/`.
 - **Neoverené:** skutočný telefón, emulátor Firebase (skúšané na statickom serveri).
