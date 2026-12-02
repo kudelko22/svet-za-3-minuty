@@ -99,6 +99,51 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-vitaj .btn.wide { font-weight: 600; }
 .dz-vitaj .vs-mala { color: var(--link); font-weight: 400; }
 
+/* ===== Vstup (Vitajte späť, Vytvoríme váš účet, Kto sa dnes učí, nové dieťa, súhlas): bez krajiny.
+   Hore Späť, malý nápis Svetom a kroky ako bodky; Múdra v žiare vedľa nadpisu, jej slová v bubline; formulár v bielej karte ===== */
+.vs-sc.dz-vs-hl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: auto; min-height: 62px; margin: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 2px; border: 0; border-radius: 0; background: none; overflow: visible; }
+.dz-vs-hl .vs-spat { position: static; justify-self: start; width: 46px; height: 46px; }
+.dz-vs-znak { grid-column: 2; font: 700 1.45rem/1 var(--fd); color: var(--text); letter-spacing: -.01em; }
+.dz-vs-kroky { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; }
+.dz-vs-kroky i { width: 12px; height: 12px; border: 2px solid var(--dz-obr); border-radius: 999px; background: var(--card); transition: width .3s var(--spring); }
+.dz-vs-kroky i.h { border-color: var(--dz-zel-d); background: var(--dz-zel); }
+.dz-vs-kroky i.ter { width: 28px; border-color: color-mix(in srgb, var(--sun-d) 75%, #3A2A10); background: var(--sun); }
+.vstup .vs-telo { gap: 16px; padding-top: 12px; }
+.dz-nadp { gap: 14px; }
+.dz-nadp-hl { display: flex; align-items: center; gap: 14px; }
+.dz-nadp-sova { flex: none; position: relative; display: grid; place-items: center; width: 86px; height: 86px; }
+.dz-nadp-sova::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--sun-l); box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun-l) 45%, transparent); }
+.dz-nadp-sova svg { position: relative; display: block; width: 76px; height: auto; margin-top: -8px; }
+.dz-nadp-sova .ow-wl, .dz-nadp-sova .ow-wr { animation-iteration-count: 2; }
+.anim .dz-nadp-sova svg { animation: dzSova .6s var(--spring) .1s both; }
+.dz-nadp-t { display: grid; gap: 4px; min-width: 0; }
+.dz-nadp .n0 { margin: 0; font-size: 1.95rem; line-height: 1.08; text-wrap: balance; }
+.dz-nadp .dz-nadp-bub { position: relative; margin: 0; padding: 11px 14px 12px; border: var(--obrys); border-radius: 16px; background: var(--card); box-shadow: var(--dz-t1); font: 600 1rem/1.4 var(--fd); color: var(--dz-bub); }
+.dz-nadp-bub::before { content: ""; position: absolute; left: 36px; top: -8px; width: 13px; height: 13px; border: var(--obrys); border-right: 0; border-bottom: 0; border-radius: 3px 0 0 0; background: var(--card); rotate: 45deg; }
+.anim .dz-nadp-bub { animation: dzBub .45s var(--spring) .3s both; }
+@keyframes dzBub { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+.vstup .vs-form { padding: 16px; border: var(--obrys); border-radius: 18px; background: var(--card); box-shadow: var(--dz-t2); }
+.vstup .vs-form .input { background: var(--bg); }
+.vstup .vs-form .input.zle { background: var(--coral-l); }
+.vstup .zk-volba { border: var(--obrys); background: var(--bg); }
+.vstup .vs-info { border: 2px dashed var(--dz-obr); background: var(--card); }
+.vstup .seg2 { border: var(--obrys); box-shadow: var(--dz-t1); }
+.vstup .seg2 button + button { border-left: var(--obrys); }
+.vstup .seg2 button[aria-pressed="true"] { box-shadow: none; }
+/* Kto sa dnes učí: biele karty s mäkkým tieňom, postavička v pastelovom krúžku */
+.vs-vyber .deti { gap: 14px; }
+.vs-vyber .dieta { padding: 16px 8px 14px; border: var(--obrys); border-radius: 20px; box-shadow: var(--dz-t2); transition: transform .15s, box-shadow .15s; }
+.vs-vyber .dieta:active { transform: translateY(2px) scale(.98); box-shadow: var(--dz-t1); }
+.vs-vyber .dieta .kruh-av { border: 2px solid var(--dz-obr); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .05); }
+.vs-vyber .dieta b { font: 700 1.3rem/1.1 var(--fd); }
+.vs-vyber .dieta small { font: 400 .85rem/1.2 var(--fb); }
+.vs-vyber .dieta.nove { border: 2px dashed var(--dz-obr-t); background: none; box-shadow: none; }
+.vs-vyber .dieta-plus { border: 2px dashed var(--dz-obr-t); background: var(--sun-l); color: var(--text); }
+.vs-vyber .dieta.nove b { color: var(--text); }
+.vs-rodic { border: var(--obrys); border-radius: 16px; box-shadow: var(--dz-t1); }
+.vs-rodic .rodic-kruh, .vs-rodic-plus { border-color: var(--dz-obr); }
+@media (prefers-reduced-motion: reduce) { .anim .dz-nadp-sova svg, .anim .dz-nadp-bub { animation: none; } .dz-vs-kroky i { transition: none; } }
+
 /* ===== Domov: krémové pozadie bez krajiny, Múdra s bublinou nad lístkom, dve tlačidlá vedľa seba ===== */
 .domov-v .dom-krajina, .domov-v .dom-smer { display: none; }
 :root:root body.domov-v::before { background: var(--fon); }
