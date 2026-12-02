@@ -2700,3 +2700,12 @@ Hotové (bez zmeny verzie, bez nasadenia):
 - Testy a build prešli. PWA hlava (apple-mobile-web-app-capable, theme-color, ikony, manifest standalone) už existovala, ikony ani úvodné obrázky sa nemenili.
 Neoverené v prehliadači (emulátor sa nespustil, port/Java; statický server mi systém nepovolil): správanie v móde 360x640, 390x844 a na šírku, hry/Dedinka/kvíz po zmene. Selektory zatvárania v `34-nativne.js` (`.okno [data-zavri]`) sú odhad, treba skúsiť.
 Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnovenie na Androide, Späť gesto Androidu, podržanie obrázka/textu, stavový riadok z plochy iOS, otočenie písma, 16 px polia bez priblíženia na iPhone.
+
+## 5.6 Zlúčenie (vetva `claude/zlucenie-56-675c03` z `24706c6`, verzia 74 / 5.6, cache `svet3-v38`, NENASADENÉ, nepushnuté)
+
+- Zlúčené v poradí: mudra-let, hry-lepsie, appka-nativna. Konflikty len v `index.html` (generovaný, prebudovaný), `ODOVZDANIE.md`, `manifest.webmanifest` (orientation `any`, farby odtieň C) a `20b-dizajn.js` (prvý let Múdrej z úvodu 5.5 sa napojil na nový `let(a, c, v)` cez `zUvodu`).
+- `test`, `test:rules` (188/188) a `build` prešli. `NOVINKY` pre 74 doplnené.
+- Overené (headless Chrome 390x844, emulátor hostingu na porte 5071; port 5060 Chrome blokuje): načítacia obrazovka, štart, let Múdrej Domov↔Témy (pristane presne), všetkých 20 hier (bez `.uvodka`, `.hra-pomoc` len pri Chytaj hviezdičky), „Ďalší level“ funguje (spustí úroveň 2), okno Čo je nové ukazuje 5.6, konfety v kóde ostali len v názvoch/komentároch, v konzole žiadne chyby.
+- NEOVERENÉ: 360x640, na šírku, počítač, Mesačný režim, Dedinka (ťahanie/stavanie), kvíz a pole na písanie, zoom/odskakovanie, zvuk, zmena veľkosti okna počas letu, CSP v konzole pri všetkých obrazovkách, skutočný telefón.
+- Poznámky: scrollWidth je na Domove o 1–2 px väčší než okno (391–392 vs 390) a v hrách Lietajúca sova/Bubliny/Slovo je dokument o 1–18 px vyšší než okno; treba skontrolovať, či sa stránka dá potiahnuť.
+- Skripty overenia: scratchpad session (drv.js, boot.js, p5.js, pm.js); emulátor s `--config` na inom porte, lebo 5050/9199/8180 držala iná session.

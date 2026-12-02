@@ -2,6 +2,10 @@
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
   // 5.3: krajšia dedinka, nočná Cesta mesiaca, nová truhlička, bezpečnosť (28. 11.)
+  // 5.6: let Múdrej, lepšie hry, appka ako natívna (2. 12.)
+  { v: 74, obr: () => mudra('radost', { krid: true }), n: 'Múdra krajšie lieta', p: 'Múdra sa odrazí, zamáva krídlami a jemne si sadne. Má nové zvuky a krajšie bidlo. Konfety sú preč, ostali len jemné hviezdičky.' },
+  { v: 74, obr: () => ikn('hry'), n: 'Lepšie hry', p: 'Hry majú menej textu, sú väčšie a plynulejšie. Keď odomkneš nový level, môžeš ho hneď spustiť tlačidlom Ďalší level.' },
+  { v: 74, obr: () => ikn('domov'), n: 'Ako pravá appka', p: 'Stránka sa na telefóne už nepribližuje ani neodskakuje, a na Androide ťa tlačidlo Späť vráti o krok.' },
   // 5.5: dedinka cez celú obrazovku a nová úvodná obrazovka (2. 12.)
   { v: 73, obr: () => dedinkaKresby.svg('domov', { popis: '' }), n: 'Dedinka na celú obrazovku', p: 'Dedinka je väčšia a vidno z nej viac. Stavia sa ťuknutím a Múdra ti ukáže, koľko máš hviezd.' },
   { v: 73, obr: () => mudra('ahoj'), n: 'Nové privítanie', p: 'Pri štarte ťa víta Múdra na nápise Svetom a potom priletí na Domov.' },
