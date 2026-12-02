@@ -2709,3 +2709,9 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 - NEOVERENÉ: 360x640, na šírku, počítač, Mesačný režim, Dedinka (ťahanie/stavanie), kvíz a pole na písanie, zoom/odskakovanie, zvuk, zmena veľkosti okna počas letu, CSP v konzole pri všetkých obrazovkách, skutočný telefón.
 - Poznámky: scrollWidth je na Domove o 1–2 px väčší než okno (391–392 vs 390) a v hrách Lietajúca sova/Bubliny/Slovo je dokument o 1–18 px vyšší než okno; treba skontrolovať, či sa stránka dá potiahnuť.
 - Skripty overenia: scratchpad session (drv.js, boot.js, p5.js, pm.js); emulátor s `--config` na inom porte, lebo 5050/9199/8180 držala iná session.
+
+### 5.6 dokončené overenie (headless Chrome, vlastný emulátor auth+firestore+hosting na 5071)
+- Oprava: `html { overflow-x: hidden }` v `71-nativne.css` (konár bidla presahoval o 1 až 4 px a stránka sa dala o 1 px posunúť do strany; teraz scrollWidth = šírka okna).
+- Overené 390×844, 360×640, 844×390 a Mesačný režim: Domov, Témy, kvíz, Dedinka (ťahanie karty cez pointer udalosti funguje; na šírku sa ťahá do strany), polia na písanie 16 px, gesturestart je zrušený, žiadny výber textu, overscroll none, viewport `user-scalable=no`; Múdra po zmene veľkosti okna (Témy aj Domov) pristane presne na mieste a v okne; všetkých 20 hier, „Ďalší level“; zvuky sa spustia bez chyby (počuteľnosť neoverená); v konzole žiadne chyby ani CSP, konfety nikde.
+- Neoverené: skutočný telefón (pinch, Späť gesto Androidu, zvuk), dokument je v Dedinke o 1 px vyšší než okno.
+- Pozor: port 5060 Chrome blokuje; service worker drží starý index.html v profile prehliadača.

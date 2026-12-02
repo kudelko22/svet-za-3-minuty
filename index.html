@@ -4393,6 +4393,7 @@ body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: pau
 /* 5.5: appka sa na telefóne správa ako natívna, nie ako webstránka. Len globálne správanie, vzhľad sa nemení.
    Pravidlá tried (.kod, ťahanie v hrách a v dedinke) majú vyššiu špecifickosť, takže tu nič nerozbijú. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+html { overflow-x: hidden; }
 body { overscroll-behavior: none; overflow-x: clip; min-height: 100vh; min-height: 100dvh; }
 * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
