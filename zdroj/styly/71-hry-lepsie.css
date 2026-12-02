@@ -1,0 +1,54 @@
+/* 5.5: hry väčšie a plynulejšie. Len veľkosti a prechody (transform, opacity); farby a pozadie ostávajú v 52-hry.css a 70-dizajn.css. */
+
+/* výber úrovne: len kresba hry, bez popisu */
+.h51-uvod { grid-template-columns: 1fr; justify-items: center; padding: 8px 14px; }
+.h51-uvod .hr-obr { width: min(100%, 220px); height: 96px; }
+
+/* väčšie ihriská (telefón 360 až 430 px) */
+.nebo { height: min(68dvh, 620px); }
+.sova-cv { height: min(74dvh, 680px); }
+.bub-pole { height: min(64dvh, 560px); }
+.bublina { width: 96px; height: 96px; font-size: 2.1rem; }
+.bub-pole.styri .bublina { width: 88px; height: 88px; font-size: 1.85rem; }
+.luka { gap: 8px; padding: 12px 8px 8px; min-height: min(62dvh, 520px); align-content: space-around; }
+.pexeso { gap: 8px; }
+.sklad { gap: 4px; padding: 4px; border-radius: 18px; }
+.simon { max-width: min(100%, 440px); gap: 12px; }
+.poc-pole { min-height: 250px; }
+.poc-obr { width: 92px; height: 92px; }
+.btn.poc-btn { min-height: 116px; }
+.btn.hadaj-btn { min-height: 64px; }
+.kv-moz.ine .kv-btn, .kv-moz.tien .kv-btn { min-height: 150px; }
+.kv-moz.ine .kv-btn .kv-it { width: 104px; height: 104px; }
+.kv-moz.pismena .kv-btn { min-width: 72px; min-height: 78px; }
+
+/* hry s úrovňami */
+.kos-vec { min-width: 180px; }
+.kos-vec .kv-it { width: 124px; height: 124px; }
+.kos-obr { max-width: 132px; }
+.kosy { gap: 12px; }
+.vagon { min-width: 62px; height: 56px; }
+.kosy-4 .vagon, .vlacik:has(.vagon:nth-child(4)) .vagon { min-width: 52px; }
+.ces-pole { width: min(100%, 420px); }
+.ces-kriz { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 62px); gap: 6px; }
+.ces-sip { width: 72px; height: 62px; }
+.ces-sip .ikn { width: 34px; height: 34px; }
+.ces-krok { width: 38px; height: 38px; }
+.ces-zmaz { min-height: 52px; }
+.ces-chod { min-height: 62px; }
+.hod-svg { width: min(78vw, 310px); }
+.hod-moz .kv-btn { min-height: 72px; }
+
+/* prechody: kolo vojde jemne zospodu, bez bočného skoku */
+.kolo-nove { animation: koloIn .34s ease-out both; }
+@keyframes koloIn { from { opacity: 0; transform: translateY(14px); } }
+.vysl { animation-duration: .35s; }
+
+/* tlačidlo na výsledku: výrazné, hore */
+.vysl-dalsi { --cta: var(--teal); --cta-d: var(--teal-d); --cta-t: #06302B; min-height: 60px; font-size: 1.2rem; animation: dalsiVstup .5s .5s var(--spring) both; }
+@keyframes dalsiVstup { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+@media (min-width: 700px) { .vysl-dalsi { grid-column: 1 / -1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kolo-nove, .vysl-dalsi { animation: none !important; }
+}

@@ -43,9 +43,17 @@ const Hra51 = {
     Zvuk.play('start'); obnovStavHry(); this.obnov();
   },
   klik(b, d) {
-    const h = st.hra; if (!h || !h.n51 || h.hotovo) return;
+    const h = st.hra; if (!h || !h.n51) return;
+    if (d.h51 === 'dalsi') { this.dalsi(h); return; }
+    if (h.hotovo) return;
     if (d.h51 === 'ur') { this.zacni(+d.u); return; }
     if (h.faza === 'hra' && !h.odp) HRY51[h.id].klik(h, d, b);
+  },
+  // výsledok: tlačidlo „Ďalší level“ hneď spustí práve odomknutú úroveň
+  dalsi(h) {
+    const u = h.noveUr; if (!u || !h.hotovo || st.hra !== h) return;
+    zrusVysledok(); clearTimeout(h.dalsia); h.hotovo = null; h.noveUr = null; h.faza = 'vyber';
+    this.zacni(u);
   },
   // kolo hotové: ak bez chyby, ráta sa „hneď správne“; o chvíľu ďalšie kolo alebo koniec
   dobre(h, ms = 900) {
@@ -78,7 +86,7 @@ const Hra51 = {
   stav(h) { return h.faza === 'vyber' ? ['hviezda', 'Úrovne'] : ['check', h.spravne + ' z ' + h.kola.length]; },
   vyberHtml(h) {
     const info = HRY.find(x => x.id === h.id), vs = this.urovne(h.id, h.mal), mam = this.odomknute(h.id, h.mal);
-    return `<div class="card h51-uvod"><span class="hr-obr">${OBR_HRY[h.id]}</span><p>${esc(info.p)}</p></div>
+    return `<div class="card h51-uvod"><span class="hr-obr">${OBR_HRY[h.id]}</span></div>
       <p class="hadaj-otazka">Vyber si úroveň</p>
       <div class="h51-urovne">${vs.map((u, i) => { const n = i + 1, zam = n > mam;
         return `<button class="h51-ur${zam ? ' zamk' : ''}${n === mam ? ' teraz' : ''}" data-h51="ur" data-u="${n}"${zam ? ' disabled' : ''} style="--i:${i}" aria-label="Úroveň ${n}: ${esc(u.n)}${zam ? ', zamknutá' : ''}">
