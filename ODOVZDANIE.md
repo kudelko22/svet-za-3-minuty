@@ -863,3 +863,19 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   Let po meraní v headless Chrome (CPU 1× aj 4×): skoky štart/pristátie 0 až 3 px, jeden štart na prechod, 16,7 ms na snímku.
   Ostáva doladiť: na Témach Múdra ~0,6 s pred letom sedí pripnutá nad poľom Hľadať (čaká na dokreslenie), pri posune do domčeka
   má na začiatku letu ~0,3 s odrezanú hlavu (štartuje z polohy nad oknom). Merací skript: scratchpad `let-meranie/meraj3.mjs`.
+## Dedinka cez celú obrazovku (vetva `claude/ded-celoplosna`, z 5.3 `d863f2c`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+- Horný pruh appky sa v dedinke a izbe skryje (`body.ded-v #top`), nadpis „Moja dedinka“ je len pre čítačku (`.ds-vh`). Pod hodinami na iPhone je obloha.
+- Na očiach: vľavo hore menu a hviezdy (`hviezdyNaMinanie`), vpravo hore Cesta mesiaca a pod ňou veľké Stavať (na šírku v jednom rade).
+  V menu (`DedScena.roh/menuHtml/menuPrepni`): Všetky hry, Zvuky (volá `Zvuk.toggle` ako #snd), Tento týždeň (ak je), Zmeniť dieťa (`data-deti`). Nič nezmizlo.
+- Stavanie: ťuk na biele voľné miesto otvorí „Čo tu postavíme?“ (`DedStav.miesto`), ukáže len veci, ktoré sa sem zmestia, a skupinu, kde si dieťa môže niečo kúpiť; ťuk na vec ju tu hneď postaví (dopad, prach, farebné iskry) a otvorí farby. Ťahanie a výber z pásu ostali ako doplnok.
+  Iskry sú v obale s `transform` (CSS animácia by inak prepísala atribút a pokazila meranie polohy).
+- Farby (26-dedinka-scena.js): dva teplovzdušné balóny, vlajočky nad námestím (v noci žiarovky), 16 kvetinových záhonov v rôznych farbách, motýle cez deň, svetlušky v noci.
+- Testy: menu namiesto tlačidla Všetky hry, ťuk na voľné miesto a postavenie z výberu. Snímky `mobil\shots\pred-*`, `po-*`, `t-*`, `m-*`, `d-*`, `g-*` (130 % písma).
+
+### Zlúčené s 5.4 (`origin/main` `81be739`), 29. 11.
+- Moje súbory mali omylom CRLF (Python na Windowse); vrátené na LF, preto bol konflikt v celom súbore.
+- Múdra (`dz-m-ded`) sedí vedľa štítku s hviezdami, lebo nadpis Moja dedinka je preč.
+- 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
+- Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
+- Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).

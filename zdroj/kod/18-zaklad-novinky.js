@@ -2,6 +2,9 @@
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
   // 5.3: krajšia dedinka, nočná Cesta mesiaca, nová truhlička, bezpečnosť (28. 11.)
+  // 5.5: dedinka cez celú obrazovku a nová úvodná obrazovka (2. 12.)
+  { v: 73, obr: () => dedinkaKresby.svg('domov', { popis: '' }), n: 'Dedinka na celú obrazovku', p: 'Dedinka je väčšia a vidno z nej viac. Stavia sa ťuknutím a Múdra ti ukáže, koľko máš hviezd.' },
+  { v: 73, obr: () => mudra('ahoj'), n: 'Nové privítanie', p: 'Pri štarte ťa víta Múdra na nápise Svetom a potom priletí na Domov.' },
   // 5.4: dizajn od dizajnérov (28. 11.)
   { v: 72, obr: () => mudra('radost'), n: 'Múdra letí s tebou', p: 'Sovička Múdra je v celej appke len jedna. Preletí s tebou na každú obrazovku a na Domove má svoj domček.' },
   { v: 72, obr: () => ikn('domov'), n: 'Nový vzhľad', p: 'Nové písmo, jemnejšie farby a nová lišta dole. Domov je prehľadnejší a pod stromčekom hore sa schováva strom múdrosti.' },
