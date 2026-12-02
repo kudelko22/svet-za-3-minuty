@@ -1809,3 +1809,894 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
 - Ďalší level: `Hra51.dalsi` (09b), tlačidlo `.vysl-dalsi` (`data-h51="dalsi"`) je na výsledku len keď `h.noveUr`; spustí novú úroveň hneď. Dáta a odmeny nezmenené.
 - Veľkosti a prechody sú v novom `zdroj/styly/71-hry-lepsie.css` (zapojený v `appka.html` za 70-dizajn): vyššie ihriská (dvh), väčšie bubliny, počty, tvary, košíky, šípky, vláčik, hodiny; kolo vchádza zospodu (opacity + translateY), s prefers-reduced-motion bez animácie.
 - Overené v prehliadači na 390 px (statický server, emulátor bol obsadený inou session); testy a build prešli.
+
+# Odovzdanie medzi sessions
+
+Dlhé sessions sa vyraďujú a nahrádzajú novými (pravidlo v CLAUDE.md, časť Sessions). Tu je to, čo nová session potrebuje.
+Čítaj len svoju časť (`Grep "^## "`). História je v `git log` a v pamäti projektu (`svet-za-3-minuty.md`). Starý rozhovor
+sa dá prehľadať: `search_session_transcripts` s `include_archived: true`.
+
+Repozitár je verejný: sem nepatria osobné údaje, e-maily, počty účtov ani kľúče.
+
+## AKTUÁLNY STAV APLIKÁCIE (hlavná session)
+
+Úloha: prehľad nad celou appkou. Vlastník sa tu pýta na stav a rozhoduje, odtiaľto sa spúšťajú nové sessions.
+Kód sa tu nemení: práca ide do session Vývoj alebo do session svojej témy.
+
+Na otázku „aký je stav“ vypísať krátko a jednoducho: appka a verzia, postup, optimalizácia, otvorené veci, ktoré sessions
+existujú a koľko je minutého limitu (`list_sessions`, `get_usage`). Čítať len to, čo treba, a nič nespúšťať.
+
+Stav 20. 11. 2026 (po vydaní 5.1):
+
+- **Na webe:** verzia **5.1** (`VERZIA_APPKY` 69), cache `svet3-v33`, `main` = `origin/main`, nasadené aj `firestore.rules`.
+  Dedinka (scéna so stromom múdrosti, budovy hier, stavanie, obchod, izba, Cesta mesiaca s truhličkami, tichá pesnička),
+  6 nových hier, týždeň a strom v okne Môj strom, obrázky vo všetkých odpovediach kvízu, angličtina, pokojnejšie texty a pohyb,
+  povinný účet rodiča s PIN-om a PIN pri prepnutí na súrodenca, úvodné animované video 5.1 pre starých používateľov.
+  Záloha `Desktop\svet-za-3-minuty-5.1.zip`. Podrobnosti v zdieľaných poznámkach `zlucenie-51.md`.
+- **Overené:** testy (233 tém), pravidlá 144/144, emulátor: prechod 5.0.1 → 5.1 (hviezdy, odznaky, postavička ostali, dedinka
+  vznikla, úvod 5.1 áno, premena 5.0 nie, najprv účet rodiča), PIN pri prepnutí, prenos starého lokálneho postupu.
+- **Neoverené:** skutočný telefón (iPhone), pesnička naživo, Google prihlásenie, bez internetu.
+- **Zapísané:** dve čísla hviezd (hlavička vs. mešec pri stavaní), angličtina bez obrázkov v odpovediach, veci dieťaťa sú po
+  rozšírení scény po stranách (vlastník: nechať).
+
+Stav 14. 11. 2026 (po vydaní 5.0):
+
+- **Na webe:** verzia **5.0 „Svetom“** (`VERZIA_APPKY` 67), cache `svet3-v30`, `main` = `origin/main` = `a226531`.
+  Nový vzhľad (papierový atlas, písma Grandstander a Atkinson), živá Múdra, Domov ako krajina so stromom, téma ako kniha,
+  kvíz ako javisko, Pas objaviteľa s pečiatkami, Hry ako ihrisko, noví Priatelia, vstup a panel rodiča, nové zvuky,
+  „hviezdy“ namiesto „bodov“ v rozhraní, do 200 odznakov, úvodná premena starej appky na novú pre starých používateľov.
+  Opravy 4.9 sú v nej. Záloha `Desktop\svet-za-3-minuty-5.0.zip`.
+- **Overené:** testy (233 tém), pravidlá 123/123, emulátor: nový účet, téma, kvíz, oslava, pečiatka, Pas, hry, auto,
+  Mesačný režim, PIN a panel rodiča, priatelia medzi dvoma účtami, odhlásenie a prihlásenie, ozajstný prechod zo 4.8.2
+  (premena, zachované hviezdy, odznaky, postavička). Web po nasadení: verzia 5.0, cache v30.
+- **15. 11. malý update bez správy v novinkách** (verzia ostáva 67 / 5.0, cache `svet3-v31`, `main` = `c90cd38`): slnko za Múdrou je celý kruh
+  (kvíz aj výsledok hry); Odhlásiť sa je aj v Ja, vo výbere dieťaťa (pri účte rodiča najprv PIN) a na hlavnej stránke panela rodiča;
+  po odstránení dieťaťa z panela ostane rodič v Nastaveniach. Záloha `Desktopsvet-za-3-minuty-5.0-opravy-15-11.zip`.
+  Zapísané na neskôr: srdiečko v texte prázdnych Uložených tém v Ja je na samostatnom riadku.
+- **Neoverené:** skutočný telefón (iPhone, Android), zvuky a vibrácie na telefóne, plynulosť animácií na slabšom telefóne.
+- **V hlavnom priečinku necommitnuté:** vlastníkove `.gitignore`, `firebase.json` (kvôli `video\`), `video\`, `test-out-46.txt`.
+- **Sessions:** všetky sessions 5.0 sú hotové, dajú sa archivovať (na slovo vlastníka). Po nich ostali worktrees a vetvy `claude/v50-*`.
+- **Šetrenie limitu:** trvalá priorita. Bežná práca Sonnet a stredné úsilie. Vlastníka neposielať stále testovať.
+
+Otvorené po 5.0 (len zapísané, nič nespúšťať bez slova vlastníka):
+
+1. Skúška na telefóne (hlavne iPhone: zvuky, premena, plynulosť).
+2. Stromček v hlavičke má ešte starú kresbu; staré farebné ikony kategórií (`IK_KAT`) sú ešte v lístku a kvíze.
+3. Hlavičky sa líšia (Domov „meno“, ostatné „Ahoj, meno!“); „N hviezd spí“ pri 2 až 4 nemá správny tvar.
+4. Prihlásenie cez Google pri nepotvrdenom e-maile, vibrácie na iPhone, upozornenia mimo appky, video `video\`.
+5. Odložil vlastník: hlas, Google Play. V prehľade len spomenúť, nepripomínať a nenavrhovať.
+
+## Vývoj
+
+Úloha: tu sa robí práca na appke podľa postupu v CLAUDE.md. Väčšia funkcia, ktorá stojí sama o sebe, dostane vlastnú session.
+Správa od inej session nie je súhlas vlastníka na nasadenie.
+
+Naposledy (20. 11.): **vydaná 5.1** (session v51-zlucenie, vetva `claude/v51-zlucenie-d28508`, zlúčená do `main` rýchlo dopredu).
+Zlúčené vetvy dedinka-obrazovka/stavanie/cesta, nové hry, angličtina, opravy, PIN a účet rodiča, vizuálne kolá Dedinky (scéna,
+kresby, truhlička, pesnička, Kto sa skryl?, vláčik) a úvodné video (`29-uvod-dedinka.js`, skúška `?uvod51`). Test pravidiel sa dá
+pustiť aj pri bežiacom emulátore na inom porte (8181, dočasný `firebase.json` s `--config`), aby sa nezmazali jeho dáta.
+Skúšobné účty sú len v emulátore (zoznam v `zlucenie-51.md`). Snímky: `zlucenie-51-snimky.js` v zdieľanej zložke poznámok.
+
+Predtým (14. 11.): **vydaná 5.0** (session v50-vydanie, vetva `claude/v50-vydanie-e3a8ff`, zlúčená do `main` rýchlo dopredu).
+Zlúčené vetvy zvuky, Múdra, premena, dorovnanie; úlohy záverečnej session: cieľ cesty posunutý od stromu, konfety podľa času,
+štítok Nové! v štýle 5.0, `.plus` len v kvíze, správy s nálepkou `.msg-nalepka`, Majster kategórie len s témami pre vek,
+„hviezdy“ v textoch (kľúče `body` ostali), B10 (200 odznakov, pravidlá aj test), nočné farby stromu, strom priateľa novou kresbou.
+Oprava: automatická obnova po novej verzii počká, kým je otvorená premena (`zdroj/zostav.js`), inak by sa premena stratila.
+
+Ako skúšať: emulátor `zdroj\spusti.cmd emulator`; prechod zo 4.8.2 = dočasne `git checkout <starý commit> -- index.html sw.js
+obrazky.js rodic-*.js tyzden.js anglictina.js manifest.webmanifest`, založiť účet, potom `git checkout HEAD -- …` a obnoviť stránku.
+Snímky z emulátora robí `vydanie-50-snimky.js` (zdieľaná zložka poznámok 5.0). Test po „OK“ visí, ukončiť ho (`timeout`).
+
+Otvorené: telefón, starý stromček v hlavičke, ikony kategórií `IK_KAT` (zoznam v časti hlavnej session).
+
+## Misia dňa (verzia 3.0, etapa A)
+
+Hotové (4. 11. 2026, nenasadené, čaká na schválenie vlastníka): nová sekcia Misia dňa. Misia je súčasť témy dňa: pás v hrdinovi témy dňa na Domove a veľká karta s obrázkom témy na konci témy dňa vedú na obrazovku `misia`
+(dnešná misia, náročnosť Jednoduchá/Stredná/Zapeklitá, počty podľa typov, história). Kód je v `zdroj/appka.html` (objekt `Misie`, `MISIA_TYPY`,
+`kartaMisie`), dáta 30 misií v `misie.js` (popis formátu je v hlavičke súboru, nová misia = nový objekt). Päť typov: detektív, keby,
+pravdy, coak, výzva (6 od každého, 2 na každú náročnosť). Misia dňa sa volí podľa dňa: typ sa strieda, v ňom prvá ešte nesplnená.
+Body raz za deň (8 až 12, výzva 20 až 30; s chybami 60 %, najmenej 5), vysvetlenie, zaujímavosť, otázka pre rodiča, nápad mimo appky.
+6 odznakov v skupine Misie. Žiadny tlak: bez série, vynechaný deň nič nestojí, stará misia sa dá zahrať bez bodov.
+Pridané aj `misie.js` do `sw.js`, `zostav.js` a `test.js`; v teste je nový blok MISIA DNA. `VERZIA_APPKY` 36, názov 3.0, `NOVINKY` doplnené.
+
+Nie je hotové / vedieť:
+1. História splnených misií sa ukladá len v tomto zariadení (localStorage `svet3:misie-<dieťa>`), nie do cloudu, aby sa nemenili `firestore.rules`.
+   Body a odznaky sa do cloudu ukladajú ako zvyčajne. Prenos histórie medzi zariadeniami by vyžadoval nové pole v pravidlách.
+2. Sprievodca appkou (Sprievodca) o Misii dňa nehovorí.
+3. Obrazovku nebolo možné poriadne prezrieť očami (okno prehliadača bolo skryté); logika a vykreslenie prešli testom, základné
+   zobrazenie som videl. Treba vyskúšať na telefóne.
+4. 30 misií vydrží cca 2 týždne na jednu náročnosť, potom sa opakujú. Ďalšie sa dopíšu do `misie.js`.
+
+## Etapa B: Angličtina ako samostatný bonus (verzia 3.0, nenasadené)
+
+Hotové (4. 11. 2026):
+- Angličtina už nie je medzi bežnými témami a oblasťami. `TV()` ju vynecháva, `ANGT()` vracia anglické lekcie (13 pôvodných tém, rovnaké id, takže `st.done`, hviezdičky a odznaky ostávajú).
+- Vlastné miesto: karta „Angličtina na každý deň“ na Domove, pohľad `anglictina` (kvízik dňa, môj postup, zoznam pôvodných anglických lekcií).
+- Denný kvízik: 6 otázok, vysvetlenie pri každej. Dáta v `anglictina.js` (100+ slov so spôsobom čítania, 40+ viet, skupiny); otázky sa skladajú podľa čísla dňa, takže každý deň sú iné (mladší len ľahšie položky). Body 8 raz za deň, ďalší kvízik bez bodov.
+- Uložený stav `ang-<dieťa>` (dni, body, počet bez chyby); odznaky ang1, ang7, ang20, ang50, angBezChyby. Nič sa neresetuje, migrácia netreba.
+- Žiadny tlak: vynechaný deň nič nestojí. Novinka v `NOVINKY` pod verziou 36 (číslo verzie ostalo 36 do vydania 3.0).
+- Súbory: `anglictina.js` (nový, pridaný do `sw.js` a `zostav.js`), `appka.html`, `test.js` (nové skúšky). `zdroj\spusti.cmd test` OK, build OK, vyskúšané na emulátore.
+
+Nezvládnuté / na rozhodnutie: ikony odznakov pre angličtinu sú existujúce (bublina, čiapka, koruna, terč), vlastné kresby nie sú. Obsahu je zhruba na 4 týždne bez opakovania slov, viac slov sa dá pridať riadkom do `ANG_SLOVA`.
+
+## Etapa C verzie 3.0 (worktree festive-hodgkin-735aea, vetva claude/festive-hodgkin-735aea, nenasadené)
+
+Hotové, v samostatných commitoch:
+1. Medzery medzi bublinkami v správach (.dm-chat): gap 0, medzi správami 2 px, koniec skupiny 4 px, so srdiečkom 9 px.
+2. Voľné písanie v správach: rodič ho zapne v profile dieťaťa v prehľade (časť Priatelia, tlačidlo Zapnúť voľné písanie). Správa má pole `x` (1 až 200 znakov);
+   v `firestore.rules` ho povolí len ak majú v profile `pisanie: true` oba profily (odosielateľ aj príjemca). Obsah sa v appke neradí, rodič vidí správy v Posledných správach.
+   `zdroj/pravidla-test.js` má 10 nových skúšok (57 z 57), port emulátora si berie z FIRESTORE_EMULATOR_HOST.
+3. Vädnutie stromu (jemné): po dvoch vynechaných dňoch strom vädne (3 stupne: smädný, vädne, hnedý s hubami), hviezdičky na odomykanie hier ubúdajú
+   (2 % denne, najviac 40 %) a drahé hry sa zamknú postupne. Prvý vynechaný deň sa nič nedeje. Nič sa nemení v `st.body`: je to len výpočet
+   (`hnStupen`, `bodyHry`), po prvej téme sa všetko hneď vráti a ukáže sa oslava „Strom ožil“. Rodič to vypne v prehľade (nastavenie je len na tomto zariadení, `hnitie-<dieťa>`).
+4. 24 nových tém (po jednej ku každej kategórii) v `temy.js` a `obrazky.js`.
+5. 45 nových misií v `misie.js`: spolu 75, 5 na každý typ a úroveň, bez opakovania asi 25 dní.
+`NOVINKY` doplnené (v 36). `VERZIA_APPKY` som nemenil, `index.html` som necommitoval (po zlúčení treba `build`).
+
+Vedieť: voľné písanie nemá filter slov (pravidlá nevedia kontrolovať obsah), preto je za súhlasom rodiča pre oboch. Nastavenie vädnutia sa neprenáša medzi zariadeniami.
+Pri zlúčení s etapou B bude konflikt hlavne v `zdroj/appka.html` (NOVINKY, okolie stromu) a v `temy.js`/`obrazky.js` (vložené tesne pred tému `farma`).
+
+Doplnok etapy C: hry podľa veku. Appka vek pozná (`st.vek`, nastavuje sa pri tvorbe dieťaťa), nová voľba nebola treba. `HRY` má pole `len`: Bubliny s počtami len pre staršie dieťa, nová hra Koľko ich je? (`pocitaj`, cena 200 bodov, 5 kôl po 1 až 5 obrázkov, bez časovača, chybu sa dá opraviť) len pre malé. Zoznam hier, odznak Majster hier a nové hry používajú `HRY_VID()`. Rekordy ani postup sa nemenia.
+
+## Vývoj: zlúčenie 3.0 (4. 11. 2026)
+
+Etapa C (vetva claude/festive-hodgkin-735aea) zlúčená do `main` s etapami A a B. Konflikty len v `appka.html` (štatistika odznakov: `Ang.sucet()` aj `HRY_VID()`; `NOVINKY` v 36 spolu) a v tomto súbore. Verzia ostala 36 / 3.0.
+`test` OK, `test:rules` 57 z 57 (na vlastnom porte 8290, lebo 8180 držal iný emulátor), `build` OK. Na emulátore: Domov, Misia dňa, Angličtina, Hry (Koľko ich je?), Priatelia, Ja bez chýb v konzole (len 404 na nejaký súbor, asi favicon).
+NASADENÉ 4. 11. 2026 po súhlase vlastníka (push 20c360b, deploy hosting + pravidlá). Záloha zip na ploche. Neskúšané: odosielanie voľného písania a hnitie stromu naživo.
+
+## Vývoj: 3.0.1 (4. 11. 2026, NASADENÉ po súhlase vlastníka)
+
+Voľné písanie je automatické pre všetkých spárovaných priateľov (pravidlá už nepýtajú `pisanie`, pole ostáva v profile, ale nič nerieši; tlačidlo zapnúť/vypnúť v prehľade rodiča zmizlo, rodič môže vypnúť priateľov). Medzery v chate: srdiečko na bublinke prekrývalo ďalšiu bublinku, margin zväčšený (4/9/18 px), `flex: none`. `test` OK, `test:rules` 56 z 56, `build` OK. Nasadené (hosting aj pravidlá), záloha zip svet-za-3-minuty-3.0.1.zip na ploche.
+
+## Vývoj: 3.0.2 (4. 11. 2026, NASADENÉ po súhlase vlastníka)
+
+Skutočná príčina prekrývania bubliniek: text správy `.msg-t` bol inline `span` s paddingom, takže pri viacriadkovom texte sa pozadia riadkov prekrývali. Opravené `display: block`. Overené na rozlome dlhých správ. Nasadené, záloha svet-za-3-minuty-3.0.2.zip na ploche.
+
+## Update 3.5, úloha A: dátový model, pravidlá, Cloud API, háčiky (nenasadené, verzia ostáva 38 / 3.0.2)
+
+Plán: `side-session-notes\...\plan-3-5.md`. Hotové a zaradené, žiadna obrazovka ani vizuál (to B a C).
+**Pozor, odchýlka od plánu:** kostry sú v koreni, nie v `zdroj/`: **`rodic-brana.js`** (B) a **`rodic-panel.js`** (C), tak ako `misie.js`, lebo `zdroj/**` je v `ignore` a na web by sa nedostali. Sú v `sw.js`, `zostav.js` (číslo verzie v URL), `test.js` a v `appka.html` ako `<script src>` pred hlavným skriptom.
+
+Pravidlá: `rodiny/{uid}/rodic/profil`, `platnyRodic()`; `nastavenia` smie mať len kľúč `hnitie` (mapa ≤ 8), `pin.hash` 16 až 128, `ikona` r1..r6. `test:rules` 75 z 75 (19 nových). Pred hostingom najprv nasadiť pravidlá (`firestore:rules`).
+
+Rozhranie (záväzné):
+- Dáta: `Cloud.rodic = { nacitane, profil: null | {meno, ikona, pin:{sol,hash,iter}, nastavenia:{hnitie:{<idDieťaťa>:bool}}, verzia}, prepotvrdene }` (onSnapshot; resetuje sa pri zmene prihlásenia). `Cloud.dieta(id)`.
+- Async API (pri chybe vyhodia `{code}`, text cez `chybaText`, ale ten je v module; v UI stačí `e.code`/vlastný text, alebo `try/catch` + toast): `Cloud.rodicVytvor({meno, ikona, pin})`, `Cloud.rodicOverPin(pin) -> bool`, `Cloud.rodicZmenPin(stary, novy)`, `Cloud.rodicPrepotvrdHeslom(heslo)` (Google účet: okno Googlu, heslo netreba), `Cloud.rodicObnovPin(novy)` (len do 5 min po potvrdení), `Cloud.rodicUloz({meno?, ikona?, nastavenia?})` (hnitie sa spája s existujúcim), `Cloud.rodicZmaz()`. PIN musí byť `^\d{4}$`. Obmedzenie pokusov (5 chýb = 30 s) nie je v API, robí ho B.
+- `Rodic` (classic skript): `odomkni()`, `zamkni()`, `jeOdomknute()` (5 min nečinnosti; každé volanie predĺži), `chod(faza, id?)` (nastaví `st.faza`, `st.rodicDieta`, `render()`), `prevezmiLokalne()` (jednorazovo `hnitie-<id>` z localStorage do cloudu). Samo sa zamkne pri `Cloud.vyber`, odhlásení, zmene prihlásenia.
+- Háčiky: `brany` dostane `RodicBrana.brany` aj `RodicPanel.views` (rodic*: fázy sa kreslia cez `renderBrana`, preto aj do `brany`; do `views` ide `RodicPanel.views` tiež). `brany.vyber` volá `RodicBrana.vyber(povodny)` (`povodny()` = pôvodný výber, premenovaný na `brany.vyberPovodny`; kostra vracia `povodny()`). Po `renderBrana` beží `RodicBrana.po()`. Klik: `if (RodicBrana.klik(b, d) || RodicPanel.klik(b, d)) return;` (len `button`, tesne pred `Misie.klik`).
+- Fázy `st.faza`: `rodicTvorba`, `rodicPin`, `rodic`, `rodicDieta`, `rodicNastavenia`. Keď profil zmizne na inom telefóne, appka zo `rodic*` prejde na `vyber`.
+- `hnitieZapnute()` nezmenené (to robí C).
+
+Overené: `test`, `test:rules`, `build` OK. Neskúšané naživo: samotné PBKDF2/Firestore volania Cloud API v prehliadači a znovuprihlásenie (nie je na to obrazovka, skúsi D/B).
+
+## Update 3.5, úloha B: obrazovky pred panelom (nenasadené, verzia ostáva 38)
+
+Hotové v **`rodic-brana.js`** (v koreni, nie v `zdroj/`, tak ako to nechala A); `appka.html` sa nemenilo, žiadny nový háčik netreba. Štýly sa vkladajú z JS (`/* rodic-brana */`), ikony `IK.rodic1..6` (slnko, mesiac, strom, srdce, kľúč, domček) a `IK.pinZrus` sa dopĺňajú do `IK` pri prvom vykreslení. Ikona v `Cloud.rodic.profil.ikona` je `r1..r6`.
+- `rodicTvorba`: meno (nepovinné, predvolene „Rodič“), 6 ikon, PIN 2x (kreslená klávesnica), potom `Cloud.rodicVytvor` -> `Rodic.odomkni(); Rodic.chod('rodic')`.
+- `rodicPin`: klávesnica, trasenie pri chybe, po 5 zlých PIN-och pauza 30 s (len v pamäti, odpočet), „Zabudol som PIN“ -> heslo účtu (Google: okno Googlu) -> nový PIN 2x -> odomknutie.
+- `vyber`: karta rodiča s jeho ikonou (`data-rodic-vstup`) alebo karta „Vytvoriť účet rodiča“ s prerušovaným okrajom (`data-rodic-novy`); keď rodič existuje, tlačidlo „Odhlásiť sa“ z výberu zmizne (odhlásenie patrí do nastavení rodiča, úloha C).
+- Ostatné klik handlery: `data-rodic-ikona`, `data-rodic-dalej`, `data-rodic-spat`, `data-rodic-over`, `data-pin-cislo`, `data-pin-zrus`, `data-rodic-zabudol`.
+Overené na emulátore: vytvorenie rodiča, zlé PIN-y, pauza, zabudnutý PIN so zlým aj správnym heslom, nový PIN, vstup. `test` a `build` OK. Neskúšané: Google variant obnovy PIN-u (popup), telefón/úzka obrazovka okrem krátkeho pohľadu.
+Poznámka pre D: ak chce `tvorba`/`ja` posielať na vytvorenie rodiča, stačí `Rodic.chod('rodicTvorba')`.
+
+## Update 3.5, úloha C: panel rodiča (nenasadené, verzia ostáva)
+
+Súbor `rodic-panel.js` (v koreni) + malý refaktor v `zdroj/appka.html`.
+- `RodicPanel.views.rodic` (karty detí: avatar, body, témy tento týždeň, séria, chyby; klik -> detail), `.rodicDieta` (`prehladRodica(d)`), `.rodicNastavenia` (zmena PIN-u, e-mail, odhlásiť, pridať/odstrániť dieťa, vädnutie stromu pre každé dieťa, odkaz na priateľov dieťaťa, hlas, plocha, zmazať profil rodiča, verzia). Tlačidlá Zamknúť (zamkne a ide na `rodicPin`) a Späť na výber (zamkne a ide na `vyber`). Zamknuté alebo bez profilu = presmerovanie (view aj klik). Klik handlery `data-rp-*`.
+- `prehladHnitia(d)`, `prehladPriatelov(d)`, `prehladRodica(d)` berú dieťa (predvolene `st`). Ak je profil rodiča, tlačidlá v nich majú `data-rp-hnitie` / `data-rp-socvypni`, inak staré `data-hnitie-prepni` / `data-soc-vypni`.
+- `hnitieZapnute(id = st.dietaId)` čítá `Cloud.rodic.profil.nastavenia.hnitie[id]` (ak kľúč existuje), inak localStorage. `Rodic.prevezmiLokalne()` sa volá raz pri prvom otvorení panela.
+- Dotyky mimo môjho rozsahu (malé): `Cloud.rodicDietaOtvor(id)` / `Cloud.rodicDietaZavri()` za `Cloud.soc = Soc` (`socStart`/`nastavAktivne` sú v module, z `rodic-panel.js` nedostupné; otvor nastaví dieťa ako aktívne `st`, lebo `socData`/`socUlozProfil` píšu verejný profil podľa `st`), a riadok v `socZmena()` (v detaile dieťaťa prekreslí pohľad).
+- Overené: `test`, `build` OK a dočasný test (zmazaný) s kartami, detailom, nastaveniami, prepínačom vädnutia a zamknutím. **Neskúšané vizuálne**: vstavaný prehliadač odmietol adresu 127.0.0.1, emulátor 5050 už bežal v inej session. Chýba kontrola vzhľadu (štýly `rp-*` sú v `rodic-panel.js`), PBKDF2 zmeny PIN-u naživo a pridanie/odstránenie dieťaťa naživo.
+- Nie je: samostatné „vypnúť priateľov“ v nastaveniach (je v prehľade dieťaťa), blok RODIČ v `test.js` (D).
+
+## Update 3.5, úloha D: zlúčenie a vydanie (3.5 NASADENÉ 2026-11-05)
+
+- `main` obsahuje A + B + C (zlúčené, vetvy ostali). Konflikt bol len v `ODOVZDANIE.md`.
+- Detský pohľad (`ja`): keď `Cloud.rodic.profil` existuje (`maRodica()`), zmizne `prehladRodica()` a karta Rodina je len „Zmeniť dieťa“ (+ plocha); bez rodiča karta „Vytvoriť účet rodiča“ (`data-rodic-novy` -> `Rodic.chod('rodicTvorba')`). V tvorbe postavičky sa „Odstrániť tento profil“ skryje, ak rodič existuje a nie je odomknutý.
+- Sprievodca `SPR_RODIC`: nový krok `rodicucet` (len keď rodič neexistuje) s tlačidlom na tvorbu účtu rodiča; krok „Pre rodiča“ sa preskočí, ak rodič existuje.
+- `VERZIA_APPKY` 39 (v repozitári už bola 38, nie 36/37), `VERZIA_NAZOV` 3.5, `NOVINKY`, cache `svet3-v3` v `sw.js`, blok RODIČ v `test.js`.
+- Overené: `test`, `test:rules` (75/75), `build`; emulátor: nový účet -> sprievodca -> tvorba rodiča, PIN, panel s dieťaťom, detail, nastavenia, zlý PIN, obnova PIN-u heslom, nový PIN, detský pohľad s rodičom aj bez, zmazanie rodiča. Konzola bez chýb.
+- Neoverené: Google obnova PIN-u (popup v tomto prehliadači nejde), vzhľad na telefóne, existujúci reálny účet s dátami.
+- Nasadenie (po súhlase): `firebase deploy --only firestore:rules`, potom hosting (`zdroj\spusti.cmd deploy`), záloha zip na plochu, overenie na webe.
+- NASADENÉ: najprv `firestore:rules`, potom hosting; web ukazuje verziu 3.5 a cache `svet3-v3`; záloha `Desktop\svet-za-3-minuty-3.5.zip` (tar.exe treba volať z `C:\Windows\System32`, z Git Bash sa použije GNU tar a zlyhá na `C:`). Neoverené naživo: prihlásenie na reálnom účte, Google obnova PIN-u.
+
+## Update 3.5.1: pozvánka na účet rodiča (NENASADENÉ, čaká na súhlas vlastníka priamo v session)
+
+- `RodicVyzva` v `zdroj/appka.html`: pri účte bez rodiča (`Cloud.rodic.nacitane`, bez profilu) sa na Domove raz za spustenie ukáže okno „Vytvor si účet rodiča“ (po Novinkách, nikdy počas hry, kvízu, sprievodcu). „Vytvoriť účet rodiča“ -> `rodicTvorba`, „Neskôr“ -> `S` kľúč `rodic-neskor` na 3 dni.
+- `VERZIA_APPKY` 40, `VERZIA_NAZOV` 3.5.1, `NOVINKY`, cache `svet3-v4`, malé testy v bloku RODIČ.
+- Overené: `test`, `build`, emulátor (okno sa ukáže, obe tlačidlá fungujú, odloženie drží).
+
+## 3.6 úloha: obsah misií a angličtiny (len `misie.js`, `anglictina.js`; bez zmeny verzie, nenasadené)
+
+- Misie: +51 nových (d16 až d25, p16 až p26, k16 až k25, c16 až c25, v16 až v25), spolu 126; na každý typ a náročnosť 3 až 4 nové. Pridané na koniec zoznamu.
+- Duplicity: `p8` premenované „Tajomstvá tela“ (a prvé tvrdenie o kostiach nahradené mrkaním), `k12` „Susedovo okno“, `k11` prepracované na „Kamarát chce odpísať“ (pôvodné bolo to isté ako `k4`).
+- Angličtina: +191 slov (spolu 344), nové skupiny `pocity` (Pocity) a `sport` (Šport a hry) v `ANG_SKUPINY`, +61 viet (spolu 121). Každé slovo vo vete je v `ANG_SLOVA` v tej istej skupine (skontrolované skriptom).
+- Overené: `test`, `build`. Neoverené: vzhľad nových skupín v appke na emulátore (kód sa nemenil, test prešiel).
+
+## 3.6 – úloha Angličtina (karta a rozklikávacie kvízy)
+- Domov: karta „Angličtina na každý deň“ je väčšia, farebná, hojdá sa, má tlačidlo a stav „Dnes hotovo / Dnes ešte nie“.
+- Pohľad Angličtina: mriežka kariet s postupným nábehom (denný kvízik, 12 skupín slov z `ANG_SKUPINY`, pôvodné lekcie). Skupinový kvíz = `Ang.otazky(den, extra, skupina)`, vždy bez bodov, hotovosť sa ukladá do `ang-<dieťa>.skup`. Test pokrýva všetky skupiny a oba vekové stupne.
+- Súbor `anglictina.js` nezmenený. Verzia nezvýšená, nenasadené. Nevyskúšané očami na emulátore (len `test` a `build`).
+
+## Update 3.6, čistenie profilu `ja` (NENASADENÉ, verzia ostáva 3.5.1)
+
+Zmeny len v `views.ja` v `zdroj/appka.html` (+ krok sprievodcu, README):
+- Odstránená karta „Hlas na čítanie“ z profilu (hlas ostáva v paneli rodiča, funkcie `hlasyHtml`, `data-hlas` a `Hlas` ostali, používa ich panel a čítanie tém).
+- Karta „Zvuky“ sa ukazuje len na iPhone/iPad (tam je potrebná voľba Test 1/Test 2); inde zmizla (bola to len technická skúška a diagnostika).
+- S rodičom: karta Rodina je len „Zmeniť dieťa“, zmizlo „Pridať appku na plochu“ a riadok s verziou a cloudom (to má panel rodiča). Licencia OpenMoji ostala.
+- Bez rodiča: ostáva účet, stav uloženia, Zmeniť dieťa, Odhlásiť sa, Vytvoriť účet rodiča, Pridať na plochu, verzia, prehľad „Pre rodiča“.
+- Vymazaný krok sprievodcu „Čítanie nahlas“; krok o rodine bez zmienky o odhlásení a ploche.
+- Otvorené: bez rodiča sa už nedá zmeniť hlas (zmena len v paneli rodiča); skúška zvuku mimo iOS zmizla; vizuálne na emulátore neskúšané (`test` a `build` OK).
+
+## Update 3.6: zlúčenie troch vetiev (NENASADENÉ, čaká na súhlas vlastníka priamo v session)
+
+- Zlúčené do `main`: misie a angličtina (`goofy-elbakyan`), karta Angličtiny a skupinové kvízy (`nifty-bhaskara`), čistejší profil Ja (`friendly-payne`). Konflikty len v `ODOVZDANIE.md`.
+- `VERZIA_APPKY` 41, `VERZIA_NAZOV` 3.6, `NOVINKY` (viac angličtiny a misií, čistejší profil), cache `svet3-v5`. Okno pre rodiča z 3.5.1 je v tomto vydaní tiež (3.5.1 nebolo nasadené samostatne).
+- Overené: `test`, `test:rules` 75/75, `build`; 126 misií, žiadne duplicitné `id` ani názvy; emulátor: karta Angličtina na Domove, obrazovka s 14 kartami, skupinový kvíz až do konca (zaškrtnutie), profil Ja bez rodiča (ostáva „Vytvoriť účet rodiča“) aj s rodičom (len „Zmeniť dieťa“, bez hlasu a prehľadu), konzola bez chýb.
+- Neoverené: vzhľad na telefóne, samotné hranie jednotlivých nových misií, animácia kariet (videné len staticky), hlas na čítanie je teraz len v paneli rodiča.
+- **3.6 NASADENÉ** (pravidlá, potom hosting; obsahuje aj 3.5.1). Web ukazuje 3.6, cache `svet3-v5`, záloha `Desktop\svet-za-3-minuty-3.6.zip`.
+
+## 3.6.1 – prehľadnejší Domov (NENASADENÉ, čaká na súhlas vlastníka priamo v session)
+
+Zmena len v `views.domov` a CSS (`.skupiny.rad`, `.acts.kompakt`) v `zdroj/appka.html`. `VERZIA_APPKY` 42, `VERZIA_NAZOV` 3.6.1, `NOVINKY` doplnené.
+- Nové poradie: 1. Misia dňa (téma + misia), 2. Angličtina, (karta „Appka na ploche“, ak sa ukazuje), 3. Kvízy ako menšie tlačidlá (2x2 pre staršie deti, popis len keď je prestávka), 4. Tento týždeň a strom, 5. Režim do auta (kratší text), 6. Ďalšia odmena, 7. Oblasti tém v jednom posúvacom riadku, 8. Objavujte ďalej.
+- Zmizla len bublina so sovičkou dole na Domove (text duplikoval Režim do auta; sovička ostáva v témach a v oknách).
+- Nič sa nezmazalo: oblasti a kategórie sú aj v Témach, kvízy ostali, hry a odznaky nezmenené. Kroky sprievodcu majú cieľ `.hero`, `.tyzden`, `.auto-karta`, `.acts` (stále existujú), len ich poradie na obrazovke je iné než poradie krokov.
+- Overené: `test`, `build`, emulátor na šírke 390 px (poradie, výšky, bez vodorovného posunu). Neoverené: tablet, šírka 360, ťažký kvíz a výzva vizuálne (starší vek), tmavý stav „Dnes hotovo“; snímky obrazovky v paneli boli nespoľahlivé. V konzole len 404 na nejaký zdroj (emulátor), nie z tejto zmeny.
+- **3.6.1 NASADENÉ** (pravidlá + hosting), záloha `Desktop\svet-za-3-minuty-3.6.1.zip`.
+
+## Oprava: plynulé vyhodnotenie v kvíze angličtiny (NENASADENÉ, verzia nezmenená)
+
+- Príčina: po kliknutí na odpoveď sa volal `render()`, ktorý celý `main` prekreslil a `.anim > *` znova spustil vstupnú animáciu všetkých kariet, preto to blikalo.
+- Oprava v `Ang` (`zdroj/appka.html`): `Ang.uprav()` len prepne triedy `ok`/`bad` a `disabled` na tlačidlách, pokrok a vymení pätičku (`Ang.pata()`: reakcia, vysvetlenie, Ďalej). Farby sa menia cez CSS `transition` na `.ans`. `Ang.dalsia()` pred ďalšou otázkou krátko (160 ms) vyblednie `main.ang-mizne`, potom `render()`. Pri `prefers-reduced-motion` ide hneď.
+- Body, hviezdičky a postup nezmenené. V `test.js` je `matchMedia` pre reduced-motion `true`, aby test (synchrónny) nečakal na časovač.
+- Overené: `test`, `build`, v prehliadači: po zlej aj správnej odpovedi ostal ten istý uzol otázky (bez prekreslenia), objavila sa reakcia/vysvetlenie/Ďalej, Ďalej prešiel na 2. otázku. Neoverené: pohľad očami na živej animácii, telefón.
+
+## Priateľov zapína a vypína len rodič (NENASADENÉ, bez zvýšenia verzie)
+
+- `zdroj/appka.html`: v karte Priatelia už nie je tlačidlo „Zapnúť priateľov“, len vysvetlenie „Priateľov zapína rodič“ (bez rodiča s ponukou „Vytvoriť účet rodiča“). Zmazané obslužné vetvy `socZapni` a `socVypni`. `prehladPriatelov`: s rodičom tlačidlá len v paneli rodiča (nové `data-rp-soczapni` v `rodic-panel.js`), bez rodiča len text a „Vytvoriť účet rodiča“. Existujúci zapnutí priatelia ostali, nič sa nemazalo.
+- Test v `zdroj/test.js` (blok „priatelia: …“). Overené `test`, `build`; emulátor neskúšaný.
+- Obchádzka: `firestore.rules` nerozlíšia dieťa od rodiča (obaja sú prihlásení účtom rodiny), preto je to len v rozhraní. Dieťa technicky vie zmeniť `profily/{id}.zapnute` cez konzolu prehliadača alebo ak rodič zámok panelu nechá odomknutý. Pravidlá sa nemenili.
+
+## 3.6.2 – zlúčené opravy (NENASADENÉ, čaká na súhlas vlastníka priamo v session)
+- Zlúčené do `main`: angličtina bez prekresľovania po odpovedi (`1f32fb5`) a priateľov zapína len rodič (`b99cf49`). Konflikty len v `ODOVZDANIE.md`. `VERZIA_APPKY` 43, `3.6.2`, cache `svet3-v6`, `NOVINKY` doplnené, `index.html` zostavený.
+- Overené: `test`, `build`; emulátor 1280 px: v angličtine zlá aj správna odpoveď bez výmeny prvkov na stránke; profil dieťaťa bez rodiča nemá prepínač (text „najprv si vytvorte účet rodiča“); panel rodiča: prehľad dieťaťa má Zapnúť/Vypnúť priateľov a funguje.
+- Neoverené: profil dieťaťa s rodičom očami, tablet, 360 px, staršie dieťa, vizuálne „bez poskoku“ (len kontrola DOM), `test:rules` (výstup nejasný, pravidlá sa nemenili). Konzola: len chyby spojenia z emulátora.
+- **3.6.2 NASADENÉ** (hosting, pravidlá, auth), push na GitHub, záloha `Desktop\svet-za-3-minuty-3.6.2.zip`. Živý web ukazuje 3.6.2, cache `svet3-v6`; v konzole jedna 404 na nejaký zdroj (rovnaká sa objavovala aj na emulátore).
+
+## 3.6.3 – Tento týždeň úplne hore (NENASADENÉ)
+- `views.domov`: karta „Tento týždeň“ so stromom je teraz prvá, nad Misiou dňa. Verzia 44 / 3.6.3, cache `svet3-v7`, `NOVINKY`. Overené: `test`, `build`, poradie v kóde; na emulátore nevidené.
+- **3.6.3 NASADENÉ**, push, záloha `Desktop\svet-za-3-minuty-3.6.3.zip`.
+
+## 3.7 – pozadie appky v profile (NENASADENÉ)
+- `POZADIA` + `Pozadie` v `zdroj/appka.html`: 6 farebných pozadí (Nebo, Ružová, Lúka, Slnko, Fialová, More), karta „Pozadie appky“ v profile Ja pod odznakmi. Mení `--fon` a `--b1..b4` (škvrny). Ukladá sa v `localStorage` kľúčom `pozadie-<id dieťaťa>`, teda len na tomto zariadení a zvlášť pre každé dieťa (do cloudu sa nesynchronizuje). Verzia 45 / 3.7, cache `svet3-v8`.
+- Overené: `test`, `build`, emulátor: ťuknutie zmení premenné, škvrny a uloženie, kontrola šírky. Neoverené: farba samotného podkladu na snímke (prechod sa v skrytom paneli nedokončil), telefón/tablet, chod po výmene dieťaťa, vzhľad kariet pri jednotlivých pozadiach.
+- **3.7 NASADENÉ**, push, záloha `Desktop\svet-za-3-minuty-3.7.zip`.
+
+## 3.7.1 – plynulé pozadie (NENASADENÉ)
+- Výber pozadia už neprekresľuje obrazovku (mení len premenné a `aria-pressed`). Farby `--fon`, `--b1..b4` sú registrované cez `@property` a `:root` má prechod 0,7 s, takže sa zmena plynulo prelína. Verzia 46 / 3.7.1, cache `svet3-v9`.
+- Overené: `test`, `build`, emulátor: karta sa pri výbere nevymení (ten istý prvok), farba sa zmení. Neoverené: samotná plynulosť okom (pane je skrytý, medzihodnota sa nezachytila), telefón.
+
+## 3.7.2 – bez blikania v misiách a kvízoch, Čo je nové po sovičke (NASADENÉ spolu s 3.7.1)
+- Nová funkcia `morph(a, b, koren)` a `render(true)`: tiché prekreslenie porovná nový HTML s obrazovkou a zmení len rozdiely (nezmenené prvky ostanú, neprehrajú sa animácie). Používa ho Misia (zlá odpoveď, Keby, indície, výber výsledku, náročnosť) a `renderFlow(false)` (vyhodnotenie odpovede v kvíze témy). Ostatné `render()` sa nemenili.
+- Okno „Čo je nové“ čaká, kým úplne zmizne `#uvod` (úvodná obrazovka so sovičkou), potom +350 ms.
+- Overené: `test`, `build`, emulátor: zlá odpoveď v misii zachová banner aj tlačidlá (rovnaké prvky), pribudne `bad` a reakcia; v kvíze témy sa po odpovedi zachoval horný pás aj odpovede; Čo je nové sa objavilo bez úvodnej obrazovky. Neoverené: samotné splynutie úvodnej obrazovky a okna naživo (zachytené len stavy), iné typy misií (indície, pravda/lož), telefón.
+- **3.7.1 a 3.7.2 NASADENÉ naraz**, push, záloha `Desktop\svet-za-3-minuty-3.7.2.zip`.
+
+## 3.7.3 – téma dňa 1, misia 2 (NENASADENÉ)
+- `kartaMisie` v `zdroj/appka.html`: číslo 1 = Téma dňa (tlačidlo, zvýraznená žltým a prerušovaným rámom, kým nie je prebratá; po téme zelená s ✓), číslo 2 = Misia (zamknutá a šedá „po téme dňa“, nedá sa ťuknúť, kým téma nie je hotová; potom zvýraznená a klikateľná). Čísla ostávajú vždy. Verzia 48 / 3.7.3, cache `svet3-v11`.
+- Dôsledok: kým dieťa neprebralo tému dňa, nedostane sa do misie z Domova. Misia je dostupná ešte z karty na konci témy.
+- Overené: `test`, `build`, emulátor (stavy pred a po téme, zamknutá karta nie je tlačidlo). Neoverené: vzhľad na snímke (panel bol skrytý), telefón.
+
+## 3.7.3 NASADENÉ (záloha `Desktop\svet-za-3-minuty-3.7.3.zip`) a 3.7.4 – angličtina: Ďalej bez rolovania (NENASADENÉ)
+- 3.7.4: po správnej odpovedi v angličtine je tlačidlo Ďalej v pevnom páse (`.ang-dalej-bar`, fixed) hneď nad dolným menu; odsadenie `.ang-pad`, výška menu sa berie z `--nav-v` (nastavuje `render()`). Pás nemá animáciu `rise` (inak by sa posunul). Verzia 49 / 3.7.4, cache `svet3-v12`.
+- Overené: `test`, `build`, emulátor 390x700: tlačidlo je viditeľné bez rolovania nad menu (566 až 621, menu od 631). Neoverené: tablet, veľmi nízke obrazovky, dlhé vysvetlenie.
+- **3.7.4 NASADENÉ**, push, záloha `Desktop\svet-za-3-minuty-3.7.4.zip`.
+
+## 3.7.5 – hláška „Skús inú možnosť“ hore, Čo je nové spoľahlivejšie (NASADENÉ)
+- Angličtina (`.ang-rea`) a misie (`.misia-rea`): hláška po zlej odpovedi je teraz nad odpoveďami, v stálom prázdnom mieste (prázdne sa skryje), takže nič neskáče a netreba rolovať. Odpovede ostávajú tie isté prvky (bez blikania).
+- `Novinky.skontroluj`: verzia `videl-verziu` sa zapíše až keď sa okno naozaj ukáže (nie hneď), okno čaká na zmiznutie `#uvod` (po 4,5 s ho zavrie samo, po 6 s ukáže tak či tak), chyba pri zobrazení sa zaloguje. `RodicVyzva` počká na Novinky (`Novinky.caka`). `test.js` riadok 233 prispôsobený (kontroluje `Novinky.caka`).
+- Príčinu, prečo okno u vlastníka „vôbec nevyskočilo“, som nenašiel istotou: v emulátore sa ukázalo (po 0,8 s s 10 položkami). Možné príčiny sú čakanie na úvodnú obrazovku alebo skoré zapísanie verzie. Ak sa ani teraz neukáže, treba zistiť, aký stav (účet, dieťa, rodič) appka má pri otvorení.
+- Verzia 50 / 3.7.5, cache `svet3-v13`. Overené: `test`, `build`, emulátor (angličtina, misia, Čo je nové). Neoverené: telefón, PWA po aktualizácii.
+- **3.7.5 NASADENÉ**, push, záloha `Desktop\svet-za-3-minuty-3.7.5.zip`.
+
+## 3.7.6 – výber štýlu pozadia (NENASADENÉ)
+- Karta Pozadie v profile `ja`: hore tri štýly (Animované, Jednofarebné, Jemný vzor, kreslené SVG ikony), pod nimi farby. Animované a Jemný vzor používajú pôvodných 6 tém (Nebo…More), Jednofarebné 8 pastelov (`FARBY`: Mäta, Obloha, Broskyňa, Citrón, Levanduľa, Ružová, Mrak, Večer – najhlbšia).
+- Ukladanie len v localStorage na zariadení, zvlášť pre dieťa: `svet3:pozadie-styl-<id>` a `svet3:pozadie-farba-<id>` (téma ostáva `pozadie-<id>`). `firestore.rules` sa nemenili. Predvolené Animované; pri `prefers-reduced-motion` predvolene Jemný vzor.
+- CSS cez `html[data-fon-styl]`: farba = `.blobs` skryté (žiadna animácia ani škvrny), vzor = škvrny skryté a čmáranice stoja. Hry: `body.hra-rezim .blobs` ostáva ako predtým.
+- Pravý tmavý režim nie je: appka je zámerne svetlá (tmavý text na kartách). „Tmavý variant“ je preto Večer, hlbšia levanduľová (#DCD9F6).
+- Verzia 51 / 3.7.6, cache `svet3-v14`. Overené: `test`, `build`, emulátor 390 px (výber štýlu a farby, ukladanie, kontrast textu mimo kariet na Domov/Témy/Hry/Priatelia/Ja pri Večer ≥ 4,4). Neoverené: kvízy, misia, strom, správy pri každej farbe očami, telefón, PWA po aktualizácii.
+
+## 3.8 – oprava A: bezpečnosť a rodič (NENASADENÉ, verziu zvýši zlúčenie)
+- Postavička priateľa (XSS, bugy-ucty 1): `postavicka()` v `obrazky.js` prepustí farby len ako `#RRGGBB`. `firestore.rules` má `platnyAvatar` (kľúče, typy, dĺžka, znaky) pre deti, profily aj žiadosti. Staré dokumenty s inými hodnotami by sa už nedali uložiť; ak niektoré dieťa uložilo nejakú inú hodnotu postavičky, treba to overiť na ostrej databáze.
+- Pravidlá: kontrola veľkosti `poradie`/`verzia`, formát `kod`; voľné písanie (`x`) sa pošle len keď majú `pisanie` oba profily (bugy-vzhlad 1). Mŕtvy kód `pisanie()` sa teraz používa. Test: `zdroj/pravidla-test.js` (85 prípadov, prešlo).
+- Formulár písania v rozhovore je len keď majú písanie zapnuté obe deti. Filter `socKontrola` (`appka.html`): nadávky aj s bodkami/číslami/opakovaním, telefón, e-mail, odkaz. Zablokovaný text sa neodošle a uloží sa na zariadení (`soc-zablok-<id>`), rodič ho vidí v prehľade dieťaťa („Zablokované správy“). Prijatá správa s nadávkou sa skryje. Filter je jednoduchý, nie dokonalý.
+- Rodič: zámok sa zruší pri každom odchode z `rodic*` fáz (`Rodic.chod`), pri Späť z tvorby, pri vymazaní dieťaťa; po 5 min sa odomknutý panel sám zakryje (interval 15 s); „Odhlásiť sa“ v Nastaveniach ide cez `data-rp-odhlas` (kontrola zámku).
+- PIN: počet omylov a pauza sú v `localStorage` (`rodic-pin-<uid>`), každá ďalšia séria zdvojnásobí pauzu (30 s až 1 h); nové PIN-y majú 300 000 kôl PBKDF2 (staré si nesú svoje `iter`). Vytvorenie účtu rodiča najprv overí na serveri (`getDocFromServer`), že profil neexistuje; prázdna snímka z pamäte sa ignoruje.
+- Zabudnutý PIN: Google okno s `prompt: 'login'` (musí sa prihlásiť znova), pole hesla bez automatického dopĺňania. OBMEDZENIE: ak je zariadenie prihlásené účtom rodiny a dieťa pozná heslo (alebo ho dopĺňa správca hesiel), PIN sa vyresetovať dá. Úplná ochrana by si vyžadovala samostatný účet rodiča; nerieši sa.
+- Nové dieťa z výberu a zmena veku existujúceho dieťaťa vyžadujú odomknutého rodiča; v Nastaveniach rodiča je pri každom dieťati „Upraviť“ (meno, vek, postavička). Mazanie dieťaťa v tvorbe tiež kontroluje zámok.
+- `firebase.json`: `AGENTS.md` v `ignore`.
+- Nezmenené, len obmedzenie: pravidlá nerozlišujú rodiča a dieťa (rovnaký účet), kód priateľa je uhádnuteľný (≈23 bitov). Netýka sa tejto opravy.
+- Neoverené v prehliadači: celý tok v emulátore (port 5050 používal niekto iný), Google okno `prompt: login`, telefón.
+
+## 3.8 oprava B – údaje a účty (NENASADENÉ, bez zvýšenia verzie)
+- Opravené (`bugy-ucty` č. 7, 8, 9, 12, 13, 14, 16, 17, 18; `bugy-jadro` č. 4): zmazané dieťa sa nevráti zo starého `pokrok/<uid>` (príznak `pokrok-hotovo-<uid>` v localStorage, nič sa nemaže z cloudu); starý lokálny pokrok (`STARY`) dostane len prvý účet na zariadení (`stary-hotovo`); chybová obrazovka `chybaNacitania` po 12 s alebo pri chybe čítania, s „Skúsiť znova“ a „Odhlásiť sa“; „Pochváliť sa“ cez `allSettled`; `socZmaz` najprv zmaže priateľstvá na oboch stranách; zápis profilu rodiča má limit 8 s a `S2.pracuje` sa nuluje; vädnutie sa zrkadlí do localStorage (aj pri `rodicZmaz`); „videné“ podľa dieťaťa; po odhlásení sa vynuluje `st`, `rodic-neskor` je podľa uid; `prevodStareho` kontroluje, že používateľ sa nezmenil; `visibilitychange`/`pagehide` volajú `Cloud.ulozHned()`.
+- Nerobené: čistenie IndexedDB po odhlásení (`terminate`/`clearIndexedDbPersistence`) – hrozí strata neodoslaných zápisov a appka by potrebovala reload. Medzizariadeniový príznak prenosu `pokrok` (pravidlá nemeniť): príznak je len lokálny.
+- Neoverené v emulátore ani offline. Overené: `test`, `build`, syntax skriptov.
+
+## 3.8 oprava C – hry a angličtina (NENASADENÉ, verzia nezvýšená)
+- Nálezy z `bugy-hry.md`: opravené č. 1, 2, 3, 5, 6, 7, 8, 9, 10. Č. 4 neopravené.
+- Č. 1 Sova: `mav`/`sovaStart` nereštartujú pri `zivoty <= 0`, `Hra.koniec` nastaví `beh = false`.
+- Č. 2: `ang-mizne` sa zloží vždy na začiatku časovača v `Ang.dalsia` a aj v `go()`.
+- Č. 3 a 5: v `Ang.otazka/veta` sa medzera nepýta pri skupinách farby, čísla, pocity a pri časových slovách okrem week, wind, birthday. Zdroj zlých možností je `W` (podľa veku), `ANG_SLOVA` len keď `W` v skupine nemá aspoň 3. Do čísel pribudli 2 ľahké vety.
+- Č. 6 `manth`. Č. 7: veta o rukách má slovo `wash`, veta o prstoch `ten`.
+- Č. 8: `zostav.js` robí reload po novej verzii až keď nebeží hra, kvíz ani flow (kontrola každých 5 s). Č. 9: `sw.js` v zálohe použije aj `pamat` (inú verziu súboru).
+- Č. 10: Chytaj hviezdičky a Bubliny nepočítajú čas pri skrytej karte; Sova pri zmene rozmerov plátna prepočíta ihrisko.
+- Č. 4 (body za angličtinu raz za deň na viacerých zariadeniach): `ang-<id>` nie je v `SYNC`; oprava chce zmenu synchronizácie (a pravdepodobne `firestore.rules`), preto nechané.
+- Overené: `test`, `build`. Neoverené: emulátor, telefón, otočenie displeja, skrytá karta.
+- Cache `sw.js` ostáva `svet3-v14` (verziu zvýši zlúčenie).
+
+## 3.8 oprava D – jadro a vzhľad (bez zvýšenia verzie, nenasadené)
+- Jadro (`bugy-jadro.md`): č. 1 oslava len pri víťazstve (+ ochrana `if (!box) return`), č. 2 „téma dňa prebratá“ podľa `st.kedy[t.id] === dnes`, č. 3 história dní sa ukladá do 400 (pravidlá povoľujú 400), č. 5 odznaky počítajú len témy vlastného veku bez angličtiny, č. 6 „Zahrať si ešte raz“ hrá dnešnú misiu (`dnesMisia`) a pri náhľade nič nezapisuje do `hotove`, č. 8 `dokonciAuto` nenastavuje `hnPredDnes`, č. 9 pauza kvízu sa zamkne hneď pri prehre, č. 10 skloňovanie hviezdičiek, č. 11 plávajúci text „Správne!“ namiesto „+10“, č. 12 týždeň cez `setDate`. Nerobil som č. 4 a 7.
+- Vzhľad (`bugy-vzhlad.md`): č. 3 a 4 `min-width:0` (rebríček, žiadosť), č. 5 pri písaní/nízkom okne sa schovajú nálepky a vety, č. 6 `chipKontrast()` + MutationObserver pridá `.tmavy` svetlým štítkom, č. 7 `.search.bez-lupy`, č. 8 `min-height:44px` pre vety a filtre, č. 9 od 600 px sa rady zalamujú, č. 10 kreslené ikony v `obrazky.js` (odpad, obdobia), č. 11 text „sú v ťažšej úrovni“, č. 12 kód priateľa bez `maxlength` 9, č. 14 `oznacVidene` ukladá čas poslednej správy (čas servera).
+- Overené: `node zdroj/test.js`, `node zdroj/zostav.js`. Neoverené: vzhľad v prehliadači (emulátor používal niekto iný), snímky 360/390 px, reálna klávesnica. Odkazy „Skúsiť tiež“ a OpenMoji (č. 8) som nemenil. `index.html` je prebuildovaný, pri zlúčení s inými vetvami ho treba zostaviť znova.
+
+## 3.8 – zlúčenie A, B, C, D a vydanie (NASADENÉ: pravidlá aj hosting, web ukazuje 3.8; záloha zip na ploche)
+- `main` = verzia 52 / 3.8 (cache `svet3-v15`), zlúčené po poradí A, B, C, D; konflikty v `appka.html` a `ODOVZDANIE.md` vyriešené ručne (importy `getDocs`+`getDocFromServer`, príznak `pokrok-hotovo`, kontrola cache pri profile rodiča, `bez-lupy`, limit 400 dní).
+- NÁJDENÁ CHYBA pri skúške na emulátore: pravidlo z vetvy A `d.poradie <= 100` zamietlo každé uloženie dieťaťa (appka posiela `poradie: Date.now()`), dieťa sa neuložilo a appka sa vrátila na tvorbu. Opravené na `<= 10000000000000`, pridaný test v `pravidla-test.js` (86 z 86). BEZ TEJTO OPRAVY NENASADZOVAŤ PRAVIDLÁ.
+- Overené: `test`, `build`, `test:rules` (86/86), emulátor 390 px: nový účet, vytvorenie dieťaťa, Domov, Témy, Hry, Priatelia, Ja, vytvorenie rodiča a PIN, zámok panela po odchode.
+- NEOVERENÉ: existujúci účet bez rodiča, voľné písanie s filtrom, správy a priatelia (treba dva účty), angličtina bez priesvitnosti, hra Sova, pozadia, snímky, Google okno. Text na Priateľoch stále hovorí „môžu písať aj vlastné slová“, hoci písanie zapína až rodič.
+- Neopravené z auditu: `bugy-ucty` 6 a 10, `bugy-hry` 4 (podľa zadania), čistenie IndexedDB po odhlásení, rodič a dieťa sú v pravidlách ten istý účet.
+
+## Bez blikania 1 – jadro (render, spúšťače, animácie; nenasadené, verzia nezvýšená)
+- Príčina: `render()` pri každom volaní zahodilo celý `main.innerHTML` (160 uzlov na domove), znova sa spustili vstupné animácie `.anim`, zmizol fokus a rozpísaný text a scroll sa orezal. Volalo ho ~58 miest (Firestore `onSnapshot` cez `prevezmi`/`socZmena`, vek, zvuky, nastavenia).
+- Oprava: `render()` si značí obrazovku (`main.firstElementChild._rk` = pohľad + priateľ). Tá istá obrazovka sa prekreslí potichu cez `morph` (bez animácií, scroll, fokus aj výber ostanú). Nová obrazovka alebo `go()` (nastaví `Render.nova`) sa vykreslí celá s animáciou. Iné renderery (`renderBrana/Auto/Hra/Flow`) prepíšu `main`, takže značka zmizne sama a nič v nich sa nemenilo.
+- Témy: vyhľadávací input má jeden poslucháč (`_hl`), `fillTemy` neprepisuje nezmenený zoznam, `morph` zoznam nevyprázdňuje. Chat priateľa sa pri tichom prekreslení nescrolluje nadol, ak je dieťa hore.
+- Pozadie: štýl (animované/jednofarebné/vzor) sa prepína stmavením (`opacity`), nie `display:none`. Zmena farby už mala prechod (`@property`).
+- `zostav.js`: nová verzia z `sw.js` obnoví stránku až keď dieťa odíde z karty (alebo 30 s nič nerobí) a nie je v hre/kvíze/písaní/bráne; predtým obnova nastala priamo pred očami.
+- Počítadlo prekreslení: `Render.pocet` v konzole. Meranie (emulátor, domov, 10x `render()`): pred 160 odstránených a 160 pridaných uzlov, po 0 a 0; Témy s fokusom a scrollom: 50 -> 0 odstránených, fokus aj výber ostali.
+- Neoverené: plynulosť prechodov očami (karta prehliadača bola skrytá, prechody sa nehýbali), telefón, priatelia/chat s reálnymi dátami z Firestore, reálne obnovenie po novom `sw.js`. Brány, hry, kvízy a rodič sa nemenili.
+
+## Bez blikania 2 – kvízy, hry, Misia, angličtina (bez zvýšenia verzie, nenasadené)
+- Kvíz/téma, angličtina a Misia dňa už mali plynulé vyhodnotenie (`morph`, `Ang.uprav`, `render(true)`); príčiny blikania ostali inde:
+  - Hry „Koľko ich je?“ a „Hádaj tému“: po každej odpovedi sa celý obsah kola vymenil cez `innerHTML` (obrázky znova vyskočili). Teraz `obnovKolo()` v tom istom kole zmení len farbu tlačidla (`morph`), nové kolo sa vymení s jemným vyblednutím (`.kolo-nove`).
+  - `render(true)` (Misia, tichá obnova) nechával na `main` triedu `anim`, takže vymenené prvky prehrali vstupnú animáciu; teraz sa trieda pred `morph` odoberie.
+  - Ďalšia otázka/krok toku: horná lišta sa už nevymieňa (pruh pokroku sa plynulo posunie), `.fnext`, `.flow-pad` sa nehýbu (trieda `flow-dalej`), mení sa len obsah pod lištou.
+- Overené: `test`, `build`, v prehliadači (statický server, bez prihlásenia): odpoveď v kvíze pridá len `.fbk`, `.step` ostane, lišta ostane; hra „Koľko ich je?“ nevymení pole pri zlej ani správnej odpovedi, nové kolo ho vymení.
+- Neoverené: snímky v rýchlom slede, Lietajúca sova a Bubliny s počtami (nemenil som, nové bubliny sa objavia bez animácie), telefón. Emulátor na 5050 obsluhoval niekto iný, preto skúšané na vlastnom statickom serveri.
+
+## Bez blikania 3: brány, rodič, správy (vetva claude/gifted-hellman-02b678, nad 3.8)
+- Príčina: nová správa, snímka z cloudu aj klik v paneli rodiča vymieňali celý `innerHTML` (znovu sa prehrali animácie `rise` a `pop`, vynuloval sa scroll a polia).
+- Nová funkcia `renderTicho()` (appka.html pri `renderBrana`): v tej istej fáze brány urobí `morph` namiesto výmeny. Použitá v PIN kroch, v paneli rodiča (potvrdenie odstránenia, zapnutie priateľov, zmena PIN), pri snímkach `rodiny/.../deti` a `rodic/profil`. Výber detí sa neprekreslí, ak sa snímka líši len metadátami (`Cloud.podpisVyberu`).
+- Rozhovor: `socZmena` robí `morph` cez `#chat`, pribudne len nová bublina. Zoznam priateľov: `render(true)`. Zmena veku v profile: `render(true)`. Zmena pozadia: `morph` na rade tlačidiel.
+- `RodicBrana.po()` je idempotentné (WeakSet), lebo sa volá aj po tichom prekreslení.
+- Neoverené v prehliadači (na 5050 bežal cudzí emulátor). Nerobené: náhrada písma (Google Fonts `display=swap`), úvodná obrazovka, okná Novinky a Vytvor si účet rodiča (už sa plynulo objavujú cez `osIn`).
+
+## 3.9 – zlúčenie vetiev bez blikania (NASADENÉ: hosting, pravidlá nezmenené, web ukazuje 3.9, cache svet3-v16; záloha zip na ploche)
+- Zlúčené po poradí: 1 centrálne prekresľovanie (`c04d14a`), 2 kvízy/hry/angličtina (`b0c498d`), 3 brány/rodič/správy (`08e0a2c`). Konflikt v `appka.html` pri `render()` vyriešený: platí tiché prekreslenie vetvy 1, z vetvy 2 ostalo len `classList.remove('flow-dalej')`. Vetva 3 sa zlúčila bez konfliktu v kóde (`renderTicho` pre brány, `render(true)` v `socZmena`).
+- `VERZIA_APPKY` 53 / `3.9`, `NOVINKY` v:53, cache `sw.js` `svet3-v16`. Pravidlá sa nemenili (`test:rules` netreba). `index.html` zostavený cez `build`.
+- Overené: `test` OK; emulátor 1024 px (nový účet, dieťa): prechody Domov/Témy/Hry/Ja a prechod do účtu rodiča bez prázdnej obrazovky; opakované `render()` na tej istej obrazovke = 0 odstránených uzlov a scroll ostal; odpoveď v kvíze téme a v angličtine bez prekreslenia (po odpovedi 0 uzlov), zmena pozadia bez blikania. Konzola: len 404 `a/zoznam.json` (emulátor) a „unknown error fetching script“, nie nové.
+- NEOVERENÉ: reálne snímky očami, telefón, priatelia/chat s dvoma účtami, PIN a panel rodiča s existujúcim rodičom, voľné písanie a hry podľa veku, obnova po novom `sw.js`. Skripty `spusti.cmd test` sa v tejto session zasekli na stdin, test sa spustil priamo cez `node zdroj/test.js`.
+- Nasadenie až na pokyn vlastníka „nasaď 3.9“: pravidlá nie, hosting, push, záloha zip, kontrola webu.
+
+## 4.0 A – okruh týždňa a história dní (vetva claude/verzia-4-0-a-1ce431, nenasadené, verzia nezvýšená)
+- Nový súbor `tyzden.js` (zaradený do `sw.js`, `zostav.js`, `test.js`, `appka.html` za `misie.js`). Globálny objekt `Tyzden`: `okruhy()` -> `[{id,nazov,ikona}]` (prvý `zmiesany`, potom 4 `SKUPINY`: priroda, ludia, svet, veda; `ikona` je SVG reťazec), `vybrany(dieta?)`, `nastav(id,dieta?)`, `dni(dieta?)` -> 7 x `{datum,den,jeDnes,jeBudúci(aj jeBudici),temaId,hotovo}` (Po až Ne aktuálneho týždňa), `temaDna(datumISO,dieta?)` -> id, `otvor(datumISO)` (spustí `startTema`; budúci deň nepustí, vráti false).
+- Téma dňa je vzorec: Zmiešaný = `TV()[číslo dňa % počet]` (rovnako ako doteraz, nič sa nemení existujúcim účtom); okruh = to isté nad témami danej oblasti. Preto je stabilná aj pre dni bez spustenia appky. `temaDna()` v appka.html teraz volá `Tyzden`.
+- Ukladanie: len localStorage `svet3:tyzden-okruhy-<id dieťaťa>` (zoznam zmien `{od,id}`), bez cloudu, `firestore.rules` nezmenené. Zmena platí od dnes do nedele; minulé dni ostávajú, ako boli; od pondelka je znova Zmiešaný. Rodič to v prehľade zatiaľ nevidí (nerobené).
+- Texty „Téma dňa“ do Domova dopíše session B; stará „Misia dňa“ v appka.html ostala (nesiahal som na vzhľad).
+- Overené: `node zdroj/test.js` OK (nový blok TYZDEN), `zostav.js`. Neoverené: v prehliadači, telefón, zmena veku dieťaťa v strede týždňa môže zmeniť pool (témy dní sa vtedy prepočítajú). Pozn.: proces testu sa po „OK“ ešte ~100 s neukončí (pôvodný stav?).
+
+## Verzia 4.0, časť B: nový Domov (session v40-vzhlad)
+
+Hotové vo vetve `claude/verzia-4-0-b-e5fffa`, nenasadené, verzia sa nezvyšovala (to urobí zlučovanie 4.0).
+- „Misia dňa“ sa všade volá **Téma dňa** (karta, nálepky, Novinky, odznak, sprievodca). Typy hier ostali.
+- Domov: Téma dňa (hero s misiou ako časť 2) a Angličtina v spoločnom žltom bloku, potom karta **Tento týždeň** (7 dní ako tlačidlá, minulé a dnešok otvoria tému dňa, budúce sú jemne zamknuté, tlačidlo **Okruh**, séria, strom), Ďalšia odmena, Appka na ploche, karta **Objavuj** a malé odkazy Režim do auta a Odznaky.
+- Nový pohľad `objavuj` (`views.objavuj`): kvízy, Iná téma, Oblasti tém a Objavujte ďalej presne ako predtým. Spodná lišta sa tvári, že je to Domov. `test.js` kontroly „Znova o“ idú na `objavuj`.
+- Okno Okruh: `Okruh.ukaz()`, voľby z `Tyzden.okruhy()`, výber cez `Tyzden.nastav(id)` a jedno tiché `render(true)`.
+- Rozhranie k session A: `TY()` = `window.Tyzden` alebo záložná `TyzdenZaloha` (v `appka.html` pred `views`); Domov berie dnešnú tému z `tD()` = `TY().temaDna(dnes)`. Pri zlučovaní: ak A nezmení globálne `temaDna()`, tlačidlá „Strom, Poďme na tému dňa“ a `Auto`/`Sprievodca` stále používajú staré `temaDna()`; treba ho nechať ukazovať na `Tyzden.temaDna(dnes)` (pozor na rekurziu, ak `Tyzden` volá `temaDna()`). Ikona okruhu: reťazec názvu v `IK`/`IK_KAT`, markup `<svg…` alebo funkcia.
+- Neoverené: s reálnym `tyzden.js`, tablet, tmavé pozadia 3.7.x jedno po druhom, snímka „pred“ sa nerobila.
+
+## 4.0 zlúčenie A + B (session zlúčenie 4.0, `main` `3237176`, nenasadené)
+- Zlúčené A potom B. Konflikt len v `ODOVZDANIE.md` (ponechané obe časti); `index.html` znova zostavený cez `zostav.js`.
+- Integrácia: záložná vrstva `TyzdenZaloha` odstránená; `TY()` = `Tyzden` (pozor: `const Tyzden` nie je `window.Tyzden`, pôvodné `window.Tyzden || Zaloha` by vždy použilo zálohu). `tD()` = `temaDna()` (objekt témy cez `Tyzden.temaDna`). `test.js` používa `Tyzden.nastav`.
+- `VERZIA_APPKY` 54 / `4.0`, jedno `NOVINKY` v:54, cache `sw.js` `svet3-v17`. Pravidlá sa nemenili.
+- Overené: `node zdroj/test.js` OK. Emulátor (nový účet, dieťa 5–8, 390 a 360 px): pás Tento týždeň z reálneho `Tyzden`, zmena okruhu na Príroda zmenila dnešnú aj nedeľnú tému, minulé dni ostali, Zmiešaný vrátil pôvodné; klik na pondelok otvoril jeho tému, budúci deň je zamknutý a `otvor` ho nepustí; karta Objavuj (kvíz, 4 oblasti, Objavujte ďalej); „Misia dňa“ sa v texte nikde neukazuje, Novinka sa volá „Verzia 4.0: okruh týždňa“; hotové dni sa v páse označia. Zmena okruhu = jedno tiché prekreslenie Domova. Konzola len známe 404 `a/zoznam.json` a „unknown error fetching script“.
+- NEOVERENÉ: hry podľa veku a angličtina očami, pozadia, séria rýchlych snímok pri blikaní (len počet prekreslení), účet rodiča s históriou, tablet, update z živého 3.9 cez starý service worker (v emulátore pri teste s ručne podstrčeným starým `sw.js` cache zlyhala a navigácia skončila chybou, vyzerá to ako vlastnosť panela/emulátora, ale na ostrej verzii po nasadení skontrolovať, že prvé načítanie 4.0 s inštalovaným 3.9 nespadne).
+
+## 4.0.1 opravy (session opravná, nenasadené, čaká na „nasaď 4.0.1“)
+- Karta Tento týždeň je na Domove úplne prvá (nad aj nad odkazom na novú adresu). `VERZIA_APPKY` 55 / `4.0.1`, `NOVINKY` v:55, cache `svet3-v18`.
+- Kvíz z angličtiny (denný, skupiny): `render()` skrýva `#top` aj `#nav` pri `st.view==='anglictina' && st.ang`, trieda `body.ang-rezim` (tlačidlo Ďalej na spodku obrazovky). Lekcie idú cez flow, tam už boli skryté. Obrazovka po dohraní: bez pruhu pokroku, tlačidlo „Späť na angličtinu“ namiesto druhého „Hotovo“.
+- Texty: „Začnite sériu“ -> „Začni sériu“, oprava vety v Novinkách v41. Zvyšky „Misia dňa“ sú len v komentároch. Plný prehľad všetkých textov sa nerobil riadok po riadku.
+
+## 4.0.2 Upgrade sprievodcu (vetva `claude/goofy-wozniak-7c880b`, nenasadené, nepushnuté)
+- Dieťa (`SPR_KROKY`): nový krok Sovička Múdra, kvízik z angličtiny (`.ang-karta`), samostatný krok Strom múdrosti (`.tyzden-strom`, hviezdičky ubúdajú), texty Objavuj a Hry (podľa veku). Rodič (`SPR_RODIC`): krok angličtiny, hry s vädnutím stromu. Účet rodiča a priatelia tam už boli.
+- Nové `SPR_NOVE` (krátka „Čo je nové“ prehliadka, 5 krokov) sa ponúka tlačidlom „Ukáž mi novinky“ v okne Čo je nové (len keď je v ňom NOVINKY v:55), nové účty ju nevidia. Celý sprievodca ostáva v karte Ja, dá sa zavrieť krížikom.
+- `VERZIA_APPKY` 55 / `4.0.2`, NOVINKY v:55. Ak 4.0.1 tiež zvýši verziu, pri zlúčení treba prečíslovať.
+- Overené: `node zdroj/test.js` OK (nový test prejde SPR_NOVE), build OK. NEOVERENÉ: emulátor a vzhľad v prehliadači, ilustrácie sú stále sovička v rôznych náladách (nové kresby sa nerobili).
+
+## 4.1 C – Prehľad týždňa (vetva claude/nostalgic-tesla-30ff51, nenasadené, verzia nezvýšená)
+- Na karte Tento týždeň nové tlačidlo **Prehľad týždňa** (`data-tyz-prehlad`) otvorí okno `TyzPrehlad` (v `appka.html` pred `views`): prechod ‹ › po týždňoch, tri súčty (Témy dňa hotové x z y, Angličtina x z y, Séria), riadok Okruh so Zmeniť (len tento týždeň; otvorí existujúce okno Okruh a po zmene sa prehľad aj Domov tiho obnovia), zoznam 7 dní: dátum, ikona témy, názov, štítok stavu (Hotovo s hviezdičkou / Dnes / Zmeškané / Čoskoro zamknuté / Pred začiatkom) a štítok Angličtina hotová/nebola. Ťuknutie na deň zavrie okno a otvorí tému (`Tyzden.otvor`).
+- `Tyzden.dni(dieta, posun)` má nový voliteľný druhý parameter (0 = tento týždeň, záporné = staršie týždne); inak sa `tyzden.js` nezmenil.
+- História: predošlý týždeň je dostupný, len ak existuje záznam (najstarší dátum z `st.kedy` alebo angličtiny), najviac 12 týždňov. Dni pred prvým záznamom sú „Pred začiatkom“, nie „Zmeškané“. Okruh minulých týždňov je vždy Zmiešaný (staré zmeny sa nepamätajú). „Hotovo“ = téma je v `st.done` (rovnako ako pás na Domove), takže u veľmi starej témy, čo sa neskôr zopakuje, môže byť nepresné.
+- Technické: okno používa triedy `okruh-okno`/`okruh-karta` (+ `tyz-okno`/`tyz-karta`); `Okruh.ukaz` preto kontroluje `.okruh-okno:not(.tyz-okno)`. Styly `.tyz-viac`, `.tp-*` pri `.okruh-karta`.
+- Testy: nový blok „prehľad týždňa“ v `zdroj/test.js` (posun týždňov, počet tlačidiel dní, stavy, súčty, história s/bez záznamu, minulý týždeň bez Zmeniť). `node zdroj/test.js` OK.
+- Overené na emulátore (nový účet): 360 px a 820 px, dni so stavmi Hotovo/Zmeškané/Dnes/Čoskoro, minulý týždeň (len keď bol záznam), zmena okruhu z okna (prehľad aj Domov ukázali Prírodu), ťuknutie na deň otvorilo tému. Údaje o histórii sa nastavili ručne cez konzolu (`st.done`, `st.kedy`).
+- NEOVERENÉ: skutočná história po dňoch používania, séria v súčte po skutočnom dokončení, čítačka obrazovky, ťuknutie cez telefón, zlúčenie s ostatnými úlohami 4.1 (A, B, D) – možné konflikty v `appka.html` pri `kartaTyzden` a v `ODOVZDANIE.md`.
+
+## 4.1 D – textové pretekanie (vetva claude/determined-herschel-276252, nenasadené, verzia nezmenená)
+- Jeden CSS blok „4.1 D“ na konci `<style>` v `appka.html` (bez zmien v JS): `overflow-wrap:anywhere` pre nadpisy, `.btn`, `.chip`, odpovede kvízu, správy; `.deti` na `minmax(0,1fr)` + meno dieťaťa vo výbere orezané na 2 riadky (`line-clamp`); `.prof-meno` (profil Ja) s `min-width:0`; hlavička rozhovoru, `.dm-kto`, `.konv-t b` s tromi bodkami; `.chip` max 100 %. Už existovalo: orezanie v hlavičke Domova (`.hi b`), rebríčku, príbehoch, žiadostiach.
+- Limit mena: vstup dieťaťa `maxlength=20` už bol, cloud/profil/rodič rezú na 20 (`slice(0,20)`); existujúce dlhšie mená sa len zalomia/orežú vizuálne. `test.js`: nový blok kontroluje maxlength 10–20 a prítomnosť pravidiel.
+- Overené: `node zdroj/test.js` OK, `zostav.js` (index.html zostavený). NEOVERENÉ v prehliadači: navigácia vstavaného prehliadača na lokálny server bola zamietnutá, takže extrémne mená (40 znakov, bez medzier, diakritika) na 360 px a tablete nikto očami neskúšal. Nepreverené: okno rodiča, okno Týždeň, výsledky hier, dlhé anglické slová.
+
+## 4.1 A vibrácie (vetva claude/wonderful-shtern-593446, nenasadené, verzia nezmenená)
+- `Haptika` v `appka.html` (pred čítaním nahlas): vzory tuk/spravne/nespravne/hotovo/hviezdicka, `Haptika.hraj(vzor|pole)`, kontrola `navigator.vibrate`, prepínač `S.get('vibracie', true)` a `prefers-reduced-motion`. Staré `vibruj(...)` volania idú cez Haptiku (bzučanie skrátené na max. 60 ms).
+- Prepínač „Vibrácie“ je v paneli rodiča (`rodic-panel.js`, karta pod hlasom), tlačidlo `data-vibracie`, uložené v zariadení.
+- Doplnené správne odpovede v hrách a kvíze; test v `zdroj/test.js` (bez vibrate, vypnuté, reduced-motion).
+- NEOVERENÉ: skutočný telefón (Android), vzhľad prepínača v paneli rodiča.
+
+## 4.1 B: nové hry pre každý vek (session v41-hry, vetva `claude/loving-hypatia-cb1134`, nenasadené, verzia sa nemenila)
+- Päť nových hier na spoločnom „kvízovom motore“ (`KV_HRY`, `kvHtml`, `Hra.kv`, `obnovKv` v `appka.html`; kolo = prompt, možnosti, poradie správnych ťuknutí; po ťuknutí sa mení len kolo cez `obnovKolo`/morph, bez prekreslenia obrazovky).
+- Mladšie deti (bez čítania, bez časovača): **Ktorý je iný?** (180 b.), **Nájdi tieň** (350 b.). Obe vekové skupiny: **Zoraď čísla** (450, mladší 1–10, starší do 99, aj zostupne), **Čo bude ďalej?** (500, vzory farieb a tvarov, ľahké pre mladších, ťažšie pre starších). Starší: **Poskladaj slovo** (650, slová z `KV_SLOVA` podľa obrázka témy).
+- Zaregistrované v `HRY` (zoznam, výber podľa veku cez `len`), `OBR_HRY`, `rekordText`, `stavHry`, `vysledokHry`, klik `data-kv`. Body = „hneď správne z 6“ ako pri Koľko ich je?. Odznak „Majster hier“ počíta nové hry automaticky.
+- Test: nový blok `NOVE_HRY_41` v `test.js`, upravený riadok `nove hry`. Celý `node zdroj/test.js` trvá ~100 s.
+- Doplniť pri zlučovaní: `NOVINKY`, verzia, cache `sw.js`. Neoverené na telefóne.
+
+## 4.1 zlúčenie (session wonderful-haslett, nenasadené, nepushnuté, čaká na „nasaď 4.1“)
+- Zlúčených šesť vetiev v poradí 4.0.1, 4.0.2, 4.1 C, D, A, B (merge commity). Konflikty: `VERZIA_APPKY`/NOVINKY (4.0.1 vs 4.0.2), text „Začni/Začnite sériu“ vedľa tlačidla Prehľad týždňa (zostalo tlačidlo z C a „Začni“), `test.js` (D a A pridali bloky, ostali oba), `ODOVZDANIE.md` a `index.html` (vždy znovu `build`). Hry, Haptika a pás Týždeň sa v kóde nehádajú (každé má vlastné miesto, test prešiel).
+- Verzia: `VERZIA_APPKY` 56 / `4.1`, nová novinka v:56, 4.0.1 a 4.0.2 ostali ako v:55, tlačidlo „Ukáž mi novinky“ sa ukáže od v:55, cache `svet3-v19`.
+- Oprava navyše: `.hi > div { min-width: 0 }`, dlhé meno v hlavičke sa orezáva trojbodkou (predtým pretekalo).
+- Overené: `zdroj\spusti.cmd test` OK, emulátor (Domov s Týždňom hore, Prehľad týždňa, sprievodca, nové hry iný/tieň/poradie/rad pre 5–8 a slovo/poradie/rad pre 9–12, angličtina bez hornej lišty, meno max. 20 znakov, 360 px a tablet bez horizontálneho posuvu).
+- NEOVERENÉ: vibrácie len na skutočnom telefóne, hranie hier celé dokola, panel rodiča s prepínačom vibrácií (PIN), vizuálne blikanie len cez chybové hlásenia, nie očami.
+- Pozor: prehliadač v paneli držal starý cache (svet3-v17), pred skúškou zmazať service worker a `caches`.
+
+## 4.3 Vynechané dni na precvičenie (vetva `claude/peaceful-germain-9a639d`, nenasadené, nepushnuté, čaká na „nasaď 4.3“)
+- Jeden príznak `precvic` na aktivite (`st.flow`, `st.auto`, `st.ang`, `st.misia`) a objekt `Precvic` v `appka.html` (pri `denCislo`): `je`, `teraz()`, `stitok()` („Len na precvičenie“, `.chip.tmavy`), `prazdne()`, `poznamka()`. Body idú cez `pripisBody(n)`, ktoré pri precvičovaní nič nepripíše. Nastavuje ho `Tyzden.otvor(iso)` (`tyzden.js`): minulý deň, ktorého téma nie je v `st.done`. Dnešok a už hotová téma sa správajú ako doteraz (opakovanie s menej bodmi).
+- Precvičovanie nemení `st.body`, `st.done`, `st.kedy`, `st.dni` (séria, strom, hnitie), odznaky ani odmeny, ani oslavu stromu, ani konfety výsledku. `dokonci(f)` a `dokonciAuto` skončia hneď s prázdnym výsledkom. Auto (do auta) dedí príznak z témy, nepokračuje automaticky ďalšou témou.
+- Obrazovky: štítok a veta „Len na precvičenie: nedostaneš hviezdičky…“ v úvode témy, záver „Dobre si si to zopakoval“ (téma, auto, angličtina); Haptika pri správnej odpovedi ostáva len ‚spravne‘, nie ‚hotovo‘.
+- Angličtina zo zmeškaného dňa: v Prehľade týždňa pod zmeškaným dňom bez angličtiny tlačidlo „Angličtina z D. M.: len na precvičenie“ (`data-tp-ang`, `Ang.klik({angPrec})`, otázky podľa dňa cez `Ang.nova(…, den, true)`). Nezapíše sa do `Ang.data()`.
+- Misie: z minulého dňa sa neotvárajú; `Misie.dokonci` už rešpektuje aj `precvic` (spolu s `nahliad`). Hry a kvízy sa podľa dňa neotvárajú, preto sa nemenili (žiadne body za hry).
+- Verzia: `VERZIA_APPKY` 57 / `4.3`, `NOVINKY` v:57, cache `svet3-v20`. Test: nový blok „PRECVICOVANIE“ v `test.js` (tému, auto, angličtinu, pripisBody, dnešok, Oslava.treba). `zdroj\spusti.cmd test` OK (trvá ~6 min), build OK.
+- Pri zlúčení s 4.2 (`claude/busy-varahamihira-cd48c6`) skontrolovať: číslo verzie a `NOVINKY` (4.2 asi tiež zvyšuje, treba prečíslovať), cache `sw.js`; `startTema(id, precvic)` (nový druhý parameter) a `dokonci(f)`/`koniec` krok v `krok()` ak 4.2 mení záver témy; `Ang.nova` má nové parametre `den`, `precvic`; ak 4.2 pridáva nové miesta, kde sa pripisujú body alebo zapisuje séria/strom, musia ísť cez `pripisBody` a pri `Precvic.teraz()` sa vynechať. Nová hra Strom v lístí sa nemá odmieňať pri precvičovaní, ak by sa dala otvoriť zo dňa.
+- Overené na lokálnom serveri (statický, port 5051; emulátor 5050 bol obsadený iným procesom, preto auth/firestore nepoužité a stav nastavený cez konzolu): 360 px a tablet, ťuknutie na minulý deň, celá téma, záver bez konfet a bez zmeny stavu, Prehľad s tlačidlom angličtiny, angličtina do konca bez zápisu.
+- NEOVERENÉ: skutočný účet (prihlásenie, cloud), auto režim hlasom očami, telefón, tmavé pozadia, séria rýchlych snímok pri blikaní (len očami nie, bez merania `Render.pocet`).
+
+## 4.2 (session „busy-varahamihira“, vetva `claude/busy-varahamihira-cd48c6`, nenasadené, nepushnuté, čaká na „nasaď“)
+- **Hra:** „Čo bude ďalej?“ (`rad`, `KV_HRY.rad`) zmazaná, namiesto nej **Ťukaj krtkov** (id `krtko`, cena 500, obe vekové skupiny): 9 dier, 30 s, krtko +1, zlatý +3, bez trestov; starší ich majú rýchlejšie a občas dvaja naraz. Vlastné kresby `KRT_OBR`, `KRT_ZLATY`, `OBR_HRY.krtko`; vibrácie cez `Haptika` (`tuk`, `hviezdicka`). Kód `Hra.krtkoStart/krtkoVysun/krt`, CSS „ťukaj krtkov“.
+- **Týždeň:** karta Tento týždeň už nie je na Domove. V hornej lište je tlačidlo-stromček `#tyz-strom` (`TyzStrom`, pred `Okruh`): tmavý a spiaci (`.spi`, „z“), kým dnešná téma nie je hotová; farebný s plodmi, iskrami a zelenou bodkovanou obrúčkou (`.hotovo`), keď je hotová. Len na Domove (v angličtine je lišta skrytá, dlhé meno je orezané, 360 px overené). Ťuknutie otvorí okno `.tyzs-okno`: karta `kartaTyzden()` vyrastie zo stromčeka (`--dx/--dy`, `tyzsIn`), obsahuje dni, Okruh, Prehľad týždňa, sériu a strom múdrosti; ťuknutie na deň okno zavrie a otvorí tému. Sprievodca (`SPR_KROKY`, `SPR_RODIC`, `SPR_NOVE`) ukazuje na `#tyz-strom`.
+- **Po téme:** `.win-krat`: menšia sovička a hviezdy, jedno hlavné tlačidlo (kým misia čaká: karta misie s „Pokračovať misiou!“, inak „Ďalšia téma“) a „Späť domov“. Odmeny sú v rozbaľovacom riadku `.win-odm` (otvorený len pri jednej), misia po splnení, Pochváliť sa a súvisiace témy v riadku „Viac“. Výška obrazovky na 360 px ~1,5 obrazovky.
+- `VERZIA_APPKY` 57 / `4.2`, NOVINKY v:57, cache `svet3-v20`. `test.js`: bloky `KRTKO_42`, `KONIEC_TEMY_42`, upravené testy domova, sprievodcu a nových hier.
+- Overené: `node zdroj/test.js` vypíše OK (proces potom visí aj na pôvodnej 4.1, preto spúšťať s `timeout`), build OK, prehliadač (vlastný statický server na 5051 + bežiace auth/firestore emulátory): 360 px a tablet, tmavý aj farebný stromček, okno týždňa, dlhé meno, hra Ťukaj krtkov aj výsledok, obrazovka po téme.
+- NEOVERENÉ: vibrácie a plynulosť animácií na skutočnom telefóne, sprievodca očami (nové ciele), hra v hĺbke (dlhé hranie), update z 4.1 cez starý service worker.
+
+## 4.2.1 doladenie (tá istá vetva, commit po 4.2)
+- Stromček v lište väčší (54 px, žiarivý keď je hotovo). Meno v hlavičke sa nikdy neorezáva (zalamuje sa aj na 3 riadky, podnadpis „Svet za 3 minúty“ skrytý). Tlačidlo zvuku je na Domove skryté (inde ostalo).
+- Ťažšie hry pre 9–12: Zoraď čísla 5–6 čísel do 999, Poskladaj slovo len dlhšie slová (6+ písmen), Ťukaj krtkov oveľa rýchlejší (2–3 naraz, kratší čas, menej zlatých). Cache `svet3-v21`, názov verzie 4.2.1.
+
+## 4.3 + 4.2.1 zlúčené (verzia 58 / 4.3, cache svet3-v22)
+- Zlúčená vetva 4.2 (`claude/busy-varahamihira-cd48c6`) do 4.3. Konflikty len vo verzii, NOVINKY (4.2 ostáva v:57, 4.3 je v:58), `sw.js`, `ODOVZDANIE.md`; `index.html` znova zostavený.
+
+## 4.4 Strom po téme dňa (verzia 59 / 4.4, cache svet3-v23; vetva `claude/hopeful-kirch-4078e9`, nenasadené, nepushnuté, čaká na „nasaď 4.4“)
+- Animácia stromu je jediná: `Oslava` (veľká oslava pred záverom témy, volaná v `data-dalej` pri kroku `koniec`, výsledok a karta misie sa ukážu až po „Pokračovať“). Okno stromu (`Strom.ukaz`) a stromček v lište (`TyzStrom`) sa animujú len po ťuknutí dieťaťa, nie pri odmenách.
+- Zmena: `Oslava.treba(f)` platí len pre `typ === 'tema'`, `f.id === temaDna().id`, nie precvičovanie, aspoň jedna správna odpoveď a ešte neukázané dnes (príznak `oslava-<dieťa>`). Predtým sa ukázala aj po kvíze alebo inej téme a po kvíze pred témou dňa sa už nikdy neukázala.
+- Test: blok `STROM_44` v `test.js` (téma dňa áno; kvíz, iná téma, precvičovanie, samé zlé odpovede nie; po kvíze dnes ešte áno; druhýkrát nie). `zdroj\spusti.cmd test` OK, build OK.
+- NEOVERENÉ: emulátor (worktree nemá `node_modules`, preto nespustený), poradie téma → strom → misia očami, 360 px a tablet, plynulosť. Okrajový prípad: ak dieťa najprv dohrá kvíz, strom o stupeň vyrastie potichu už tam a oslava po téme dňa to ukáže len ako novú sériu.
+
+### 4.4 rozšírenie (tá istá vetva a verzia 59 / 4.4)
+- Okno stromu: `Strom.ukaz()` zavrie všetky `.okruh-okno` (pás týždňa `.tyzs-okno`, Prehľad týždňa, okruh), aby sa neprekrývali.
+- Pás stromu na Domove (`Pripomienka.html()`, `.strom-pas`, hneď nad „Dnes“): vždy ukáže stav stromu (Strom rastie / Strom schne) a stupeň; ťuknutím sa otvorí strom. Keď je čo povedať, v ňom je aj pripomienka s krížikom: „Tvoja séria N dní padne, ak dnes nezahráš“ (séria > 0), „Strom schne…“ (hnitie), „Strom začne schnúť, ak dnes nezahráš“ (pri 2 vynechaných dňoch a zapnutom vädnutí), inak „Dnes ešte nebola žiadna lekcia“ (len ak dieťa už niekedy hralo). Nie pri precvičovaní, nie keď je dnešok alebo téma dňa hotová. Zavretie sa pamätá na deň (`pripomienka-<dieťa>` cez `S`), tlačidlo `data-prip-zavri`.
+- Ikona `stromIkona('rastie'|'schne')`; stromček v lište je väčší (58 px, 52 px na 360) a pri vädnutí žltý s padajúcim listom (`.tyz-strom.schne`).
+- Test: blok `PRIPOMIENKA_44`. Overené na statickom serveri (port 5052, emulátor mal obsadené porty iná session): 360 px a tablet bez horizontálneho posuvu, okno týždňa sa pri strome zavrie, schnutie, zavretie pripomienky, hotový deň bez pripomienky.
+- NEOVERENÉ: celý emulátor s účtom, poradie téma → strom → misia na živej téme, očami animácie (kývanie, padajúci list), tmavé pozadia.
+- Oprava po pokyne vlastníka: stromček v lište je polkruh (pílulka, `.tyz-strom` min. 84 px, 76 px na 360) s ikonou stromu a počtom dní série `.ts-pocet` (hodnota `seria()`); stav hotovo/spí/schne ostáva farbou. Veľký pás stromu na Domove sa ukazuje len keď je pripomienka (inak `Pripomienka.html()` vráti prázdno). Overené na 360 px s dlhým menom (bez posuvu).
+- Typografia (4.4): pozdrav v hlavičke je dva riadky („Ahoj,“ a pod ním meno). Príčina rozdeleného mena: písmená boli samostatné `inline-block`, medzi ktorými sa dá zalomiť; teraz je každé slovo v `.pz-s` (nedeliteľné) a `fitPozdrav()` meno zmenší (min. 12 px), pri viacerých slovách zalomí len medzi slovami. Globálne: `overflow-wrap: anywhere` → `break-word` pri nadpisoch, tlačidlách, štítkoch; `text-wrap: balance` pri nadpisoch/tlačidlách, `pretty` pri odsekoch. Test `meno` upravený (akceptuje break-word). Overené 360 px (Alex, Maximiliánovič, štyri mená v jednom). NEOVERENÉ: tablet po tejto zmene, všetky obrazovky očami (len kontrola posuvu v Domov/Hry/Priatelia/Odznaky).
+
+## 4.5 Nová hra „Čo je iné?“ (verzia 60 / 4.5, cache svet3-v24; vetva `claude/amazing-carson-adaf15`, vychádza zo 4.4, NASADENÉ 7. 11. 2026 na svet-za-3-minuty.web.app, nepushnuté)
+- Hra `ine` (`HRY`, cena 600, obe vekové skupiny, `KV_HRY.ine`): 6 kôl, 4 obrázky s menovkou, tri patria k sebe, ťukne sa na iný. Po správnej odpovedi sa pod voľbami ukáže vysvetľujúca veta (`.kv-vysv`, miesto je rezervované, nič neskáče); pauza 2,4 s (3,2 s pre starších). Zlé ťuknutie len zčervená, bod za kolo sa stratí. Haptika pri správnom kole je teraz pre všetky `KV_HRY`.
+- Dáta a kresby v `obrazky.js` (na konci): `INE_OBR` (116 vyfarbených kresieb 48 × 48, kľúč = slovo na menovke), `INE_SADY` (49 sád: 22 `m` pre menších s jasnými rozdielmi, 27 `s` pre starších s jemnejšími kategóriami: cicavec/vták/ryba, ovocie/zelenina, planéta/hviezda/Mesiac, nástroj/hudobný nástroj, rastlina/živočích/huba, hmyz/pavúk, plazy/žaba, ihličnaté/listnaté…). Nová sada = riadok v `INE_SADY` (+ kresba v `INE_OBR`, ak chýba).
+- Sady sa miešajú, pozície premiešané, posledné použité sady si appka pamätá (`ine-bolo-m|s` cez `S`), takže sa neopakujú, kým sú nové. Režim precvičovania sa hier netýka (hry nedávajú body ani hviezdičky).
+- Test: blok `INE_45` v `test.js` (aspoň 40 sád, 4 rôzne voľby, 1 správna, bez duplicít, všetky kresby existujú a sú vyfarbené, výber podľa veku, bez opakovania v hre, zlá a správna odpoveď, vysvetlenie). Upravený test `NOVE_HRY_41` (zoznam hier podľa veku). `test` OK, build OK.
+- Overené: kontaktný list všetkých kresieb (Edge headless), hra pre mladšie aj starších s chybnou aj správnou odpoveďou (snímka, okno 500 px). Niektoré kresby som po prvom pohľade prekreslil (jašterica, škorpión, ťava, sandál).
+- NEOVERENÉ: emulátor a skutočný účet (worktree nemá `node_modules`, vstavaný prehliadač sa nedal otvoriť), 360 px a tablet očami v reálnom prehliadači, telefón (vibrácie, plynulosť), dostupnosť pre čítačky. Sandál a škorpión prekreslené po pokyne vlastníka.
+
+### 4.5.1 prekreslené obrázky (verzia 61 / 4.5.1, cache svet3-v25; tá istá vetva, nenasadené, čaká na „nasaď 4.5.1“)
+- Prekreslené: sandál (žabka zhora), lopta (farebná plážová), nôž, skrutkovač, jedľa (odlíšená od smreka), tuleň, orol (biela hlava, hákovitý zobák), husle, gitara, uhorka, škorpión. Ostatné skontrolované na kontaktnom liste v 80 px, všetky vyfarbené.
+- NEOVERENÉ: reálne 360 px na telefóne.
+
+## 4.6 Živšia séria a strom (verzia 61 / 4.6, cache svet3-v25; vetva `claude/pensive-booth-0a5ab8`, vychádza zo 4.5, NASADENÉ 8. 11. 2026 na svet-za-3-minuty.web.app (len hosting), nepushnuté)
+- Zmena len v `Oslava.ukaz` (oslava po dnešnej téme dňa, pravidlá 4.4 nezmenené: raz za deň, nie precvičovanie): číslo série ide zo starej hodnoty na novú (4 → 5) s poskočením a iskrami, okolo pilulky žiara (`.zap`), strom zažiari (`.zari`), sovička dvakrát poskočí (`.skace`), nový riadok „Učíš sa už N dní“ sa tiež zvýši (`#os-dni`), haptika `Haptika.hraj('hviezdicka')`. Nová funkcia `planSerie(s, pocetDni)`.
+- Séria prerušená a začína od 1 (`pocetDni > 1`): pokojná verzia, číslo je hneď 1, bez zvýšenia, ohňostroja a húkania, veta „Nevadí, začíname odznova“. S prefers-reduced-motion sa čísla nastavia hneď (CSS animácie sú vypnuté globálne).
+- Ostatné miesta (Domov, stromček v lište, Prehľad týždňa, profil) čítajú `seria()` a nemenili sa, takže sedia s uloženou hodnotou.
+- Test: blok `SERIA_46` v `test.js`. `node zdroj/test.js` OK, build OK (`spusti.cmd` v session visel, preto priamo cez node).
+- Overené v prehliadači len logika (4/4 → 5/5, žiara a trieda stromu sa nastavia). NEOVERENÉ: vzhľad očami (snímka bola zlá, dialóg bol za prihlasovacou stránkou), emulátor s účtom, 360 px a tablet, telefón (vibrácie, plynulosť), pokojná verzia očami.
+- 4.6 doladenie po pokyne vlastníka (Duolingo štýl, cache svet3-v26): nový zvuk `seria` (nábeh, úder, stúpajúca fanfára, trblietky), číslo série sa prevaľuje (staré odíde nahor, nové vletí zospodu s odskokom, `.os-roll`), pilulka sa na chvíľu zväčší, plameň vzplanie, zlatý záblesk `.os-blesk`, otras obsahu. Overené v prehliadači (číslo 4 → 5, snímka). NEOVERENÉ: zvuk sluchom, telefón. Zatiaľ nenasadené.
+- 4.6 doladenie 2: hrdinský plameň (112 px) s veľkým číslom 4.2rem, nový originálny zvuk `seria` (nábeh, bubny, úder, trúbková fanfára G dur, zvončeky; vlastná syntéza, nie nahrávka Duolinga). Nenasadené.
+- 4.6 doladenie 3: ožitie stromu (len keď bol strom pred dnešnou témou vädnúci, `ozil`): najprv vyschnutý strom (`.vyschnuty`), vietor (strom sa kýva, 3 pruhy, 24 listov v špirále do koruny), po 2,6 s sa vloží živý strom, cink a iskry; text oslavy sa posúva o `W`. S prefers-reduced-motion sa preskočí. Overené len snímkou zmrazených animácií. Nenasadené.
+
+## 4.5 Admin pohľad pre vlastníka (vetva `claude/nervous-maxwell-53fcdb`, na základe 4.4, nenasadené, nepushnuté, čaká na „nasaď“)
+- **Stránka** `admin.html` (ide na web, ale sama o sebe neukáže nič): prihlásenie cez Google, potom súhrny: rodiny, nové za 7 dní, aktívne dnes a za 7 dní, graf 14 dní, priemer tém na dieťa, vek detí, verzie appky, rozdelenie podľa počtu hotových tém, najčastejšie a najmenej dokončené témy, obľúbené témy, hry, angličtina, priatelia. Tému berie z `temy.js`. `noindex`.
+- **Dáta:** appka (`zapisStat()` v `appka.html`, volá sa z `ulozAktivne` a pri uložení dieťaťa) zapisuje do `statistiky/{uid}` jeden anonymný dokument na rodinu: dátumy, počty, id hotových tém, id hier, verzia. Nikdy meno, e-mail, avatar ani obsah. Zápis len pri zmene (odtlačok), chyby sa ticho ignorujú.
+- **Pravidlá:** `statistiky/{uid}`: zapisuje len majiteľ uid a len povolené polia (`platnaStat`), nikto okrem vlastníka nečíta (ani rodina sama). Vlastník = `jeVlastnik()`: Google prihlásenie + overený e-mail `kudela.alexo@gmail.com` (e-mail nie je tajomstvo, v repozitári nie je heslo ani kľúč; účet s heslom a rovnakým e-mailom neprejde). Vlastník nezíska prístup k ničomu inému (deti, rodič, profily, správy zostávajú zatvorené, otestované).
+- Test pravidiel `zdroj\spusti.cmd test:rules`: 109 z 109 (nových 23). Pozor: ak beží iný emulátor na 8180, test spadne na „port taken“; ja som ho spustil s dočasnou konfiguráciou na 8190.
+- Verzia 60 / `4.5`, NOVINKY v:60 (krátka veta o anonymných počtoch), cache `svet3-v24`.
+- Kompromisy: bez Cloud Functions sa nedá agregovať na serveri, preto vlastník v prehliadači sčíta dokumenty (pri tisíckach rodín bude treba počítadlá). Hry, angličtina a priatelia sa zbierajú za zariadenie. Rodiny sa v prehľade objavia, až keď po aktualizácii otvoria appku. Po zmazaní všetkých detí ostane starý súhrn. Aktívne dni majú najviac 60 dní.
+- Overené: pravidlá, admin na emulátore na 8190/9299 (vlastník vidí súhrny, cudzí Google účet „nemá prístup“, 375 px bez posuvu, tmavý režim). NEOVERENÉ: skutočné Google prihlásenie v admin.html (v paneli sa okno nedá otvoriť, použitý falošný token emulátora), zápis `zapisStat` z živej appky, nasadené pravidlá. Pred prvým použitím treba `deploy` (pravidlá aj appka) a dieťa musí aspoň raz uložiť pokrok.
+
+### 4.5 doplnok: e-maily, blokovanie, zárobky, vzhľad
+- Štatistický dokument má navyše `email` rodiča (appka ho zapisuje z prihlásenia; mená detí tam stále nie sú). Novinka v:60 to otvorene hovorí.
+- Blokovanie: vlastník zapíše `blokovani/{uid}` (tlačidlo pri účte v `admin.html`, odblokovanie ho zmaže). Pravidlá `nieJeBlok()`/`smiePisat()`: zablokovaný účet nezapíše deti, profil rodiča, pokrok, štatistiky, profil priateľov, žiadosti, kódy ani správy; svoje dáta ešte číta a maže. Appku v telefóne to nevypne (len zákaz zápisu do databázy). Vlastný účet sa zablokovať nedá (tlačidlo je vypnuté).
+- Karta „Zárobky“ je zatiaľ prázdna (0 €); dáta pribudnú, keď budú zdroj príjmov.
+- Vzhľad `admin.html` v štýle appky (Baloo 2/Nunito, tmavý okraj, plastické tiene).
+- Opravené pri skúške: čítanie `blokovani` najprv padalo (podmienka na zápis sa vyhodnotila aj pri čítaní), teraz je rozdelené. `test:rules` 121 z 121.
+
+## 4.6 A – nový obsah: 69 tém (vetva `claude/strange-sinoussi-a04b43`, vychádza zo 4.5, nenasadené, nepushnuté, verzia NEZVÝŠENÁ)
+- Témy 151 → 220. Pridané na koniec `T` v `temy.js` (blok `// ===== Nové témy 4.6 =====`), obrázky na konci `PROSTR`/`ART` v `obrazky.js` (blok `// ===== Nové témy 4.6 =====`, skladajú sa z existujúcich `P`, `K`, `kid` a pár vlastných kresieb).
+- Po 3 témy v 23 oblastiach (angličtina nie je, rieši ju iná session): história (muzeum, mesta, rodokmen), politika (symboly, prava, referendum), ekonomika (cena, reklama, urok), život (posta, kniznica, sviatky), technika (wifi, fotoaparat, tlaciaren3d), veda (atom, skupenstva, svetlo), príroda (burka, sopka, fotosynteza), telo (potenie, skytavka, odtlacky), geografia (pust, rieky, ostrovy), psychológia (ucenie, trpezlivost, fantazia), kultúra (vianoce, velkanoc, film), zvieratká (zvspanok, zvjedlo, zvdomov), farby a tvary (trojuholniky, zrkadlo, teplefarby), doma (upratovanie, narodeniny, pecenie), čas a počasie (vietor, vcera, mraky), bezpečne (prechod, cislo112, helma), vesmír (komety, zatmenie, saturn), vynálezy (telefon, papirvyn, okuliare), planéta (ladovce, utesy, recyklacia), dejiny (cinskymur, mayovia, samuraji), biológia (opelenie, retazec, huby), doprava (metro, elektricka, mosty), digitálny svet (email, cloud, vyhladavac).
+- Štruktúra podľa vekovej skupiny oblasti: bežné oblasti 3 otázky (3 odpovede + `h`) a 2 ťažké (`v: 's'`, 4 odpovede); oblasti `mladsi` 3 otázky po 3 odpovede; oblasti `starsi` 4 otázky po 4 odpovede. Emoji v odpovediach len tie, ktoré majú súbor v `e/` (ostatné chýbali, preto sú odpovede bez emoji).
+- Do okruhu týždňa (`Tyzden`) sa zaraďujú samy podľa oblasti (`SKUPINY.kat`), nič sa nemenilo.
+- Test: v `test.js` pri slučke tém je nový blok (vyplnené `t`, `m`, nové aj `s`, `p`, `o`; tvar `id`; bez „pre väčšie deti“; unikátne odpovede; obrázok má aspoň 6 vyfarbených výplní a nie je prázdny; aspoň 211 tém). Celý test trvá s 220 témami niekoľko minút (spúšťať na pozadí).
+- Verzia sa nemenila (`VERZIA_APPKY`/`VERZIA_NAZOV`), `NOVINKY` sa nedopisovali a `index.html` sa necommitoval, aby nebol konflikt s inými obsahovými vetvami. Pri zlúčení: nastaviť verziu, doplniť riadok do `NOVINKY` (návrh: „Viac ako 60 nových tém: napríklad múzeá, sopky, električky, rodokmeň, e-mail. Pozri v Témach.“), `zdroj\spusti.cmd build`.
+- NEOVERENÉ: celý emulátor s účtom a živé otvorenie nových tém v appke (obrázky som skontroloval na kontaktnom liste vo vstavanom prehliadači, fakty a text som čítal len ja, bez druhého pohľadu).
+
+## Obsah B: nové misie a kvízy (vetva `claude/exciting-boyd-82217f`, vychádza zo 4.5, verzia sa NEMENÍ, nenasadené, nepushnuté)
+- `misie.js`: +105 misií (spolu 231), po 7 v každej z 15 buniek (typ × náročnosť), id `d26…d46`, `k26…k46`, `p27…p47`, `c26…c46`, `v26…v46`. Štruktúra nezmenená; správna odpoveď (detektív, čo ak) a lož (pravdy) sú rozdelené cyklicky medzi pozície. Detektívky sú logické úlohy s jednoznačným riešením (overené ručne). Výber misie dňa sa nezmenil (typ podľa dňa mod 5, v rámci typu a úrovne sa točí zoznam), takže väčší zoznam sa prejaví sám.
+- Nový súbor `kvizy.js`: `KVIZ_SADY` = 24 sád po 7 otázok (168). u=1 rýchly kvíz (3 odpovede), u=2 ťažký kvíz (4 odpovede, `v: 's'`), u=3 výzva (4 odpovede). Prvá odpoveď je správna, appka mieša sama. `tid` = existujúca téma (musí byť viditeľná pre vek dieťaťa). Zapojenie: `startKviz` v `appka.html` pridáva otázky zo sád (pomocná `navyse`), skript je v `appka.html`, `zostav.js` (číslo verzie), `sw.js` (JADRO) a `test.js`. `temy.js` sa nemenil. Pri zlučovaní: ak iná session mení `startKviz`, spojiť ručne (zmena je jedno miesto).
+- NOVINKY: riadok `v: 61` (4.6) pridaný, `VERZIA_APPKY` ostáva 60: finálnu verziu nastaví zlučovacia session.
+- Test: blok `OBSAH_B_TEST` (aspoň 100 nových misií, každá bunka aspoň 6, polia, jednoznačnosť odpovede, rozdelenie pozícií, 20+ sád a 150+ otázok, unikátne id, počet odpovedí, nové otázky sa naozaj objavia v rýchlom, ťažkom kvíze a výzve). Veta o hlase: nové otázky idú aj do zoznamu viet pre nahrávky (`vety.json`), nahrávky pre nové vety treba vygenerovať zvlášť.
+- NEOVERENÉ: emulátor očami, vzhľad odpovedí bez emoji v rýchlom kvíze (odpovede majú prázdne emoji ako výzva), nahrávky hlasu pre nové vety.
+
+## Obsah C: rozšírená angličtina (vetva `claude/exciting-wiles-e40804`, vychádza zo 4.5, verziu nemením, nenasadené, nepushnuté)
+- `anglictina.js`: slov 343 → 778 (+435), viet 106 → 325 (+219), skupín 14 → 24 (nové: `ovocie`, `doprava`, `povolania`, `hudba`, `divoke`, `vesmir`, `veci`, `opacne`, `otazky`, `predlozky`; plus doplnené všetky pôvodné). Obtiažnosť 1/2 vyvážená, každá skupina má aspoň 4 ľahké slová a 5 viet. Skupiny sa v zozname kvízov objavia samy (ikona je zatiaľ všeobecná, `Ang.ikSkup` v appke pozná len pôvodné skupiny).
+- 13 nových lekcií (`en-…`, 8 pre menších, 2 pre všetkých, 3 pre starších) sú na konci `anglictina.js` (`T.push`), aby sa nemenil `temy.js`; ich vlastné vyfarbené kresby sú tam tiež (`Object.assign(ART, …)`). Obrazok ma len lekcia, slovíčka v kvízoch sa kreslia bez obrázka (štruktúra to nemá), preto nové kľúče v `obrazky.js` nevznikli.
+- Test: blok ANGLICTINA v `test.js` rozšírený (objem, unikátne slová a preklady, veta patrí k slovu v skupine, denný kvízik vyberá aj z nových skupín, pozície správnych odpovedí aspoň 25 % na každú, lekcie a neprázdne obrázky). `test` OK, `build` OK. NOVINKY: jeden riadok pri v:60 (zlučovacia session nech prečísluje).
+- Overené: kresby 13 lekcií na kontaktnom liste v prehliadači. NEOVERENÉ: prihlásený účet/emulátor (node_modules chýba), kvíz ťukaním očami, nová lekcia v appke očami, výslovnosť (písaná po slovensky) treba prečítať človekom. `node zdroj/test.js` po výpise OK nekončí sám (visí, nie je to nová chyba), treba ho po OK ukončiť.
+
+## 4.7 Zlúčenie vetiev (verzia 63 / 4.7, cache svet3-v26; vetva `claude/beautiful-montalcini-96ef1b`, zlúčené do main, NENASADENÉ)
+- Zlúčené v poradí: 4.4 (hopeful-kirch), 4.5/4.5.1 (amazing-carson), 4.6 (pensive-booth), admin + súhrny (nervous-maxwell), obsah (strange-sinoussi 69 tém, exciting-boyd misie + kvízy `kvizy.js`, exciting-wiles angličtina). Vetva „Opravy z auditu 4.5“ neexistuje (len poznámky bugy-45.md), nezlúčené. Oprava prihlasovania nezlúčená.
+- Konflikty: verzie/NOVINKY/sw.js/ODOVZDANIE (ponechané všetky záznamy, jedna nová novinka v:63), index.html vždy znova zostavený. Test `prazdne pole` upravený (téma angličtiny nemá `s`).
+- Počty sedia: 220 tém (+13 angličtina = 233 v teste), 231 misií, 24 kvízových sád, 778 slov, 325 viet. `test` OK, pravidlá 121/121 (na vlastnom emulátore na porte 8290, lebo 5050/8180/9199 drží emulátor z hlavného priečinka, nezastavený).
+- NEOVERENÉ: skúška v prehliadači (vstavaný prehliadač odmietol 127.0.0.1:5061), Domov, sprievodca, animácie, hra Čo je iné?, admin.html, 360 px/tablet, telefón. Preto NENASADENÉ.
+
+## 4.8 Mesačný režim (verzia 62 / 4.8, cache svet3-v26; vetva `claude/quizzical-sinoussi-995b8f`, vychádza zo 4.6, NENASADENÉ, nepushnuté)
+- Tmavý režim „Mesačný režim“: atribút `data-rezim="mesacny"` na `<html>`; voľba Svetlý / Mesačný / Podľa telefónu je v zariadení (`svet3:rezim`), neplatná hodnota = svetlý. Objekt `Rezim` v `appka.html` (hneď pred `esc`), karta `Rezim.karta()` v profile Ja nad Pozadím. Skript v hlavičke (`zostav.js`) nastaví režim ešte pred vykreslením; `theme-color` a farba stavového riadka sa prepínajú. Pozadie z profilu sa v noci ignoruje (`Pozadie.pouzi` zmaže inline `--fon`/`--b1..4`).
+- CSS: pevné farby v CSS nahradené premennými `--line` (obrysy), `--shc` (tieň), `--dk` (stála tmavá na žltých a farebných plochách), `--t-yel/--t-grn/--t-blu`, `--off`, `--glass`, `--grad-warm` a `--p-XXXXXX` (tmavé verzie pastelových pozadí, s pôvodným hex ako záložnou hodnotou). Blok mesačného režimu je na konci `<style>`. Hviezdy (`.hviezdy`) a mesiac (`.luna`) sú v `.blobs`; selektory `.blobs > i`.
+- Kreslené obrázky tém majú svetlé pozadie a ostávajú svetlé v rámčeku (obrys je svetlý).
+- Test: blok `REZIM` v `test.js` (uloženie, načítanie, neplatná hodnota, karta v profile) a kontrola v hornej časti `test.js` (každá farebná premenná a každá `--p-` je aj v mesačnom režime, kontrast textu 4,5:1).
+- Overené v prehliadači (375 px): prihlásenie, Domov, Témy, Hry, pexeso, Ja s prepínačom, téma s kvízom (správna ✓ a nesprávna ✗), Odznaky, Angličtina, Misia. Opravené po prvom pohľade: žltý text na žltom (nálepky, štítky Nové, karty Ja), angličtina, červené nadpisy odpovedí.
+- NEOVERENÉ: emulátor s účtom (worktree nemá `node_modules`), tablet, Týždeň a Prehľad týždňa, strom múdrosti, Čo je iné?, režim do auta, okná (Čo je nové, sprievodca), plynulosť na telefóne, výsledok `spusti.cmd test` (visel, nevidel som ho; build prebehol). Možno ostali ďalšie pevné farby v JS (SVG v kartách, `style="--c:#..."`).
+
+## 4.8 Zlúčenie a vydanie (verzia 64 / 4.8, cache svet3-v27; vetva `claude/youthful-chandrasekhar-11d227`, main)
+- Zlúčené do 4.7: `quizzical-sinoussi-995b8f` (Mesačný režim; konflikty verzia, NOVINKY, sw.js, test.js, ODOVZDANIE vyriešené tak, že ostali obe zmeny, `index.html` znova zostavený), `epic-wright-144746` (oprava 23 tém, bez konfliktu).
+- Z druhej alternatívy opráv (`elated-solomon-3e2962`) prevzaté len 4 kresby, ktoré boli jasne lepšie: `cinskymur`, `zrkadlo`, `ladovce`, `cloud`. Texty a kvízy z nej NEprevzaté (epic-wright má presnejšie vety; elated mal napr. „Čo je meniny?“, „pršia mraky“, „sonda pristála“ chybne). `samuraji` a `symboly` ostali z epic-wright.
+- `pensive-booth` po 3d91b1d: ožitie stromu (012b908) a plameň (87c8687) boli už v main cez 4.7, nič ďalšie netreba.
+- Test `node zdroj/test.js`: OK 233 tém. `test:rules` nespúšťaný (firestore.rules sa v tejto práci nemenilo oproti 4.7).
+- Skúška v prehliadači (statický server na 127.0.0.1:5099 + bežiaci emulátor auth/firestore): bez chýb okrem známych (chýba `a/zoznam.json` s hlasom a registrácia service workera v paneli), 360 px bez posuvu, dlhé meno sa skráti, sprievodca, Týždeň a Prehľad týždňa, Mesačný režim (čitateľné), téma dňa a misia až do konca, 6 obrázkov tém. NEOVERENÉ: animácia série a ožitie stromu očami, Čo je iné?, denný kvízik angličtiny, tablet, telefón, iPhone.
+- Nasadené na pokyn vlastníka v tejto session („už to nasaď, otestujem si to sám“).
+
+## 4.8.1 Dokončenie nasadenia (verzia 65 / 4.8.1, cache svet3-v28; vetva `claude/strange-kilby-7d4dbb`)
+- Príčina: nasadenie 4.8 neobsahovalo tri commity z `pensive-booth-0a5ab8` (3d91b1d, 87c8687, 012b908: prevaľovanie čísla série, hrdinský plameň, fanfára, ožitie vyschnutého stromu). Poznámka vyššie „už v main cez 4.7“ bola mylná. Teraz zlúčené (konflikty len ODOVZDANIE a sw.js), animácie používajú `var(--ink)` a v Mesačnom režime sú čitateľné.
+- Zámerne vynechané: `elated-solomon-3e2962` 653f512 (druhá alternatíva opráv tém, 4 kresby už prevzaté v 4.8).
+- Inventúra vetiev `claude/*` voči origin/main: chýbali len 3 commity z `pensive-booth-0a5ab8` (teraz zlúčené) a 653f512 z `elated-solomon` (zámerne vynechané). Počty: 233 tém (test OK), 231 misií, admin.html, Haptika, Čo je iné?, Týždeň, sprievodca sú v kóde. Opravy prihlasovania a auditu 4.5 neboli schválené, nezlúčené.
+- Skúška v prehliadači (vlastný emulátor na 8190/9299, statický server s prepísanými portmi; starý emulátor z hlavného priečinka bežal od 7. 11. a Firestore nereagoval, zastaviť sa mi ho nepodarilo): téma → oslava (číslo 0 → 1 sa prevalí, hrdinský plameň) → misia; raz za deň (opakovanie neukáže oslavu); ožitie vyschnutého stromu (vyschnutý strom, vietor, 24 listov, ožije, „Strom ožil!“), aj v Mesačnom režime čitateľné. V konzole len známe chyby (a/zoznam.json 404, service worker v paneli). NEOVERENÉ: zvuk sluchom, telefón, plynulosť.
+
+## Bezpečnosť (vetva `claude/bezpecnost-b73e20`, nad 5.1 `7e8a423`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Kontrola celej appky a opravy. Verziu, cache a NOVINKY nezvyšovala (zvýši zlúčenie spolu s ostatnými vetvami).
+Overené: `test` (OK 233 tém; pozor, `node zdroj/test.js` po výpise OK sám neskončí, rovnako aj na `main`), `test:rules` 153/153
+(9 nových testov „bezpečnosť: …“), `build`, emulátor: nový účet, dieťa, PIN (hash so soľou), Priatelia medzi dvoma účtami
+(kód, žiadosť, prijatie, správy), kvíz (hviezdy v cloude), Dedinka, odhlásenie.
+
+**Zmeny pravidiel (`firestore.rules`) na spojenie s inými vetvami:**
+- `rozhovory/{rid}/spravy/{sid}` create: `sid.matches('^[A-Za-z0-9]{20}$')` (id ako z addDoc). Predtým sa dalo poslať priateľovi
+  správu s vlastným id s HTML, ktoré appka vložila do stránky (XSS). V kóde je navyše `esc(x.id)` v `13-priatelia.js`.
+- `kody/{kod}` create: `pid` je text v tvare id a `getAfter(profily/pid).data.kod == kod` aj `rodina == auth.uid`
+  (kód vzniká len v dávke s profilom, ktorý ho má; nedajú sa hromadne zaberať kódy).
+- `statistiky` (`platnaStat`): `email` je `''` alebo presne e-mail z prihlásenia (`request.auth.token.get('email', '')`),
+  predtým mohol ktokoľvek zapísať do prehľadu vlastníka cudzí e-mail.
+
+**Hlavičky a CSP:**
+- `firebase.json` hosting `**`: nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, CSP `frame-ancestors 'self'`,
+  Permissions-Policy (kamera, mikrofón, poloha… vypnuté), COOP `same-origin-allow-popups` (Google popup ide). `storage.rules` v `ignore`.
+  Hosting emulátor hlavičky z firebase.json neposiela, preto ich treba po nasadení pozrieť v prehliadači (Sieť → index.html).
+- Plná CSP je v `<meta>` v `index.html`: robí ju `zdroj/zostav.js` a sám vypočíta sha256 všetkých vložených skriptov
+  (vložený `<script>` alebo `onerror=` sa nespustí). Preto `emo()` už nemá `onerror` v HTML, nahradilo ho jedno počúvadlo `error`
+  v `01-zaklad-stav.js`. Nové externé adresy (iný CDN, písma z Googlu) treba doplniť do zoznamu v `zostav.js`.
+  `admin.html` má vlastnú CSP (s 'unsafe-inline', vypisuje len cez textContent).
+- `sw.js`: adresy `/__/` (prihlásenie Firebase) sa nikdy neberú z pamäte. VERZIA cache sa nemenila.
+
+**Odhlásenie (`30-cloud-ucet.js`):** počká na uloženie (najviac 5 s), odhlási, zmaže kópiu databázy v prehliadači
+(`terminate` + `clearIndexedDbPersistence`) a kľúče `svet3:aktivne`, `dedinka-*`, `soc-caka-*`, potom obnoví stránku.
+Bez internetu (neuložené zmeny) nič nemaže, aby sa nestratil pokrok. Počítadlo zlých PIN-ov ostáva.
+
+**`storage.rules`:** nové, všetko zakázané. Appka Storage nepoužíva. Nie je v `firebase.json` ani v deploy (na pláne Spark úložisko nemusí existovať);
+ak v konzole Storage existuje, vlastník tieto pravidlá vloží ručne.
+
+**Čo ostáva (nedá sa bez servera, len zapísané):** hviezdy a odznaky si zapisuje appka sama, takže rodič s konzolou si ich vie
+upraviť vo svojom účte (horné hranice sú v pravidlách). PIN chráni pred dieťaťom v appke, nie pred niekým s nástrojmi vývojára
+na prihlásenom zariadení. Žiadosť o priateľstvo môže poslať ktokoľvek, kto pozná alebo uhádne kód (≈7 mil. možností);
+dieťa ju prijíma samo, voľný text ide len keď ho rodič zapne. Návrh pre vlastníka: prijatie nového priateľa až po PIN-e rodiča.
+Odporúčania do konzoly (App Check, obmedzenie kľúča) sú v správe pre vlastníka, nič v konzole nemenené.
+## Právo a App Store (vetva `claude/pravo-appstore-73ab09`, vychádza z 5.1, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+- **Texty:** `sukromie.html`, `podmienky.html` (+ `pravne.css`) v koreni, sú aj verejné stránky aj text v okne v appke.
+  Zástupné `[DOPLŇ …]` (prevádzkovateľ, adresa, kontaktný e-mail, dátum) musí doplniť vlastník **pred nasadením** (test na ne upozorní).
+  Texty má skontrolovať právnik. Pri podstatnej zmene textov zvýšiť `SUHLAS_VERZIA`.
+- **Funkcie** (`kod/10b-rodic-pravne.js`, `kod/33-cloud-pravne.js`, `styly/64-rodic-pravne.css`): zaškrtnutie súhlasu pri vytvorení účtu,
+  obrazovka súhlasu raz pre staré účty a Google z „Mám účet“; panel rodiča → Nastavenia: zásady, podmienky, stiahnutie údajov (JSON),
+  zmazanie účtu a všetkých údajov (heslo alebo Google); rodičovská brána `Pravne.brana(...)` pred zdieľaním kódu priateľa a každým odkazom von.
+- **Nové správanie:** odstránenie dieťaťa aj odobratie priateľa zmaže správy medzi nimi (potvrdzovacie okno to hovorí).
+- **App Store:** `zdroj/appstore.md` (v `zdroj/`, aby sa nenasadil a netreba meniť `firebase.json`).
+- **Zmeny pravidiel (spojiť s vetvou bezpečnosti), len tri:** 1. `rodiny/{uid}/rodic/{profil}`: popri `profil` aj dokument `suhlas`
+  (funkcia `platnySuhlas`: kľúče `verzia`, `upravene`); 2. `rozhovory/{rid}/spravy/{sid}`: `allow delete` rodičovi jedného z dvoch detí;
+  3. `rozhovory/{rid}/citane/{pid}`: rovnaké `allow delete`. `storage.rules` ani `firebase.json` sa nemenili.
+- **Pri zlúčení:** zvýšiť `VERZIA_APPKY`/`VERZIA_NAZOV` a cache v `sw.js` (v `JADRO` pribudli tri súbory), `build`, `test`, `test:rules`.
+  Návrh novinky: „Pre rodiča: zásady ochrany údajov, stiahnutie údajov a zmazanie účtu sú v Nastaveniach.“
+  Pravidlá nasadiť spolu s appkou (bez nich zmazanie účtu skončí chybou).
+- **Overené:** `test` OK (233 tém), `test:rules` 171/171, emulátor (375 px): registrácia bez súhlasu neprejde, so súhlasom sa zapíše;
+  text v okne; brána so zlým a správnym PIN-om; export bez PIN-u; zmazanie so zlým heslom neprejde, so správnym zmaže účet, všetky jeho
+  dokumenty aj správy a priateľovi ostanú jeho údaje; obrazovka súhlasu pre starý účet.
+- **Neoverené:** zmazanie a súhlas cez Google, uloženie súboru a zdieľanie na iPhone, bez internetu, verejné stránky po nasadení.
+- **Obmedzenia a otvorené:** správy s priateľmi odobratými pred touto verziou ostali v databáze bez odkazu (na žiadosť zmazať v konzole);
+  neprijaté odoslané žiadosti z iného zariadenia sa upracú až keď si ich príjemca otvorí; záznam v `blokovani` po zmazaní účtu ostáva.
+  `statistiky` obsahujú e-mail rodiča (appka ich v novinke 4.5 nazvala anonymnými): na rozhodnutie. Chýba „Nahlásiť“ správu
+  a prihlásenie Apple (pozri `zdroj/appstore.md`). E-mail vlastníka je vo verejnom repozitári (`firestore.rules`, `firebase.json`) už z predošlých verzií.
+## Dedinka opravy (vetva `claude/dedinka-opravy-589138`, vychádza z 5.1 `7e8a423`, verzia NEZVÝŠENÁ, nenasadené, nezlúčené)
+
+Hľadanie a oprava chýb Dedinky. Dizajn sa nemenil. Overené na emulátore (nový účet, prechod zo starej verzie, dve deti,
+obnovenie stránky, bez internetu, noc, telefón na výšku aj na šírku, počítač). Skutočný telefón neoverený.
+
+- **Opravené:** mierka scény a izby (kód bol omylom za komentárom: široký displej sa nevyplnil, izba pri stavaní mala zlú
+  mierku); truhlička mala kód otvárania dvakrát a platil starší (novší vizuál s iskrami bol mŕtvy), dvojité ťuknutie na Hotovo
+  preskočilo ďalšiu oslavu; šuflík stavania bol na šírku a po otočení mimo obrazovky (nástup scény nechával `transform`);
+  hra nedala hviezdy, kým sa dedinka nenačítala z cloudu; tvar slova hviezda v hláškach; `zdroj/test.js` po dobehnutí skončí
+  (predtým visel na 15 s časovači a vyzeral ako zaseknutý: úspech = riadok `TESTY HOTOVE`).
+- **Dve čísla hviezd (rozhodol vlastník: hviezdy na míňanie):** hlavička ukazuje mešec dedinky (`hviezdyNaMinanie()`),
+  kým sa dedinka nenačíta, všetky hviezdy. Hry sa odomykajú ďalej podľa všetkých získaných hviezd, profil Ja ukazuje
+  všetky získané (štatistika), texty „chýba N“ pri zamknutých hrách rátajú so všetkými hviezdami. Tak to má ostať (vlastník 27. 11.).
+- **Meno v hlavičke len na Domove (vlastník 27. 11.):** `paintHead` dáva `#pozdrav` `hidden` mimo Domova (aj v téme, hre, aute); avatar, zvuk a hviezdy ostávajú. Test v `test.js`, overené na 375 a 1280 px a v Mesačnom režime.
+- **Ostáva (riziko):** dva telefóny naraz: kto pri pomalom internete stavia skôr, než príde dedinka zo servera, prepíše
+  zmeny z druhého telefónu (dokument sa zapisuje celý). Na šírku je šuflík nízky, veci sa v ňom posúvajú.
+- Skúšanie: `zdroj\spusti.cmd emulator` býva obsadený inou session; poznámky a skripty sú v zdieľanej zložke tejto session
+  (`dedinka-opravy.md`).
+
+## 5.2 Zlúčenie (vetva `claude/zlucenie-52-c1b458`, verzia 70 / 5.2, cache `svet3-v34`, NENASADENÉ, nezlúčené do `main`)
+
+Spojené tri vetvy v poradí bezpečnosť, právo, Dedinka (aj neskoršie commity `be0e9ec`: hlavička ukazuje mešec, a `5ae7b09`:
+meno dieťaťa v hlavičke len na Domove, overené na emulátore: Domov ukazuje „Ahoj, meno!“, Témy, Dedinka, Priatelia a Ja nie).
+Dozlúčený aj druhý commit práva `05b11e1` (cookies, licencie, súhrn o používaní len so súhlasom): `test:rules` 182/182, test a build OK;
+na emulátore sa otvoria všetky štyri texty, bez súhlasu sa `statistiky` nezapíšu, po zapnutí áno, po vypnutí sa zmažú, zmazanie účtu nechá databázu prázdnu.
+Na `main` ani na web nič nešlo, čaká sa na slovo vlastníka.
+
+- **Konflikty:** import v `30-cloud-ucet.js` (spojené `waitForPendingWrites` z bezpečnosti a `getDocsFromServer` z práva), koniec
+  `zdroj/test.js` (testy súkromia aj časovač konca z Dedinky), `ODOVZDANIE.md`, `index.html` sa vždy vytvoril znova buildom.
+  `firestore.rules` sa spojili samy: platia oprávnenia z bezpečnosti aj súhlas a mazanie správ z práva, `test:rules` 180/180.
+- **Nájdená chyba pri spájaní:** CSP z bezpečnosti povoľuje vložené skripty podľa odtlačku. Keď mal zdrojový súbor konce riadkov
+  CRLF, prehliadač ich zmenil na LF, odtlačok nesedel a **appka sa vôbec nespustila** (bez chyby v testoch). `zostav.js` teraz pred
+  výpočtom odtlačkov mení CRLF na LF. Vetva Dedinky prepisuje súbory na CRLF (Windows): pri ďalšom zlučovaní použiť
+  `git merge -X ignore-space-at-eol` a súbory vrátiť na LF.
+- **Úvod 5.1:** berie na koniec len novinky 5.1 (`v === UVOD51_OD`), inak by vety 5.2 vytlačili dedinku. Kto prichádza z 5.1,
+  dostane obyčajné okno noviniek 5.2.
+- **Overené:** `test` OK, `test:rules` 180/180, `build`. Emulátor (headless Chrome 375 px, bez chýb CSP): nový účet bez súhlasu
+  neprejde, so súhlasom áno (zapíše sa `rodic/suhlas`); zásady a podmienky sa otvoria v okne; PIN dobrý/zlý; dve deti a prepnutie;
+  Priatelia medzi účtami A a B (kód, žiadosť, prijatie); Dedinka sa načíta, hlavička ukazuje mešec; export (deti, priatelia, súhlas,
+  bez PIN-u); zmazanie účtu A: v databáze ostali len údaje B, B už nemá priateľa, prehliadač A bez údajov; prechod zo 5.1 ukáže okno
+  noviniek 5.2; odhlásenie zmaže údaje Firestore z prehliadača.
+- **Neoverené:** odoslanie a zmazanie správy medzi priateľmi (skúšobná správa sa neodoslala, chyba bola v mojom skripte, nie v appke),
+  kvíz len testami, Google prihlásenie, skutočný telefón. Po zapnutí priateľov mal účet B v `kody` dva kódy (pozrieť, či starý ostáva).
+- **Pred nasadením:** doplniť `[DOPLŇ …]` v `sukromie.html` a `podmienky.html` (kontakt, prevádzkovateľ, dátum); App Check
+  a obmedzenie kľúča v konzole (odporúčanie z bezpečnosti); `storage.rules` vložiť ručne, ak Storage existuje. **Pozor:** v hlavnom
+  priečinku má vlastník necommitnutú zmenu `firebase.json` (kvôli `video\`), táto vetva mení v `firebase.json` hlavičky (CSP,
+  nosniff, Permissions-Policy). Pri nasadení obe zmeny spojiť, nič neprepísať. Hlavičky po nasadení pozrieť v prehliadači (Sieť → index.html).
+- Vstavaný prehliadač appky Claude sa na emulátor tejto session nedostane (podáva len starú kópiu zo service workera), preto headless Chrome.
+
+### Právo, druhé kolo (27. 11., tá istá vetva, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+- Nové stránky `cookies.html` a `licencie.html` (aj v okne v appke; odkaz v profile Ja, v paneli rodiča a pri registrácii). V `sw.js` `JADRO`.
+- **Zmena správania:** súhrn o používaní (`statistiky`) sa posiela **len so súhlasom rodiča** (panel → Nastavenia → Nepovinné, predvolene
+  vypnutý, vypnutie ho zmaže). `admin.html` uvidí (a vie zablokovať) len rodiny, ktoré ho zapli. Novinka z 4.5 o „anonymných počtoch“ neplatí.
+- **Opravená stará chyba:** vzor dátumu v `zapisStat` nemal spätné lomky, takže súhrn sa od 4.5 nikdy neodoslal (preto môže byť
+  `admin.html` prázdny). Vlastník nech v konzole overí, že `statistiky` sú prázdne.
+- Overené (druhé kolo): `test`, `test:rules` 173/173, emulátor: prepínač súhrnu (predvolene vypnutý, zapnutie dokument vytvorí, vypnutie
+  zmaže), nové texty v okne, odkaz v profile Ja, v prehliadači žiadne cookies. Proces `test` po „OK“ ostáva visieť (stará vec).
+- `firestore.rules`: k trom zmenám vyššie pribudlo v `platnySuhlas` nepovinné pole `stat` (áno alebo nie) a upravený komentár pri `statistiky`.
+- `zdroj/pravne-kontrola.md`: zákony, čo spĺňame, čo chýba, záznam o spracúvaní, návrh DPIA, postup pri úniku, kde doplniť `[DOPLŇ …]`.
+- Čaká na vlastníka: forma prevádzkovateľa, kontakt, či budú platby.
+- **NASADENÉ 27. 11. 2026** na slovo vlastníka („Nasaď aj tak“, cez hlavnú session; vie o `[DOPLŇ …]` v právnych textoch).
+  `origin/main` = `3769e4b` (rýchly posun z tejto vetvy). Nasadené z worktree tejto vetvy (`zdroj\spusti.cmd deploy`: hosting,
+  `firestore.rules`, auth), takže `video\` a necommitnuté súbory z hlavného priečinka na web nešli. Web overený: 5.2, `svet3-v34`, všetky
+  nové hlavičky, štyri právne stránky 200, `video/`, `zdroj/`, `ODOVZDANIE.md`, `storage.rules` 404, ostrá appka bez chýb CSP
+  (ostáva len stará 404 `a/zoznam.json`). Záloha: `Plocha\svet-za-3-minuty-5.2.zip` (bez `.git` a `node_modules`).
+- **`storage.rules` nenasadené:** `firebase.json` nemá časť `storage` a appka Storage nepoužíva (Spark). Keď sa Storage zapne, vložiť ich v konzole.
+- **Hlavný priečinok ostal na 5.1:** lokálny `main` je checknutý v `Documents\svet-za-3-minuty` a vlastník tam má necommitnutý
+  `firebase.json` (pridané `video/**` do `ignore`) a `.gitignore`. Pred `git pull` treba jeho zmenu odložiť, po ňom do nového
+  `firebase.json` (s hlavičkami) znova doplniť `"video/**"` do `ignore` a nasadzovať až potom, inak by deploy z hlavného priečinka poslal `video\` na web.
+
+## Bezpečnosť, 2. kolo (vetva `claude/bezpecnost-2` z `claude/zlucenie-52-c1b458`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Prejdené novinky 5.2 (zmazanie a export účtu, súhlas rodiča, rodičovská brána, stránky so zásadami, súhrn o používaní) a znova Dedinka.
+Overené: `test` (TESTY HOTOVE), `test:rules` 188/188 (7 nových „bezpečnosť: …“), `build`, emulátor: nový účet so súhlasom,
+kúpa v Dedinke sa uloží do cloudu a vráti po načítaní, zapnutie súhrnu bez chyby, žiadne chyby pravidiel ani CSP v konzole.
+
+**Zmeny pravidiel (`firestore.rules`):**
+- `statistiky/{uid}` create/update: navyše `get(rodiny/uid/rodic/suhlas).data.get('stat', false) == true`. Súhrn o používaní
+  sa do databázy dostane len so súhlasom rodiča (predtým to strážila len appka; stará 5.1 by ho zapisovala aj bez súhlasu).
+- Dedinka (`rodiny/{uid}/deti/{dieta}/hra/{dok}`): `minute <= body - start + dar` (predtým `body + dar`, teda bez odpočítania
+  štartu; dalo sa minúť viac, než ukazuje mešec) a pri zmene sa `start` nesmie meniť (zmena štartu by nafúkla mešec).
+  Kód Dedinky sa nemenil; sessions `ded-*` nech `start` po založení nemenia a mešec nech ostáva `body - start + dar - minute`.
+
+**Kód:** `10b-rodic-pravne.js`: rodičovská brána teraz chráni aj odkazy `mailto:`, `tel:` a iné mimo webu (predtým len http/https);
+`javascript:`, `data:` a `blob:` odkazy sa vôbec neotvoria (stiahnutie s `download` ide ďalej).
+
+**Prejdené bez nálezu:** export (PIN sa nedáva, len vlastné dáta a spoločné rozhovory), zmazanie účtu (najprv potvrdenie heslom,
+po ňom zmazanie kópie v zariadení), mazanie rozhovorov (môže len rodič jedného z dvoch detí), súhlas (len vlastník, len známe polia),
+zásady v appke sa vkladajú z vlastných súborov bez odkazov, export ide cez Blob a `download`.
+
+**Čo ostáva (nedá sa bez servera):** hviezdy (`body`), dar z truhličiek (`dar`) a čakajúce truhličky si zapisuje appka sama,
+horné hranice sú v pravidlách. Kto má nástroje vývojára a prihlásený účet, vie si ich pridať vo vlastnom účte (iným to neuškodí,
+priatelia vidia len vyšší počet). Plná ochrana by potrebovala Cloud Functions (plán Blaze).
+## Dedinka: telefóny a jednoduchšie stavanie (vetva `claude/ded-mobil-stavanie-8f610a`, vychádza z 5.2 `f6ecb93`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+Telefóny (príčiny, nie jedna veľkosť):
+- Staršie iPhony (Safari pred iOS 16.4): lookbehind `(?<=` v `teaser` (03) a `vetyZ` (06) zhodil celý skript appky. Prepísané, test stráži, aby sa nevrátil.
+- Na šírku zaliezal spodok scény pod spodnú lištu (výpočet ju ignoroval pri nízkej scéne, min. výška 300). `DedScena.rozmer` teraz ráta lištu vždy, na nízkom displeji na šírku sa skryje horná lišta appky.
+- Panel hore (nadpis, Cesta mesiaca, Všetky hry, Stavať) je jedna mriežka `.ds-panel` (2 rady na výšku, 1 rad na šírku), nič sa neprekrýva ani pri 320 px a 130 % písma.
+- Bezpečné okraje: panel hore pri stavaní a na šírku pod hodinami/výrezom (`env(safe-area-inset-*)`), šuflík vpravo s okrajom.
+- `dvh` má náhradu `vh` (staršie prehliadače), nástup Dedinky je len prelínanie (posun `rise` kazil meranie a pevný šuflík).
+- Posun scény sa pamätá ako podiel (stred pohľadu), takže pri otočení, stavaní a návrate z hry ostane ten istý kus dedinky.
+
+Stavanie (27-dedinka-stavanie.js, 62-dedinka-stavanie.css):
+- Jeden rad skupín s kresbou (Batoh s počtom, Domčeky, Stromy a kvety…) namiesto kariet Batoh/Obchod + skupín.
+- Pásik vybranej veci: kresba, cena, „ostane ti N hviezd“ (z batohu „zadarmo“, predaj), veľké Zrušiť.
+- Ťahanie z pásu do dedinky (pointer events), prichytí sa k najbližšiemu žltému miestu; spustí sa len pohybom k dedinke, posúvanie pásu ho nespustí. Pustenie mimo miesta nič nekúpi.
+- Svietia len miesta, kam sa vec zmestí (väčšie, s pulzujúcou žiarou); ťuk do 220 ms po posunutí scény sa nepočíta.
+- Ťuk na postavenú vec ju hneď zdvihne (ťuk na žlté miesto ju presunie), druhý ťuk ju pustí. Tlačidlo sa volá Presunúť.
+- Po kúpe vyletí „−cena“, mešec hore zablikne.
+- Na šírku (telefón aj tablet, šírka od 560) je šuflík panel vpravo, scéna ostane na celú výšku.
+
+Skúšanie: vlastný emulátor a skripty v zdieľaných poznámkach `mobil\` (porty 9399, 8380, server 5093, `statik.js` vyhodí CSP, lebo prepisuje porty v skripte). `p2.js` = 12 veľkostí (aj `FONT=130%`), `p3.js` = stavanie s ťahaním. Snímky `mobil\shots\c-*`, `f-*`, `s-*`.
+Pri zlučovaní pozor: `26-dedinka-scena.js` html() teraz vkladá `DedCesta.vstup()` a `DedStav.tlacidlo()` do `.ds-panel`; staré absolútne pozície v `62-dedinka-cesta.css` prebije `.ds-panel .ds-cesta-vstup`.
+## Dedinka farby (vetva `claude/ded-farby-ff67de`, vychádza z 5.2 `f6ecb93`, verzia NEZVÝŠENÁ, NENASADENÉ, nezlúčené)
+
+Úloha: Dedinka farebnejšia a veselšia, deň aj noc. Funkcie ani dáta sa nemenili.
+- **Steny** (`obrazky.js`, `stF` pri `stena()`, hríb, mlyn): bledé pastely palety (`*-l`, `card`) sa v Dedinke kreslia sýtejšou omietkou
+  `--dv-st-sun/coral/sky/teal/leaf/violet/krem` (deň aj noc v `60-dedinka-kresby.css`). Platí aj pre budovy hier a pre farby, ktoré si dieťa vyberie.
+  Krúžky farieb v šuflíku (`dstFarba`, `27-dedinka-stavanie.js`) ešte ukazujú pôvodné bledé `--*-l`; kto robí stavanie, môže ich prepnúť na `--dv-st-*`.
+- **Každý domček iný:** `ODTIENE` a `odtien()` v `obrazky.js`: domček bez farieb od dieťaťa dostane podľa miesta (`miesto: kl`, jediný riadok
+  v `26-dedinka-scena.js` `veci()`) jednu zo 6 až 7 ladiacich kombinácií stena/strecha/dvere (hodnoty z `VOLBY`, prvá = pôvodná kresba).
+  Farby vybrané dieťaťom majú prednosť. Hlavný dom sa nemení. Náhľad „Pôvodná“ v šuflíku ukazuje základnú kresbu, nie odtieň miesta.
+- **Okenice** na hlavnom dome (`okenice()`, farba dverí, inak tyrkysová).
+- **Polia na druhom kopci** (`DedScena.polia()`): repka, levanduľa, maky, obilie, zelenina; zakrivené okraje, riadky kvetov ako bodky,
+  medze z kríkov. Farby `--ds-pole*` (v noci tlmené, bodky svietia ako svetlušky). Na lúke viac kvietkov a 6 farieb.
+- Test: `farba steny` čaká `--dv-st-coral`; nový test: susedné domčeky majú iné farby a voľba dieťaťa má prednosť.
+- Snímky pred a po (deň, noc, telefón, počítač): zdieľaný priečinok poznámok `ded-farby\`.
+- Skúšanie: vlastný emulátor (porty 9395/8395) a statický server, ktorý v `index.html` vyhodí CSP (inak hash nesedí po prepise portov).
+## Cesta mesiaca v noci (vetva `claude/ded-cesta-mesiaca-0bff71`, z 5.2 `f6ecb93`, verzia NEZVÝŠENÁ, nenasadené, nezlúčené)
+
+- Cesta mesiaca je nočná scéna: tmavomodrá a fialová obloha, hviezdy (trblietajú sa), súhvezdia, padajúce hviezdy, oblaky
+  s odleskom mesiaca, vznášajúce sa papierové lampáše, svetlušky. Cesta ide **zdola nahor**: od námestíčka a brány v dedinke
+  dole cez kopce so stromami a domčekmi (kresby z `obrazky.js`, farby `.dv-nocny`) oblohou až k veľkému žiariacemu mesiacu
+  (svätožiara dýcha, krúžky, krátery). Hore je cesta užšia a zastávky menšie (perspektíva). Prejdená časť je zlatá so žiarou.
+- Kresba scény: nový `zdroj/kod/27b-dedinka-cesta-noc.js` (`DedCestaNoc`), štýly nový `zdroj/styly/62c-dedinka-cesta-noc.css`.
+  Obrazovku skladá `DedCesta.html` (27-dedinka-cesta.js): hore Späť (lepí sa navrch) a hlavička s postupom, scéna, dole na tráve
+  Úlohy týždňa a Späť do dedinky. Nočné pozadie robí trieda `ct-noc-on` na `body` (zapína `DedCesta.po`, vypína `render`).
+- Po príchode sa pohľad postaví dole k dedinke a plynulo vyjde na aktuálnu zastávku (`DedCesta.prisiel`); pri prekreslení
+  (vyzdvihnutie) ostane na mieste. Prechod z dedinky `DedCestaNoc.prechod`: dedinka klesne, zhora sa spustí noc, vyjde mesiac
+  s nápisom, potom sa noc rozplynie do scény. Späť ide starým prechodom s oblakmi.
+- Tlačidlo Cesta mesiaca v dedinke je nočné (tmavomodré, kreslený mesiačik s trblietavými hviezdičkami); poloha ostala z 62-dedinka-cesta.css.
+- Pri `prefers-reduced-motion` nič nebliká ani sa nehýbe, prechod je len krátke zatmenie a scéna skočí rovno na zastávku (overené).
+- Logika postupu, truhličiek, odmien a dáta sa nemenili. Otváranie truhlice nechané na `ded-truhla`.
+- Test: nová kontrola v `zdroj/test.js` (nočná scéna, mesiac, dve tlačidlá Späť, zastávka 1 nižšie ako 15 a tá nižšie ako 30).
+- Snímky: priečinok poznámok sessions `ded-cesta-mesiaca\` (telefón 375, počítač 1280, prechod).
+- Zlučovanie: v `27-dedinka-cesta.js` sa menili len `vstup` (ikona), `klik('cesta')`, `html`, `po`, `spat` a klik na `data-cesta-mes`;
+  v `62-dedinka-cesta.css` len odstránené pravidlá starej vlnovky. `ded-farby` môže meniť `--dv-*`: scéna ich berie cez `.dv-nocny`.
+## Dedinka: nové otváranie truhličky (session `ded-truhla`, vetva `claude/ded-truhla-7169ac`, NENASADENÉ, verzia nezmenená)
+
+- Nové súbory: `zdroj/kod/27b-dedinka-truhla.js` (kresba `truhla`, `truhlaSvg`, `batohSvg`, `mesecSvg` a celé `otvor`) a
+  `zdroj/styly/62b-dedinka-truhla.css` (farby podľa druhu cez `.tr-k-drevo` a ďalšie, deň aj noc, okno a všetky animácie). Zaradené
+  v `zdroj/appka.html` hneď za `27-dedinka-cesta.js` a `62-dedinka-cesta.css`. Zo starých súborov som vybral len starú kresbu a starý
+  `otvor` (a `TRUHLA_FARBY`), zvyšok Cesty mesiaca je nedotknutý, aby sa to dalo spojiť s `ded-cesta-mesiaca`.
+- Tok: truhlička priletí a dopadne (prach, tieň), čaká a hojdá sa, svieti. Drevená a uvítacia sa otvorí na 2 ťuknutia, strieborná
+  a zlatá na 3 (bodky ukazujú postup, veko poskočí a spod neho svieti). Veko sa pružne odklopí, lúče, iskry, konfety (`FX`), pri zlatej
+  záblesk a dážď konfiet. Tri veci vyskočia z truhlice jedna po druhej (strieborná a zlatá s odleskom a lemom). Po výbere „Super!“:
+  vec letí do batohu, hviezdy do mešca (kreslené ciele dole), potom sa okno zavrie. „Preskočiť“ a ťuk počas animácie idú rovno na
+  výber. Obmedzený pohyb: jedno ťuknutie, bez letov. Pohyb len `transform` a `opacity` (lúče na pozadí sa točia ako jedna vrstva).
+- Logika a dáta odmien bez zmeny (`Dedinka.truhlaNabidka`, `truhlaOtvor`). Test, build prešli. Overené snímkami po fázach (deň, noc,
+  zlatá, drevená, uvítacia, široká obrazovka) a na emulátore skutočnými ťuknutiami (uvítacia truhlička, vec v batohu).
+- Snímky a skript: `side-session-notes\local_269d6fc2-…\truhla\` a `truhla-snimky.js` (statický server `zaklad-50-server.js` z hlavnej
+  zložky poznámok, port 5072; od 5.2 treba v CDP `Page.setBypassCSP`, inak pomocné skripty nefungujú).
+- Pozor pri skúšaní: service worker drží starú verziu, po builde treba v prehliadači odregistrovať SW alebo tvrdo obnoviť.
+
+## Zlúčenie 5.3 (vetva `claude/zlucenie-53-0549be` z 5.2 `f6ecb93`, NENASADENÉ, nezlúčené do `main`, nepushnuté)
+
+- Zlúčené v poradí: `bezpecnost-2` (70552e3), `ded-mobil-stavanie-8f610a` (812d7e7), `ded-farby-ff67de` (cb1e831),
+  `ded-cesta-mesiaca-0bff71` (3481f8e), `ded-truhla-7169ac` (f1399fc). Konflikty: `ODOVZDANIE.md` (obe časti), `index.html`
+  (znovu zostavený), `zdroj/appka.html` (zaradené oba nové súbory: `62c-dedinka-cesta-noc.css` aj `62b-dedinka-truhla.css`,
+  `27b-dedinka-cesta-noc.js` aj `27b-dedinka-truhla.js`), `26-dedinka-scena.js`: vetva mobil uložila 5 súborov s CRLF
+  (03, 26, 27-stavanie, 61, 62-stavanie), vrátené na LF a zmeny farieb doplnené čisto.
+- Mešec: dáta Dedinky (`25-dedinka-data.js`) žiadna vetva nemenila, `start` sa po založení nemení, nové stavanie aj truhlica idú cez
+  `Dedinka`. Overené v databáze emulátora: kúpa 60 → `minute: 60`, `start: 0`, mešec 40, pravidlá zápis prijali.
+- 5.3: `VERZIA_APPKY` 71, `VERZIA_NAZOV` '5.3', cache `svet3-v35`, 4 novinky (farebnejšia dedinka, ľahšie stavanie, Cesta mesiaca v noci, nová truhlička).
+- Testy: `test` TESTY HOTOVE, `test:rules` 188/188, `build` OK.
+- Emulátor (390×844, 360×640, 844×390, 1280×800; deň aj Mesačný režim): nový účet so súhlasom, PIN rodiča, novinky 5.3, uvítacia truhlička
+  (2 ťuknutia, vec v batohu), stavanie (kúpa 100 → 40, „−60“, Späť vráti hviezdy, opätovná kúpa, Hotovo, po obnovení a v databáze rovnako),
+  súhrn o používaní (so súhlasom `stat: true` sa zapíše `statistiky/uid`), prechod a nočná Cesta mesiaca zdola k mesiacu, scéna sa zmestí
+  nad spodnú lištu, na šírku šuflík vpravo. Prechod 5.2 → 5.3: súbory 5.2 (cache v34) podložené, potom 5.3 → nový SW, cache v35, dáta ostali,
+  okno noviniek 5.3. Snímky: zdieľané poznámky `zlucenie-53\` (01–29.jpg).
+- Konzola: žiadne chyby appky. Len emulátorové: 404 `a/zoznam.json` (hlas je mimo repozitára) a CSP blokuje rámik emulátora prihlásenia
+  `127.0.0.1:9199` (ostrá CSP povoľuje len firebaseapp.com; zlúčením sa CSP nemenila).
+- Neoverené: skutočný telefón (iPhone, Android). Ostáva z farieb: krúžky farieb v šuflíku stále ukazujú bledé `--*-l` (dizajn som nemenil).
+- Nasadenie len na slovo vlastníka: zlúčiť do `main`, push, `zdroj\spusti.cmd deploy`.
+
+### 5.3 nasadená (28. 11., na slovo vlastníka „Áno, nasaď“ cez hlavnú session)
+- `main` = `e87038f` (fast-forward z `f6ecb93`), pushnuté. `zdroj\spusti.cmd deploy` z worktree: hosting (3 zmenené súbory), `firestore.rules`, auth. `storage.rules` nie.
+- Web overený: verzia 5.3, cache `svet3-v35`, hlavičky (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy) sedia, `video/`, `ODOVZDANIE.md`,
+  `zdroj/`, `firestore.rules`, `test-out-46.txt` vracajú 404. Appka sa načíta bez chýb CSP (jediné 404 je `a/zoznam.json`, hlas mimo repozitára, aj v 5.2),
+  kód Dedinky, nočnej cesty a truhlice sa načíta a kreslí. Samotnú Dedinku na webe som neotváral (potrebuje ostrý účet), overená bola na emulátore.
+- Záloha: plocha `svet-za-3-minuty-5.3.zip`. Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté súbory vlastníka).
+
+## Dizajn od dizajnérov (vetva claude/dizajn-dizajneri-afbdb4, 28. 11. 2026, NASADENÉ ako 5.4 na pokyn vlastníka)
+
+Zdroj: Figma „alex appka“ (odkaz má vlastník). Návrh je zatiaľ len 4 obrazovky na telefón: Prihlásenie, Domov, Témy,
+Priatelia (prázdna). Ostatné rámy sú snímky starej appky a obrázok sovy zo Shutterstocku (licencia, nepoužiť).
+Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey` (priblíženie) a ťahanie rukou.
+
+- Vetva stojí na `origin/main` 5.3. Verzia ani `NOVINKY` nie sú zvýšené (urobí zlúčenie). Pri vydaní zvýšiť `VERZIA` v `sw.js`,
+  aby si telefóny stiahli nové písma.
+- Písmo **Mali** (OFL, `pisma/mali-*`, rodina „Svetom Ruka“) na nadpisy aj text. Písmo z návrhu (Gochi Hand) nemá Ľ, ď, ť.
+- `zdroj/styly/70-dizajn.css`: tenké teplé sivé obrysy, mäkké tiene, pastelové plochy, plávajúca spodná lišta, deň aj Mesačný režim.
+- Prihlásenie: bez krajiny, veľký nápis Svetom a Múdra na písmene S (`04-ucet-brana-postavicka.js`).
+- Domov: bez krajiny a smerovníka k dedinke, dve tlačidlá **Prejsť si tému** a **Spustiť kvíz** (`data-tema-kviz` ide rovno
+  na otázky dnešnej témy, `22-zaklad-udalosti.js`).
+- Témy: oblasti sú rozbaľovacie (`details.dz-akord`, otvorené si pamätá `TEMY_OTV` v `13-priatelia.js`), témy v mriežke.
+- Ešte v starom štýle: kvíz, téma, hry, Ja, Priatelia (tam majú tvrdé atramentové tiene). Čakajú na ďalšie návrhy.
+- Kolo 2 (pokyny vlastníka): Témy majú oblasti len raz (rozbaľovací zoznam s pásikom postupu), Príroda má ikonu zemegule.
+  Domov bez Ďalšej odmeny, Režimu do auta a Pasu (presunuté do Ja, sprievodca ukazuje tam). Nové kresby Angličtina a Objavuj,
+  nové ikony lišty (`appka.html`). `zdroj/kod/20b-dizajn.js`: strom múdrosti za lístkom (tlačidlo so stromčekom posunie obsah
+  Domova dole, `DomStrom`, ťuknutia rieši `Strom.klik`), Múdra letí na bidielko pri posune (`DzLet`), pri posúvaní Dedinky
+  a Cesty mesiaca stoja animácie v kresbách (`body.dz-tah`). Dedinka siaha po vrch obrazovky, Cesta mesiaca má hornú hranu
+  rozmazanú a bez rozmazania pozadia (sekala sa).
+- Kolo 3: **jedna Múdra pre celú appku** (`DzSova` v `20b-dizajn.js`). Obrazovky majú miesta `.dz-miesto` (data-miesto,
+  data-vyraz, data-prio); po `render()` Múdra preletí (vzlet, oblúk, mávanie, iskričky, pristátie s prachom, reakcia
+  z `24-mudra.js`), kde miesto nie je, odletí. Domov: nad lístkom, pri posune nižšie letí do domčeka (`DzKresby.domcek`,
+  v noci svieti vchod a lampáš), pri otvorenom strome letí do scény stromu. Miesta: Témy, Dedinka (na nápise), Priatelia,
+  Ja (nad preukazom). Bidielko zrušené.
+- Kolo 4: domček je malá búdka na konári z pravého okraja (zaberá málo miesta). Zvuk krídel je skutočná nahrávka CC0
+  (`z/kridla.wav`, prvé mávnutie z OpenGameArt „Large Wings Flap“, zdroj freesound 127197), zvuk `kridla`, zapísaná v `licencie.html`.
+  Let doladený: iskričky vo vlastnej vrstve `.dz-iskry` (contain: strict) a poloha z dráhy letu (žiadne meranie počas letu),
+  Múdra má vlastnú vrstvu (will-change), v lete sa v kresbe hýbu len krídla, kontrola pri posune 6-krát za sekundu,
+  Témy kreslia len otvorené oblasti a riadky mimo obrazovky preskočia (content-visibility). Namerané 60 snímok/s, bez zaseknutia
+  počas letu (prehliadač na počítači; skutočný telefón neoverený).
+- Kolo 6 (vlastník: let nebol plynulý, zvuky zlé, efekty od veci): let zjednodušený. Pred letom sa Múdra „odfotí“ do troch
+  obrázkov `<img>` (krídla -40°, 22°, 58° k pôvodnému uhlu, `DzSova.snimky`), v lete sa len prepína ich priehľadnosť a
+  posúva celok (nič sa neprekresľuje). Krátky oblúk 650 až 1100 ms, kĺzanie, krídla hore pred pristátím, jemné usadenie.
+  Bez iskričiek, pierok, prachu a bez zvukov (nahrávka krídel zmazaná). Náhľadový prehliadač bez fokusu nekreslí snímky,
+  let treba overiť okom na emulátore alebo telefóne.
+- **Vydané 5.4** (verzia 72, cache `svet3-v36`, novinky 72), `origin/main` = commit 5.4, nasadené (hosting, pravidlá bez zmeny).
+  Lokálna vetva `main` v hlavnom priečinku nie je posunutá (je tam necommitnutá práca), treba `git pull`.
+  Let po meraní v headless Chrome (CPU 1× aj 4×): skoky štart/pristátie 0 až 3 px, jeden štart na prechod, 16,7 ms na snímku.
+  Ostáva doladiť: na Témach Múdra ~0,6 s pred letom sedí pripnutá nad poľom Hľadať (čaká na dokreslenie), pri posune do domčeka
+  má na začiatku letu ~0,3 s odrezanú hlavu (štartuje z polohy nad oknom). Merací skript: scratchpad `let-meranie/meraj3.mjs`.
+## Dedinka cez celú obrazovku (vetva `claude/ded-celoplosna`, z 5.3 `d863f2c`, NENASADENÉ, nezlúčené, verzia NEZVÝŠENÁ)
+
+- Horný pruh appky sa v dedinke a izbe skryje (`body.ded-v #top`), nadpis „Moja dedinka“ je len pre čítačku (`.ds-vh`). Pod hodinami na iPhone je obloha.
+- Na očiach: vľavo hore menu a hviezdy (`hviezdyNaMinanie`), vpravo hore Cesta mesiaca a pod ňou veľké Stavať (na šírku v jednom rade).
+  V menu (`DedScena.roh/menuHtml/menuPrepni`): Všetky hry, Zvuky (volá `Zvuk.toggle` ako #snd), Tento týždeň (ak je), Zmeniť dieťa (`data-deti`). Nič nezmizlo.
+- Stavanie: ťuk na biele voľné miesto otvorí „Čo tu postavíme?“ (`DedStav.miesto`), ukáže len veci, ktoré sa sem zmestia, a skupinu, kde si dieťa môže niečo kúpiť; ťuk na vec ju tu hneď postaví (dopad, prach, farebné iskry) a otvorí farby. Ťahanie a výber z pásu ostali ako doplnok.
+  Iskry sú v obale s `transform` (CSS animácia by inak prepísala atribút a pokazila meranie polohy).
+- Farby (26-dedinka-scena.js): dva teplovzdušné balóny, vlajočky nad námestím (v noci žiarovky), 16 kvetinových záhonov v rôznych farbách, motýle cez deň, svetlušky v noci.
+- Testy: menu namiesto tlačidla Všetky hry, ťuk na voľné miesto a postavenie z výberu. Snímky `mobil\shots\pred-*`, `po-*`, `t-*`, `m-*`, `d-*`, `g-*` (130 % písma).
+
+### Zlúčené s 5.4 (`origin/main` `81be739`), 29. 11.
+- Moje súbory mali omylom CRLF (Python na Windowse); vrátené na LF, preto bol konflikt v celom súbore.
+- Múdra (`dz-m-ded`) sedí vedľa štítku s hviezdami, lebo nadpis Moja dedinka je preč.
+- 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
+- Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
+- Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).
+
+## Natívne správanie na telefóne (session appka-nativna, vetva claude/appka-nativna-68cee4, pre 5.5)
+Hotové (bez zmeny verzie, bez nasadenia):
+- `zdroj/zostav.js`: viewport `maximum-scale=1, user-scalable=no`. `manifest.webmanifest`: orientation `any` (Dedinka má aj rozloženie na šírku).
+- Nový `zdroj/styly/71-nativne.css` (na konci zoznamu): text-size-adjust, touch-action: manipulation, overscroll-behavior: none, 100dvh, overflow-x: clip, user-select/touch-callout none (výnimka polia na písanie), polia aspoň 16 px, obrázky bez ťahania.
+- Nový `zdroj/kod/34-nativne.js`: potlačenie gesturestart a dvojprstového touchmove (iOS), dragstart na img, draggable=false, contextmenu a selectstart len mimo polí, tlačidlo Späť (jeden zarážkový záznam v histórii; Späť klikne na zatváracie tlačidlo otvoreného okna/hry/kvízu, inak vráti na Domov, z Domova appka odíde; vo fáze brány/prihlásenia odíde hneď).
+- Testy a build prešli. PWA hlava (apple-mobile-web-app-capable, theme-color, ikony, manifest standalone) už existovala, ikony ani úvodné obrázky sa nemenili.
+Neoverené v prehliadači (emulátor sa nespustil, port/Java; statický server mi systém nepovolil): správanie v móde 360x640, 390x844 a na šírku, hry/Dedinka/kvíz po zmene. Selektory zatvárania v `34-nativne.js` (`.okno [data-zavri]`) sú odhad, treba skúsiť.
+Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnovenie na Androide, Späť gesto Androidu, podržanie obrázka/textu, stavový riadok z plochy iOS, otočenie písma, 16 px polia bez priblíženia na iPhone.

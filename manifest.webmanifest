@@ -7,7 +7,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FBF6EE",
   "theme_color": "#FBF6EE",
   "categories": ["education", "kids"],

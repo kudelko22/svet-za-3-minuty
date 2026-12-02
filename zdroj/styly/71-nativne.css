@@ -1,0 +1,10 @@
+/* 5.5: appka sa na telefóne správa ako natívna, nie ako webstránka. Len globálne správanie, vzhľad sa nemení.
+   Pravidlá tried (.kod, ťahanie v hrách a v dedinke) majú vyššiu špecifickosť, takže tu nič nerozbijú. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; overflow-x: clip; min-height: 100vh; min-height: 100dvh; }
+* { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* polia na písanie aspoň 16 px, aby iOS pri ťuknutí nepribližoval */
+input, textarea, select { font-size: max(16px, 1em) !important; }
+img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
+a, button, [data-go] { -webkit-touch-callout: none; }
