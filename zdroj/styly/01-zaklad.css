@@ -3,7 +3,7 @@
    Mesačný režim dáva tým istým menám nočné hodnoty (29-zaklad-mesacny-rezim.css). */
 :root {
   /* paleta A */
-  --ink: #2A2356; --text: #2A2356; --muted: #655E8C; --bg: #FFF6E3; --card: #FFFDF8; --sand: #F5E6C0;
+  --ink: #2A2356; --text: #2A2356; --muted: #655E8C; --bg: #FBF6EE; --card: #FFFDF8; --sand: #F5E6C0;
   --violet: #7A5AF8; --violet-d: #5536CC; --violet-l: #E6DEFF;
   --sun: #FFC533; --sun-d: #E79C00; --sun-l: #FFEEB5;
   --coral: #FF6A4D; --coral-d: #D5432B; --coral-l: #FFDBD0;
@@ -21,7 +21,7 @@
   --ok-bg: #DAF5D6; --bad-bg: #FFDBD0;
   --glass: rgb(255 253 248 / .86); --t-yel: #FFEEB5; --t-grn: #DAF5D6; --t-blu: #D5EDFF; --off: #ECE4D0; --off2: #CFC5AB; --grad-warm: linear-gradient(#FFEEB5, #FFEEB5); --taby-on: #2A2356;
   --p-FFF3B0: var(--sun-l); --p-BFE3FF: var(--sky-l); --p-BFE7FF: var(--sky-l); --p-BFF0D2: var(--leaf-l); --p-CFCADF: var(--violet-l); --p-D9DCE6: var(--sky-l); --p-D9F2FF: var(--sky-l); --p-D9F7E3: var(--leaf-l); --p-D9F8E6: var(--leaf-l); --p-DCEBFF: var(--sky-l); --p-DDEBFF: var(--sky-l); --p-DDF8E8: var(--leaf-l); --p-DFF7E8: var(--leaf-l); --p-E3F4FF: var(--sky-l); --p-E4DDFA: var(--violet-l); --p-EAE4F7: var(--violet-l); --p-ECE8F5: var(--violet-l); --p-EFEAF7: var(--violet-l); --p-F1EEF8: var(--violet-l); --p-F2EEFB: var(--violet-l); --p-F4F2F9: var(--violet-l); --p-F4F8FF: var(--sky-l); --p-F7F4FF: var(--violet-l); --p-FFC2C4: var(--coral-l); --p-FFC9C4: var(--coral-l); --p-FFD6DE: var(--coral-l); --p-FFE0EC: var(--coral-l); --p-FFE3BD: var(--sun-l); --p-FFE6C2: var(--sun-l); --p-FFE7C2: var(--sun-l); --p-FFE9F1: var(--coral-l); --p-FFEDEA: var(--coral-l); --p-FFF7D1: var(--sun-l); --p-FFF8EC: var(--sun-l); --p-FFF8EE: var(--sun-l);
-  --fon: #FFF6E3; --b1: rgb(255 106 77 / .11); --b2: rgb(255 197 51 / .2); --b3: rgb(20 184 166 / .11); --b4: rgb(122 90 248 / .09);
+  --fon: #FBF6EE; --b1: rgb(255 106 77 / .11); --b2: rgb(255 197 51 / .2); --b3: rgb(20 184 166 / .11); --b4: rgb(122 90 248 / .09);
   color-scheme: light;
 }
 /* stále hodnoty (rovnaké cez deň aj v noci) */

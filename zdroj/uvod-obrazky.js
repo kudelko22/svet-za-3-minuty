@@ -34,7 +34,7 @@ async function generuj() {
     // Múdra (100 px) sedí na písmene S, podtitul 60 px pod stredom, štyri hviezdičky okolo
     const cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d;
     const g = cv.getContext('2d'), p = v => v * d, cx = p(w / 2), cy = p(h * .44);
-    g.fillStyle = '#FFF6E3'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#FBF6EE'; g.fillRect(0, 0, cv.width, cv.height);
     const zr = g.createRadialGradient(cx, cy - p(40), 0, cx, cy - p(40), p(130));
     zr.addColorStop(0, '#FFEEB5'); zr.addColorStop(.58, '#FFEEB5'); zr.addColorStop(.76, 'rgba(255,238,181,.45)'); zr.addColorStop(1, 'rgba(255,238,181,0)');
     g.fillStyle = zr; g.fillRect(cx - p(130), cy - p(170), p(260), p(260));

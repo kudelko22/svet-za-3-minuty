@@ -886,3 +886,7 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
   s drobnosťami, hviezdičky, bodky; deň aj noc), `Uvod.scena()` ju použije aj pri načítaní po prihlásení (`brany.nacitava`),
   prvý let Múdrej začína z úvodnej obrazovky (`DzSova.zUvodu`). Úvodné obrázky iPhone pregenerované (`zdroj/uvod-obrazky.js`,
   písmo Mali, spúšťa sa cez skrytý Chrome).
+- Po 5.5 (vetva, nenasadené): pozadie odtieň **C** podľa vlastníka (deň `#FBF6EE`, noc `#1C1A44`) v `--bg`/`--fon`,
+  `theme-color` (zostav.js aj 01-zaklad-stav.js), manifeste a úvodných obrázkoch iPhone (pregenerované). `--noc-bg` (vždy tmavé
+  plochy hier a auta) ostal. Figma „alex appka“: Priatelia stále prázdni; nové rámy Vitajte späť / Vytvoríme váš účet / Kto sa dnes
+  učí sú snímky dnešnej appky v starom vzhľade, čaká sa na vlastníka, či ich prerobiť v štýle 5.4.

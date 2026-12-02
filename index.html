@@ -2,12 +2,12 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sotdZ4VcLgkPgIrJ/RZS2dGDOrSRiIeGrgfERyZeM00=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-UOoUNtjKlsIwVHxk3mC7nqShTmEHqpHdi1QWhJhtd0E=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-idpM4sPwCFPj4xHcHLvx6qls7dRzHVsACcfDtZ80uew=' 'sha256-/cYTxlSm4DGnxCOYR1bCMjP3G0OOfi6MTR76gE6AO6o=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
-<meta name="theme-color" content="#FFF6E3">
-<script>(function(){try{var v=JSON.parse(localStorage.getItem('svet3:rezim'));if(v==='mesacny'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.rezim='mesacny';document.querySelector('meta[name=theme-color]').content='#18143F';}}catch(e){}})()</script>
+<meta name="theme-color" content="#FBF6EE">
+<script>(function(){try{var v=JSON.parse(localStorage.getItem('svet3:rezim'));if(v==='mesacny'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.rezim='mesacny';document.querySelector('meta[name=theme-color]').content='#1C1A44';}}catch(e){}})()</script>
 <link rel="preload" href="pisma/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pisma/mali-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pisma/mali-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -68,7 +68,7 @@ img { max-width: 100%; }
    Mesačný režim dáva tým istým menám nočné hodnoty (29-zaklad-mesacny-rezim.css). */
 :root {
   /* paleta A */
-  --ink: #2A2356; --text: #2A2356; --muted: #655E8C; --bg: #FFF6E3; --card: #FFFDF8; --sand: #F5E6C0;
+  --ink: #2A2356; --text: #2A2356; --muted: #655E8C; --bg: #FBF6EE; --card: #FFFDF8; --sand: #F5E6C0;
   --violet: #7A5AF8; --violet-d: #5536CC; --violet-l: #E6DEFF;
   --sun: #FFC533; --sun-d: #E79C00; --sun-l: #FFEEB5;
   --coral: #FF6A4D; --coral-d: #D5432B; --coral-l: #FFDBD0;
@@ -86,7 +86,7 @@ img { max-width: 100%; }
   --ok-bg: #DAF5D6; --bad-bg: #FFDBD0;
   --glass: rgb(255 253 248 / .86); --t-yel: #FFEEB5; --t-grn: #DAF5D6; --t-blu: #D5EDFF; --off: #ECE4D0; --off2: #CFC5AB; --grad-warm: linear-gradient(#FFEEB5, #FFEEB5); --taby-on: #2A2356;
   --p-FFF3B0: var(--sun-l); --p-BFE3FF: var(--sky-l); --p-BFE7FF: var(--sky-l); --p-BFF0D2: var(--leaf-l); --p-CFCADF: var(--violet-l); --p-D9DCE6: var(--sky-l); --p-D9F2FF: var(--sky-l); --p-D9F7E3: var(--leaf-l); --p-D9F8E6: var(--leaf-l); --p-DCEBFF: var(--sky-l); --p-DDEBFF: var(--sky-l); --p-DDF8E8: var(--leaf-l); --p-DFF7E8: var(--leaf-l); --p-E3F4FF: var(--sky-l); --p-E4DDFA: var(--violet-l); --p-EAE4F7: var(--violet-l); --p-ECE8F5: var(--violet-l); --p-EFEAF7: var(--violet-l); --p-F1EEF8: var(--violet-l); --p-F2EEFB: var(--violet-l); --p-F4F2F9: var(--violet-l); --p-F4F8FF: var(--sky-l); --p-F7F4FF: var(--violet-l); --p-FFC2C4: var(--coral-l); --p-FFC9C4: var(--coral-l); --p-FFD6DE: var(--coral-l); --p-FFE0EC: var(--coral-l); --p-FFE3BD: var(--sun-l); --p-FFE6C2: var(--sun-l); --p-FFE7C2: var(--sun-l); --p-FFE9F1: var(--coral-l); --p-FFEDEA: var(--coral-l); --p-FFF7D1: var(--sun-l); --p-FFF8EC: var(--sun-l); --p-FFF8EE: var(--sun-l);
-  --fon: #FFF6E3; --b1: rgb(255 106 77 / .11); --b2: rgb(255 197 51 / .2); --b3: rgb(20 184 166 / .11); --b4: rgb(122 90 248 / .09);
+  --fon: #FBF6EE; --b1: rgb(255 106 77 / .11); --b2: rgb(255 197 51 / .2); --b3: rgb(20 184 166 / .11); --b4: rgb(122 90 248 / .09);
   color-scheme: light;
 }
 /* stále hodnoty (rovnaké cez deň aj v noci) */
@@ -1299,7 +1299,7 @@ button.tp-den { cursor: pointer; } button.tp-den:active { transform: translateY(
 /* Mesačný režim: nočná obloha, hrubé svetlé obrysy ako kriedou na tabuli, teplé žlté žiary. Prepína sa atribútom data-rezim na koreni. */
 :root[data-rezim="mesacny"] {
   color-scheme: dark;
-  --ink: #0E0B2E; --text: #F4EFFF; --muted: #B8B0E6; --bg: #18143F; --card: #27215F; --sand: #352E7A;
+  --ink: #0E0B2E; --text: #F4EFFF; --muted: #B8B0E6; --bg: #1C1A44; --card: #27215F; --sand: #352E7A;
   --violet: #9279FF; --violet-d: #6449DB; --violet-l: #3B3291;
   --sun: #FFD45C; --sun-d: #D9980F; --sun-l: #4D4372;
   --coral: #FF7A5E; --coral-d: #CF472F; --coral-l: #5B2C5A;
@@ -1314,7 +1314,7 @@ button.tp-den { cursor: pointer; } button.tp-den:active { transform: translateY(
   --ok-bg: #22525A; --bad-bg: #5B2C5A;
   --glass: rgb(39 33 95 / .88); --t-yel: #4D4372; --t-grn: #22525A; --t-blu: #263F8A; --off: #3A3474; --off2: #4C4590;
   --grad-warm: linear-gradient(#4D4372, #4D4372); --taby-on: #6449DB;
-  --fon: #18143F; --b1: rgb(146 121 255 / .16); --b2: rgb(255 212 92 / .08); --b3: rgb(43 199 181 / .1); --b4: rgb(98 189 255 / .1);
+  --fon: #1C1A44; --b1: rgb(146 121 255 / .16); --b2: rgb(255 212 92 / .08); --b3: rgb(43 199 181 / .1); --b4: rgb(98 189 255 / .1);
   --p-FFF3B0: #FFF3B0; --p-BFE3FF: #214562; --p-BFE7FF: #214962; --p-BFF0D2: #21613A; --p-CFCADF: #362D55; --p-D9DCE6: #303852; --p-D9F2FF: #264A5C; --p-D9F7E3: #295939; --p-D9F8E6: #29593D; --p-DCEBFF: #273D5B; --p-DDEBFF: #273D5B; --p-DDF8E8: #2A583D; --p-DFF7E8: #2C573C; --p-E3F4FF: #2A4658; --p-E4DDFA: #352959; --p-EAE4F7: #3A2E54; --p-ECE8F5: #3A3052; --p-EFEAF7: #3D3052; --p-F1EEF8: #3B3151; --p-F2EEFB: #3A3052; --p-F4F2F9: #3B3250; --p-F4F8FF: #313D51; --p-F7F4FF: #3A3151; --p-FFC2C4: #622123; --p-FFC9C4: #622621; --p-FFD6DE: #5D2530; --p-FFE0EC: #59293C; --p-FFE3BD: #624621; --p-FFE6C2: #624721; --p-FFE7C2: #624821; --p-FFE9F1: #562C3B; --p-FFEDEA: #55332D; --p-FFF7D1: #5F5523; --p-FFF8EC: #54462E; --p-FFF8EE: #54442E;
 }
 html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transition: background-color .35s, color .35s, border-color .35s; }
@@ -1324,7 +1324,7 @@ html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transitio
 .hviezdy i { position: absolute; left: var(--x); top: var(--y); width: var(--r, 3px); height: var(--r, 3px); border-radius: 50%; background: #FFF3B0; box-shadow: 0 0 8px 2px rgb(255 226 122 / .55); opacity: .75; }
 .hviezdy i:nth-child(3n) { background: #FFC2E0; box-shadow: 0 0 8px 2px rgb(255 140 200 / .5); }
 .hviezdy i:nth-child(4n) { background: #BFE3FF; box-shadow: 0 0 8px 2px rgb(140 200 255 / .5); }
-:root[data-rezim="mesacny"] body.tinted { background-color: color-mix(in srgb, var(--kc) 13%, #18143F); }
+:root[data-rezim="mesacny"] body.tinted { background-color: color-mix(in srgb, var(--kc) 13%, #1C1A44); }
 :root[data-rezim="mesacny"] body::before { background: var(--fon); }
 :root[data-rezim="mesacny"] .btn.cta::after { opacity: .6; }
 :root[data-rezim="mesacny"] .ang-otazka .ang-slovo, :root[data-rezim="mesacny"] .ang-karta .ang-slovo { color: #FF9EC4; }
@@ -4418,7 +4418,7 @@ const Rezim = {
     if (!d || !d.dataset) return noc;
     if (noc) d.dataset.rezim = 'mesacny'; else delete d.dataset.rezim;
     try {
-      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', noc ? '#18143F' : '#FFF6E3');
+      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', noc ? '#1C1A44' : '#FBF6EE');
       const b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b && b.setAttribute) b.setAttribute('content', noc ? 'black-translucent' : 'default');
     } catch (e) {}
     return noc;

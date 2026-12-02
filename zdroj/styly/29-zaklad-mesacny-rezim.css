@@ -1,7 +1,7 @@
 /* Mesačný režim: nočná obloha, hrubé svetlé obrysy ako kriedou na tabuli, teplé žlté žiary. Prepína sa atribútom data-rezim na koreni. */
 :root[data-rezim="mesacny"] {
   color-scheme: dark;
-  --ink: #0E0B2E; --text: #F4EFFF; --muted: #B8B0E6; --bg: #18143F; --card: #27215F; --sand: #352E7A;
+  --ink: #0E0B2E; --text: #F4EFFF; --muted: #B8B0E6; --bg: #1C1A44; --card: #27215F; --sand: #352E7A;
   --violet: #9279FF; --violet-d: #6449DB; --violet-l: #3B3291;
   --sun: #FFD45C; --sun-d: #D9980F; --sun-l: #4D4372;
   --coral: #FF7A5E; --coral-d: #CF472F; --coral-l: #5B2C5A;
@@ -16,7 +16,7 @@
   --ok-bg: #22525A; --bad-bg: #5B2C5A;
   --glass: rgb(39 33 95 / .88); --t-yel: #4D4372; --t-grn: #22525A; --t-blu: #263F8A; --off: #3A3474; --off2: #4C4590;
   --grad-warm: linear-gradient(#4D4372, #4D4372); --taby-on: #6449DB;
-  --fon: #18143F; --b1: rgb(146 121 255 / .16); --b2: rgb(255 212 92 / .08); --b3: rgb(43 199 181 / .1); --b4: rgb(98 189 255 / .1);
+  --fon: #1C1A44; --b1: rgb(146 121 255 / .16); --b2: rgb(255 212 92 / .08); --b3: rgb(43 199 181 / .1); --b4: rgb(98 189 255 / .1);
   --p-FFF3B0: #FFF3B0; --p-BFE3FF: #214562; --p-BFE7FF: #214962; --p-BFF0D2: #21613A; --p-CFCADF: #362D55; --p-D9DCE6: #303852; --p-D9F2FF: #264A5C; --p-D9F7E3: #295939; --p-D9F8E6: #29593D; --p-DCEBFF: #273D5B; --p-DDEBFF: #273D5B; --p-DDF8E8: #2A583D; --p-DFF7E8: #2C573C; --p-E3F4FF: #2A4658; --p-E4DDFA: #352959; --p-EAE4F7: #3A2E54; --p-ECE8F5: #3A3052; --p-EFEAF7: #3D3052; --p-F1EEF8: #3B3151; --p-F2EEFB: #3A3052; --p-F4F2F9: #3B3250; --p-F4F8FF: #313D51; --p-F7F4FF: #3A3151; --p-FFC2C4: #622123; --p-FFC9C4: #622621; --p-FFD6DE: #5D2530; --p-FFE0EC: #59293C; --p-FFE3BD: #624621; --p-FFE6C2: #624721; --p-FFE7C2: #624821; --p-FFE9F1: #562C3B; --p-FFEDEA: #55332D; --p-FFF7D1: #5F5523; --p-FFF8EC: #54462E; --p-FFF8EE: #54442E;
 }
 html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transition: background-color .35s, color .35s, border-color .35s; }
@@ -26,7 +26,7 @@ html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transitio
 .hviezdy i { position: absolute; left: var(--x); top: var(--y); width: var(--r, 3px); height: var(--r, 3px); border-radius: 50%; background: #FFF3B0; box-shadow: 0 0 8px 2px rgb(255 226 122 / .55); opacity: .75; }
 .hviezdy i:nth-child(3n) { background: #FFC2E0; box-shadow: 0 0 8px 2px rgb(255 140 200 / .5); }
 .hviezdy i:nth-child(4n) { background: #BFE3FF; box-shadow: 0 0 8px 2px rgb(140 200 255 / .5); }
-:root[data-rezim="mesacny"] body.tinted { background-color: color-mix(in srgb, var(--kc) 13%, #18143F); }
+:root[data-rezim="mesacny"] body.tinted { background-color: color-mix(in srgb, var(--kc) 13%, #1C1A44); }
 :root[data-rezim="mesacny"] body::before { background: var(--fon); }
 :root[data-rezim="mesacny"] .btn.cta::after { opacity: .6; }
 :root[data-rezim="mesacny"] .ang-otazka .ang-slovo, :root[data-rezim="mesacny"] .ang-karta .ang-slovo { color: #FF9EC4; }

@@ -42,7 +42,7 @@ const Rezim = {
     if (!d || !d.dataset) return noc;
     if (noc) d.dataset.rezim = 'mesacny'; else delete d.dataset.rezim;
     try {
-      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', noc ? '#18143F' : '#FFF6E3');
+      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', noc ? '#1C1A44' : '#FBF6EE');
       const b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b && b.setAttribute) b.setAttribute('content', noc ? 'black-translucent' : 'default');
     } catch (e) {}
     return noc;
