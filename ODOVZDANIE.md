@@ -2723,3 +2723,19 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 ### 5.6 NASADENÉ (2. 12. 2026)
 - `cce995f` pushnuté na `origin/main` priamo z vetvy `claude/zlucenie-56-675c03` (hlavný priečinok má necommitnuté `firebase.json`, `.gitignore`, `video/`, preto sa lokálny `main` neposunul: `git merge --ff-only` odmietol; po vyriešení ho treba posunúť na `cce995f`; lokálny `main` je ešte na 7e8a423).
 - `deploy` (hosting, firestore rules, auth) prešiel z čistého worktree, `video\` nešlo na web. Web: VERZIA_APPKY 74 / 5.6, cache `svet3-v38`. Záloha zip na ploche `svet-za-3-minuty-5.6.zip`.
+
+## Múdra: sovie krídla a pekný odchod (vetva `claude/mudra-kridla` z 5.6 `a607397`, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Vlastník po 5.6: „tie krídla nie sú také pekné a ani to zmiznutie“.
+
+- **Krídla** (`obrazky.js`, `mudraCasti`): v pokoji zložené sovie krídlo (letky s oblými koncami, rad krovok v tóne tela so
+  svetlými bodkami, svetlá hrana, tenké čiary medzi letkami), rovnaký obrys a svetlo ako hlava. V lete `letka(ohyb)`: rameno
+  s krovkami pred telom a ruka so štyrmi letkami, ktorá sa v zápästí ohýba. `DZ_KRIDLA` v `20b-dizajn.js` má 11 obrázkov
+  [uhol, ohyb]: 0 až 7 jedno mávnutie (ťah dole s letkami zaostávajúcimi hore, ťah hore s krídlom prihnutým k telu),
+  8 plachtenie, 9 brzdenie, 10 krídla dopredu pred dosadnutím; po dosadnutí sa živé krídla zložia k telu.
+- **Zmiznutie:** predtým Múdra kúsok vzlietla a v okne vybledla. Teraz (`vyprchaj`) sa prikrčí, odrazí a s mávaním odletí
+  oblúkom za horný okraj; zmizne až mimo obrazovky. Prílet ide z toho istého miesta spoza horného okraja (bez blednutia).
+  Vlastníkovi išla otázka (A za okraj, B do domčeka, C ostane v rohu); urobené A, ak vyberie inak, mení sa len `vyprchaj` a prílet v `let`.
+- **Overené:** testy, build, snímky fáz mávania cez deň aj v noci, lety Domov ↔ domček, Témy, odlet pri téme, návrat na Domov,
+  zmena šírky v lete (všade presne na mieste). Snímky v zdieľaných poznámkach `mudra-let/`.
+- **Neoverené:** skutočný telefón, emulátor Firebase (skúšané na statickom serveri).

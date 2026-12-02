@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-SCrCDjdJhK+BTtk4Egffa7tQG+LQqYG44VXx61u7FvM=' 'sha256-WEcFXgCKvv7p0uUFDBVE3j1Ds8qHtTDU/bNI73aJj+8=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-hGokA3H0pLqS4IsbiAUvIA1g8dOavLuRkkW3MgNip8k=' 'sha256-WEcFXgCKvv7p0uUFDBVE3j1Ds8qHtTDU/bNI73aJj+8=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -10091,11 +10091,13 @@ document.addEventListener('click', e => {
 // (mávanie, pri dlhšom lete plachtenie), pred cieľom spomalí, brzdí zdvihnutými krídlami, roztiahne ich, chytí sa miesta,
 // zloží krídla a usadí sa (na bidle sa bidlo pod jej váhou prehne). Let riadi jedna slučka requestAnimationFrame:
 // cieľ sa meria v každej snímke (zmena veľkosti okna, posun, prekreslenie obrazovky), Múdra sa drží v okne a nikdy
-// nevyletí mimo obrazovky. Kde miesto nie je (téma, kvíz, hra), vzlietne kúsok hore a v okne sa stratí; ak je miesto
-// mimo okna, stratí sa tak isto a sadne si naň. Hýbe sa len transform a opacity; pri obmedzení pohybu sa len presadí.
+// nepoletí na zlé miesto. Kde miesto nie je (téma, kvíz, hra), odletí s mávaním za horný okraj a odtiaľ potom aj priletí;
+// ak je miesto mimo okna, odletí tak isto a sadne si naň. Hýbe sa len transform a opacity; pri obmedzení pohybu sa len presadí.
 // V lete sa ukazujú vopred pripravené obrázky s tou istou tvárou (päť polôh krídel), nič sa neprekresľuje.
-const DZ_KRIDLA = [14, 46, 80, 104, 124]; // uhly krídel v obrázkoch letu: dole, šikmo, roztiahnuté, hore, celkom hore
-const DZ_MAV = [4, 3, 2, 1, 0, 1, 2, 3]; // jedno mávnutie: zhora dole a späť
+// obrázky letu: [uhol krídla, ohyb v zápästí]. 0 až 7 je jedno mávnutie (ťah dole s letkami zaostávajúcimi hore, ťah hore
+// s krídlom prihnutým k telu), 8 plachtenie, 9 brzdenie zdvihnutými krídlami, 10 krídla dopredu k miestu pred dosadnutím
+const DZ_KRIDLA = [[124, 0], [104, 12], [80, 16], [48, 10], [16, 0], [40, -16], [72, -26], [104, -16], [86, 3], [128, -8], [96, -22]];
+const DZ_MAV = [0, 1, 2, 3, 4, 5, 6, 7], DZ_PLACHTI = 8, DZ_BRZDI = 9, DZ_SIAHNI = 10, DZ_ROZTIAHNUTE = 84;
 const DzSova = {
   el: null, miesto: null, vyraz: '', dole: false, beh: null, rafId: 0, pohlad: '', snKluc: '', snPriprava: '', snimka: -1, poz: null,
   zvukCas: 0, nudaT: 0,
@@ -10278,21 +10280,21 @@ const DzSova = {
     if (p < .62) { const q = e(p / .62); sx = 1 + .08 * q; sy = 1 - .13 * q; }
     else { const q = e((p - .62) / .38); sx = 1.08 - .13 * q; sy = .87 + .19 * q; }
     l.style.transform = `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-    this.krid(p < .5 ? -1 : p < .78 ? 3 : 4);
+    this.krid(p < .5 ? -1 : p < .78 ? 7 : 0);
   },
-  // let z bodu a (null = prilet: Múdra sa zjaví v okne kúsok nad miestom) na miesto c s výrazom v
+  // let z bodu a (null = prilet: Múdra priletí s mávaním spoza horného okraja okna, tam, kam predtým odletela) na miesto c
   let(a, c, v) {
     const el = this.el, b0 = this.miera(c), w = b0.w;
-    const zoSedu = !!a && !this.beh && !(a.op < 1);
+    const zoSedu = !!a && !this.beh && !(a.op < 1), zvonku = !a;
     if (!a) {
       const vw = document.documentElement.clientWidth || innerWidth, zLava = b0.x + w / 2 > scrollX + vw / 2;
-      a = { x: b0.x + (zLava ? -1 : 1) * Math.min(110, vw * .25), y: Math.max(scrollY + 6, b0.y - 120), w: w * .7, op: 0 };
+      a = { x: Math.min(Math.max(b0.x + (zLava ? -1 : 1) * Math.min(120, vw * .28), scrollX + 4), scrollX + vw - w - 4), y: scrollY - w * 1.25, w: w * .85, op: 1 };
     }
     const dx = b0.x - a.x, dy = b0.y - a.y, dist = Math.hypot(dx, dy), op0 = a.op == null ? 1 : a.op;
     if (dist < 3 && op0 >= 1 && Math.abs(a.w - w) < 2) { this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, false); return; }
     const prip = zoSedu ? 230 : 0, dur = Math.round(Math.max(640, Math.min(1200, 560 + dist * .5)));
     const H = Math.max(34, Math.min(120, 30 + dist * .26)), smer = Math.abs(dx) < 14 ? 0 : Math.sign(dx), plachti = dur > 820;
-    const P1 = { x: a.x + dx * .18, y: a.y - H }, P2 = { x: b0.x - dx * .2, y: b0.y - H * .8 };
+    const P1 = zvonku ? { x: a.x + dx * .35, y: a.y + dy * .3 } : { x: a.x + dx * .18, y: a.y - H }, P2 = { x: b0.x - dx * .2, y: b0.y - H * .8 };
     const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
     const hl = (q, z, k) => { const t = Math.max(0, Math.min(1, (q - z) / (k - z))); return t * t * (3 - 2 * t); };
     let posl = b0, t0 = 0;
@@ -10312,12 +10314,12 @@ const DzSova = {
       // krídla: mávanie, pri dlhom lete plachtenie, pred cieľom brzdenie zdvihnutými krídlami, nakoniec roztiahnuté k miestu
       const mav = DZ_MAV[Math.floor(T / 36) % 8];
       let i = mav;
-      if (u > .9) i = 2; else if (u > .72) i = Math.floor(T / 85) % 2 ? 3 : 4; else if (plachti && u > .4 && u < .62) i = 2;
+      if (u > .9) i = DZ_SIAHNI; else if (u > .72) i = Math.floor(T / 90) % 2 ? 7 : DZ_BRZDI; else if (plachti && u > .4 && u < .62) i = DZ_PLACHTI;
       this.krid(i);
       if (u < .72 && i === mav) y -= f.h * k * .03 * Math.sin(T / 288 * Math.PI * 2); // telo sa pri mávaní jemne hojdá
       // drží sa v okne (na konci už presne na mieste)
       const vw = document.documentElement.clientWidth || innerWidth, ww = f.w * k, hh = f.h * k, m = hl(u, .82, 1);
-      const cx = Math.min(Math.max(x, scrollX + 2), scrollX + vw - ww - 2), cy = Math.min(Math.max(y, scrollY + 4), scrollY + innerHeight - hh - 4);
+      const cx = Math.min(Math.max(x, scrollX + 2), scrollX + vw - ww - 2), cy = Math.min(Math.max(y, zvonku ? -Infinity : scrollY + 4), scrollY + innerHeight - hh - 4); // prilet ide zhora zvonku
       x = cx + (x - cx) * m; y = cy + (y - cy) * m;
       // náklon: do smeru letu, pri brzdení dozadu
       const r = smer * (8 * Math.sin(Math.PI * Math.min(1, u / .72)) - 7 * Math.sin(Math.PI * hl(u, .72, 1)));
@@ -10332,7 +10334,7 @@ const DzSova = {
       const l = el.querySelector('.dz-sv-let'), s = this.svg(), V = typeof VYRAZY === 'object' ? VYRAZY : {}, z = V[this.vyraz] || {};
       if (l) l.animate([{ transform: 'scale(1.09, .88)' }, { transform: 'scale(.97, 1.04)', offset: .45 }, { transform: 'scale(1.01, .99)', offset: .75 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
       if (s) for (const [tr, kl] of [['.ow-wl', 'wl'], ['.ow-wr', 'wr']]) {
-        const wg = s.querySelector(tr), d = Math.max(-150, Math.min(150, DZ_KRIDLA[2] - (z[kl] || 0)));
+        const wg = s.querySelector(tr), d = Math.max(-150, Math.min(150, DZ_ROZTIAHNUTE - (z[kl] || 0)));
         if (wg && Math.abs(d) > 4) wg.animate([{ transform: `rotate(${d}deg)` }, { transform: `rotate(${(-d * .08).toFixed(1)}deg)`, offset: .7 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3, .8, .4, 1)' });
       }
       if (c.dataset.miesto === 'dom') { const k = document.querySelector('.dz-konar'); if (k && k.animate) k.animate([{ transform: 'none' }, { transform: 'rotate(-1.4deg)', offset: .3 }, { transform: 'rotate(.5deg)', offset: .62 }, { transform: 'rotate(-.15deg)', offset: .85 }, { transform: 'none' }], { duration: 900, easing: 'ease-out' }); }
@@ -10342,12 +10344,18 @@ const DzSova = {
     else this.pripravSnimky(v);
     this.nuda();
   },
-  // Múdra v okne kúsok vzlietne a stratí sa (bez miesta, alebo keď je miesto mimo okna); potom hotovo()
+  // Múdra odletí s mávaním za horný okraj okna (bez miesta, alebo keď je miesto mimo okna); potom hotovo().
+  // Nevybledne ani nepreblikne: stratí sa až za okrajom, kam ju už nevidno (posledný kúsok len pre istotu priehľadný).
   vyprchaj(hotovo) {
     const el = this.el;
     if (this.ticho()) { this.zastav(); this.upokoj(); el.classList.add('prec'); if (hotovo) hotovo(); return; }
-    const a = this.vidno(), zoSedu = !this.beh, w = a.w, prip = zoSedu ? 200 : 0, dur = 620, op0 = a.op == null ? 1 : a.op;
-    const vw = document.documentElement.clientWidth || innerWidth, smer = a.x + w / 2 > scrollX + vw / 2 ? -1 : 1;
+    const a = this.vidno(), zoSedu = !this.beh, w = a.w, h = w * 222 / 184, prip = zoSedu ? 220 : 0, op0 = a.op == null ? 1 : a.op;
+    const vw = document.documentElement.clientWidth || innerWidth, smer = a.x + w / 2 > scrollX + vw / 2 ? 1 : -1;
+    // cieľ: nad horným okrajom, kúsok k bližšiemu boku; oblúk najprv hore (odraz), potom šikmo von
+    const bx = Math.min(Math.max(a.x + smer * Math.min(140, vw * .3), scrollX - w * .2), scrollX + vw - w * .8), by = scrollY - h * 1.4;
+    const dist = Math.hypot(bx - a.x, by - a.y), dur = Math.round(Math.max(620, Math.min(1000, 420 + dist * .6)));
+    const P1 = { x: a.x + (bx - a.x) * .1, y: a.y - Math.min(70, h * .8) }, P2 = { x: bx - (bx - a.x) * .35, y: by + h * .4 };
+    const B = (t, p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
     const f = this.zacni(a, w);
     if (zoSedu) this.zvuk('sova-vzlet');
     let t0 = 0;
@@ -10355,12 +10363,11 @@ const DzSova = {
       if (!t0) t0 = ts;
       const t = ts - t0;
       if (t < prip) { this.prikrc(t / prip); return; }
-      const T = t - prip, u = Math.min(1, T / dur), e = 1 - (1 - u) ** 2, k = 1 - .2 * e;
+      const T = t - prip, u = Math.min(1, T / dur), e = u * u * (2.2 - 1.2 * u), k = 1 - .15 * e;
       const l = el.querySelector('.dz-sv-let'); if (l && l.style.transform) l.style.transform = '';
       this.krid(DZ_MAV[Math.floor(T / 36) % 8]);
-      let x = a.x + smer * 60 * e, y = a.y - 90 * e - f.h * .03 * Math.sin(T / 288 * Math.PI * 2);
-      x = Math.min(Math.max(x, scrollX + 2), scrollX + vw - w * k - 2); y = Math.max(y, scrollY + 4);
-      this.kresli(f, x, y, k, smer * 7 * Math.sin(Math.PI * Math.min(1, u * 1.4)), op0 * (1 - Math.max(0, (u - .2) / .8)));
+      const x = B(e, a.x, P1.x, P2.x, bx), y = B(e, a.y, P1.y, P2.y, by) - f.h * .03 * Math.sin(T / 288 * Math.PI * 2);
+      this.kresli(f, x, y, k, smer * 10 * Math.sin(Math.PI * Math.min(1, u * 1.2)), op0 * (u < .85 ? 1 : 1 - (u - .85) / .15));
       if (u >= 1) { this.zastav(); this.upokoj(); el.classList.add('prec'); if (hotovo) hotovo(); return false; }
     });
   },

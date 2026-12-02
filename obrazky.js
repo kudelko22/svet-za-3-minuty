@@ -544,13 +544,26 @@ const VYRAZY = {
 function mudraCasti(e, prepis) {
   const v = Object.assign({ look: [1, 1], tilt: 0, skok: 0 }, VYRAZY[e] || VYRAZY.ahoj, prepis);
   const V = 'var(--m1,#7A5AF8)', VD = 'var(--m2,#5536CC)', VL = '#A893FF', CR = '#FFF3D6', OR = '#FFA928', CO = '#FF6A4D', OKO = '#2A2356';
-  const kridlo = `<path d="M4 -4C-16 4-24 30-12 52C4 48 12 26 10 0Z" fill="${VD}"/>`;
-  /* letové krídlo (obrázky letu): dlhšie, s tromi letkami na konci a svetlejšími pásikmi peria; ramená sú za telom */
-  const letka = `<path d="M8 -8C-12 -4-28 22-24 56Q-20 68-9 64Q-4 72 2 64Q9 68 12 56C18 36 18 12 8 -8Z" fill="${VD}"/>`
-    + `<path d="M-15 46Q-12 26-2 8M-3 52Q0 32 6 12" fill="none" stroke="${VL}" stroke-width="3.5"/><path d="M-18 24Q-8 30 6 28" fill="none" stroke="${V}" stroke-width="3" opacity=".8"/>`;
+  /* sovie krídlo v pokoji (zložené pri tele): letky s oblými koncami, nad nimi rad krovok v tóne tela so svetlými bodkami,
+     svetlá hrana zhora (rovnaké svetlo ako hlava) a tenké tmavé čiary medzi letkami. Rameno je v bode 0 0, krídlo visí dole. */
+  const kridlo = `<path d="M6 -6C-12 -2-24 20-22 40Q-22 49-15 52Q-11 58-5 54Q0 58 4 51C12 34 14 14 6 -6Z" fill="${VD}"/>`
+    + `<path d="M-15 52Q-16 40-14 30M-5 54Q-7 42-5 30M4 51Q4 40 4 29" fill="none" stroke-width="2" opacity=".45"/>`
+    + `<path d="M6 -4C-8 -1-18 10-19 24Q-14 29-8 25Q-3 30 2 25Q7 28 10 21C12 11 11 3 6 -4Z" fill="${V}" stroke-width="3.2"/>`
+    + `<path d="M3 -2C-8 1-15 10-17 19" fill="none" stroke="${VL}" stroke-width="3" opacity=".85"/>`
+    + `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-9" cy="14" r="1.8"/><circle cx="-1" cy="10" r="1.6"/><circle cx="3" cy="17" r="1.5"/></g>`;
+  /* letové krídlo (obrázky letu): rameno s krovkami a ruka s piatimi letkami, ktorá sa v zápästí ohýba o uhol o
+     (pri ťahu dole letky zaostávajú hore, pri ťahu hore sa krídlo prihne k telu). Ruka je pod krovkami. */
+  const letka = (o = 0) => `<g transform="rotate(${o} -6 30)"><path d="M-25 22C-31 40-31 56-26 66Q-22 75-15 68Q-12 78-5 70Q-1 78 4 68Q9 74 11 62Q15 60 13 50C14 40 12 32 10 24Z" fill="${VD}"/>`
+      + `<path d="M-21 64Q-24 48-21 34M-10 68Q-11 52-9 34M0 68Q1 52 0 34" fill="none" stroke="${VL}" stroke-width="2.2" opacity=".55"/>`
+      + `<path d="M-18 70Q-20 52-17 36M-7 72Q-7 54-5 36M3 69Q5 54 4 36" fill="none" stroke-width="1.6" opacity=".3"/></g>`
+    + `<path d="M8 -8C-10 -6-24 10-27 32Q-21 40-15 35Q-9 42-3 36Q3 42 8 36Q14 38 13 30C16 18 15 4 8 -8Z" fill="${VD}"/>`
+    + `<path d="M-15 35Q-14 26-10 18M-3 36Q-2 27 1 18" fill="none" stroke-width="2" opacity=".4"/>`
+    + `<path d="M8 -6C-6 -4-18 8-21 21Q-15 26-9 21Q-4 27 1 21Q6 25 10 18C12 9 11 1 8 -6Z" fill="${V}" stroke-width="3.2"/>`
+    + `<path d="M5 -4C-6 -2-14 6-18 15" fill="none" stroke="${VL}" stroke-width="3" opacity=".85"/>`
+    + `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-10" cy="12" r="1.8"/><circle cx="-2" cy="8" r="1.6"/><circle cx="3" cy="14" r="1.5"/><circle cx="-7" cy="27" r="1.4"/></g>`;
   /* zdvihnuté krídlo (uhol nad 90) vychádza spoza hlavy, aby nezakrylo tvár */
-  const wL = v.let ? `<g transform="translate(63 144) rotate(${v.wl}) scale(1.36)"><g class="ow-wl">${letka}</g></g>` : v.wl > 90 ? `<g transform="translate(46 140) rotate(${v.wl}) scale(1.12)"><g class="ow-wl">${kridlo}</g></g>` : `<g transform="translate(56 150) rotate(${v.wl})"><g class="ow-wl">${kridlo}</g></g>`;
-  const wR = v.let ? `<g transform="translate(137 144) scale(-1 1) rotate(${v.wr}) scale(1.36)"><g class="ow-wr">${letka}</g></g>` : v.wr > 90 ? `<g transform="translate(154 140) scale(-1 1) rotate(${v.wr}) scale(1.12)"><g class="ow-wr">${kridlo}</g></g>` : `<g transform="translate(144 150) scale(-1 1) rotate(${v.wr})"><g class="ow-wr">${kridlo}</g></g>`;
+  const wL = v.let ? `<g transform="translate(60 142) rotate(${v.wl}) scale(1.36)"><g class="ow-wl">${letka(v.ohyb)}</g></g>` : v.wl > 90 ? `<g transform="translate(46 140) rotate(${v.wl}) scale(1.12)"><g class="ow-wl">${kridlo}</g></g>` : `<g transform="translate(56 150) rotate(${v.wl})"><g class="ow-wl">${kridlo}</g></g>`;
+  const wR = v.let ? `<g transform="translate(140 142) scale(-1 1) rotate(${v.wr}) scale(1.36)"><g class="ow-wr">${letka(v.ohyb)}</g></g>` : v.wr > 90 ? `<g transform="translate(154 140) scale(-1 1) rotate(${v.wr}) scale(1.12)"><g class="ow-wr">${kridlo}</g></g>` : `<g transform="translate(144 150) scale(-1 1) rotate(${v.wr})"><g class="ow-wr">${kridlo}</g></g>`;
   /* oko: tmavý ovál bez bieleho kruhu, hviezdičkový odlesk a jantárový odraz dole; pohľad posúva celé oko (.ow-blink).
      .mz-zavrete je zavreté oko (oblúčik) pre spánok, inak skryté. */
   const oko = (cx, s) => {
@@ -591,10 +604,10 @@ function mudraCasti(e, prepis) {
 }
 function mudra(e = 'ahoj', o = {}) {
   if (!VYRAZY[e]) e = 'ahoj';
-  // o.krid: obe krídla v jednom uhle (obrázky letu, 20b-dizajn.js), bez doplnkov
-  const c = mudraCasti(e, o.krid == null ? null : { wl: o.krid, wr: o.krid, wlF: 0, wrF: 0, let: 1 }), v = c.v, ex = o.extra && c.extra ? `<g class="mz-extra">${c.extra}</g>` : '';
+  // o.krid: obe krídla v jednom uhle, alebo [uhol, ohyb v zápästí] (obrázky letu, 20b-dizajn.js), bez doplnkov
+  const kr = o.krid == null ? null : [].concat(o.krid), c = mudraCasti(e, kr && { wl: kr[0], wr: kr[0], ohyb: kr[1] || 0, wlF: 0, wrF: 0, let: 1 }), v = c.v, ex = o.extra && c.extra ? `<g class="mz-extra">${c.extra}</g>` : '';
   /* vrstvy mz-* (celá, hlava, oko, zobák, pierko, šatka, doplnky) a data-x, data-t hýbe styly/59-mudra.css a kod/24-mudra.js */
-  return `<svg class="owl mudra" data-m="${o.m || MUDRA_STARE[e] || e}" data-v="${e}"${o.extra ? ' data-x="1"' : ''}${o.tien ? ' data-t="1"' : ''} viewBox="8 -2 184 222" aria-hidden="true">${o.tien ? `<ellipse cx="100" cy="214" rx="${52 - v.skok}" ry="6" fill="#2A2356" opacity=".14"/>` : ''}<g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${-v.skok})"><g class="mz-cele">${v.let ? c.wL + c.wR : ''}${c.telo}${v.let ? '' : v.wlF ? '' : c.wL}${v.let || v.wrF ? '' : c.wR}${c.lupa ? ex : ''}${c.hlava}${v.wlF ? c.wL : ''}${v.wrF ? c.wR : ''}${c.lupa ? '' : ex}</g></g></svg>`;
+  return `<svg class="owl mudra" data-m="${o.m || MUDRA_STARE[e] || e}" data-v="${e}"${o.extra ? ' data-x="1"' : ''}${o.tien ? ' data-t="1"' : ''} viewBox="8 -2 184 222" aria-hidden="true">${o.tien ? `<ellipse cx="100" cy="214" rx="${52 - v.skok}" ry="6" fill="#2A2356" opacity=".14"/>` : ''}<g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${-v.skok})"><g class="mz-cele">${c.telo}${v.let ? c.wL + c.wR : ''}${v.let ? '' : v.wlF ? '' : c.wL}${v.let || v.wrF ? '' : c.wR}${c.lupa ? ex : ''}${c.hlava}${v.wlF ? c.wL : ''}${v.wrF ? c.wR : ''}${c.lupa ? '' : ex}</g></g></svg>`;
 }
 const MUDRA_NOVE = { hi: 'ahoj', cheer: 'oslava', happy: 'radost', oops: 'povzbudenie' }, MUDRA_STARE = { ahoj: 'hi', oslava: 'cheer', radost: 'happy', povzbudenie: 'oops' };
 function owl(m = 'hi') { return mudra(MUDRA_NOVE[m] || m, { m }); }
