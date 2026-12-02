@@ -879,3 +879,10 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
 - 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
 - Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
 - Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).
+- **Vydané 5.5** (2. 12., na slovo vlastníka cez hlavnú session): Dedinka cez celú obrazovku (zlúčená `claude/ded-celoplosna`
+  `fdc1f6e`) a nová načítacia obrazovka. Verzia 73, cache `svet3-v37`, novinky 73. `origin/main` = commit 5.5, nasadené, web
+  overený (verzia, cache, bez chýb CSP; 404 len `favicon.ico`, ako predtým). Záloha `Desktop\svet-za-3-minuty-5.5.zip`.
+  Načítacia obrazovka: `#uvod` v `appka.html` a `23-zaklad-uvod.css` (Múdra na nápise Svetom, žiara, bodkovaná dráha
+  s drobnosťami, hviezdičky, bodky; deň aj noc), `Uvod.scena()` ju použije aj pri načítaní po prihlásení (`brany.nacitava`),
+  prvý let Múdrej začína z úvodnej obrazovky (`DzSova.zUvodu`). Úvodné obrázky iPhone pregenerované (`zdroj/uvod-obrazky.js`,
+  písmo Mali, spúšťa sa cez skrytý Chrome).
