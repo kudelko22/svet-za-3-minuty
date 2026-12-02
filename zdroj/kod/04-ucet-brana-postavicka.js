@@ -50,43 +50,12 @@ const Rodic = {
   },
 };
 
-/* 5.0 Vstup: všetky kroky drží pokope tá istá krajina s cestou. Hotová zastávka má fajku, práve otvorená je žltá s číslom.
-   k = index otvorenej zastávky, n = počet zastávok (0 = krajina bez zastávok). Farby krajiny sú --sc-* (deň aj noc v 50-domov.css). */
-function kresbaVstup(k = 0, n = 0) {
-  const X = n === 3 ? [70, 180, 290] : n === 2 ? [110, 250] : [], Y = x => x < 120 ? 112 - (x - 70) * .1 : x < 200 ? 98 + Math.abs(x - 180) * .12 : 104 + (x - 250) * .1;
-  const t = (x, y, s, c, txt) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="${s}" fill="${c}">${txt}</text>`;
-  const zn = X.map((x, i) => { const y = +Y(x).toFixed(1);
-    return i < k ? `<circle cx="${x}" cy="${y}" r="13" fill="var(--teal)" stroke="var(--ink)" stroke-width="2.5"/><path d="M${x - 5.5} ${y}l4 4l7-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
-      : i === k ? `<g class="vs-zast"><circle cx="${x}" cy="${y}" r="17" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>${t(x, y + 6, 17, 'var(--dk)', i + 1)}</g>`
-      : `<circle cx="${x}" cy="${y}" r="13" fill="var(--sc-path)" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="4 4"/>${t(x, y + 4.5, 12.5, 'var(--muted)', i + 1)}`; }).join('');
-  const cesta = 'M-10 120C20 114 40 114 70 112S140 98 180 98S250 110 290 108S340 100 372 92';
-  return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="360" height="150" fill="var(--sc-sky)"/>
-    <circle cx="296" cy="50" r="15" fill="var(--sc-sun)"/><circle cx="296" cy="50" r="24" fill="none" stroke="var(--sc-sun)" stroke-width="4" stroke-dasharray=".1 9" stroke-linecap="round"/>
-    <g fill="var(--sc-cloud)"><ellipse cx="206" cy="52" rx="22" ry="8"/><circle cx="198" cy="46" r="9"/><circle cx="212" cy="43" r="11"/></g>
-    <g fill="var(--sc-cloud)" opacity=".8"><ellipse cx="74" cy="34" rx="16" ry="6"/><circle cx="70" cy="30" r="7"/></g>
-    <path d="M0 92C50 68 110 74 160 88C210 70 300 66 360 84V150H0Z" fill="var(--sc-far)"/>
-    <path d="M0 118C70 96 150 100 210 112C270 122 320 108 360 102V150H0Z" fill="var(--sc-mid)"/>
-    <path d="${cesta}" fill="none" stroke="var(--sc-path)" stroke-width="17" stroke-linecap="round"/><path d="${cesta}" fill="none" stroke="var(--sc-pathdot)" stroke-width="3.5" stroke-dasharray=".1 9" stroke-linecap="round"/>
-    ${zn}</svg>`;
-}
-// privítanie: vyššia krajina s horou, vlajkou na vrchole a cestou, ktorá k nej vedie
-function kresbaVitaj() {
-  const strom = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-4" width="6" height="16" rx="2" fill="#8A5A3B" stroke="var(--ink)" stroke-width="2.5"/><circle cx="0" cy="-14" r="14" fill="var(--sc-tree)" stroke="var(--ink)" stroke-width="2.5"/></g>`;
-  return `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="360" height="260" fill="var(--sc-sky)"/>
-    <circle cx="300" cy="64" r="26" fill="var(--sc-sun)"/><circle cx="300" cy="64" r="38" fill="none" stroke="var(--sc-sun)" stroke-width="5" stroke-dasharray=".1 11" stroke-linecap="round"/>
-    <g fill="var(--sc-cloud)"><ellipse cx="226" cy="110" rx="26" ry="9"/><circle cx="216" cy="103" r="11"/><circle cx="233" cy="100" r="13"/></g>
-    <path d="M118 196L196 92Q202 84 208 92L292 196Z" fill="var(--sc-far2)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M186 106L196 92Q202 84 208 92L218 106Q210 112 202 104Q194 112 186 106Z" fill="var(--sc-snih)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M202 86V62" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M203 62L222 68L203 75Z" fill="var(--coral)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M0 176C60 150 120 158 170 176C230 156 300 152 360 168V260H0Z" fill="var(--sc-far)"/>
-    <path d="M0 214C80 186 170 190 230 206C290 220 330 204 360 198V260H0Z" fill="var(--sc-mid)"/>
-    <path d="M170 262C176 240 196 230 214 214S226 186 206 168" fill="none" stroke="var(--sc-path)" stroke-width="15" stroke-linecap="round"/>
-    <path d="M170 262C176 240 196 230 214 214S226 186 206 168" fill="none" stroke="var(--sc-pathdot)" stroke-width="3.5" stroke-dasharray=".1 9" stroke-linecap="round"/>
-    ${strom(300, 214)}${strom(326, 206, .75)}${strom(268, 222, .6)}
-    <path d="M0 240C90 226 210 232 360 238V260H0Z" fill="var(--sc-front)"/></svg>`;
-}
-const vstupHlava = (k, n, spat) => `<div class="vs-sc">${kresbaVstup(k, n)}${spat ? `<button type="button" class="btn kruh dve vs-spat" ${spat} aria-label="Späť">${ikn('spat')}</button>` : ''}</div>`;
-const vstupNadpis = (dop, h, p) => `<div class="vs-nadp">${dop ? `<span class="dop">${dop}</span>` : ''}<h1 class="n0">${h}</h1>${p ? `<p class="tx">${p}</p>` : ''}</div>`;
+// 5.4 (dizajn od dizajnérov): bez krajiny. Hore tlačidlo Späť, malý nápis Svetom a kroky ako bodky,
+// pod tým Múdra v žiare vedľa nadpisu a jej slová v bubline. k = aktuálny krok od 0 (-1 bez krokov), n = počet krokov.
+const vstupHlava = (k, n, spat) => `<div class="vs-sc dz-vs-hl">${spat ? `<button type="button" class="btn kruh dve vs-spat" ${spat} aria-label="Späť">${ikn('spat')}</button>` : '<i></i>'}
+  <span class="dz-vs-znak" aria-hidden="true">Svetom</span>${n ? `<span class="dz-vs-kroky" role="img" aria-label="Krok ${k + 1} z ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'h' : i === k ? 'ter' : ''}"></i>`).join('')}</span>` : '<i></i>'}</div>`;
+const vstupNadpis = (dop, h, p, vyraz = 'ahoj') => `<div class="vs-nadp dz-nadp"><div class="dz-nadp-hl"><span class="dz-nadp-sova" aria-hidden="true">${mudra(vyraz, { tien: false })}</span>
+  <div class="dz-nadp-t">${dop ? `<span class="dop">${dop}</span>` : ''}<h1 class="n0">${h}</h1></div></div>${p ? `<p class="tx dz-nadp-bub">${p}</p>` : ''}</div>`;
 const sipkaTl = text => `${text}${ikn('sipka', 'ikn-po')}`;
 
 const brany = {
@@ -110,7 +79,7 @@ const brany = {
     const google = text => `<div class="vs-alebo"><span>alebo</span></div>
         <button type="button" class="btn dve wide google" data-ucet="google"${zam}>${napis('google', `<span class="g">G</span>${text}`, 'Otvára sa Google…')}</button>`;
     if (krok === 'mam') return `<div class="brana vstup">${vstupHlava(-1, 0, spat)}<div class="vs-telo">
-      ${vstupNadpis('Prihlásenie', 'Vitajte späť', 'Prihláste sa a nájdete svoje deti aj ich hviezdy.')}
+      ${vstupNadpis('Prihlásenie', 'Vitajte späť', 'Prihláste sa a nájdete svoje deti aj ich hviezdy.', 'ahoj')}
       <form id="prihlas-form" class="vs-form" data-forma="prihlas" novalidate>
         ${pole('email', 'email', 'E-mail', 'rodic@example.sk', 'email', 'next', 'email')}
         ${pole('heslo', 'password', 'Heslo', '', 'current-password', 'go', 'heslo')}
@@ -120,7 +89,7 @@ const brany = {
       ${google('Prihlásiť sa cez Google')}
       ${vseobecna}</div></div>`;
     if (krok === 'novy') return `<div class="brana vstup">${vstupHlava(0, 3, spat)}<div class="vs-telo">
-      ${vstupNadpis('Krok 1 z 3 · pre rodiča', 'Vytvoríme váš účet', 'Účet je pre rodiča. Deti pridáte v ďalšom kroku a každé má svoje hviezdy.')}
+      ${vstupNadpis('Krok 1 z 3 · pre rodiča', 'Vytvoríme váš účet', 'Účet je pre rodiča. Deti pridáte v ďalšom kroku a každé má svoje hviezdy.', 'povzbudenie')}
       <form id="prihlas-form" class="vs-form" data-forma="registruj" novalidate>
         ${pole('email', 'email', 'E-mail', 'rodic@example.sk', 'email', 'next', 'email')}
         ${pole('heslo', 'password', 'Heslo (aspoň 6 znakov)', '', 'new-password', 'next', 'heslo')}
@@ -144,7 +113,7 @@ const brany = {
   vyberPovodny: () => {
     const C = window.Cloud, deti = C ? C.deti : [];
     return `<div class="brana vstup vs-vyber">${vstupHlava(-1, 0, '')}<div class="vs-telo">
-      ${vstupNadpis('', 'Kto sa dnes učí?', 'Ťukni na svoju postavičku.')}
+      ${vstupNadpis('', 'Kto sa dnes učí?', 'Ťukni na svoju postavičku.', 'radost')}
       <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${d.avatar.pozadie}">${postavicka(d.avatar)}</span>
           <b>${esc(d.meno)}</b><small>${vekText(d.vek)}</small><span class="st cis">${ikn('hviezda')}${d.body || 0}</span></button>`).join('')}
         ${deti.length < 4 ? `<button class="dieta nove" data-nove-dieta><span class="dieta-plus">${ikn('plus')}</span><b>Pridať dieťa</b><small>najviac 4 deti</small></button>` : ''}</div>
@@ -163,7 +132,7 @@ const brany = {
     const vek = (r = ' rokov') => `<div class="seg2" role="group" aria-label="Vek"><button data-uvek="mladsi" aria-pressed="${u.vek === 'mladsi'}" aria-label="5 až 8 rokov">5–8${r}</button><button data-uvek="starsi" aria-pressed="${u.vek === 'starsi'}" aria-label="9 až 12 rokov">9–12${r}</button></div>`;
     const meno = `<input id="meno-dietata" class="input" maxlength="20" placeholder="Napríklad Emka" autocomplete="off" enterkeyhint="done">`;
     if (krok === 1) return `<div class="brana vstup tvorba">${vstupHlava(z, n, maDeti ? 'data-spat' : '')}<div class="vs-telo">
-      ${vstupNadpis(`Krok ${z + 1} z ${n}`, u.prve ? 'Kto sa bude učiť?' : 'Nové dieťa', 'Podľa veku vyberieme témy a hry. Ďalšie deti pridáte neskôr, najviac štyri.')}
+      ${vstupNadpis(`Krok ${z + 1} z ${n}`, u.prve ? 'Kto sa bude učiť?' : 'Nové dieťa', 'Podľa veku vyberieme témy a hry. Ďalšie deti pridáte neskôr, najviac štyri.', 'zvedava')}
       <div class="pole"><label class="vs-lbl" for="meno-dietata">Meno dieťaťa</label>${meno}</div>
       <div class="pole"><span class="vs-lbl">Vek</span>${vek()}</div>
       <div class="vs-info">${ikn('stit')}<p>Meno uvidia len priatelia, a to iba vtedy, keď ich neskôr zapnete. E-mail nevidí nikto.</p></div>

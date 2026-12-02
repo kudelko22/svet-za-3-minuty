@@ -2739,3 +2739,9 @@ Vlastník po 5.6: „tie krídla nie sú také pekné a ani to zmiznutie“.
 - **Overené:** testy, build, snímky fáz mávania cez deň aj v noci, lety Domov ↔ domček, Témy, odlet pri téme, návrat na Domov,
   zmena šírky v lete (všade presne na mieste). Snímky v zdieľaných poznámkach `mudra-let/`.
 - **Neoverené:** skutočný telefón, emulátor Firebase (skúšané na statickom serveri).
+- Po 5.5 (vetva, nenasadené): vlastník povedal prerobiť vstup v štýle 5.4. `vstupHlava`/`vstupNadpis` (04-ucet-brana-postavicka.js)
+  už nekreslia krajinu (`kresbaVstup`, `kresbaVitaj` zmazané): hore Späť, malý nápis Svetom, kroky ako bodky (`.dz-vs-kroky`),
+  Múdra v žiare vedľa nadpisu (výraz je 4. parameter `vstupNadpis`), popis v bubline, formulár v bielej karte, karty detí s mäkkým
+  tieňom (CSS v 70-dizajn.css, sekcia „Vstup“). Platí pre Vitajte späť, Vytvoríme váš účet, Kto sa dnes učí, nové dieťa, Postavičku
+  a Súhlas. Verzia nezvýšená (zvýši sa pri vydaní). Pozor: emulátor na 5050 môže držať iná session, vtedy stačí statický server
+  na inom porte, appka sa pripojí na auth 9199 a firestore 8180.
