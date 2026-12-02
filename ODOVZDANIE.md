@@ -879,3 +879,12 @@ Figma bez prihlásenia: kresliace plátno ovládať cez `WheelEvent` s `ctrlKey`
 - 70-dizajn.css posúvala scénu pod hornú lištu (`margin-top: -top-v`); keďže lišta je v dedinke skrytá, `body.ded-v .ds .ds-scena { margin-top: 0 }`.
 - Plávajúca lišta 5.4: scéna ide až po spodok, pod lištou pokračuje zem (`pod` v `rozmer` aj mimo stavania). Izba má vlastné farby, Stavať a text nad lištou.
 - Po Stavať sa scéna posunie k najbližšiemu voľnému miestu, ak nijaké nevidno. Nadpis Stavanie sa skryje do šírky 430 px (písmo Mali je širšie).
+
+## Natívne správanie na telefóne (session appka-nativna, vetva claude/appka-nativna-68cee4, pre 5.5)
+Hotové (bez zmeny verzie, bez nasadenia):
+- `zdroj/zostav.js`: viewport `maximum-scale=1, user-scalable=no`. `manifest.webmanifest`: orientation `any` (Dedinka má aj rozloženie na šírku).
+- Nový `zdroj/styly/71-nativne.css` (na konci zoznamu): text-size-adjust, touch-action: manipulation, overscroll-behavior: none, 100dvh, overflow-x: clip, user-select/touch-callout none (výnimka polia na písanie), polia aspoň 16 px, obrázky bez ťahania.
+- Nový `zdroj/kod/34-nativne.js`: potlačenie gesturestart a dvojprstového touchmove (iOS), dragstart na img, draggable=false, contextmenu a selectstart len mimo polí, tlačidlo Späť (jeden zarážkový záznam v histórii; Späť klikne na zatváracie tlačidlo otvoreného okna/hry/kvízu, inak vráti na Domov, z Domova appka odíde; vo fáze brány/prihlásenia odíde hneď).
+- Testy a build prešli. PWA hlava (apple-mobile-web-app-capable, theme-color, ikony, manifest standalone) už existovala, ikony ani úvodné obrázky sa nemenili.
+Neoverené v prehliadači (emulátor sa nespustil, port/Java; statický server mi systém nepovolil): správanie v móde 360x640, 390x844 a na šírku, hry/Dedinka/kvíz po zmene. Selektory zatvárania v `34-nativne.js` (`.okno [data-zavri]`) sú odhad, treba skúsiť.
+Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnovenie na Androide, Späť gesto Androidu, podržanie obrázka/textu, stavový riadok z plochy iOS, otočenie písma, 16 px polia bez priblíženia na iPhone.
