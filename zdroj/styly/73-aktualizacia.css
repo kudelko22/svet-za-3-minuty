@@ -1,0 +1,65 @@
+/* 5.7: animácia aktualizácie (kod/18b-aktualizacia.js). Celá obrazovka je krajina: obloha so slnkom (v noci mesiac) a mrakmi,
+   tri kopce. Múdra priletí, okolo nej vyrastie veniec listov, potom na kopci vyskočia kreslené veci z noviniek s vetou.
+   Fázy: .f1 (Múdra a nadpis), .f2 až .f4 (veci), .hotovo (tlačidlo). .tichy = bez pohybu. */
+.akt { position: fixed; inset: 0; z-index: 95; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; overflow: hidden auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 18px); background: var(--sc-sky);
+  animation: aktIn .5s ease-out both; touch-action: pan-y; overscroll-behavior: contain; }
+.akt.pryc { animation: aktOut .45s ease-in both; }
+@keyframes aktIn { from { opacity: 0; } }
+@keyframes aktOut { to { opacity: 0; transform: scale(1.04); } }
+.akt-nebo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.akt-slnko { position: absolute; right: 12%; top: 9%; width: 62px; height: 62px; border-radius: 50%; background: var(--sc-sun);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--sc-sun) 35%, transparent), 0 0 0 22px color-mix(in srgb, var(--sc-sun) 15%, transparent); animation: aktSlnko 5s ease-in-out infinite; }
+:root[data-rezim="mesacny"] .akt-slnko { box-shadow: inset -16px -6px 0 0 var(--sc-sky), 0 0 0 10px color-mix(in srgb, var(--sc-sun) 18%, transparent); }
+@keyframes aktSlnko { 50% { transform: scale(1.06); } }
+.akt-mrak { position: absolute; width: 90px; height: 28px; border-radius: 999px; background: var(--sc-cloud); opacity: .9; animation: aktMrak 26s linear infinite; }
+.akt-mrak::before, .akt-mrak::after { content: ""; position: absolute; bottom: 8px; border-radius: 50%; background: inherit; }
+.akt-mrak::before { left: 14px; width: 34px; height: 34px; } .akt-mrak::after { left: 40px; width: 42px; height: 42px; }
+.akt-mrak.m1 { left: 6%; top: 14%; } .akt-mrak.m2 { left: 58%; top: 26%; scale: .7; animation-duration: 34s; animation-delay: -9s; } .akt-mrak.m3 { left: 24%; top: 38%; scale: .55; animation-duration: 40s; animation-delay: -20s; }
+@keyframes aktMrak { 0% { translate: -30px 0; } 50% { translate: 30px 0; } 100% { translate: -30px 0; } }
+.akt-kopce { position: absolute; left: 0; bottom: 0; width: 100%; height: 58%; }
+
+.akt-presk { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px; padding: 8px 12px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 70%, transparent); font: 600 .98rem/1 var(--fd); color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.akt-hore { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; margin-top: 18px; text-align: center; }
+.akt-mudra { position: relative; display: grid; place-items: center; width: 150px; height: 150px; cursor: pointer; }
+.akt-mudra-in { position: relative; z-index: 1; width: 104px; animation: aktPrilet 1s cubic-bezier(.3, .7, .3, 1) both; }
+.akt-mudra-in svg { display: block; width: 100%; height: auto; }
+@keyframes aktPrilet { 0% { transform: translate(-60vw, -40vh) rotate(-24deg) scale(.6); } 70% { transform: translate(6px, -10px) rotate(6deg); } 100% { transform: none; } }
+/* veniec z listov okolo Múdrej: lístky jeden po druhom vyrastú dookola ako šípka obnovenia */
+.akt-veniec { position: absolute; inset: 0; animation: aktToc 14s linear infinite; }
+.akt-veniec i { position: absolute; left: 50%; top: 50%; width: 16px; height: 26px; margin: -13px 0 0 -8px; border: 2px solid var(--dz-ink, #2A2356); border-radius: 100% 0;
+  background: linear-gradient(135deg, var(--dz-list-l, #8FDB8F), var(--dz-list, #5BC56B)); transform: rotate(var(--a)) translateY(-66px) rotate(40deg) scale(0); opacity: 0; transition: transform .45s var(--spring), opacity .3s; transition-delay: calc(var(--k) * 70ms); }
+.akt-veniec i:nth-child(3n) { background: linear-gradient(135deg, #FFE29A, #FFC533); }
+.akt.f1 .akt-veniec i { transform: rotate(var(--a)) translateY(-66px) rotate(40deg) scale(1); opacity: 1; }
+@keyframes aktToc { to { rotate: 360deg; } }
+.akt-nadpis { margin: 6px 0 0; font: 700 2rem/1.1 var(--fd); color: var(--text); opacity: 0; translate: 0 10px; transition: opacity .5s, translate .5s var(--spring); }
+.akt-verzia { margin: 0; font: 600 1.05rem/1.3 var(--fd); color: var(--dz-bub); opacity: 0; transition: opacity .5s .2s; }
+.akt.f1 .akt-nadpis { opacity: 1; translate: 0 0; } .akt.f1 .akt-verzia { opacity: 1; }
+
+/* veci z noviniek stoja na kopci, každá s krátkou vetou pod sebou (bez rámu) */
+.akt-veci { position: relative; z-index: 1; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 640px); margin: 10px 0; padding: 0; list-style: none; }
+.akt-vec { display: grid; justify-items: center; align-content: end; gap: 6px; text-align: center; opacity: 0; transform: translateY(24px) scale(.7); transition: opacity .35s, transform .6s var(--spring); cursor: pointer; }
+.akt.f2 .akt-vec:nth-child(1), .akt.f3 .akt-vec:nth-child(2), .akt.f4 .akt-vec:nth-child(3) { opacity: 1; transform: none; }
+.akt-kr { display: block; width: 100%; max-width: 150px; height: auto; transform-origin: 50% 100%; animation: aktKyv 4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+.akt-strom { position: relative; }
+.akt-strom .os-strom { display: block; width: 100%; }
+.akt-kamene { position: absolute; left: -6%; bottom: -4px; width: 112%; }
+@keyframes aktKyv { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+.akt-vec.tuk .akt-kr { animation: aktTuk .55s var(--spring); }
+@keyframes aktTuk { 30% { transform: translateY(-10px) rotate(-5deg) scale(1.05); } 70% { transform: translateY(2px) rotate(3deg); } }
+.akt-vec p { margin: 0; padding: 0 2px; font: 700 .95rem/1.3 var(--fd); color: #FFFDF5; text-wrap: balance; text-shadow: 0 1px 0 #1F5E2E, 0 0 6px rgb(20 70 35 / .9), 0 0 2px rgb(20 70 35 / .9); }
+:root[data-rezim="mesacny"] .akt-vec p { text-shadow: 0 1px 0 #0B2A26, 0 0 6px rgb(6 20 30 / .95), 0 0 2px rgb(6 20 30 / .95); }
+.akt-dole { position: relative; z-index: 1; width: min(100%, 360px); opacity: 0; translate: 0 12px; transition: opacity .4s, translate .4s var(--spring); }
+.akt.hotovo .akt-dole { opacity: 1; translate: 0 0; }
+.akt-ok { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .akt { grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; align-items: center; column-gap: 18px; }
+  .akt-hore { grid-row: 1 / 3; margin: 0; } .akt-mudra { width: 120px; height: 120px; } .akt-mudra-in { width: 84px; } .akt-veniec i { transform: rotate(var(--a)) translateY(-54px) rotate(40deg) scale(0); }
+  .akt.f1 .akt-veniec i { transform: rotate(var(--a)) translateY(-54px) rotate(40deg) scale(1); }
+  .akt-nadpis { font-size: 1.6rem; } .akt-veci { margin: 4px 0; align-self: center; } .akt-kr { max-width: 100px; } .akt-dole { justify-self: center; }
+}
+@media (max-width: 359px) { .akt-vec p { font-size: .8rem; } .akt-nadpis { font-size: 1.7rem; } }
+.akt.tichy *, .akt.tichy { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .akt *, .akt { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; } }

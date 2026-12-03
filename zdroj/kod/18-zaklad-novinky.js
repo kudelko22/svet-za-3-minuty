@@ -5,6 +5,7 @@ const NOVINKY = [
   { v: 75, obr: () => ikn('strom'), n: 'Nové okno stromu', p: 'Strom múdrosti je len jeden, nad témou dňa. Ťukni naň: okno sa dá celé prerolovať a šípkou sa vrátiš späť.' },
   { v: 75, obr: () => ikn('plamen'), n: 'Kamienky za dni', p: 'Každý deň po sebe pribudne kamienok s darčekom: klíček, kvapka, lístok, kvietok a ďalšie.' },
   { v: 75, obr: () => mudra('oslava'), n: 'Sprievodca na vyskúšanie', p: 'Múdra ti ukáže krídlom, kam ťuknúť, a ty si všetko hneď vyskúšaš. Spustíš ho v karte Ja.' },
+  { v: 75, obr: () => ikn('temy'), n: 'Opravené obrázky', p: 'Obrázky tém sú opravené a viaceré nakreslené nanovo, krajšie a s viac detailmi.' },
   { v: 75, obr: () => mudra('ahoj'), n: 'Nové privítanie', p: 'Pri štarte aj pri prihlásení ťa víta nová Múdra.' },
   // 5.3: krajšia dedinka, nočná Cesta mesiaca, nová truhlička, bezpečnosť (28. 11.)
   // 5.6: let Múdrej, lepšie hry, appka ako natívna (2. 12.)
@@ -112,6 +113,7 @@ const Novinky = {
     // 5.1: skúška úvodu do dedinky ?uvod51 (celý) alebo ?uvod51=tichy (len koniec); tiež sa nič nezapisuje
     const skuskaP = typeof Premena !== 'undefined' ? Premena.skuska() : '';
     const U = typeof Uvod51 !== 'undefined' ? Uvod51 : null, skuskaU = U && !skuskaP ? U.skuska() : '', skuska = skuskaP || skuskaU;
+    if (typeof Aktualizacia !== 'undefined' && Aktualizacia.skuska()) { this.bolo = true; setTimeout(() => { Uvod.skry(); Aktualizacia.spusti(); }, 800); return; } // skúška ?aktualizacia, nič sa nezapisuje
     const videl = S.get('videl-verziu', 0);
     // zápis verzie; vo verzii 5.1 aj značka, že úvod do dedinky už netreba (aj pre nového používateľa a pri obyčajnom okne)
     const zapis = () => { S.set('videl-verziu', VERZIA_APPKY); if (U) U.zapis(); };
@@ -139,6 +141,8 @@ const Novinky = {
         if (uvod && Uvod51.spusti(zU, { tichy: skuskaU === 'tichy' })) { this.bolo = true; if (!skuska) zapis(); return; }
         if (premena && Premena.spusti(z5, { tichy: skuska === 'tichy' })) { this.bolo = true; if (!skuska) zapis(); return; }
         // úvod či premena zlyhali alebo neboli: obyčajné okno noviniek
+        // 5.7: verzia so záznamom v AKTUALIZACIE dostane animáciu aktualizácie namiesto okna (18b-aktualizacia.js)
+        if (z.some(n => n.v === VERZIA_APPKY) && typeof Aktualizacia !== 'undefined' && Aktualizacia.spusti()) { this.bolo = true; if (!skuska) zapis(); return; }
         try { const zz = z.length ? z : z5.length ? z5 : zU; if (zz.length) this.ukaz(zz); this.bolo = true; if (!skuska) zapis(); } catch (e) { console.error('Čo je nové:', e); }
       }, 350);
     };
