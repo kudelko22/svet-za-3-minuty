@@ -63,7 +63,7 @@ function seriaCesta(s, o = {}) {
     const n = od + j + 1, dnes = j === ukaz - 1;
     kamene.push(`<li class="sr-k${dnes ? ' dnes' : ''}${dnes && o.dnesNovy ? ' novy' : ''}" style="--i:${j}${dnes && o.d != null ? `;--d:${(+o.d).toFixed(2)}s` : ''}" aria-label="${n}. deň: ${SR_MENA[(n - 1) % 7]}">${srKamen(n - 1)}<small>${n}. deň</small></li>`);
   }
-  if (s < 7) kamene.push(`<li class="sr-k zajtra" style="--i:${ukaz}" aria-label="Zajtra">${srKamen(0, { zajtra: true })}<small>Zajtra</small></li>`);
+  if (s < 7) kamene.push(`<li class="sr-k zajtra" style="--i:${ukaz}" aria-label="${s ? 'Zajtra' : 'Dnes'}">${srKamen(0, { zajtra: true })}<small>${s ? 'Zajtra' : 'Dnes'}</small></li>`);
   const nadpis = s ? `<b>${s}</b> ${dni(s)} po sebe` : 'Séria sa začína';
   return `<div class="sr ${o.trieda || ''}${s >= 7 ? ' plna' : ''}">
     <div class="sr-hl"><span class="sr-ohen">${ikn('plamen')}</span><span class="sr-nadpis">${nadpis}</span></div>

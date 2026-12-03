@@ -15,7 +15,7 @@ const TyzStrom = {
   // tlačidlo v hornej lište: viditeľné len na Domove
   maluj() {
     const b = document.getElementById('tyz-strom'); if (!b) return;
-    const zap = st.faza === 'appka' && st.view === 'domov';
+    const zap = false; // 5.7: stromček v hlavičke je preč (vlastník, 3. 12.), strom múdrosti je nad lístkom Domova (StromKrajina)
     b.hidden = !zap; if (!zap) return;
     const hot = this.jeHotovo(), hn = hnStupen(), i = stromStupen(), pl = Math.min(3, seria(), STROM_STUPNE[i].plody), k = `${hot ? 1 : 0}${hn}-${i}-${pl}`;
     if (b.dataset.k === k) return;

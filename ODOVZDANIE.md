@@ -2745,3 +2745,33 @@ Vlastník po 5.6: „tie krídla nie sú také pekné a ani to zmiznutie“.
   tieňom (CSS v 70-dizajn.css, sekcia „Vstup“). Platí pre Vitajte späť, Vytvoríme váš účet, Kto sa dnes učí, nové dieťa, Postavičku
   a Súhlas. Verzia nezvýšená (zvýši sa pri vydaní). Pozor: emulátor na 5050 môže držať iná session, vtedy stačí statický server
   na inom porte, appka sa pripojí na auth 9199 a firestore 8180.
+
+## 5.7 pripravená (vetva `claude/vydanie-57-1ab0c9`, NENASADENÉ, čaká na slovo vlastníka)
+
+Verzia 75 / 5.7, cache `svet3-v39`, NOVINKY v 75 (okno stromu, kamienky za dni, sprievodca na vyskúšanie, nové privítanie).
+Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `claude/dizajn-dizajneri-afbdb4` (vstup v štýle 5.4).
+
+- **Stará sova pri štarte:** úvodná obrazovka v `zdroj/appka.html` mala Múdru napevno (stará kresba). Teraz je tam `<!--@mudra ahoj-->`
+  a `zloz.js` vloží pri builde aktuálnu `mudra('ahoj')` z `obrazky.js`, takže úvod už nikdy nezostarne. Ikony a úvodné obrázky
+  iPhone pregenerované (`node zdroj/uvod-obrazky.js`, potom otvoriť 127.0.0.1:5077) s novými krídlami. Ostatné načítania
+  (nacitava, bezNetu, chybaNacitania) už kreslili cez `owl()` = nová Múdra.
+- **Strom dvakrát:** na Domove bol stromček v hlavičke, strom nad lístkom (`StromKrajina`) aj strom za lístkom (`DomStrom`, posúval
+  obsah dole). Vlastník (3. 12.): nechať strom nad témou dňa, horný stromček dať preč. `DomStrom` zmazaný, `#tyz-strom` ostáva
+  v HTML skrytý (`TyzStrom.maluj`: zap = false; menu Dedinky ho stále volá), pri strome je malá kvapka (`.kr-kv`, plná = dnes poliaty).
+  Bublina Múdrej na Domove nejde cez strom (šírka podľa stupňa stromu, na úzkom telefóne s veľkým stromom po 8 s zmizne).
+- **Okno stromu** (`Strom.html` v 15-domov-strom-oslava.js, CSS `72-strom-57.css`): jedno okno všade (zdola vysunutá karta),
+  hlavička so Späť ostáva hore, roluje len karta (`html.ms-zamok`, `touch-action: pan-y`, `overscroll-behavior: contain`).
+  Scéna ako vo veľkej oslave (deň aj noc), séria, týždeň v kvapkách, rast ako pásik kvapiek a bodky stupňov (bez druhej rady stromov).
+- **Séria** (`15b-seria.js`, `seriaCesta`): chodníček z kamienkov, na každom darček (klíček, kvapka, lístok, kvietok, jahôdka,
+  motýlik, hviezdička), zajtrajší kamienok s otáznikom, tvary 1 deň / 2 až 4 dni / 5 a viac dní. Je v okne stromu aj vo veľkej
+  oslave pre 1 až 6 dní (od 7 ostáva týždeň v krúžkoch).
+- **Sprievodca** (19-profil-sprievodca.js, 21-profil-sprievodca.css): papierová kartička s páskou, modré svetlo (nie žltá),
+  Múdra stojí vedľa veci a ukazuje krídlom (priletí s mávaním, `.spr-let`; pozor, `.leti` je obsadené hviezdami v 57-oslavy).
+  Kroky `rob` + `hotovo` čakajú, kým dieťa naozaj ťukne (strom, šípka späť, Dedinka, Stavať, Zrušiť/Hotovo); ťuknutie inam
+  zachytí `Sprievodca.pustit` (capture na window). Preskočiť pri každom kroku. Detský má 6 krokov, rodičovský ostal dlhší, ale
+  strom a Objavuj si rodič vyskúša. SPR_NOVE (novinky pre starých) = okno stromu. Múdra žije cez `Mudra.reaguj/pohyb`.
+- **Overené** (emulátor, bezhlavý Chrome, skript a snímky v zdieľaných poznámkach `v57/`): štart, Vitajte späť, Vytvoríme účet,
+  Kto sa učí, Domov, okno stromu (rolovanie na koniec, hlavička ostáva), séria 0/1/2/5/6/9, oslava, Dedinka, celý sprievodca
+  skutočnými ťuknutiami, novinky pre starého používateľa, let Múdrej; 360×640, 390×844, na šírku, počítač, deň aj noc. Testy, build.
+- **Neoverené:** rolovanie skutočným prstom (emulácia dotyku v bezhlavom Chrome nefunguje ani na prázdnej stránke, skúšané
+  kolieskom a posunom karty), skutočný iPhone. Testovací účet na emulátore je v poznámkach `v57/`.

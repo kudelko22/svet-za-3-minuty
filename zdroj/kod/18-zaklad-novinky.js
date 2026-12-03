@@ -1,6 +1,11 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.7: okno stromu, séria, sprievodca na vyskúšanie, nová Múdra pri štarte, vstup v štýle 5.4 (3. 12.)
+  { v: 75, obr: () => ikn('strom'), n: 'Nové okno stromu', p: 'Strom múdrosti je len jeden, nad témou dňa. Ťukni naň: okno sa dá celé prerolovať a šípkou sa vrátiš späť.' },
+  { v: 75, obr: () => ikn('plamen'), n: 'Kamienky za dni', p: 'Každý deň po sebe pribudne kamienok s darčekom: klíček, kvapka, lístok, kvietok a ďalšie.' },
+  { v: 75, obr: () => mudra('oslava'), n: 'Sprievodca na vyskúšanie', p: 'Múdra ti ukáže krídlom, kam ťuknúť, a ty si všetko hneď vyskúšaš. Spustíš ho v karte Ja.' },
+  { v: 75, obr: () => mudra('ahoj'), n: 'Nové privítanie', p: 'Pri štarte aj pri prihlásení ťa víta nová Múdra.' },
   // 5.3: krajšia dedinka, nočná Cesta mesiaca, nová truhlička, bezpečnosť (28. 11.)
   // 5.6: let Múdrej, lepšie hry, appka ako natívna (2. 12.)
   { v: 74, obr: () => mudra('radost', { krid: true }), n: 'Múdra krajšie lieta', p: 'Múdra sa odrazí, zamáva krídlami a jemne si sadne. Má nové zvuky a krajšie bidlo. Konfety sú preč, ostali len jemné hviezdičky.' },
@@ -146,7 +151,7 @@ const Novinky = {
     el.innerHTML = `<div class="nov-karta listok"><div class="nov-hlava">${mudra('radost')}<div><small>Verzia ${VERZIA_NAZOV}</small><h2>Čo je nové?</h2></div></div>
       <div class="nov-zoznam">${z.map((n, i) => `<div class="nov-polozka" style="--i:${i}"><span class="nov-obr${n.siroky ? ' siroky' : ''}">${n.obr()}</span><div><b>${n.n}</b><small>${n.p}</small></div></div>`).join('')}</div>
       <div class="perf"></div>
-      <div class="nov-dole">${z.some(n => n.v >= 55 && n.v < 67) ? '<button class="btn wide dve" data-novinky-tour>Ukáž mi novinky</button>' : ''}
+      <div class="nov-dole">${z.some(n => n.v >= 55 && n.v < 67 || n.v === 75) ? '<button class="btn wide dve" data-novinky-tour>Ukáž mi novinky</button>' : ''}
       <button class="btn wide" data-novinky-ok>Dobre, ideme</button></div></div>`;
     document.body.appendChild(el);
     Zvuk.play('cink'); setTimeout(() => FX.burst(innerWidth / 2, innerHeight * .25, 24, ['star', 'dot']), 300);

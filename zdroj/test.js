@@ -658,7 +658,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
   for (let i = 0; i < 40 && Sprievodca.el; i++) {
     const k = SPR_KROKY[Sprievodca.i];
     if (k.v && st.view !== k.v) chyby.push("sprievodca krok " + Sprievodca.i + " na " + st.view);
-    if (k.id === "koniec" && st.view !== "ja") chyby.push("sprievodca konci mimo profilu");
+    if (k.id === "koniec" && (SPR_KROKY.filter(x => x.cil).length > 7 || !SPR_KROKY.some(x => x.rob && x.hotovo))) chyby.push("sprievodca 5.7: najviac 7 krokov a skutocne vyskusanie");
     if (k.tap) Sprievodca.tukni(); else Sprievodca.dalej();
   }
   if (Sprievodca.el) chyby.push("sprievodca neskoncil");
@@ -778,7 +778,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
     document.createElement = ce; document.querySelector = qs;
     const h = zbierkaOdznakov(); if (!h.includes('pas-str') || !h.includes('data-vyber="temy3"') || !h.includes('pas-pol nie') || !pasKarta().includes('data-go="odznaky"') || !kartaOdznakov().includes('odznaky-karta')) chyby.push('pas objavitela');
     st.odznaky = z; st.vybrate = v; }
-  st.view = 'domov'; render(); if (main.innerHTML.includes('class="kr-strom') || main.innerHTML.includes('dz-strom-sc')) chyby.push('5.7: na Domove len stromcek v hlavicke');
+  st.view = 'domov'; render(); if (!main.innerHTML.includes('class="kr-strom') || main.innerHTML.includes('dz-strom-sc')) chyby.push('5.7: strom nad listkom Domova, bez stromu za listkom');
   // 5.7: séria dní po sebe: správne tvary a kamienok na každý deň (do 7), zajtrajší kamienok len pod 7
   for (const [n, t2] of [[1, '<b>1</b> deň po sebe'], [2, '<b>2</b> dni po sebe'], [4, '<b>4</b> dni po sebe'], [5, '<b>5</b> dní po sebe'], [6, '<b>6</b> dní po sebe'], [12, '<b>12</b> dní po sebe']]) {
     const h2 = seriaCesta(n); if (!h2.includes(t2) || (h2.match(/<li class="sr-k/g) || []).length !== Math.min(n, 7) + (n < 7 ? 1 : 0) || /undefined|NaN/.test(h2) || h2.includes('🔥')) chyby.push('seria ' + n); }
@@ -859,7 +859,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   const h = main.innerHTML;
   if (h.includes("Misia dňa") || !h.includes("Téma dňa")) throw new Error("domov: nazov Tema dna");
   // 5.0: týždeň je na Domove znova ako cestička zo siedmich dní s okruhom; krajina, lístok a Múdra; ciele, na ktoré ukazuje sprievodca
-  if (h.includes("data-tyz-den=") || h.includes("strom-pas") || h.includes("dom-tyz") || h.includes("data-strom") || !h.includes('data-go="objavuj"')) throw new Error("domov 5.7: tyzden v okne stromu, strom len v hlavicke, objavuj");
+  if (h.includes("data-tyz-den=") || h.includes("strom-pas") || h.includes("dom-tyz") || !h.includes("data-strom") || !h.includes('data-go="objavuj"')) throw new Error("domov 5.7: tyzden v okne stromu, strom len v hlavicke, objavuj");
   if (!h.includes('class="dom-krajina') || !h.includes("dom-listok hero") || !h.includes("ang-karta") || !h.includes("objavuj-karta") || !h.includes("data-sova") || !h.includes('data-go="anglictina"')) throw new Error("domov 5.0: krajina, listok, nalepky, mudra, odkazy");
   if (!h.includes("dz-bydlo") || !h.includes("dom-mud dz-miesto") || !h.includes("dz-m-dom") || h.includes("dz-strom-sc") || !h.includes("data-tema-kviz=") || h.includes("data-auto-start=")) throw new Error("domov 5.2: domcek a miesta Mudrej, strom za listkom, kviz, auto je v Ja");
   { const v0 = st.view; st.view = "ja"; render(); const j = main.innerHTML; if (!j.includes("data-auto-start=") || !j.includes('data-go="odznaky"')) throw new Error("ja 5.2: rezim do auta a odznaky"); st.view = v0; render(); }

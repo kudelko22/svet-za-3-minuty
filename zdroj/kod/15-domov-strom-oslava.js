@@ -306,3 +306,13 @@ const Strom = {
     }
   },
 };
+// strom nad lístkom Domova vedľa Múdrej (vlastník ho chce, 3. 12.): ťuknutím sa otvorí okno stromu
+const StromKrajina = {
+  html() {
+    if (!st.dietaId) return '';
+    const pocet = st.dni.length, i = stromStupen(pocet), s = seria(), S0 = STROM_STUPNE[i], hn = hnStupen(), naStrome = Math.min(s, S0.plody), kos = Math.max(0, s - S0.plody);
+    const popis = `Strom múdrosti: ${S0.n.toLowerCase()}${hn ? ', ' + HN_TEXT[hn].n.toLowerCase() : ''}, ${naStrome} ${slovoPlody(naStrome)}. Otvoriť`;
+    const hot = TyzStrom.jeHotovo(); // kvapka pri strome: plná = dnes poliaty (predtým v stromčeku v hlavičke)
+    return `<span class="kr-strom st${i}${hn ? ' schne' : ''}" data-strom role="button" tabindex="0" aria-label="${popis}${hot ? ' Dnes je poliaty.' : ' Dnes ešte nie je poliaty.'}">${stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, hn, zem: 'tien' })}<i class="kr-kv">${kvapka(hot ? 'hot' : 'tu')}</i></span>`;
+  },
+};

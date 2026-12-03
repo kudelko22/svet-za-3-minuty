@@ -59,6 +59,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .sr-nadpis b { font-size: 1.45rem; color: var(--coral-d, #D9472F); }
 .sr-cesta { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin: 0; padding: 6px 0 0; list-style: none; }
 .sr-cesta::before { content: ""; position: absolute; left: 6%; right: 6%; top: 62%; height: 10px; border-radius: 999px; background: var(--sr-cesta); opacity: .8; }
+.sr-cesta[style="--n:1"]::before { left: 30%; right: 30%; }
 .sr-k { position: relative; display: grid; justify-items: center; gap: 0; min-width: 0; }
 .sr-k:nth-child(even) { translate: 0 -5px; }
 .sr-kamen-svg { display: block; width: 100%; max-width: 62px; height: auto; overflow: visible; }
@@ -85,3 +86,21 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   .strom-okno .ms-sc { height: 170px; }
 }
 @media (prefers-reduced-motion: reduce) { .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
+
+/* Domov: bublina Múdrej nesmie ísť cez strom vpravo. Šírka sa riadi veľkosťou stromu (stupeň st0 až st5);
+   keď je miesta málo (úzky telefón, veľký strom), bublina po chvíli zmizne a strom ostane celý (ťuknutím na Múdru sa vráti iná veta). */
+.dom-hore { --krs-w: 124px; }
+.dom-hore:has(.kr-strom.st0) { --krs-w: 80px; } .dom-hore:has(.kr-strom.st1) { --krs-w: 96px; } .dom-hore:has(.kr-strom.st2) { --krs-w: 110px; }
+.domov-v .dom-rec { max-width: max(150px, min(232px, calc(100% - 100px - var(--krs-w)))); font-size: .9rem; }
+.domov-v .kr-strom { z-index: 4; }
+@media (max-width: 420px) {
+  .dom-hore:has(.kr-strom.st2, .kr-strom.st3, .kr-strom.st4, .kr-strom.st5) .dom-rec { animation: recIn .45s var(--spring) .55s both, recPrec .5s ease-in 8s forwards; }
+}
+@keyframes recPrec { to { opacity: 0; scale: .8; visibility: hidden; } }
+
+/* kvapka pri strome na Domove: plná = dnes poliaty, prerušovaná = ešte nie (kedysi stromček v hlavičke) */
+.kr-kv { position: absolute; right: 8%; bottom: 6%; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--dz-obr); border-radius: 50%; background: var(--card); box-shadow: var(--dz-t1); }
+.kr-kv .kv svg { display: block; width: 20px; height: 20px; }
+.kr-kv .kv.tu svg { animation: krKvapka 2.4s ease-in-out infinite; }
+@keyframes krKvapka { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
+@media (prefers-reduced-motion: reduce) { .kr-kv .kv svg { animation: none !important; } }
