@@ -2,7 +2,7 @@
 // Pohyb robia triedy (blink, hop, drift, rain, …), štýly sú v hlavnej stránke.
 const INK = '#2A2356', N = 'stroke="none"';
 const TXT = 'font-family="Grandstander, &quot;Baloo 2&quot;, Nunito, sans-serif" font-weight="800" text-anchor="middle" stroke="none"';
-const bg = c => `<rect width="320" height="180" fill="${c}" ${N}/>`;
+const bg = c => `<rect width="320" height="180" fill="${c}" ${N} stroke-opacity=".3"/>`;
 const dot = (x, y, r = 2.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" ${N}/>`;
 const lica = (x, y, d) => `<circle cx="${x - d}" cy="${y}" r="3.5" fill="#FF8FB1" opacity=".8" ${N}/><circle cx="${x + d}" cy="${y}" r="3.5" fill="#FF8FB1" opacity=".8" ${N}/>`;
 function face(x, y, s = 1, m = 'smile') {
@@ -67,7 +67,7 @@ const ART = {
     <path d="M0 34 H320 M0 68 H320 M0 102 H320 M40 0 V34 M120 0 V34 M200 0 V34 M280 0 V34 M80 34 V68 M160 34 V68 M240 34 V68 M40 68 V102 M120 68 V102 M200 68 V102 M280 68 V102" stroke="#F5C78F" stroke-width="2.5"/>
     <rect x="18" y="14" width="66" height="54" rx="8" fill="#BFE7FF"/>${cloud(28, 30, .6)}<path d="M51 14 V68 M18 41 H84"/>
     <rect x="222" y="46" width="86" height="8" rx="3" fill="#B5713C"/>${spool(240, 46, '#FF7EB6')}${spool(265, 46, '#4C7DFF')}${spool(290, 46, '#FFD23F')}
-    <rect y="146" width="320" height="34" fill="#E8A86A" ${N}/><path d="M0 146 H320"/>
+    <rect y="146" width="320" height="34" fill="#E8A86A" ${N} stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>
     <rect x="110" y="122" width="12" height="28" fill="#9A5B2C"/><rect x="272" y="122" width="12" height="28" fill="#9A5B2C"/>
     <rect x="96" y="108" width="202" height="14" rx="5" fill="#C27C45"/>
     <path d="M128 92 Q140 66 160 66" fill="none" stroke="#FF7EB6" stroke-width="2.5" stroke-dasharray="4 4" class="dash"/>
@@ -77,7 +77,7 @@ const ART = {
     ${kid(50, 152, '#4C7DFF', { arm: -25 })}`,
 
   hrady: () => `${bg('#CDEBFF')}${sun(40, 36, 16)}${cloud(110, 16, .7)}${cloud(262, 30, .6, -2)}
-    <path d="M30 180 Q110 96 200 106 Q270 112 320 150 V180Z" fill="#6FD68F"/>
+    <path d="M30 180 Q110 96 200 106 Q270 112 320 150 V180Z" fill="#6FD68F" stroke-opacity=".3"/>
     <path d="M120 180 Q150 150 186 122" fill="none" stroke="#E8C58C" stroke-width="10"/>
     <rect x="128" y="44" width="30" height="72" fill="#B3ACC8"/><path d="M123 46 L143 14 L163 46Z" fill="#FF5A5F"/>
     <rect x="232" y="50" width="30" height="66" fill="#B3ACC8"/><path d="M227 52 L247 22 L267 52Z" fill="#4C7DFF"/>
@@ -90,7 +90,7 @@ const ART = {
     <g transform="translate(58 150)"><path d="M-13 -16 H13 V0 Q13 13 0 19 Q-13 13 -13 0Z" fill="#4C7DFF"/><path d="M0 -12 V14 M-8 -4 H8" stroke="#FFD23F" stroke-width="3"/></g>`,
 
   demokracia: () => `${bg('#CDEBFF')}${sun(286, 32, 15)}${cloud(140, 18, .9)}${cloud(30, 26, .7, -2)}
-    <path d="M0 140 Q90 118 180 138 T320 132 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 140 Q90 118 180 138 T320 132 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g transform="translate(16 62)"><path d="M0 28 L52 2 L104 28Z" fill="#fff"/><rect x="2" y="28" width="100" height="9" fill="#fff"/>
       <rect x="10" y="37" width="12" height="46" fill="#fff"/><rect x="34" y="37" width="12" height="46" fill="#fff"/><rect x="58" y="37" width="12" height="46" fill="#fff"/><rect x="82" y="37" width="12" height="46" fill="#fff"/>
       <rect x="0" y="83" width="104" height="9" fill="#fff"/><circle cx="52" cy="19" r="5" fill="#FFD23F"/></g>
@@ -101,7 +101,7 @@ const ART = {
     ${kid(234, 156, '#FF5A5F', { arm: 12 })}${kid(266, 158, '#B36BFF', { arm: -8, hair: '#F2B33D', d: -.5 })}${kid(296, 160, '#FF9F1C', { arm: 8, skin: '#C98B62', hair: INK, d: -1 })}`,
 
   prezident: () => `${bg('#D8E8FF')}${cloud(24, 16, .7)}${cloud(250, 12, .6, -3)}
-    <path d="M0 150 Q160 138 320 150 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 150 Q160 138 320 150 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g transform="translate(108 70)"><rect x="-84" y="22" width="168" height="62" fill="#fff"/><rect x="-90" y="12" width="180" height="12" rx="3" fill="#B8C2D6"/>
       <path d="M-30 14 L0 -12 L30 14Z" fill="#fff"/>
       ${[-70, -50, 40, 60].map(x => `<rect x="${x}" y="34" width="12" height="16" rx="5" fill="#BFE7FF"/><rect x="${x}" y="58" width="12" height="16" rx="5" fill="#BFE7FF"/>`).join('')}
@@ -114,26 +114,26 @@ const ART = {
 
   inflacia: () => `${bg('#D6F7E4')}
     ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 40} -3 h40 v29 a20 11 0 0 1 -40 0Z" fill="${i % 2 ? '#fff' : '#FF5A5F'}"/>`).join('')}
-    <rect y="142" width="320" height="38" fill="#C98A4B" ${N}/><path d="M0 142 H320"/>
+    <rect y="142" width="320" height="38" fill="#C98A4B" ${N} stroke-opacity=".3"/><path d="M0 142 H320" stroke-opacity=".3"/>
     <g transform="translate(40 142)"><ellipse cx="0" cy="-7" rx="17" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-15" rx="17" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-23" rx="17" ry="6" fill="#FFE27A"/><text x="0" y="-19" ${TXT} fill="${INK}" font-size="9">€</text></g>
-    <g transform="translate(112 140)"><g class="bob"><circle cx="-13" cy="-60" r="15" fill="#FFF3C4"/><circle cx="13" cy="-60" r="15" fill="#9C6B4E"/><circle cx="0" cy="-78" r="17" fill="#FF9EC7"/><circle cx="2" cy="-97" r="5" fill="#FF3B5C"/>
-      <path d="M-20 -52 L0 -2 L20 -52Z" fill="#F4B860"/><path d="M-12 -44 L6 -20 M0 -52 L11 -38 M12 -44 L-6 -20 M0 -52 L-11 -38" stroke-width="2"/>${face(0, -79, .75)}</g></g>
+    <path d="M112 120 V142 M98 143 H126" stroke-width="6"/><g transform="translate(112 140)"><g><circle cx="-13" cy="-60" r="15" fill="#FFF3C4"/><circle cx="13" cy="-60" r="15" fill="#9C6B4E"/><circle cx="0" cy="-78" r="17" fill="#FF9EC7"/><circle cx="2" cy="-97" r="5" fill="#FF3B5C"/>
+      <path d="M-20 -52 L0 -2 L20 -52Z" fill="#F4B860"/><path d="M-12 -44 L6 -20 M0 -52 L11 -38 M12 -44 L-6 -20 M0 -52 L-11 -38" stroke-width="2"/>${face(0, -79, .75)}</g></g><rect x="99" y="115" width="26" height="6" rx="3" fill="#C9CED8" stroke-width="2.5"/>
     <g transform="translate(170 54) rotate(-8)"><path d="M0 0 H50 L62 15 L50 30 H0Z" fill="#fff"/><circle cx="50" cy="15" r="3" fill="${INK}" ${N}/><text x="24" y="21" ${TXT} fill="${INK}" font-size="16">1 €</text><path d="M2 26 L44 4" stroke="#FF5A5F" stroke-width="4"/></g>
     <g transform="translate(192 94) rotate(5)"><g class="pulse"><path d="M0 0 H64 L78 19 L64 38 H0Z" fill="#FFD23F"/><circle cx="64" cy="19" r="3.5" fill="${INK}" ${N}/><text x="31" y="27" ${TXT} fill="${INK}" font-size="21">2 €</text></g></g>
     <g class="grow"><path d="M290 132 V82 H278 L298 56 L318 82 H306 V132Z" fill="#2FBF71"/></g>`,
 
   peniaze: () => `${bg('#E0F7D8')}${plus(24, 24, '#86C232')}${plus(170, 20, '#FFC94A', .6)}
-    <rect y="150" width="320" height="30" fill="#A8E6A0" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#A8E6A0" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <g transform="translate(52 128)"><g class="hop"><path d="M-26 -6 q-12 -10 -6 -22 q6 8 10 10" fill="#fff"/><ellipse rx="26" ry="20" fill="#fff"/><path d="M-8 18 V26 M8 18 V26" stroke="#FFA62B" stroke-width="3"/>
       <circle cx="20" cy="-18" r="12" fill="#fff"/><path d="M14 -29 q3 -8 7 -1 q4 -8 7 2" fill="#FF5A5F"/><path d="M31 -18 l8 3 l-8 3z" fill="#FFA62B"/><g class="blink">${dot(22, -20, 2)}</g><path d="M-8 -2 q8 8 16 0" fill="none" stroke-width="2.5"/></g></g>
     <ellipse cx="96" cy="140" rx="8" ry="10" fill="#FFF8E0"/>
     <g class="swap"><path d="M110 98 H146 M138 90 L146 98 L138 106" fill="none" stroke-width="3.5"/><path d="M146 118 H110 M118 110 L110 118 L118 126" fill="none" stroke-width="3.5"/></g>
-    <g transform="translate(182 112)"><path d="M-26 10 Q-28 -16 0 -18 Q28 -16 26 10Z" fill="#E8A86A"/><path d="M-15 -8 q4 -5 9 -6 M-3 -13 q5 -3 9 -2 M9 -11 q4 0 8 4" fill="none" stroke="#FFE0A8" stroke-width="3"/>${face(0, 2, .65)}</g>
-    <g transform="translate(266 66) rotate(8)"><g class="bob"><rect x="-38" y="-20" width="76" height="40" rx="5" fill="#9BE3B4"/><circle r="12" fill="#fff"/><text y="5" ${TXT} fill="${INK}" font-size="14">€</text><rect x="-32" y="-14" width="11" height="11" rx="2" fill="#FFD23F"/><rect x="22" y="6" width="10" height="8" rx="2" fill="#C9A6FF"/></g></g>
+    <g transform="translate(184 142)"><path d="M-26 10 Q-28 -16 0 -18 Q28 -16 26 10Z" fill="#E8A86A"/><path d="M-15 -8 q4 -5 9 -6 M-3 -13 q5 -3 9 -2 M9 -11 q4 0 8 4" fill="none" stroke="#FFE0A8" stroke-width="3"/>${face(0, 2, .65)}</g>
+    <g transform="translate(256 116) rotate(-8) scale(.8)"><g><rect x="-38" y="-20" width="76" height="40" rx="5" fill="#9BE3B4"/><circle r="12" fill="#fff"/><text y="5" ${TXT} fill="${INK}" font-size="14">€</text><rect x="-32" y="-14" width="11" height="11" rx="2" fill="#FFD23F"/><rect x="22" y="6" width="10" height="8" rx="2" fill="#C9A6FF"/></g></g>
     <g transform="translate(262 146)"><ellipse cx="0" cy="-6" rx="18" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-14" rx="18" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-22" rx="18" ry="6" fill="#FFE27A"/><g transform="translate(30 -10)"><g class="spinY"><circle r="10" fill="#FFD23F"/><text y="4" ${TXT} fill="${INK}" font-size="11">€</text></g></g></g>`,
 
   dane: () => `${bg('#CDEBFF')}${cloud(118, 16, .8)}${cloud(250, 22, .7, -2)}
-    <path d="M0 132 Q100 112 200 130 T320 124 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 132 Q100 112 200 130 T320 124 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g transform="translate(14 76)"><rect x="0" y="22" width="78" height="56" fill="#FFD9A0"/><path d="M-6 24 L39 -6 L84 24Z" fill="#FF5A5F"/><rect x="31" y="50" width="16" height="28" fill="#9A6234"/><rect x="8" y="34" width="16" height="14" fill="#BFE7FF"/><rect x="54" y="34" width="16" height="14" fill="#BFE7FF"/><g transform="translate(39 10)"><g class="ring"><circle r="6" fill="#FFD23F"/></g></g></g>
     <g transform="translate(228 70)"><rect x="0" y="10" width="80" height="74" fill="#fff"/><rect x="-4" y="2" width="88" height="12" rx="4" fill="#4C7DFF"/><g class="pulse"><path d="M34 24 h12 v10 h10 v12 h-10 v10 h-12 v-10 h-10 v-12 h10z" fill="#FF5A5F"/></g><rect x="10" y="64" width="16" height="20" fill="#BFE7FF"/><rect x="54" y="64" width="16" height="20" fill="#BFE7FF"/></g>
     <g transform="translate(162 140)">
@@ -146,7 +146,7 @@ const ART = {
       <rect x="-12" y="-36" width="26" height="6" rx="3" fill="${INK}" ${N}/></g>`,
 
   odpad: () => `${bg('#DDF5E8')}${plus(22, 26, '#2FBF71')}${plus(296, 30, '#4C7DFF', .7)}
-    <rect y="150" width="320" height="30" fill="#A8E6A0" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#A8E6A0" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <g transform="translate(160 22) scale(.85)"><g class="spin"><circle r="15" fill="#fff" stroke-width="2.5"/><path d="M-8 -3 A9 9 0 0 1 6 -7 M8 3 A9 9 0 0 1 -6 7" fill="none" stroke="#2FBF71" stroke-width="3.5" stroke-linecap="round"/><path d="M4 -12 l5 4 l-7 3z M-4 12 l-5 -4 l7 -3z" fill="#2FBF71" stroke-width="1.5"/></g></g>
     ${padá(52, 40, 0, '<rect x="-6" y="-14" width="12" height="24" rx="4" fill="#8FD3FF"/><rect x="-3.5" y="-20" width="7" height="6" fill="#2F62E0"/>')}
     ${padá(124, 40, .8, '<rect x="-10" y="-13" width="20" height="26" rx="2" fill="#fff"/><path d="M-6 -7 H6 M-6 -2 H6 M-6 3 H6 M-6 8 H2" stroke-width="2"/>')}
@@ -180,7 +180,7 @@ const ART = {
     <path d="M270 70 q5 -5 10 0 q5 -5 10 0" fill="none" stroke-width="2.5"/>`,
 
   obloha: () => `${bg('#8FD3FF')}${cloud(150, 14, .6)}
-    <path d="M0 180 V150 Q80 128 160 146 T320 140 V180Z" fill="#6FD68F"/>
+    <path d="M0 180 V150 Q80 128 160 146 T320 140 V180Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g stroke-width="6" class="beam">${['#FF5A5F', '#FF9F1C', '#FFD23F', '#2FBF71', '#4C7DFF', '#9B6BFF'].map((c, i) => `<path d="M76 62 L204 ${44 + i * 11}" stroke="${c}"/>`).join('')}</g>
     ${[[214, 30], [244, 58], [226, 96], [270, 26], [196, 120]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="twinkle" style="animation-delay:${i * .25}s"><path d="M-8 0 l4 -4 l4 4 l4 -4 l4 4" fill="none" stroke="#2F62E0" stroke-width="3"/></g></g>`).join('')}
     ${sun(56, 54, 24)}
@@ -188,7 +188,7 @@ const ART = {
 
   gravitacia: () => `${bg('#CDEBFF')}
     <g transform="translate(282 36)"><circle r="20" fill="#FFF3B0"/><circle cx="-8" cy="-8" r="4" fill="#F4DC7A" ${N}/><circle cx="9" cy="9" r="3" fill="#F4DC7A" ${N}/>${face(0, 2, .8)}</g>
-    <path d="M0 150 Q160 132 320 150 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 150 Q160 132 320 150 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <rect x="58" y="70" width="22" height="84" rx="6" fill="#9A6234"/>
     ${(() => { const c = [[40, 62, 34], [88, 54, 36], [66, 30, 30], [104, 84, 24], [30, 94, 24]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join(''); return `<g fill="#4CD07D">${c}</g><g fill="#4CD07D" ${N}>${c}</g>`; })()}
     ${[[48, 50], [94, 40], [80, 78], [30, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#FF5A5F"/>`).join('')}
@@ -198,7 +198,7 @@ const ART = {
     <g transform="translate(266 142)"><g class="bounce"><circle r="12" fill="#FF6FA8"/><path d="M-12 0 q12 6 24 0" fill="none" stroke-width="2"/></g></g>`,
 
   dazd: () => `${bg('#BFE7FF')}${sun(50, 40, 20)}
-    <path d="M0 136 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V180 H0Z" fill="#3D8BFF"/>
+    <path d="M0 136 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V180 H0Z" fill="#3D8BFF" stroke-opacity=".3"/>
     <g class="waves"><path d="M16 158 q10 -6 20 0 M120 164 q10 -6 20 0 M200 156 q10 -6 20 0" fill="none" stroke="#BFE7FF" stroke-width="3"/></g>
     <path d="M224 152 Q236 128 262 120 Q290 114 306 132 Q312 142 314 152Z" fill="#F3D9A0"/><path d="M236 138 Q250 118 272 116 Q294 114 304 128 Q290 125 274 127 Q252 130 236 138Z" fill="#6FD68F" stroke-width="2.5"/>${tree(272, 124, .8)}${pena(212, 318, 146, '#3D8BFF')}
     <g class="rise"><path d="M70 126 q-7 -8 0 -16 q7 -8 0 -16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 6"/><path d="M100 122 q-7 -8 0 -16 q7 -8 0 -16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 6"/></g>
@@ -206,7 +206,7 @@ const ART = {
     ${cloud(130, 40, 2)}${face(164, 60, 1.3)}`,
 
   jesen: () => `${bg('#FFE7C7')}${sun(280, 34, 16)}${cloud(170, 18, .6)}
-    <path d="M0 150 Q160 136 320 150 V180 H0Z" fill="#E0A96D"/>
+    <path d="M0 150 Q160 136 320 150 V180 H0Z" fill="#E0A96D" stroke-opacity=".3"/>
     ${[[30, 160, '#FF5A5F'], [48, 164, '#FFD23F'], [64, 158, '#FF9F1C'], [150, 166, '#FF5A5F'], [168, 162, '#FFC233']].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="${c}" stroke-width="2"/>`).join('')}
     <rect x="98" y="86" width="20" height="68" rx="5" fill="#9A6234"/>
     ${(() => { const c = [[80, 70, 26, '#FF9F1C'], [124, 60, 30, '#FF5A5F'], [144, 88, 22, '#FFD23F'], [98, 42, 22, '#FFC233'], [70, 96, 18, '#FF8A3D']]; return c.map(([x, y, r, f]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('') + c.map(([x, y, r, f]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${N}/>`).join(''); })()}
@@ -223,7 +223,7 @@ const ART = {
   spanok: () => `${bg('#2E2A6B')}
     ${[[30, 30], [80, 18], [140, 40], [200, 22], [170, 70], [40, 80], [300, 100]].map(([x, y], i) => hviezdicka(x, y, .8, '#FFE27A', i * .3)).join('')}
     <g transform="translate(262 48)"><g class="bob"><circle r="26" fill="#FFE27A"/>${face(0, 0, 1, 'sleep')}<path d="M-20 -14 Q0 -46 28 -26 L18 -14 Q2 -26 -14 -10Z" fill="#4C7DFF"/><circle cx="30" cy="-28" r="6" fill="#fff"/></g></g>
-    <rect y="150" width="320" height="30" fill="#5B4FA8" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#5B4FA8" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <rect x="66" y="90" width="16" height="64" rx="6" fill="#FF8FB8"/><rect x="246" y="112" width="12" height="42" rx="5" fill="#FF8FB8"/>
     <rect x="78" y="118" width="172" height="26" rx="8" fill="#fff"/>
     <rect x="86" y="102" width="44" height="20" rx="10" fill="#fff"/>
@@ -244,13 +244,13 @@ const ART = {
     <g transform="translate(290 156)"><circle r="16" fill="#fff"/><g class="needle"><path d="M0 -12 L5 0 L0 12 L-5 0Z" fill="#FF5A5F"/></g><text x="0" y="-19" ${TXT} fill="${INK}" font-size="11">S</text></g>`,
 
   hory: () => `${bg('#C6E9FF')}${sun(278, 34, 16)}${cloud(24, 24, .8)}${cloud(196, 14, .6, -3)}
-    <path d="M0 120 L40 76 L70 100 L104 62 L140 104 L170 84 L210 112 L250 70 L290 100 L320 82 V180 H0Z" fill="#A9BDDE"/>
+    <path d="M0 120 L40 76 L70 100 L104 62 L140 104 L170 84 L210 112 L250 70 L290 100 L320 82 V180 H0Z" fill="#A9BDDE" stroke-opacity=".3"/>
     <path d="M96 71 L104 62 L112 72 L108 76 L104 72 L100 76Z" fill="#fff"/><path d="M242 79 L250 70 L258 80 L254 83 L250 79 L246 83Z" fill="#fff"/>
     <path d="M84 150 L158 38 L232 150Z" fill="#7189BD"/><path d="M139 66 L158 38 L177 66 L169 72 L161 64 L153 74 L147 68Z" fill="#fff"/>
     <path d="M158 38 V16"/><g transform="translate(158 16)"><g class="flag"><path d="M0 0 L24 5 L0 11Z" fill="#FF5A5F"/></g></g>
     ${face(158, 104, 1.1)}
     <g class="birds"><path d="M58 52 q6 -6 12 0 q6 -6 12 0" fill="none" stroke-width="2.5"/><path d="M214 48 q5 -5 10 0 q5 -5 10 0" fill="none" stroke-width="2.5"/></g>
-    <path d="M0 150 Q60 124 130 146 Q200 128 250 144 Q290 132 320 140 V180 H0Z" fill="#4CD07D"/><path d="M0 168 Q80 154 160 168 T320 166 V180 H0Z" fill="#2FB36A"/>
+    <path d="M0 150 Q60 124 130 146 Q200 128 250 144 Q290 132 320 140 V180 H0Z" fill="#4CD07D" stroke-opacity=".3"/><path d="M0 168 Q80 154 160 168 T320 166 V180 H0Z" fill="#2FB36A" stroke-opacity=".3"/>
     ${pine(34, 154, .9)}${pine(58, 160, .7)}${pine(272, 152, .85)}${pine(298, 158, .7)}${kid(214, 170, '#FF9F1C', { arm: 20, s: .75 })}`,
 
   obdobia: () => `${bg('#25307A')}
@@ -276,7 +276,7 @@ const ART = {
     ${['#FF5A5F', '#FF9F1C', '#FFD23F', '#2FBF71', '#4C7DFF', '#9B6BFF'].map((c, i) => `<path d="M${46 + i * 10} 158 A${114 - i * 10} ${104 - i * 10} 0 0 1 ${274 - i * 10} 158" fill="none" stroke="${c}" stroke-width="10" ${N}/>`).join('')}
     <path d="M41 158 A119 109 0 0 1 279 158 M101 158 A59 49 0 0 1 219 158" fill="none"/>
     ${cloud(14, 132, .9)}${cloud(244, 132, .9, -2)}
-    <rect y="156" width="320" height="24" fill="#A8E6A0" ${N}/><path d="M0 156 H320"/>
+    <rect y="156" width="320" height="24" fill="#A8E6A0" ${N} stroke-opacity=".3"/><path d="M0 156 H320" stroke-opacity=".3"/>
     ${srdiecko(174, 96, 1.3, '#FF5A5F', 0)}${srdiecko(160, 100, .9, '#FF6FA8', 1)}${srdiecko(188, 104, 1, '#FF9EC7', 2)}
     ${kid(136, 160, '#4C7DFF', { arm: 70 })}${kid(212, 160, '#FF6FA8', { arm: 70, flip: true, hair: '#F2B33D', d: -.8 })}`,
 
@@ -295,7 +295,7 @@ const ART = {
 
   olympiada: () => `${bg('#CDEBFF')}${cloud(262, 20, .7)}
     <g class="bob">${[[110, 34, '#2F7BF5'], [146, 34, INK], [182, 34, '#FF5A5F'], [128, 52, '#FFC233'], [164, 52, '#2FBF71']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${c}" stroke-width="6"/>`).join('')}</g>
-    <rect y="150" width="320" height="30" fill="#6FD68F" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#6FD68F" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <rect x="100" y="112" width="40" height="40" fill="#C9D3E6"/><rect x="140" y="98" width="40" height="54" fill="#FFD23F"/><rect x="180" y="122" width="40" height="30" fill="#F4B27A"/>
     <text x="120" y="140" ${TXT} fill="${INK}" font-size="18">2</text><text x="160" y="132" ${TXT} fill="${INK}" font-size="20">1</text><text x="200" y="144" ${TXT} fill="${INK}" font-size="16">3</text>
     ${kid(120, 112, '#4C7DFF', { arm: -10, s: .72, d: -.3 })}${kid(160, 98, '#FF5A5F', { arm: 20, s: .8, hair: '#F2B33D', extra: '<circle cx="0" cy="-22" r="7" fill="#FFD23F"/>' })}${kid(200, 122, '#2FBF71', { arm: 10, s: .68, skin: '#C98B62', hair: INK, d: -.8 })}
@@ -303,7 +303,7 @@ const ART = {
     <g transform="translate(272 150)"><g class="pulse"><path d="M-16 -50 H16 Q16 -24 0 -20 Q-16 -24 -16 -50Z" fill="#FFD23F"/><path d="M-16 -44 q-10 0 -10 8 q0 8 12 10 M16 -44 q10 0 10 8 q0 8 -12 10" fill="none"/><rect x="-4" y="-20" width="8" height="10" fill="#FFD23F"/><rect x="-12" y="-10" width="24" height="10" rx="2" fill="#9A6234"/></g></g>`,
 
   pravek: () => `${bg('#FFD9A8')}${sun(282, 42, 17)}${cloud(150, 14, .6)}
-    <path d="M0 150 Q160 128 320 150 V180 H0Z" fill="#D9B27A"/>
+    <path d="M0 150 Q160 128 320 150 V180 H0Z" fill="#D9B27A" stroke-opacity=".3"/>
     <path d="M-4 180 V64 Q16 26 70 30 Q122 28 138 82 L142 180Z" fill="#A3939F"/>
     <path d="M22 180 V112 Q28 78 62 78 Q98 80 106 114 V180Z" fill="#4A3D52"/>
     <path d="M74 56 q10 -10 22 0 v8 M78 58 v7 M92 60 v6 M74 56 q-6 3 -5 9 M96 56 l6 -4" fill="none" stroke="#D2452B" stroke-width="2.5"/>
@@ -319,16 +319,16 @@ const ART = {
       <ellipse cx="-24" cy="-8" rx="9" ry="13" fill="#7A4B30"/><g class="blink">${dot(-44, -16, 2.6)}</g></g></g>`,
 
   zakony: () => `${bg('#CDEBFF')}${cloud(110, 16, .7)}${cloud(230, 24, .6, -2)}
-    <rect y="132" width="320" height="48" fill="#8E8AA0" ${N}/><path d="M0 132 H320 M0 178 H320"/>
+    <rect y="132" width="320" height="48" fill="#8E8AA0" ${N} stroke-opacity=".3"/><path d="M0 132 H320 M0 178 H320" stroke-opacity=".3"/>
     ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${118 + i * 16}" y="137" width="10" height="38" fill="#fff" ${N}/>`).join('')}
     <rect x="44" y="70" width="8" height="64" fill="#6B6B7B"/><rect x="30" y="20" width="36" height="58" rx="8" fill="${INK}"/>
     ${[['#FF5A5F', 34, 0], ['#FFD23F', 49, -2], ['#2FBF71', 64, -4]].map(([c, y, d]) => `<circle cx="48" cy="${y}" r="7" fill="${c}" class="svetlo" style="animation-delay:${d}s" ${N}/>`).join('')}
     ${kid(166, 168, '#FF6FA8', { arm: 20 })}
-    <g transform="translate(262 90)"><g class="bob"><path d="M-40 -30 Q-20 -38 0 -30 V36 Q-20 28 -40 36Z" fill="#fff"/><path d="M40 -30 Q20 -38 0 -30 V36 Q20 28 40 36Z" fill="#fff"/>
+    <ellipse cx="262" cy="158" rx="18" ry="5" fill="${INK}" opacity=".15" stroke="none"/><path d="M262 120 V156 M248 157 H276" stroke-width="6"/><g transform="translate(262 90)"><g><path d="M-40 -30 Q-20 -38 0 -30 V36 Q-20 28 -40 36Z" fill="#fff"/><path d="M40 -30 Q20 -38 0 -30 V36 Q20 28 40 36Z" fill="#fff"/>
       <text x="-20" y="14" ${TXT} fill="#4C7DFF" font-size="34">§</text><path d="M8 -14 H32 M8 -4 H32 M8 6 H28 M8 16 H30" stroke-width="2.5"/></g></g>`,
 
   setrenie: () => `${bg('#E9E0FF')}${plus(26, 26, '#B36BFF')}${plus(298, 124, '#FF9EC7', .6)}
-    <rect y="152" width="320" height="28" fill="#C9A6FF" ${N}/><path d="M0 152 H320"/>
+    <rect y="152" width="320" height="28" fill="#C9A6FF" ${N} stroke-opacity=".3"/><path d="M0 152 H320" stroke-opacity=".3"/>
     <g transform="translate(118 40)"><g class="coin"><circle r="11" fill="#FFD23F"/><text y="4" ${TXT} fill="${INK}" font-size="12">€</text></g></g>
     <g transform="translate(118 152)"><rect x="-40" y="-82" width="80" height="82" rx="16" fill="#D6F0FF"/>
       ${[[-20, -12], [0, -12], [20, -12], [-10, -25], [10, -25], [0, -38]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="#FFD23F" stroke-width="2"/>`).join('')}
@@ -340,16 +340,16 @@ const ART = {
 
   ruky: () => `${bg('#D9F4FF')}
     <path d="M0 40 H320 M0 80 H320 M60 0 V130 M120 0 V130 M180 0 V130 M240 0 V130" stroke="#BCE6F7" stroke-width="2"/>
-    <rect y="130" width="320" height="50" fill="#fff" ${N}/><path d="M0 130 H320"/>
+    <rect y="130" width="320" height="50" fill="#fff" ${N} stroke-opacity=".3"/><path d="M0 130 H320" stroke-opacity=".3"/>
     <path d="M30 130 Q30 166 90 166 Q150 166 150 130Z" fill="#E8F4FA"/>
     <path d="M86 130 V96 Q86 80 102 80 H120 V92 H104 Q100 92 100 98 V130Z" fill="#C9D1E3"/>
     <path d="M113 94 V128" stroke="#3D8BFF" stroke-width="5" stroke-dasharray="6 5" class="dash"/>
     ${[[170, 92, 9, 0], [206, 74, 12, .6], [232, 98, 7, 1.2], [150, 70, 6, 1.8], [128, 58, 10, .9]].map(([x, y, r, d]) => `<g transform="translate(${x} ${y})"><g class="rise" style="animation-delay:${d}s"><circle r="${r}" fill="#fff" opacity=".9" stroke-width="2"/><circle cx="${-r * .35}" cy="${-r * .35}" r="${r * .25}" fill="#BFE7FF" ${N}/></g></g>`).join('')}
-    <g transform="translate(196 118)"><g class="bob"><rect x="-30" y="-18" width="60" height="34" rx="14" fill="#FF9EC7"/>${face(0, -2, .9)}</g></g>
+    <g transform="translate(196 115)"><g><rect x="-30" y="-18" width="60" height="34" rx="14" fill="#FF9EC7"/>${face(0, -2, .9)}</g></g>
     ${bacil(266, 58, '#8BD450', 0)}${bacil(296, 104, '#B36BFF', -.5)}${bacil(284, 154, '#FFB020', -1)}`,
 
   elektrina: () => `${bg('#CDEBFF')}
-    <path d="M0 150 Q160 136 320 150 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 150 Q160 136 320 150 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g transform="translate(36 36)"><g class="steam">${cloud(0, 0, .8)}</g></g><g transform="translate(58 22)"><g class="steam" style="animation-delay:-1.1s">${cloud(0, 0, .6)}</g></g>
     <path d="M22 150 Q34 112 30 72 H86 Q82 112 94 150Z" fill="#E0E4EE"/><path d="M30 84 H86" stroke="#FF8A3D" stroke-width="5"/>
     <path d="M90 78 Q118 96 138 82 M182 82 Q214 100 238 96" fill="none" stroke-width="2.5"/>
@@ -367,7 +367,7 @@ const ART = {
     ${faza(160, 162, 9, 5, 1)}${faza(192, 162, 9, 0, 1)}${faza(224, 162, 9, -5, 1)}<g transform="translate(256 162)"><circle r="9" fill="#FFF3B0" stroke-width="2"/></g>${faza(288, 162, 9, 0, 0)}`,
 
   vcely: () => `${bg('#DDF5D0')}${sun(284, 32, 15)}${cloud(150, 14, .6)}
-    <path d="M0 150 Q160 138 320 150 V180 H0Z" fill="#6FD68F"/>
+    <path d="M0 150 Q160 138 320 150 V180 H0Z" fill="#6FD68F" stroke-opacity=".3"/>
     <g transform="translate(66 150)"><path d="M-44 0 Q-46 -70 0 -76 Q46 -70 44 0Z" fill="#F4B860"/><path d="M-43 -18 H43 M-39 -36 H39 M-31 -54 H31" fill="none" stroke-width="2.5"/><path d="M-12 0 V-12 Q0 -22 12 -12 V0Z" fill="#6B4226"/></g>
     <g transform="translate(132 158)"><path d="M-16 0 Q-22 -20 -12 -28 H12 Q22 -20 16 0Z" fill="#FFB020"/><rect x="-14" y="-34" width="28" height="8" rx="3" fill="#C98A4B"/><text y="-9" ${TXT} fill="${INK}" font-size="9">MED</text></g>
     ${kvet(194, 46, '#FF6FA8')}${kvet(238, 62, '#B36BFF')}${kvet(282, 40, '#FF5A5F')}
@@ -375,7 +375,7 @@ const ART = {
     ${vcela(112, 104, 0)}${vcela(158, 58, -1)}${vcela(214, 74, -2)}${vcela(262, 96, -.5)}`,
 
   zuby: () => `${bg('#D6F3FF')}${plus(30, 30, '#4FC3F7')}${plus(290, 40, '#FF9EC7', .5)}${hviezdicka(98, 40, .9, '#FFE27A', 0)}${hviezdicka(214, 26, .7, '#FFE27A', .6)}
-    <rect y="160" width="320" height="20" fill="#BFE7FF" ${N}/><path d="M0 160 H320"/>
+    <rect y="160" width="320" height="20" fill="#BFE7FF" ${N} stroke-opacity=".3"/><path d="M0 160 H320" stroke-opacity=".3"/>
     <g transform="translate(150 96)"><g class="bob"><path d="M-40 -40 Q-40 -60 -18 -58 Q0 -54 0 -50 Q0 -54 18 -58 Q40 -60 40 -40 Q42 -10 30 20 Q26 46 16 48 Q8 48 6 30 Q4 18 0 18 Q-4 18 -6 30 Q-8 48 -16 48 Q-26 46 -30 20 Q-42 -10 -40 -40Z" fill="#fff"/>
       <path d="M-28 -40 q4 -10 14 -10" fill="none" stroke="#BFE7FF" stroke-width="4"/>${face(0, -14, 1.2)}</g></g>
     ${[[214, 70, 6, 0], [230, 54, 8, .7], [206, 46, 5, 1.3]].map(([x, y, r, d]) => `<g transform="translate(${x} ${y})"><g class="rise" style="animation-delay:${d}s"><circle r="${r}" fill="#fff" stroke-width="2"/></g></g>`).join('')}
@@ -384,7 +384,7 @@ const ART = {
     <g transform="translate(56 150) rotate(-10)"><path d="M-30 -10 H22 L30 -4 V4 L22 10 H-30Z" fill="#fff"/><rect x="30" y="-6" width="10" height="12" fill="#FF5A5F"/><path d="M-26 -1 H14" stroke="#2FBF71" stroke-width="4"/></g>`,
 
   strach: () => `${bg('#3B2F6E')}
-    <rect y="150" width="320" height="30" fill="#5B4FA8" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#5B4FA8" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <rect x="20" y="20" width="56" height="50" rx="6" fill="#22285E"/><circle cx="48" cy="44" r="10" fill="#FFF3B0"/><path d="M48 20 V70 M20 45 H76"/>
     <g transform="translate(252 84)"><path d="M-48 66 Q-52 -8 -22 -38 Q-16 -58 -6 -42 Q0 -62 10 -42 Q22 -58 28 -38 Q56 -8 48 66Z" fill="#251C4A" ${N}/>
       <g class="blink"><circle cx="-34" cy="-18" r="5" fill="#FFE27A" ${N}/><circle cx="34" cy="-18" r="5" fill="#FFE27A" ${N}/></g></g>
@@ -407,7 +407,7 @@ const ART = {
       <text x="-62" y="-6" ${TXT} fill="${INK}" font-size="14">Kde bolo,</text><text x="62" y="-6" ${TXT} fill="${INK}" font-size="14">tam bolo…</text></g>`,
 
   pyramidy: () => `${bg('#CDEBFF')}${sun(46, 36, 15)}${cloud(222, 18, .6, -1)}
-    <rect y="128" width="320" height="52" fill="#F5CF7A" ${N}/><path d="M0 128 H320"/>
+    <rect y="128" width="320" height="52" fill="#F5CF7A" ${N} stroke-opacity=".3"/><path d="M0 128 H320" stroke-opacity=".3"/>
     <path d="M118 128 L188 38 L258 128Z" fill="#EDB54F"/><path d="M188 38 L220 128 H258Z" fill="#C98F2E"/>
     <path d="M139 101 H236 M156 79 H219 M172 59 H203" fill="none" stroke-width="2"/>
     <path d="M236 128 L270 88 L304 128Z" fill="#EDB54F"/><path d="M270 88 L285 128 H304Z" fill="#C98F2E"/>
@@ -415,30 +415,30 @@ const ART = {
     ${kid(46, 166, '#FF6FA8', { arm: 70, hair: '#2B2240' })}`,
 
   eu: () => `${bg('#D8E8FF')}${cloud(24, 20, .7)}${cloud(262, 14, .55, -2)}
-    <rect y="142" width="320" height="38" fill="#8EE08E" ${N}/><path d="M0 142 H320"/>
+    <rect y="142" width="320" height="38" fill="#8EE08E" ${N} stroke-opacity=".3"/><path d="M0 142 H320" stroke-opacity=".3"/>
     <path d="M96 142 V22" stroke-width="5"/><circle cx="96" cy="20" r="5" fill="#FFD23F"/>
     <g transform="translate(98 26)"><g class="flag"><rect width="112" height="74" rx="4" fill="#2E5BD8"/>
     ${[...Array(12).keys()].map(i => `<path d="${HV5}" transform="translate(${(56 + Math.cos(i * Math.PI / 6) * 25).toFixed(1)} ${(37 + Math.sin(i * Math.PI / 6) * 25).toFixed(1)}) scale(.42)" fill="#FFD23F" ${N}/>`).join('')}</g></g>
     ${kid(236, 166, '#FF9F1C', { arm: -20 })}${kid(276, 166, '#B36BFF', { flip: true, hair: '#2B2240', d: .4, arm: -20 })}`,
 
   banka: () => `${bg('#E6F7EC')}${cloud(120, 12, .5, -1)}
-    <rect y="148" width="320" height="32" fill="#BFE5CB" ${N}/><path d="M0 148 H320"/>
+    <rect y="148" width="320" height="32" fill="#BFE5CB" ${N} stroke-opacity=".3"/><path d="M0 148 H320" stroke-opacity=".3"/>
     <path d="M76 64 L170 24 L264 64Z" fill="#F3EFFF"/><text x="170" y="58" font-size="15" ${TXT} fill="${INK}">BANKA</text>
     <rect x="80" y="64" width="180" height="10" fill="#DCD3F5"/>
     ${[100, 140, 200, 240].map(x => `<rect x="${x - 8}" y="74" width="16" height="62" fill="#fff"/>`).join('')}
     <rect x="156" y="96" width="28" height="40" rx="4" fill="#9A6234"/><rect x="72" y="136" width="196" height="12" fill="#DCD3F5"/>
-    ${[[284, 0], [302, .7], [290, 1.4]].map(([x, d]) => `<g transform="translate(${x} 56)"><g class="coin" style="animation-delay:${d}s"><circle r="10" fill="#FFD23F"/><text y="5" font-size="12" ${TXT} fill="${INK}">€</text></g></g>`).join('')}
+    <ellipse cx="292" cy="158" rx="20" ry="5" fill="${INK}" opacity=".15" stroke="none"/><g transform="translate(292 156)"><ellipse cy="-6" rx="17" ry="5.5" fill="#F0A800"/><ellipse cy="-13" rx="17" ry="5.5" fill="#FFD23F"/><ellipse cy="-20" rx="17" ry="5.5" fill="#FFE27A"/><text y="-17" font-size="8" ${TXT} fill="${INK}">€</text></g>
     ${kid(36, 170, '#4C7DFF', { arm: -30 })}`,
 
   semafor: () => `${bg('#D9F4FF')}${cloud(110, 16, .6)}${cloud(230, 10, .5, -2)}
-    <rect y="118" width="320" height="62" fill="#8A8FA8" ${N}/><path d="M0 118 H320"/>
+    <rect y="118" width="320" height="62" fill="#8A8FA8" ${N} stroke-opacity=".3"/><path d="M0 118 H320" stroke-opacity=".3"/>
     ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${118 + i * 22}" y="126" width="13" height="48" fill="#fff" ${N}/>`).join('')}
     <path d="M60 118 V30" stroke-width="6"/><rect x="42" y="16" width="36" height="90" rx="10" fill="#3A3F5C"/>
     <circle cx="60" cy="34" r="10" fill="#FF5A5F" class="svetlo"/><circle cx="60" cy="61" r="10" fill="#FFB020" class="svetlo" style="animation-delay:-2s"/><circle cx="60" cy="88" r="10" fill="#2FBF71" class="svetlo" style="animation-delay:-4s"/>
     ${kid(262, 152, '#FF6FA8', { arm: 30 })}${kid(292, 152, '#FFD23F', { flip: true, s: .8, d: .3 })}`,
 
   mobil: () => `${bg('#E9E3FF')}${cloud(150, 14, .55)}
-    <rect y="150" width="320" height="30" fill="#9BE3A8" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#9BE3A8" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <path d="M250 150 L266 52 L282 150 M256 112 H276 M260 84 H272 M252 138 L278 98 M280 138 L254 98" fill="none" stroke-width="4"/>
     <rect x="258" y="38" width="16" height="14" rx="3" fill="#C9D1E3"/>
     ${[0, .5, 1].map((d, i) => `<path d="M${238 - i * 12} ${34 - i * 8} q-${8 + i * 5} 15 0 ${30 + i * 16}" fill="none" stroke="#7C6CFF" stroke-width="4" class="beam" style="animation-delay:${d}s"/>`).join('')}
@@ -448,11 +448,11 @@ const ART = {
   duha: () => `${bg('#D9F1FF')}${sun(272, 38, 15)}
     ${['#FF5A5F', '#FF9F1C', '#FFD23F', '#4CD07D', '#3D8BFF', '#5B4BC4', '#B36BFF'].map((c, i) => `<path d="M${30 + i * 7} 146 A${130 - i * 7} ${116 - i * 7} 0 0 1 ${290 - i * 7} 146" fill="none" stroke="${c}" stroke-width="7.6"/>`).join('')}
     <path d="M26.2 146 A133.8 119.8 0 0 1 293.8 146 M75.8 146 A84.2 70.2 0 0 1 244.2 146" fill="none"/>
-    <rect y="146" width="320" height="34" fill="#8EE08E" ${N}/><path d="M0 146 H320"/>${cloud(14, 30, .8)}${[14, 26, 38].map((x, i) => drop(x, 76, i * .45)).join('')}
+    <rect y="146" width="320" height="34" fill="#8EE08E" ${N} stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>${cloud(14, 30, .8)}${[14, 26, 38].map((x, i) => drop(x, 76, i * .45)).join('')}
     ${kid(160, 172, '#FF9F1C', { arm: -20 })}`,
 
   vtaky: () => `${bg('#FFE9C7')}${sun(266, 66, 18)}
-    <rect y="142" width="320" height="38" fill="#E8C27A" ${N}/><path d="M0 142 H320"/>
+    <rect y="142" width="320" height="38" fill="#E8C27A" ${N} stroke-opacity=".3"/><path d="M0 142 H320" stroke-opacity=".3"/>
     ${tree(40, 142, 1)}
     <path d="M122 142 V100" stroke-width="5"/><path d="M98 84 H176 L190 96 L176 108 H98Z" fill="#fff"/><text x="140" y="101" font-size="13" ${TXT} fill="${INK}">AFRIKA</text>
     ${[[160, 34, 0], [184, 48, .3], [136, 48, .5], [208, 62, .8], [112, 62, 1]].map(([x, y, d]) => `<g transform="translate(${x} ${y})"><g class="fly" style="animation-delay:${d}s"><path d="M-12 0 Q-6 -8 0 0 Q6 -8 12 0" fill="none" stroke-width="3.5"/></g></g>`).join('')}`,
@@ -470,27 +470,27 @@ const ART = {
     <g transform="translate(276 154)"><rect x="-18" y="-40" width="36" height="40" rx="4" fill="#fff"/><path d="M-18 -40 L-10 -54 H10 L18 -40Z" fill="#8FD3FF"/><text y="-15" font-size="9" ${TXT} fill="${INK}">MLIEKO</text></g>`,
 
   more: () => `${bg('#CDEBFF')}${sun(52, 40, 16)}${cloud(206, 16, .6, -1)}
-    <rect y="98" width="320" height="82" fill="#3DA5FF" ${N}/><path d="M0 100 Q20 92 40 100 T80 100 T120 100 T160 100 T200 100 T240 100 T280 100 T320 100" fill="none"/>
+    <rect y="98" width="320" height="82" fill="#3DA5FF" ${N} stroke-opacity=".3"/><path d="M0 100 Q20 92 40 100 T80 100 T120 100 T160 100 T200 100 T240 100 T280 100 T320 100" fill="none" stroke-opacity=".3"/>
     <path d="M0 140 Q48 132 86 148 Q102 158 106 180 H0Z" fill="#F5CF7A"/><path d="M90 152 q8 5 12 14 M98 148 q8 5 13 14" fill="none" stroke="#fff" stroke-width="2.5"/>
     <g transform="translate(206 116)"><g class="bob"><path d="M-34 0 H34 L24 18 H-24Z" fill="#FF5A5F"/><path d="M0 0 V-52" stroke-width="3"/><path d="M3 -50 L30 -8 H3Z" fill="#fff"/></g></g>${pena(164, 248, 128)}
     ${[[136, 142, 0, '#FFD23F'], [266, 152, .7, '#FF9F1C']].map(([x, y, d, c]) => `<g transform="translate(${x} ${y})"><g class="swap" style="animation-delay:${d}s"><path d="M-14 0 Q0 -12 14 0 Q0 12 -14 0Z M14 0 L24 -8 V8Z" fill="${c}"/>${dot(-7, -1, 1.8)}</g></g>`).join('')}
     <g transform="translate(40 148)"><rect x="-11" y="-28" width="22" height="28" rx="6" fill="#fff"/><path d="M-11 -25 Q0 -38 11 -25Z" fill="#C9D1E3"/><text y="-9" font-size="8" ${TXT} fill="${INK}">SOĽ</text></g>`,
 
   smutok: () => `${bg('#E6E9F5')}
-    <rect y="146" width="320" height="34" fill="#A8D8B0" ${N}/><path d="M0 146 H320"/>
+    <rect y="146" width="320" height="34" fill="#A8D8B0" ${N} stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>
     ${cloud(72, 20, .9)}${[80, 96, 112].map((x, i) => drop(x, 62, i * .5)).join('')}
     <g transform="translate(96 116)"><circle r="28" fill="#8FD3FF"/>${dot(-9, -4, 2.6)}${dot(9, -4, 2.6)}<path d="M-8 13 q8 -7 16 0" fill="none" stroke-width="2.5"/><g class="rain" style="animation-delay:.3s"><path d="M-13 2 c3 4 3 6 0 8 c-3 -2 -3 -4 0 -8Z" fill="#3D8BFF" stroke-width="1.5"/></g></g>
     <g transform="translate(196 116)"><g class="bob"><path d="M-26 8 Q-50 10 -70 2" fill="none" stroke-width="5"/><circle r="28" fill="#FFD23F"/>${face(0, -2, .9)}</g></g>
     ${srdiecko(150, 64, 1.4, '#FF5A5F', 0)}${sun(284, 34, 14)}`,
 
   hudba: () => `${bg('#FFF0D9')}
-    <rect y="150" width="320" height="30" fill="#F2C48D" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#F2C48D" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     <g transform="translate(234 150)"><path d="M-40 -48 V-6 Q0 8 40 -6 V-48" fill="#FF5A5F"/><ellipse cx="0" cy="-48" rx="40" ry="11" fill="#FFF6E6"/><path d="M-40 -34 L-20 -10 L0 -34 L20 -10 L40 -34" fill="none" stroke="#FFD23F" stroke-width="3"/>
       <g class="lift"><path d="M-32 -86 L-8 -54" stroke-width="5"/><circle cx="-34" cy="-89" r="5" fill="#fff"/></g><g class="lift" style="animation-delay:.6s"><path d="M32 -86 L8 -54" stroke-width="5"/><circle cx="34" cy="-89" r="5" fill="#fff"/></g></g>
     ${kid(84, 170, '#7C6CFF', { arm: -10 })}
     ${[[122, 74, 0, '#FF6FA8'], [150, 50, .8, '#3D8BFF'], [176, 80, 1.6, '#2FBF71']].map(([x, y, d, c]) => `<g transform="translate(${x} ${y})"><g class="rise" style="animation-delay:${d}s"><path d="M1.5 -1 V-24 L15.5 -28 V-5" fill="none" stroke-width="3.5"/><ellipse cx="-4" cy="0" rx="6" ry="4.5" fill="${c}"/><ellipse cx="10" cy="-4" rx="6" ry="4.5" fill="${c}"/></g></g>`).join('')}`,
   pozdravy: () => `${bg('#E3F4FF')}${cloud(140, 12, .55)}
-    <rect y="150" width="320" height="30" fill="#9BE3A8" ${N}/><path d="M0 150 H320"/>
+    <rect y="150" width="320" height="30" fill="#9BE3A8" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>
     ${kid(96, 170, '#4C7DFF', { arm: -30 })}${kid(224, 170, '#FF6FA8', { flip: true, arm: -30, hair: '#E0623A', d: .4 })}
     <path d="M30 32 H122 Q130 32 130 40 V64 Q130 72 122 72 H94 L86 84 L82 72 H30 Q22 72 22 64 V40 Q22 32 30 32Z" fill="#fff"/><text x="76" y="60" font-size="20" ${TXT} fill="${INK}">Hello!</text>
     <path d="M198 32 H290 Q298 32 298 40 V64 Q298 72 290 72 H242 L238 84 L230 72 H198 Q190 72 190 64 V40 Q190 32 198 32Z" fill="#fff"/><text x="244" y="60" font-size="20" ${TXT} fill="${INK}">Ahoj!</text>`,
@@ -499,7 +499,7 @@ const ART = {
     ${[['#FF5A5F', 'red'], ['#3D8BFF', 'blue'], ['#FFD23F', 'yellow'], ['#2FBF71', 'green'], ['#B36BFF', 'purple'], ['#FF9F1C', 'orange']].map(([c, w], i) => `<g transform="translate(${30 + i * 52} 84)"><g class="bob" style="animation-delay:${i * .2}s"><path d="M0 -26 C16 -26 22 -14 20 -2 C18 12 6 18 0 18 C-8 18 -20 12 -20 -2 C-22 -16 -14 -26 0 -26Z" fill="${c}"/><circle cx="-7" cy="-10" r="4" fill="#fff" opacity=".6" ${N}/></g><text y="46" font-size="14" ${TXT} fill="${INK}">${w}</text></g>`).join('')}`,
 
   zvierata: () => `${bg('#E6F7EC')}${sun(284, 28, 13)}
-    <rect y="134" width="320" height="46" fill="#9BE3A8" ${N}/><path d="M0 134 H320"/>
+    <rect y="134" width="320" height="46" fill="#9BE3A8" ${N} stroke-opacity=".3"/><path d="M0 134 H320" stroke-opacity=".3"/>
     <g transform="translate(66 92)"><g class="bob"><ellipse cx="-24" cy="-4" rx="10" ry="20" fill="#8B5A3C" transform="rotate(20 -24 -4)"/><ellipse cx="24" cy="-4" rx="10" ry="20" fill="#8B5A3C" transform="rotate(-20 24 -4)"/><circle r="28" fill="#D9A06B"/>${face(0, -2, 1.2)}</g><text y="68" font-size="18" ${TXT} fill="${INK}">dog</text></g>
     <g transform="translate(166 92)"><g class="bob" style="animation-delay:.5s"><path d="M-26 -8 L-24 -40 L-6 -24Z M26 -8 L24 -40 L6 -24Z" fill="#FF9F1C"/><circle r="28" fill="#FF9F1C"/>${face(0, -2, 1.2)}<path d="M-16 8 H-36 M-16 12 L-34 18 M16 8 H36 M16 12 L34 18" fill="none" stroke-width="2"/></g><text y="68" font-size="18" ${TXT} fill="${INK}">cat</text></g>
     <g transform="translate(260 90)"><g class="fly"><path d="M-14 -2 Q-4 -26 8 -6Z" fill="#3D8BFF"/><circle r="16" fill="#8FD3FF"/>${dot(5, -4, 2.4)}<path d="M14 0 L25 3 L14 7Z" fill="#FFB020"/></g><text y="70" font-size="18" ${TXT} fill="${INK}">bird</text></g>`,
@@ -512,7 +512,7 @@ const ART = {
 const HV5 = 'M0 -10 L2.9 -4 9.5 -3.1 4.7 1.5 5.9 8.1 0 5 -5.9 8.1 -4.7 1.5 -9.5 -3.1 -2.9 -4Z';
 // jednoduchší obrázok z veľkých emoji (novšie témy): obloha, zem (alebo hviezdy, keď zem chýba) a 2–3 hýbajúce sa postavičky
 const ez = (obloha, zem, ...em) => `${bg(obloha)}${zem
-  ? `${sun(286, 30, 13)}${cloud(24, 18, .6)}${cloud(150, 10, .5, -2)}<rect y="138" width="320" height="42" fill="${zem}" ${N}/><path d="M0 138 H320"/>`
+  ? `${sun(286, 30, 13)}${cloud(24, 18, .6)}${cloud(150, 10, .5, -2)}<rect y="138" width="320" height="42" fill="${zem}" ${N} stroke-opacity=".3"/><path d="M0 138 H320" stroke-opacity=".3"/>`
   : [[30, 30], [90, 152], [150, 22], [250, 36], [292, 150], [62, 96]].map(([x, y], i) => hviezdicka(x, y, .6, '#FFE27A', i * .3)).join('')}
   ${em.map((e, i) => `<g transform="translate(${160 + (i - (em.length - 1) / 2) * (em.length > 2 ? 92 : 110)} ${zem ? 104 : 92})"><g class="${i % 2 ? 'swap' : 'bob'}" style="animation-delay:${i * .4}s"><text font-size="${em.length > 2 ? 62 : 74}" text-anchor="middle" dominant-baseline="central" stroke="none">${e}</text></g></g>`).join('')}`;
 
@@ -527,7 +527,7 @@ const emoObr = s => s.replace(/<text([^>]*)>([^<]*)<\/text>/g, (m, at, obsah) =>
   const cy = a('dominant-baseline') === 'central' ? y : y - f * .36, cls = a('class'), st = a('style');
   return `<image href="e/${emoKod(e)}.svg" x="${x - v / 2}" y="${cy - v / 2}" width="${v}" height="${v}"${cls ? ` class="${cls}"` : ''}${st ? ` style="${st}"` : ''}/>`;
 });
-const svg = t => `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(ART[t.id]())}</g></svg>`;
+const svg = t => `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(ART[t.id]())}</g></svg>`;
 const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
 
 /* Maskot: sovička Múdra (hi = máva, happy = teší sa, cheer = oslavuje, oops = ľutuje) */
@@ -837,56 +837,56 @@ Object.assign(ART, (() => {
   const dym = (x, y) => `<g class="steam"><circle cx="${x}" cy="${y}" r="9" fill="#C9CED8"/><circle cx="${x + 10}" cy="${y - 14}" r="12" fill="#D9DCE6"/></g>`;
   const tovaren = x => `<g transform="translate(${x} 140)"><rect x="16" y="-92" width="14" height="92" fill="#9A6234"/>${dym(23, -104)}<path d="M-52 0 V-42 L-30 -58 V-42 L-8 -58 V-42 L14 -58 V0Z" fill="#E09A6B"/>${[-44, -22, 0].map(a => `<rect x="${a}" y="-30" width="12" height="10" fill="#FFE27A" stroke-width="2"/>`).join('')}</g>`;
   /* koľaj z boku: násyp zo štrku, podvaly a kovová koľajnica (nevyzerá ako plot) */
-  const kolaj = y => `<path d="M-4 ${y + 14} L6 ${y + 2} H314 L324 ${y + 14}Z" fill="#B9A48A"/>${[...Array(14).keys()].map(i => `<rect x="${i * 24 - 2}" y="${y + 1}" width="14" height="6" rx="1.5" fill="#8B5A2B" stroke-width="2"/>`).join('')}${[...Array(30).keys()].map(i => `<circle cx="${(i * 37) % 316 + 4}" cy="${y + 10 + (i % 3)}" r="1.3" fill="#8E7A62" ${N}/>`).join('')}<rect x="-4" y="${y - 3}" width="328" height="4" fill="#C9CED8" stroke-width="2"/>`;
+  const kolaj = y => `<path d="M-4 ${y + 14} L6 ${y + 2} H314 L324 ${y + 14}Z" fill="#B9A48A"/>${[...Array(14).keys()].map(i => `<rect x="${i * 24 - 2}" y="${y + 1}" width="14" height="6" rx="1.5" fill="#8B5A2B" stroke-width="2"/>`).join('')}${[...Array(30).keys()].map(i => `<circle cx="${(i * 37) % 316 + 4}" cy="${y + 10 + (i % 3)}" r="1.3" fill="#8E7A62" ${N}/>`).join('')}<rect x="-4" y="${y - 3}" width="328" height="4" fill="#C9CED8" stroke-width="2" stroke-opacity=".3"/>`;
   const kalendar = (x, y) => `<rect x="${x}" y="${y}" width="66" height="56" rx="5" fill="#fff"/><path d="M${x} ${y + 5} A5 5 0 0 1 ${x + 5} ${y} H${x + 61} A5 5 0 0 1 ${x + 66} ${y + 5} V${y + 16} H${x}Z" fill="#FF5A5F"/>
     ${[0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${x + 10 + (i % 4) * 15}" cy="${y + 27 + Math.floor(i / 4) * 15}" r="4" fill="${i === 5 ? '#FFD23F' : '#E4E0EE'}" stroke-width="${i === 5 ? 2 : 1}"/>`).join('')}`;
   const ludko = (x, y, c, o = {}) => kid(x, y, c, { s: 1.25, ...o });
   const PROSTR = {
     luka: (o = {}) => `${bg(o.obloha || '#CDEBFF')}${o.bezSlnka ? '' : sun(282, 30, 14)}${o.bezOblakov ? '' : cloud(18, 18, .7)}${o.bezMraku || o.bezOblakov ? '' : cloud(146, 8, .55, -3)}
-      <path d="M0 134 C50 104 112 108 162 126 C212 104 272 100 320 124 V180 H0Z" fill="${o.kopce || '#B5E8A0'}"/>${o.plot ? plot(6) : pine(22, 142, .85)}${o.plot2 ? plot(236) : tree(298, 142, .85)}
-      <rect y="140" width="320" height="40" fill="${o.trava || '#8EE07A'}"/><path d="M0 140 H320"/>${o.bezKvetov ? '' : kvietky}`,
+      <path d="M0 134 C50 104 112 108 162 126 C212 104 272 100 320 124 V180 H0Z" fill="${o.kopce || '#B5E8A0'}" stroke-opacity=".3"/>${o.plot ? plot(6) : pine(22, 142, .85)}${o.plot2 ? plot(236) : tree(298, 142, .85)}
+      <rect y="140" width="320" height="40" fill="${o.trava || '#8EE07A'}" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>${o.bezKvetov ? '' : kvietky}`,
     izba: (o = {}) => `${bg(o.stena || '#FFF1DC')}<g fill="${o.vzor || '#FFE1BA'}" stroke="none">${[20, 80, 140, 200, 260, 320].map(x => `<circle cx="${x}" cy="16" r="4"/><circle cx="${x - 30}" cy="46" r="4"/><circle cx="${x}" cy="76" r="4"/><circle cx="${x - 30}" cy="106" r="4"/>`).join('')}</g>
       ${o.okno === false ? '' : okno(216, 24)}${o.obraz === false ? '' : `<rect x="34" y="28" width="50" height="38" rx="3" fill="#fff"/><path d="M38 62 L52 46 L62 56 L68 50 L80 62Z" fill="#8EE07A" stroke-width="2"/><circle cx="72" cy="39" r="5" fill="#FFD23F" stroke-width="2"/>`}
-      <rect y="130" width="320" height="10" fill="#fff"/><rect y="140" width="320" height="40" fill="${o.podlaha || '#E8B67A'}"/><path d="M0 130 H320 M0 140 H320 M0 160 H320" stroke-width="2"/><path d="M60 140 V160 M150 140 V160 M240 140 V160 M105 160 V180 M195 160 V180 M285 160 V180" stroke-width="2"/>`,
+      <rect y="130" width="320" height="10" fill="#fff" stroke-opacity=".3"/><rect y="140" width="320" height="40" fill="${o.podlaha || '#E8B67A'}" stroke-opacity=".3"/><path d="M0 130 H320 M0 140 H320 M0 160 H320" stroke-width="2" stroke-opacity=".3"/><path d="M60 140 V160 M150 140 V160 M240 140 V160 M105 160 V180 M195 160 V180 M285 160 V180" stroke-width="2"/>`,
     kuchyna: (o = {}) => `${bg('#E9F7FF')}<path d="${[...Array(17).keys()].map(i => `M${i * 20} 62 V118`).join(' ')} M0 62 H320 M0 82 H320 M0 102 H320" fill="none" stroke="#C8DDEE" stroke-width="1.5"/>
       ${o.bezPolice ? '' : `<rect x="24" y="40" width="112" height="7" rx="2" fill="#B5651D"/><rect x="34" y="20" width="18" height="20" rx="5" fill="#FFD23F"/><rect x="60" y="24" width="16" height="16" rx="4" fill="#FF8FB1"/><rect x="84" y="18" width="18" height="22" rx="5" fill="#8FD3FF"/><rect x="110" y="26" width="16" height="14" rx="4" fill="#9BE36A"/>`}
-      ${okno(218, 10)}<rect y="118" width="320" height="12" rx="2" fill="#F4F7FB"/><rect y="130" width="320" height="50" fill="#7FC8A9"/><path d="M0 118 H320 M0 130 H320 M80 130 V180 M160 130 V180 M240 130 V180"/>${[66, 94, 226, 254].map(x => `<rect x="${x}" y="146" width="4" height="14" rx="2" fill="${INK}" stroke="none"/>`).join('')}`,
+      ${okno(218, 10)}<rect y="118" width="320" height="12" rx="2" fill="#F4F7FB" stroke-opacity=".3"/><rect y="130" width="320" height="50" fill="#7FC8A9" stroke-opacity=".3"/><path d="M0 118 H320 M0 130 H320 M80 130 V180 M160 130 V180 M240 130 V180" stroke-opacity=".3"/>${[66, 94, 226, 254].map(x => `<rect x="${x}" y="146" width="4" height="14" rx="2" fill="${INK}" stroke="none"/>`).join('')}`,
     mesto: (o = {}) => `${bg(o.obloha || '#CDEBFF')}${o.bezMraku ? '' : cloud(120, 10, .55)}${o.bezSlnka ? '' : sun(292, 24, 12)}
       ${[[6, 58, 58, '#FFB3C7'], [68, 36, 50, '#B9D7FF'], [122, 66, 62, '#FFE08A'], [188, 42, 52, '#C6F0C8'], [244, 62, 72, '#D9C8FF']].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${124 - y}" fill="${c}"/>${[...Array(Math.floor((112 - y) / 18)).keys()].map(i => `<rect x="${x + 8}" y="${y + 10 + i * 18}" width="12" height="10" fill="#fff" stroke-width="2"/><rect x="${x + w - 20}" y="${y + 10 + i * 18}" width="12" height="10" fill="#fff" stroke-width="2"/>`).join('')}`).join('')}
-      <rect y="124" width="320" height="14" fill="#E4E2EC"/><rect y="138" width="320" height="42" fill="#8C8FA8"/><path d="M0 124 H320 M0 138 H320"/><path d="M8 162 H38 M78 162 H108 M148 162 H178 M218 162 H248 M288 162 H318" stroke="#fff" stroke-width="4"/>`,
+      <rect y="124" width="320" height="14" fill="#E4E2EC" stroke-opacity=".3"/><rect y="138" width="320" height="42" fill="#8C8FA8" stroke-opacity=".3"/><path d="M0 124 H320 M0 138 H320" stroke-opacity=".3"/><path d="M8 162 H38 M78 162 H108 M148 162 H178 M218 162 H248 M288 162 H318" stroke="#fff" stroke-width="4"/>`,
     vesmir: (o = {}) => `${bg(o.farba || '#141A40')}<circle cx="60" cy="40" r="70" fill="#4A3BA8" opacity=".35" stroke="none"/><circle cx="270" cy="150" r="80" fill="#1E6AA8" opacity=".3" stroke="none"/>
       ${[[24, 24], [88, 156], [150, 16], [214, 40], [300, 96], [40, 112], [190, 166], [272, 18], [118, 84]].map(([x, y], i) => hviezdicka(x, y, .45 + (i % 3) * .2, '#FFE27A', i * .3)).join('')}
       ${o.planeta === false ? '' : `<circle cx="292" cy="160" r="28" fill="#FF9F6B"/><path d="M266 150 C284 160 306 160 318 150" fill="none" stroke="#FFD9A8" stroke-width="3"/>`}`,
-    more: (o = {}) => `${bg('#CDEBFF')}${sun(52, 28, 14)}${o.mraky ?? cloud(176, 10, .6) + cloud(262, 30, .5, -2)}<path d="M0 98 H320 V180 H0Z" fill="#3DA5FF"/>
-      <path d="M0 98 Q20 90 40 98 T80 98 T120 98 T160 98 T200 98 T240 98 T280 98 T320 98" fill="#7CC8FF"/><path d="M18 132 q10 -6 20 0 M118 154 q10 -6 20 0 M232 128 q10 -6 20 0 M272 162 q10 -6 20 0" fill="none" stroke="#fff" stroke-width="2.5"/>`,
-    voda: () => `${bg('#4FB3F0')}<path d="M40 0 H76 L140 180 H110Z M180 0 H206 L262 180 H236Z" fill="#fff" opacity=".14" stroke="none"/><path d="M0 152 C60 140 120 158 180 148 C240 138 290 152 320 146 V180 H0Z" fill="#F3D9A0"/>
+    more: (o = {}) => `${bg('#CDEBFF')}${sun(52, 28, 14)}${o.mraky ?? cloud(176, 10, .6) + cloud(262, 30, .5, -2)}<path d="M0 98 H320 V180 H0Z" fill="#3DA5FF" stroke-opacity=".3"/>
+      <path d="M0 98 Q20 90 40 98 T80 98 T120 98 T160 98 T200 98 T240 98 T280 98 T320 98" fill="#7CC8FF" stroke-opacity=".3"/><path d="M18 132 q10 -6 20 0 M118 154 q10 -6 20 0 M232 128 q10 -6 20 0 M272 162 q10 -6 20 0" fill="none" stroke="#fff" stroke-width="2.5"/>`,
+    voda: () => `${bg('#4FB3F0')}<path d="M40 0 H76 L140 180 H110Z M180 0 H206 L262 180 H236Z" fill="#fff" opacity=".14" stroke="none"/><path d="M0 152 C60 140 120 158 180 148 C240 138 290 152 320 146 V180 H0Z" fill="#F3D9A0" stroke-opacity=".3"/>
       ${[24, 58, 270, 302].map((x, i) => `<g class="leaf" style="animation-delay:${i * .4}s"><path d="M${x} 156 C${x - 10} 134 ${x + 10} 118 ${x} 94" fill="none" stroke-width="7"/><path d="M${x} 156 C${x - 10} 134 ${x + 10} 118 ${x} 94" fill="none" stroke="#2FBF71" stroke-width="3.5"/></g>`).join('')}
       ${[[96, 40, 5], [104, 70, 3.5], [226, 26, 6], [212, 60, 4]].map(([x, y, r], i) => `<g class="bob" style="animation-delay:${i * .5}s"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7" stroke-width="1.5"/></g>`).join('')}`,
     les: () => `${bg('#DDF3E0')}${sun(282, 26, 12)}${[[18, 132, 1.1], [56, 126, .9], [92, 134, 1.2], [226, 130, 1], [262, 126, 1.3], [302, 134, .9]].map(([x, y, s]) => pine(x, y, s)).join('')}
-      <rect y="138" width="320" height="42" fill="#6FCF7F"/><path d="M0 138 H320"/><path d="M150 162 v-9 h7 v9Z" fill="#fff" stroke-width="2"/><path d="M144 155 a10 8 0 0 1 20 0Z" fill="#FF5A5F" stroke-width="2"/>${list(60, 160, '#F2A541', 0)}${list(280, 166, '#E0533F', .8)}`,
+      <rect y="138" width="320" height="42" fill="#6FCF7F" stroke-opacity=".3"/><path d="M0 138 H320" stroke-opacity=".3"/><path d="M150 162 v-9 h7 v9Z" fill="#fff" stroke-width="2"/><path d="M144 155 a10 8 0 0 1 20 0Z" fill="#FF5A5F" stroke-width="2"/>${list(60, 160, '#F2A541', 0)}${list(280, 166, '#E0533F', .8)}`,
     prales: () => `${bg('#BDEFC6')}${[[30, 0, 20, 70, 36, 120], [292, 0, 306, 60, 286, 110]].map(([a, b, c, d, e, f]) => `<path d="M${a} ${b} C${c} ${d} ${e} ${d + 20} ${e} ${f}" fill="none" stroke-width="7"/><path d="M${a} ${b} C${c} ${d} ${e} ${d + 20} ${e} ${f}" fill="none" stroke="#3E9B4F" stroke-width="3.5"/>`).join('')}
       ${[[0, 150, -30, '#2FB36A'], [40, 160, -60, '#4CD07D'], [320, 150, 210, '#2FB36A'], [284, 162, 240, '#4CD07D'], [150, 0, 70, '#3E9B4F'], [200, 0, 110, '#2FB36A']].map(([x, y, r, c]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C20 -26 58 -26 80 0 C58 20 20 20 0 0Z" fill="${c}"/><path d="M4 0 H76" stroke-width="2"/></g>`).join('')}
-      <rect y="150" width="320" height="30" fill="#4CAF6A"/><path d="M0 150 H320"/>`,
+      <rect y="150" width="320" height="30" fill="#4CAF6A" stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>`,
     trieda: (t = '') => `${bg('#FFF4DE')}<rect x="56" y="14" width="208" height="92" rx="6" fill="#B5651D"/><rect x="64" y="22" width="192" height="76" rx="3" fill="#2F6B4F"/>${t ? `<text x="160" y="72" font-size="34" ${TXT} fill="#fff" opacity=".9">${t}</text>` : ''}
-      <rect x="120" y="106" width="80" height="6" rx="2" fill="#B5651D"/><rect x="206" y="102" width="16" height="5" rx="2" fill="#fff" stroke-width="1.5"/><rect y="140" width="320" height="40" fill="#E8B67A"/><path d="M0 140 H320 M0 160 H320" stroke-width="2"/>`,
+      <rect x="120" y="106" width="80" height="6" rx="2" fill="#B5651D"/><rect x="206" y="102" width="16" height="5" rx="2" fill="#fff" stroke-width="1.5"/><rect y="140" width="320" height="40" fill="#E8B67A" stroke-opacity=".3"/><path d="M0 140 H320 M0 160 H320" stroke-width="2" stroke-opacity=".3"/>`,
     lab: (o = {}) => `${bg('#EAF6FF')}<rect x="20" y="44" width="130" height="7" rx="2" fill="#B5651D"/>${[[34, '#8FD3FF'], [64, '#FF8FB1'], [96, '#9BE36A'], [126, '#FFD23F']].map(([x, c]) => `<path d="M${x - 5} 18 V28 L${x - 12} 44 H${x + 12} L${x + 5} 28 V18Z" fill="#fff" stroke-width="2.5"/><path d="M${x - 9} 38 L${x - 12} 44 H${x + 12} L${x + 9} 38Z" fill="${c}" stroke-width="2"/>`).join('')}
-      ${o.bezOkna ? '' : okno(220, 14)}<rect y="118" width="320" height="10" fill="#C9CED8"/><rect y="128" width="320" height="52" fill="#E4E8F0"/><path d="M0 118 H320 M0 128 H320 M100 128 V180 M220 128 V180"/>`,
+      ${o.bezOkna ? '' : okno(220, 14)}<rect y="118" width="320" height="10" fill="#C9CED8" stroke-opacity=".3"/><rect y="128" width="320" height="52" fill="#E4E8F0" stroke-opacity=".3"/><path d="M0 118 H320 M0 128 H320 M100 128 V180 M220 128 V180" stroke-opacity=".3"/>`,
     hrad: () => `${bg('#CDEBFF')}${cloud(118, 12, .6)}${sun(36, 26, 12)}<path d="M10 140 V74 h16 v-10 h14 v10 h16 v-10 h14 v10 h16 v-10 h14 v10 h16 V140Z" fill="#D9D3E8"/><path d="M60 140 V114 A12 12 0 0 1 84 114 V140Z" fill="#8C6A4A"/>
       <rect x="226" y="44" width="56" height="96" fill="#D9D3E8"/><path d="M220 48 L254 20 L288 48Z" fill="#FF6B6B"/><path d="M254 20 V5" stroke-width="3"/><path d="M254 5 l16 6 l-16 6Z" fill="#FFD23F" stroke-width="2"/><path d="M248 80 V68 A6 6 0 0 1 260 68 V80Z" fill="#4A3B6B"/>
-      <path d="M30 96 h14 M100 110 h14 M238 104 h14 M262 124 h12" stroke="#B8B0CC" stroke-width="2.5"/><rect y="140" width="320" height="40" fill="#8EE07A"/><path d="M0 140 H320"/>`,
+      <path d="M30 96 h14 M100 110 h14 M238 104 h14 M262 124 h12" stroke="#B8B0CC" stroke-width="2.5"/><rect y="140" width="320" height="40" fill="#8EE07A" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>`,
     obchod: () => `${bg('#FFF6E6')}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 40} 0 H${i * 40 + 40} V18 A20 9 0 0 1 ${i * 40} 18Z" fill="${i % 2 ? '#fff' : '#FF6B6B'}"/>`).join('')}
       ${[52, 92].map(y => `<rect x="14" y="${y}" width="292" height="6" rx="2" fill="#B5651D"/>${[24, 52, 80, 108, 196, 224, 252, 280].map((x, i) => `<rect x="${x}" y="${y - 20 + (i % 2) * 4}" width="20" height="${20 - (i % 2) * 4}" rx="3" fill="${['#FFD23F', '#8FD3FF', '#FF8FB1', '#9BE36A'][(i + y) % 4]}" stroke-width="2"/>`).join('')}`).join('')}
-      <rect y="140" width="320" height="40" fill="#D9C8B4"/><path d="M0 140 H320"/>`,
-    cesta: () => `${bg('#CDEBFF')}${sun(284, 26, 13)}${cloud(30, 14, .6)}<path d="M0 124 C70 100 140 106 200 118 C250 104 290 104 320 116 V180 H0Z" fill="#B5E8A0"/>${tree(40, 132, .8)}${pine(260, 130, .8)}
-      <rect y="132" width="320" height="8" fill="#8EE07A"/><rect y="140" width="320" height="30" fill="#8C8FA8"/><rect y="170" width="320" height="10" fill="#8EE07A"/><path d="M0 140 H320 M0 170 H320"/><path d="M8 155 H34 M74 155 H100 M140 155 H166 M206 155 H232 M272 155 H298" stroke="#fff" stroke-width="4"/>`,
+      <rect y="140" width="320" height="40" fill="#D9C8B4" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>`,
+    cesta: () => `${bg('#CDEBFF')}${sun(284, 26, 13)}${cloud(30, 14, .6)}<path d="M0 124 C70 100 140 106 200 118 C250 104 290 104 320 116 V180 H0Z" fill="#B5E8A0" stroke-opacity=".3"/>${tree(40, 132, .8)}${pine(260, 130, .8)}
+      <rect y="132" width="320" height="8" fill="#8EE07A" stroke-opacity=".3"/><rect y="140" width="320" height="30" fill="#8C8FA8" stroke-opacity=".3"/><rect y="170" width="320" height="10" fill="#8EE07A" stroke-opacity=".3"/><path d="M0 140 H320 M0 170 H320" stroke-opacity=".3"/><path d="M8 155 H34 M74 155 H100 M140 155 H166 M206 155 H232 M272 155 H298" stroke="#fff" stroke-width="4"/>`,
     digi: () => `${bg('#1D2557')}<path d="${[...Array(9).keys()].map(i => `M${i * 40} 0 V180`).join(' ')} M0 45 H320 M0 90 H320 M0 135 H320" stroke="#2E3A87" stroke-width="2" fill="none"/>
       ${[[30, 30, '#8FD3FF'], [292, 40, '#FF9EC7'], [40, 150, '#9BE36A'], [286, 150, '#FFD23F']].map(([x, y, c], i) => `<g class="twinkle" style="animation-delay:${i * .4}s"><path d="M${x - 8} ${y - 8} L${x - 16} ${y} L${x - 8} ${y + 8} M${x + 8} ${y - 8} L${x + 16} ${y} L${x + 8} ${y + 8}" fill="none" stroke="${c}" stroke-width="3"/></g>`).join('')}`,
     papier: () => `${bg('#F5E6C4')}<rect x="10" y="10" width="300" height="160" rx="10" fill="none" stroke="#C9A46A" stroke-width="3" stroke-dasharray="8 6"/><path d="M30 140 C80 110 120 150 170 120 S260 100 290 128" fill="none" stroke="#C9A46A" stroke-width="2.5" stroke-dasharray="3 6"/>
       <g transform="translate(276 44)"><circle r="16" fill="#FFF4DE" stroke-width="2"/><path d="M0 -14 L4 0 L0 14 L-4 0Z" fill="#E0533F" stroke-width="1.5"/></g>`,
     telo: (c = '#FFE9F2') => `${bg(c)}<path d="M0 132 H86 L98 108 L112 156 L126 98 L138 132 H320" fill="none" stroke="#FF8FB1" stroke-width="4"/>${plus(30, 30, '#FF9EC7')}${plus(290, 36, '#FF9EC7', .6)}${plus(272, 156, '#B36BFF', 1)}`,
-    mars: () => `${bg('#F2B38A')}<circle cx="270" cy="34" r="10" fill="#FFF3B0" stroke-width="2"/><path d="M0 122 C60 100 120 116 170 104 C230 92 280 110 320 102 V180 H0Z" fill="#D9663A"/><rect y="140" width="320" height="40" fill="#C1440E"/><path d="M0 140 H320"/>
+    mars: () => `${bg('#F2B38A')}<circle cx="270" cy="34" r="10" fill="#FFF3B0" stroke-width="2"/><path d="M0 122 C60 100 120 116 170 104 C230 92 280 110 320 102 V180 H0Z" fill="#D9663A" stroke-opacity=".3"/><rect y="140" width="320" height="40" fill="#C1440E" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>
       <ellipse cx="60" cy="160" rx="18" ry="5" fill="#9A3209" stroke-width="2"/><ellipse cx="250" cy="166" rx="24" ry="6" fill="#9A3209" stroke-width="2"/><path d="M150 140 l8 -8 l10 8Z" fill="#9A3209"/>`,
-    savana: () => `${bg('#FFE9C7')}${sun(60, 34, 20)}<path d="M0 128 C80 112 200 118 320 110 V180 H0Z" fill="#F3D08A"/><path d="M270 140 C272 120 266 104 270 88" fill="none" stroke-width="5"/><path d="M234 92 C250 72 300 72 312 92Z" fill="#7FB04A"/><rect y="140" width="320" height="40" fill="#E8C27A"/><path d="M0 140 H320"/>`,
+    savana: () => `${bg('#FFE9C7')}${sun(60, 34, 20)}<path d="M0 128 C80 112 200 118 320 110 V180 H0Z" fill="#F3D08A" stroke-opacity=".3"/><path d="M270 140 C272 120 266 104 270 88" fill="none" stroke-width="5"/><path d="M234 92 C250 72 300 72 312 92Z" fill="#7FB04A"/><rect y="140" width="320" height="40" fill="#E8C27A" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>`,
   };
   const P = PROSTR;
   const helma = c => `<path d="M-16 -54 A16 15 0 0 1 16 -54 H18 V-50 H-18Z" fill="${c}"/>`;
@@ -1100,7 +1100,7 @@ Object.assign(ART, (() => {
     farma: () => `${P.luka({ plot: 1 })}${stodola(276)}${K.krava(84, 142, .95)}${K.sliepka(152, 142, .9, 'hop')}${K.ovca(208, 142, 1, 'bob', .6)}`,
     // —— Verzia 3.0: obrázky nových tém ——
     bezelektriny: () => `${P.izba({ okno: false, stena: '#3A2F5B', vzor: '#46396B', obraz: false })}<circle cx="160" cy="92" r="64" fill="#FFE27A" opacity=".18" stroke="none"/>${stol(100, 220, 118, '#B5651D', 140)}${K.sviecka(160, 118, 1.5, 'pulse')}${K.kniha(134, 95, .8, '')}`,
-    volby: () => `${P.trieda()}${K.urna(160, 142, 1.5, '')}${bub(262, 54, 'Môj hlas!', '#FFE7C2')}${K.zvitok(60, 112, .9, 'bob')}`,
+    volby: () => `${P.trieda()}${K.urna(160, 142, 1.5, '')}${bub(262, 54, 'Môj hlas!', '#FFE7C2')}${tien(58, 172, 26)}${K.zvitok(58, 156, .9, '')}`,
     rozpocet: () => `${P.izba({ obraz: false })}${stol(70, 250, 108, '#B5651D', 140)}${K.mince(106, 108, 1, '')}${K.mince(140, 108, .9, '')}${K.taska(172, 108, 1.1, '')}${K.tanier(206, 108, .7, '')}${bub(118, 46, 'Plán na týždeň', '#D9F8E6')}`,
     rada: () => `${P.obchod()}${kid(70, 152, '#FF6FA8', {})}${kid(130, 152, '#4C7DFF', {})}${kid(190, 152, '#2FBF71', {})}${bub(250, 74, 'Som na rade!', '#FFF3B0')}`,
     navigacia: () => `${P.cesta()}${K.satelit(70, 38, 1.1, 'bob')}<path d="M84 52 L168 104" stroke-dasharray="6 6" stroke-width="3" fill="none"/>${K.auto()(182, 144, 1.1, 'bob')}${K.mobil(264, 96, 1, 'bob')}`,
@@ -1109,17 +1109,17 @@ Object.assign(ART, (() => {
     hlad: () => `${P.kuchyna()}${K.jablko(70, 134, 1.1, 'bob')}${K.pizza(124, 134, 1, 'bob', .3)}${K.tanier(190, 134, 1.1, '')}${bub(250, 60, 'Škvr… škvr!', '#FFE1E8')}`,
     mapa: () => `${P.papier()}${K.kompas(90, 100, 1.3, 'spin')}<path d="M150 60 C170 40 200 50 210 70 C230 80 260 70 270 100 C240 128 190 130 150 120Z" fill="#9BE36A"/><path d="M180 90 H240" stroke-dasharray="5 5" stroke-width="3" fill="none"/><path d="M250 92 l8 8 m0 -8 l-8 8" stroke="#E0533F" stroke-width="4"/>`,
     radost: () => `${P.luka()}${K.balon(70, 96, 1.2, 'bob')}${K.balon(250, 80, 1.1, 'bob', .5)}${K.torta(160, 142, 1.2, '')}${bub(160, 44, 'Hurá!', '#FFF3B0')}`,
-    divadlo: () => `${bg('#6B1B3A')}<path d="M0 0 H110 C90 60 100 120 70 180 H0Z M320 0 H210 C230 60 220 120 250 180 H320Z" fill="#C93A52"/><path d="M110 0 H210" stroke-width="4"/><rect y="146" width="320" height="34" fill="#B5651D"/><path d="M0 146 H320"/>${K.klapka(160, 116, 1.05, 'bob')}${K.zvoncek(268, 110, 1, 'bob', .3)}${bub(160, 26, 'Ťuk ťuk!', '#FFF3B0')}`,
+    divadlo: () => `${bg('#6B1B3A')}<path d="M0 0 H110 C90 60 100 120 70 180 H0Z M320 0 H210 C230 60 220 120 250 180 H320Z" fill="#C93A52" stroke-opacity=".3"/><path d="M110 0 H210" stroke-width="4"/><rect y="146" width="320" height="34" fill="#B5651D" stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>${K.klapka(160, 150, 1.05, '')}<path d="M268 0 V102" stroke-width="2"/>${K.zvoncek(268, 110, 1, '')}${bub(160, 26, 'Ťuk ťuk!', '#FFF3B0')}`,
     dnitydna: () => `${P.trieda()}<text x="160" y="54" font-size="26" ${TXT} fill="#fff">Monday</text><text x="160" y="88" font-size="26" ${TXT} fill="#FFD23F">Friday</text>${K.budik(30, 160, 1, 'bob')}`,
     zvierazima: () => `${P.luka({ obloha: '#E4F0FF', kopce: '#fff', trava: '#F4F8FF', bezKvetov: true, bezSlnka: true })}${K.medvedik(80, 146, 1.2, 'breathe')}${K.vevericka(170, 144, 1, 'hop')}${K.vlocka(130, 40, 1, 'spin')}${K.vlocka(240, 60, .8, 'spin')}${K.kuriatko(244, 144, 1, 'hop', .4)}`,
     vzory: () => `${P.izba({ obraz: false })}${[[60, K.kruh], [105, K.stvorec], [150, K.kruh], [195, K.stvorec], [240, K.kruh]].map(([x, f], i) => f(x, 142, .9, 'bob', i * .2)).join('')}${bub(150, 72, 'Čo príde?', '#FFF3B0')}`,
     vecera: () => `${P.kuchyna()}${stol(40, 280, 112, '#B5651D', 140)}${K.tanier(100, 112, 1, '')}${K.pizza(160, 112, .85, 'bob')}${K.tanier(220, 112, 1, '')}${K.mlieko(258, 110, .9, '')}`,
-    dennyporiadok: () => `${P.izba({ obraz: false })}${K.budik(56, 142, 1.1, 'bob')}${K.tricko(130, 112, 1.2, 'bob', .3)}${K.zub(198, 106, 1.1, 'hop')}${K.medvedik(258, 142, 1, 'breathe')}`,
+    dennyporiadok: () => `${P.izba({ obraz: false })}${K.budik(56, 142, 1.1, 'bob')}<circle cx="130" cy="72" r="3" fill="#B5651D" stroke-width="2"/><path d="M130 74 V80 M130 80 L108 98 H152Z" fill="none" stroke-width="2.5"/>${K.tricko(130, 120, 1.2, '')}${tien(198, 146, 15)}${K.zub(198, 124, 1.1, '')}${K.medvedik(258, 142, 1, 'breathe')}`,
     poziar: () => `${P.mesto()}${K.hasici(110, 144, 1.1, 'bob')}${K.ohen(244, 100, 1.4, 'pulse')}${bub(200, 46, '150', '#FFE1E1')}`,
     raketa: () => `${P.vesmir({ planeta: false })}${K.raketa(160, 92, 1.6, 'bob')}<path d="M147 134 L160 156 L173 134Z" fill="#FF9F1C"/>`,
     koleso: () => `${P.cesta()}${K.auto()(96, 144, 1.1, 'bob')}${K.bicykel(224, 144, 1.1, 'bob', .3)}`,
     /* vzácna voda: Zem je najmä voda, z kohútika kvapká kvapka do pohára */
-    vzacnavoda: () => `${bg('#DFF3FF')}<path d="${[...Array(9).keys()].map(i => `M${i * 40} 0 V140`).join(' ')} M0 40 H320 M0 80 H320 M0 120 H320" fill="none" stroke="#CBE6F7" stroke-width="1.5"/><rect y="140" width="320" height="40" fill="#C9E4F8" ${N}/><path d="M0 140 H320"/>
+    vzacnavoda: () => `${bg('#DFF3FF')}<path d="${[...Array(9).keys()].map(i => `M${i * 40} 0 V140`).join(' ')} M0 40 H320 M0 80 H320 M0 120 H320" fill="none" stroke="#CBE6F7" stroke-width="1.5"/><rect y="140" width="320" height="40" fill="#C9E4F8" ${N} stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>
       ${K.zem(30)(86, 98, 1, 'bob')}${bub(96, 36, 'Šetrím vodu!', '#fff')}
       <rect x="282" y="26" width="12" height="34" rx="3" fill="#9AA3B5"/><rect x="232" y="36" width="52" height="13" fill="#C9CED8"/><path d="M234 36 Q212 36 212 56 V66 H226 V56 Q226 49 234 49Z" fill="#C9CED8"/><path d="M220 58 V64 M238 40 H278" stroke="#fff" stroke-width="2" ${''}/>
       <rect x="252" y="22" width="6" height="14" fill="#9AA3B5"/><rect x="242" y="16" width="26" height="7" rx="3.5" fill="#FF5A5F"/>
@@ -1135,7 +1135,7 @@ Object.assign(ART, (() => {
     tvary: () => `${P.izba({ obraz: false })}${K.trojuholnik(70, 142)}${K.stvorec(130, 142, 1, 'bob', .3)}${K.kruh(190, 142, 1, 'bob', .6)}${kid(262, 152, '#4C7DFF', { flip: true, arm: -30 })}`,
     miesanie: () => `${P.izba({ okno: false })}<g transform="translate(124 140)"><path d="M-30 0 L-8 -98 M30 0 L8 -98" stroke-width="5"/><rect x="-42" y="-94" width="84" height="62" rx="3" fill="#fff"/>
       <path d="M-30 -46 C-20 -72 0 -72 10 -52 C20 -38 26 -62 32 -68" fill="none" stroke="#FF5A5F" stroke-width="5"/><circle cx="-14" cy="-78" r="8" fill="#4C7DFF" stroke-width="2"/><circle cx="20" cy="-48" r="7" fill="#FFD23F" stroke-width="2"/></g>
-      ${K.paleta(222, 118, 1.1, 'swap')}${K.stetec(236, 102, .9, '')}${kid(284, 152, '#B36BFF', { s: .8, flip: true })}`,
+      ${stol(196, 254, 124, '#B5651D', 148)}${K.paleta(224, 104, 1.1, '')}${K.stetec(242, 90, .9, '')}${kid(284, 152, '#B36BFF', { s: .8, flip: true })}`,
     protiklady: () => `${P.luka()}${K.slon(110, 142, 1.1)}${K.mys(226, 142, 1, 'hop')}${tabula(110, 24, 'veľký')}${tabula(226, 96, 'malý', '#8FD3FF')}`,
     pocitanie: () => `${P.trieda('1 + 2 = 3')}${K.jahoda(98, 142, 1.2, 'hop')}${K.jahoda(138, 142, 1.2, 'hop', .3)}${K.jahoda(178, 142, 1.2, 'hop', .6)}${(() => { /* ruka zdola z obrázka ukazuje 3 prsty: ukazovák, prostredník, prstenník; malíček a palec sklopené */
       const SK = '#FFD2B0', tah = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`, P3 = [[-11, -58], [-2, -63], [7, -59]];
@@ -1166,7 +1166,7 @@ Object.assign(ART, (() => {
     planety: () => `${P.vesmir({ planeta: false })}<ellipse cx="40" cy="96" rx="240" ry="64" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 8" opacity=".5"/>${sun(40, 96, 30)}${K.zem(16)(196, 152)}${K.saturn(266, 58, .9, 'bob', .5)}<circle cx="122" cy="40" r="10" fill="#E0533F"/>`,
     hviezdy: () => `${P.vesmir({ planeta: false })}<path d="M70 40 L118 30 L160 46 L196 70 L250 66 L262 104 L206 112 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" opacity=".6"/>
       ${[[70, 40], [118, 30], [160, 46], [196, 70], [250, 66], [262, 104], [206, 112]].map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(.9)"><g class="twinkle" style="animation-delay:${i * .3}s"><path d="${HV5}" fill="#FFE27A" stroke-width="2"/></g></g>`).join('')}
-      <path d="M-4 164 C60 144 170 142 240 154 C280 160 304 168 324 176 V184 H-4Z" fill="#2E3A87"/><path d="M8 166 C70 150 160 148 230 158" fill="none" stroke="#4B5BB0" stroke-width="3" opacity=".7"/>${[[120, 166, 10, 3], [196, 170, 8, 2.5], [28, 174, 7, 2]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#222C6E" stroke-width="2"/>`).join('')}${kid(62, 166, '#FFD23F', { s: .8, arm: 30 })}`,
+      <path d="M-4 164 C60 144 170 142 240 154 C280 160 304 168 324 176 V184 H-4Z" fill="#2E3A87" stroke-opacity=".3"/><path d="M8 166 C70 150 160 148 230 158" fill="none" stroke="#4B5BB0" stroke-width="3" opacity=".7"/>${[[120, 166, 10, 3], [196, 170, 8, 2.5], [28, 174, 7, 2]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#222C6E" stroke-width="2"/>`).join('')}${kid(62, 166, '#FFD23F', { s: .8, arm: 30 })}`,
     ciernadiera: () => `${P.vesmir({ planeta: false })}<g transform="translate(160 92)"><g class="breathe"><ellipse rx="104" ry="26" fill="#FF9F1C"/><ellipse rx="80" ry="17" fill="#FFD23F"/></g><circle r="34" fill="#05060F" stroke="#FF9F1C" stroke-width="5"/></g>
       ${kid(272, 74, '#fff', { s: .6, arm: 40, extra: '<circle cx="0" cy="-49" r="19" fill="#BFE7FF" opacity=".5"/>' })}`,
     iss: () => `${P.vesmir({ planeta: false })}<circle cx="160" cy="268" r="130" fill="#4FC3F7"/><path d="M70 170 C90 150 130 156 140 176 Z M190 150 C220 144 250 156 256 176 H200Z" fill="#4CD07D" stroke-width="2.5"/>${K.satelit(206, 64, 1.1)}
@@ -1186,8 +1186,8 @@ Object.assign(ART, (() => {
     oceany: () => `${P.voda()}${K.korytnacka(98, 86, 1.1)}${K.velryba(214, 64, .9, 'swap')}${K.ryba('#FF9F1C')(156, 130, .9, 'bob', .5)}${K.ryba('#B36BFF')(276, 120, .7, 'bob', .9)}`,
     obnovitelna: () => `${P.luka()}<g transform="translate(82 140)"><path d="M-3 0 L-1.5 -86 H1.5 L3 0Z" fill="#fff"/></g>${lopatky(82, 54, 34)}<g transform="translate(206 140)"><path d="M0 0 V-22" stroke-width="3"/><path d="M-38 -20 L-26 -52 H26 L38 -20Z" fill="#3D4FB8"/><path d="M-13 -52 L-19 -20 M13 -52 L19 -20 M-32 -36 H32" stroke="#8FD3FF" stroke-width="2"/></g>`,
     rim: () => `${P.luka({ obloha: '#FFE9C7', trava: '#E8D7A0', kopce: '#F0DDB0' })}<g transform="translate(160 140)"><rect x="-70" y="-10" width="140" height="10" fill="#FFF4E0"/><path d="M-76 -76 L0 -104 L76 -76Z" fill="#FFF4E0"/><rect x="-70" y="-78" width="140" height="10" fill="#FFF4E0"/>
-      ${[-56, -28, 0, 28, 56].map(x => `<rect x="${x - 6}" y="-68" width="12" height="58" fill="#fff"/>`).join('')}</g>${K.stit('#E0533F', '<circle r="7" fill="#FFD23F" stroke-width="2"/>')(48, 106, 1.1, '')}${K.mec(276, 104, 1.1, 'swap')}`,
-    morava: () => `${P.hrad()}${K.kostol(152, 142, .85, '')}${K.zvitok(204, 122, .7, 'bob')}`,
+      ${[-56, -28, 0, 28, 56].map(x => `<rect x="${x - 6}" y="-68" width="12" height="58" fill="#fff"/>`).join('')}</g>${tien(60, 150, 22)}${K.stit('#E0533F', '<circle r="7" fill="#FFD23F" stroke-width="2"/>')(60, 120, 1.1, '')}<g transform="translate(262 114) rotate(180)">${K.mec(0, 0, 1.1, '')}</g><ellipse cx="262" cy="153" rx="12" ry="4" fill="#C9B27A" stroke-width="2"/>`,
+    morava: () => `${P.hrad()}${K.kostol(152, 142, .85, '')}${tien(206, 160, 20)}${K.zvitok(206, 150, .7, '')}`,
     objavitelia: () => `${P.more({ mraky: cloud(150, 12, .55) })}<path d="M218 106 C234 88 286 86 306 106Z" fill="#F3D9A0"/>${palma(256, 94, .62)}${pena(208, 316, 103)}
       ${K.plachetnica(112, 136, 1, 'bob')}${pena(64, 160, 130)}${vtaci(170, 40)}`,
     priemysel: () => `${P.luka({ obloha: '#E2E4EE', trava: '#B5C99A', kopce: '#C9D3B0', bezKvetov: true })}${tovaren(70)}${kolaj(152)}${K.lokomotiva(214, 152, .9, '')}`,
@@ -1217,7 +1217,7 @@ Object.assign(ART, (() => {
       <g transform="translate(244 50)"><g class="breathe">${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => `<ellipse cx="0" cy="-14" rx="5" ry="10" fill="#FFD23F" stroke-width="2" transform="rotate(${a})"/>`).join('')}<circle r="10" fill="#9A6234"/>${face(0, 0, .45)}</g></g>${drop(118, 40, 0)}${drop(132, 66, .6)}`,
     dychanie: () => `${P.luka()}${kid(132, 152, '#FF5A5F', { arm: 40 })}<g class="steam"><circle cx="156" cy="96" r="5" fill="#fff" stroke-width="2"/><circle cx="170" cy="88" r="7" fill="#fff" stroke-width="2"/></g>${tree(230, 142, 1.3)}${vietor(30, 60)}`,
     kontinenty: () => `${P.vesmir({ planeta: false })}${K.zem(30, 0)(70, 92)}${K.zem(30, 140)(160, 92, 1, 'bob', .4)}${K.zem(30, 250)(250, 92, 1, 'bob', .8)}`,
-    omyly: () => `${P.trieda('2 + 2 = 4')}${kid(34, 162, '#FF9F1C', { arm: -20 })}${bub(150, 134, 'Skúsim znova!')}${K.ceruzka(290, 104, .85, 'swap')}${K.puzzle(266, 158, .9)}`,
+    omyly: () => `${P.trieda('2 + 2 = 4')}${kid(34, 162, '#FF9F1C', { arm: -20 })}${bub(150, 134, 'Skúsim znova!')}<g transform="translate(170 101) rotate(50)">${K.ceruzka(0, 0, .85, '')}</g>${K.puzzle(266, 158, .9)}`,
     animacia: () => `${P.izba({ okno: false, obraz: false })}<rect x="20" y="18" width="280" height="64" fill="#2B2240"/>${[0, 1, 2, 3].map(i => `<rect x="${32 + i * 68}" y="28" width="56" height="44" rx="3" fill="#fff" stroke-width="2"/><circle cx="${60 + i * 68}" cy="${[60, 40, 36, 58][i]}" r="8" fill="#FF5A5F" stroke-width="2"/>`).join('')}
       ${[...Array(14).keys()].map(i => `<rect x="${26 + i * 20}" y="21" width="8" height="4" rx="1" fill="#fff" stroke="none"/><rect x="${26 + i * 20}" y="75" width="8" height="4" rx="1" fill="#fff" stroke="none"/>`).join('')}${K.klapka(104, 142, 1.2, '')}${K.ceruzka(216, 122, .95, 'swap')}`,
     family: () => `${P.izba()}${ludko(70, 150, '#4C7DFF', { hair: '#3B2A1A' })}${ludko(124, 150, '#FF6FA8', { hair: '#B5651D', d: .3 })}${kid(178, 150, '#FFD23F', { s: .85, d: .6 })}${ludko(244, 150, '#B36BFF', { hair: '#E4E0EE', d: .9 })}
@@ -1227,17 +1227,17 @@ Object.assign(ART, (() => {
     povolania: () => `${P.mesto({ bezSlnka: true, bezMraku: true })}${ludko(72, 140, '#fff', { s: 1.1, extra: '<path d="M-6 -28 H6 M0 -34 V-22" stroke="#FF5A5F" stroke-width="3"/>' })}${ludko(160, 140, '#fff', { s: 1.1, d: .3, extra: '<path d="M-14 -60 C-20 -76 -6 -84 0 -76 C6 -84 20 -76 14 -60Z" fill="#fff"/>' })}${ludko(248, 140, '#FF9F1C', { s: 1.1, d: .6, extra: helma('#FFD23F') })}
       ${tabula(72, 25, 'lekárka', '#fff')}${tabula(160, 25, 'kuchár', '#fff')}${tabula(248, 25, 'stavbár', '#FFE27A')}`,
     mesiace: () => `${P.izba({ obraz: false })}${kalendar(30, 24)}${stol(104, 204, 100, '#FF8FB1')}${K.torta(154, 100, 1)}${pine(252, 142, 2)}${[[244, 104, '#FF5A5F'], [262, 90, '#4C7DFF'], [248, 78, '#FFD23F'], [258, 116, '#FFD23F']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke-width="1.5"/>`).join('')}<g transform="translate(252 58) scale(.8)"><g class="twinkle"><path d="${HV5}" fill="#FFD23F" stroke-width="2"/></g></g>`,
-    'pri-vode': () => `${P.more()}<path d="M0 150 C60 136 140 140 200 150 C250 158 290 150 320 146 V180 H0Z" fill="#F3D9A0"/>${K.slnecnik(64, 166, 1, '')}${kid(176, 170, '#FF9F1C', { extra: '<rect x="-15" y="-34" width="30" height="20" rx="6" fill="#FF6B1A"/>' })}
+    'pri-vode': () => `${P.more()}<path d="M0 150 C60 136 140 140 200 150 C250 158 290 150 320 146 V180 H0Z" fill="#F3D9A0" stroke-opacity=".3"/>${K.slnecnik(64, 166, 1, '')}${kid(176, 170, '#FF9F1C', { extra: '<rect x="-15" y="-34" width="30" height="20" rx="6" fill="#FF6B1A"/>' })}
       <g transform="translate(262 112)"><g class="bob"><circle cx="0" cy="-8" r="12" fill="#FFD2B0"/>${face(0, -8, .5)}<path d="M-12 -18 C-12 -26 12 -26 12 -18Z" fill="#6B4226"/><circle r="15" fill="none" stroke-width="9"/><circle r="15" fill="none" stroke="#FF5A5F" stroke-width="5" stroke-dasharray="11.8 11.8"/></g></g>`,
     cestujeme: () => `${P.cesta()}${K.auto('#FF5A5F')(96, 166, .8, '')}${K.autobus(212, 166, .7, '')}${K.lietadlo(176, 44, 1, 'drift')}`,
     vlak: () => `${P.luka({ bezKvetov: true })}${kolaj(152)}${K.lokomotiva(84, 152, .9, '')}${K.vagon('#FFB3C7')(162, 152, .9, '')}${K.vagon('#9BE36A')(232, 152, .9, '')}${tabula(160, 30, 'STANICA', '#fff')}`,
     pracovne: () => `${P.luka({ trava: '#C9A27A', bezKvetov: true, bezSlnka: true })}${sun(96, 30, 14)}${K.zeriav(216, 142, .9, '')}${K.traktor(80, 142, .9)}${K.nakladne(170, 142, .8, 'bob', .4)}`,
     bicykel: () => `${P.cesta()}${kid(140, 124, '#2FBF71', { s: .8, extra: helma('#FF5A5F') })}${K.bicykel(140, 160, 1, '')}`,
-    lode: () => `${P.more()}${K.plachetnica(82, 132, .8, 'bob')}${pena(44, 120, 128)}${K.parnik(208, 134, .85, 'bob', .5)}${pena(160, 256, 129)}${K.kotva(286, 142, 1, 'swap')}`,
+    lode: () => `${P.more()}${K.plachetnica(82, 132, .8, 'bob')}${pena(44, 120, 128)}${K.parnik(208, 134, .85, 'bob', .5)}${pena(160, 256, 129)}<g transform="translate(284 146)"><g class="bob"><path d="M-10 0 L-6 -26 H6 L10 0Z" fill="#FF5A5F"/><path d="M-8 -14 H8 L8.9 -7 H-8.9Z" fill="#fff" stroke-width="2"/><path d="M0 -26 V-32" stroke-width="2.5"/><circle cx="0" cy="-35" r="4" fill="#FFD23F" stroke-width="2"/><ellipse rx="14" ry="4" fill="#E0533F"/></g></g>${pena(264, 306, 148)}`,
     mars: () => `${P.mars()}${K.raketa(84, 76, 1.2)}${K.robot(222, 142, 1.1, 'hop')}`,
     automobil: () => `${P.mesto()}${K.auto('#2FBF71')(120, 164, 1.1, '')}<rect x="226" y="96" width="32" height="66" rx="5" fill="#2FBF71"/><rect x="232" y="104" width="20" height="14" rx="2" fill="#BFFFD9" stroke-width="2"/><path d="M226 140 C200 146 180 150 160 148" fill="none" stroke-width="3"/>${K.bateria(242, 76, 1, 'pulse')}`,
     ohrozene: () => `${P.savana()}${K.nosorozec(100, 142, 1.1)}${K.panda(212, 142, 1.1, 'bob', .5)}${K.orol(240, 44, 1, 'drift')}`,
-    ceskoslovensko: () => `${P.hrad()}<g transform="translate(130 44)"><path d="M0 0 V96" stroke-width="3"/><g class="leaf"><path d="M0 0 H62 V21 H0Z" fill="#fff"/><path d="M0 21 H62 V42 H0Z" fill="#E0533F"/><path d="M0 0 L28 21 L0 42Z" fill="#2E5BD6"/></g></g>${K.holubica(98, 38, .8, 'drift')}${K.zvitok(180, 120, .8, '')}`,
+    ceskoslovensko: () => `${P.hrad()}<g transform="translate(130 44)"><path d="M0 0 V96" stroke-width="3"/><g class="leaf"><path d="M0 0 H62 V21 H0Z" fill="#fff"/><path d="M0 21 H62 V42 H0Z" fill="#E0533F"/><path d="M0 0 L28 21 L0 42Z" fill="#2E5BD6"/></g></g>${K.holubica(98, 38, .8, 'drift')}${tien(182, 152, 24)}${K.zvitok(182, 138, .8, '')}`,
     travenie: () => `${P.telo()}${K.jablko(70, 82, 1.1)}<path d="M96 76 C118 72 120 92 136 92" fill="none" stroke-width="3" stroke-dasharray="5 6"/><g transform="translate(176 90)"><circle r="34" fill="#FFD23F"/>${dot(-11, -8, 3)}${dot(11, -8, 3)}<path d="M-14 6 Q0 22 14 6Z" fill="#fff"/><path d="M-4 12 Q4 22 10 12" fill="#FF8FB1" stroke-width="2"/>${lica(0, 4, 20)}</g>${K.zub(262, 96, 1.2, 'hop')}`,
     pocitac: () => `${P.digi()}${stol(40, 280, 134, '#B5651D', 180)}${K.laptop(150, 134, 1.3, '')}${K.myska(246, 134, 1, '')}${K.disketa(64, 68, 1, 'bob')}`,
     umela: () => `${P.digi()}${K.robot(112, 150, 1.6)}${bub(200, 58, 'Ahoj! Pomôžem?', '#BFE7FF')}${K.mozog(236, 118, 1.3, 'breathe')}`,
@@ -1252,16 +1252,16 @@ Object.assign(ART, (() => {
     rodokmen: () => `${P.luka({ bezKvetov: true, bezMraku: true })}<path d="M150 150 C152 120 148 100 144 84 L176 84 C172 100 168 120 170 150Z" fill="#9A6234"/><circle cx="160" cy="58" r="52" fill="#4CD07D"/><circle cx="132" cy="38" r="12" fill="#9BEFB4" ${N}/>
       ${[[160, 24, '#FF8FB1'], [124, 52, '#8FD3FF'], [196, 52, '#FFD23F'], [100, 80, '#FF8FB1'], [160, 66, '#B36BFF'], [220, 80, '#8FD3FF']].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><circle r="14" fill="${c}"/>${face(0, 0, .75)}</g>`).join('')}${kid(70, 154, '#FF6FA8', { s: .8 })}${kid(250, 154, '#4C7DFF', { s: .8, flip: true })}`,
     symboly: () => `${P.luka()}<rect x="116" y="26" width="6" height="120" rx="3" fill="#C9CED8"/><circle cx="119" cy="24" r="5" fill="#FFD23F"/><g class="drift"><rect x="122" y="30" width="86" height="16" fill="#fff"/><rect x="122" y="46" width="86" height="16" fill="#3D7BE8"/><rect x="122" y="62" width="86" height="16" fill="#E0533F"/><path d="M130 38 H152 V54 Q152 68 141 73 Q130 68 130 54Z" fill="#E0533F" stroke-width="2"/><path d="M141 43 V62 M134 49 H148 M135 55 H147" fill="none" stroke="#fff" stroke-width="3"/><path d="M131 66 Q136 58 141 63 Q146 58 151 66 Q146 71 141 73 Q136 71 131 66Z" fill="#3D7BE8" stroke-width="1.5"/></g>
-      <path d="M232 76 H274 V104 Q274 126 253 136 Q232 126 232 104Z" fill="#E0533F"/><path d="M253 84 V114 M242 94 H264 M245 105 H261" fill="none" stroke="#fff" stroke-width="5"/><path d="M234.5 114 Q243 104 253 111 Q263 104 271.5 114 Q268 124 253 133 Q238 124 234.5 114Z" fill="#3D7BE8" stroke-width="2"/>${kid(60, 152, '#FFD23F', { arm: -40 })}`,
+      ${tien(253, 150, 12)}<rect x="250" y="120" width="6" height="32" rx="2" fill="#B5651D"/><path d="M232 76 H274 V104 Q274 126 253 136 Q232 126 232 104Z" fill="#E0533F"/><path d="M253 84 V114 M242 94 H264 M245 105 H261" fill="none" stroke="#fff" stroke-width="5"/><path d="M234.5 114 Q243 104 253 111 Q263 104 271.5 114 Q268 124 253 133 Q238 124 234.5 114Z" fill="#3D7BE8" stroke-width="2"/>${kid(60, 152, '#FFD23F', { arm: -40 })}`,
     prava: () => `${P.luka()}${kid(104, 154, '#4C7DFF', { arm: -30 })}${kid(160, 154, '#FFD23F', { skin: '#C68642', hair: '#2B2240', s: .95 })}${kid(216, 154, '#FF6FA8', { skin: '#8D5524', hair: '#2B2240', flip: true, arm: -30 })}${srdiecko(160, 54, 2.6, '#FF5A5F', 0)}${srdiecko(100, 70, 1.4, '#FF8FB1', .4)}${srdiecko(224, 70, 1.4, '#FF8FB1', .8)}`,
     referendum: () => `${P.luka({ bezKvetov: true })}<rect x="108" y="82" width="104" height="66" rx="6" fill="#B5651D"/><rect x="122" y="92" width="76" height="9" rx="4" fill="${INK}"/><rect x="132" y="48" width="56" height="62" rx="4" fill="#fff" transform="rotate(-6 160 80)"/><path d="M142 66 H178 M142 78 H178 M142 90 H166" stroke-width="3" transform="rotate(-6 160 80)"/>
-      <g transform="translate(46 100)"><rect x="-26" y="-34" width="52" height="46" rx="6" fill="#6FD68F"/><path d="M-12 -10 L-3 -1 L13 -22" fill="none" stroke-width="6"/></g><g transform="translate(274 100)"><rect x="-26" y="-34" width="52" height="46" rx="6" fill="#FF8F8F"/><path d="M-12 -22 L12 2 M12 -22 L-12 2" fill="none" stroke-width="6"/></g>`,
+      ${tien(62, 150, 10)}${tien(258, 150, 10)}<rect x="59" y="100" width="6" height="52" rx="2" fill="#B5651D"/><rect x="255" y="100" width="6" height="52" rx="2" fill="#B5651D"/><g transform="translate(62 100)"><rect x="-26" y="-34" width="52" height="46" rx="6" fill="#6FD68F"/><path d="M-12 -10 L-3 -1 L13 -22" fill="none" stroke-width="6"/></g><g transform="translate(258 100)"><rect x="-26" y="-34" width="52" height="46" rx="6" fill="#FF8F8F"/><path d="M-12 -22 L12 2 M12 -22 L-12 2" fill="none" stroke-width="6"/></g>`,
     cena: () => `${P.obchod()}${tabula(84, 106, '1 €')}${K.jablko(84, 164, 1.1)}${tabula(292, 128, '9 €', '#FFB3C7')}${K.torta(240, 166, .95)}${K.mince(160, 164, 1.2, '')}`,
     reklama: () => `${P.mesto()}<rect x="76" y="26" width="168" height="84" rx="6" fill="#FFE27A"/><path d="M110 110 V146 M210 110 V146" stroke-width="6"/>${K.lizanka(160, 98, 1.5, 'swap')}${hviezdicka(100, 50, 1.2, '#FF5A5F', 0)}${hviezdicka(222, 48, 1.2, '#4C7DFF', .5)}${hviezdicka(196, 40, .8, '#fff', 1)}${kid(280, 154, '#FF6FA8', { flip: true, s: .85 })}`,
-    urok: () => `${bg('#DDF7E5')}<rect y="146" width="320" height="34" fill="#9BE0AE" ${N}/><path d="M0 146 H320"/>${[[70, 1], [160, 2], [250, 4]].map(([x, n]) => Array.from({ length: n }, (_, i) => `<g transform="translate(${x} ${140 - i * 15})"><ellipse rx="26" ry="8" fill="#F5B700"/><path d="M-26 0 V4 A26 8 0 0 0 26 4 V0" fill="#D99A00"/></g>`).join('')).join('')}
+    urok: () => `${bg('#DDF7E5')}<rect y="146" width="320" height="34" fill="#9BE0AE" ${N} stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>${[[70, 1], [160, 2], [250, 4]].map(([x, n]) => Array.from({ length: n }, (_, i) => `<g transform="translate(${x} ${140 - i * 15})"><ellipse rx="26" ry="8" fill="#F5B700"/><path d="M-26 0 V4 A26 8 0 0 0 26 4 V0" fill="#D99A00"/></g>`).join('')).join('')}
       <path d="M44 100 L120 70 L196 50 L280 20" fill="none" stroke="#2FBF71" stroke-width="5" stroke-dasharray="8 6" class="dash"/><path d="M262 18 L284 18 L280 40" fill="none" stroke="#2FBF71" stroke-width="5"/>${tabula(160, 26, '2 %')}`,
     posta: () => `${P.luka()}<rect x="62" y="104" width="10" height="44" fill="#6B3A22"/><g transform="translate(40 70)"><rect width="56" height="38" rx="14" fill="#4C7DFF"/><rect x="8" y="12" width="32" height="6" rx="3" fill="${INK}"/><rect x="40" y="-4" width="5" height="22" fill="#E0533F"/></g>
-      <g transform="translate(190 56)"><g class="bob"><rect width="86" height="56" rx="5" fill="#fff"/><path d="M0 4 L43 34 L86 4" fill="none"/><rect x="62" y="8" width="16" height="18" rx="2" fill="#FF8FB1" stroke-width="2"/></g></g>${ludko(150, 154, '#2E3A87', { arm: -30, extra: '<path d="M-15 -60 H15 L11 -70 H-11Z" fill="#2E3A87"/>' })}`,
+      ${tien(244, 150, 36)}<g transform="translate(244 150)"><g transform="rotate(-8)"><rect x="-26" y="-58" width="40" height="28" rx="3" fill="#fff"/><path d="M-26 -55 L-6 -42 L14 -55" fill="none" stroke-width="2.5"/><rect x="2" y="-54" width="8" height="9" rx="1.5" fill="#FF8FB1" stroke-width="1.5"/></g><g transform="rotate(10)"><rect x="-2" y="-52" width="36" height="24" rx="3" fill="#FFF3B0"/><path d="M-2 -49 L16 -38 L34 -49" fill="none" stroke-width="2.5"/></g><path d="M-34 -30 H34 L30 0 H-30Z" fill="#B5651D"/><path d="M-34 -30 H34 V-20 Q0 -8 -34 -20Z" fill="#8A4B1F"/><rect x="-5" y="-17" width="10" height="8" rx="2" fill="#FFD23F" stroke-width="2"/></g>${ludko(150, 154, '#2E3A87', { arm: -30, extra: '<path d="M-15 -60 H15 L11 -70 H-11Z" fill="#2E3A87"/>' })}`,
     kniznica: () => `${P.izba({ okno: false, obraz: false })}<rect x="30" y="26" width="164" height="112" rx="4" fill="#B5651D"/>${[0, 1, 2].map(r => `<rect x="38" y="${34 + r * 34}" width="148" height="28" fill="#8A4B1F" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${42 + i * 17.5}" y="${38 + r * 34 + (i % 3) * 2}" width="14" height="${24 - (i % 3) * 2}" fill="${['#FF5A5F', '#4C7DFF', '#FFD23F', '#2FBF71', '#B36BFF', '#FF9F1C', '#16BFAE', '#FF6FA8'][(i + r * 3) % 8]}" stroke-width="2"/>`).join('')}`).join('')}
       ${K.kniha(250, 126, 1.3, 'bob')}${kid(240, 154, '#2FBF71', { flip: true, s: .8 })}`,
     sviatky: () => `${P.izba()}${kalendar(128, 34)}${hviezdicka(106, 100, 1.4, '#FFD23F', 0)}${K.balon(60, 128, 1.2, 'bob')}${K.balon(268, 128, 1.1, 'bob', .6)}${K.torta(176, 142, 1)}${hviezdicka(104, 28, 1, '#FF5A5F', .4)}`,
@@ -1274,17 +1274,17 @@ Object.assign(ART, (() => {
       <rect x="-24" y="-18" width="48" height="14" fill="#FF8FB1"/><rect x="-20" y="-32" width="40" height="14" fill="#FF8FB1"/><rect x="-14" y="-46" width="28" height="14" fill="#FF8FB1"/><rect x="-8" y="-58" width="16" height="12" fill="#FF8FB1"/></g>`,
     atom: () => `${bg('#E4DCFF')}<g transform="translate(160 90)">${[0, 60, 120].map((a, i) => `<ellipse rx="70" ry="24" fill="none" stroke-width="3" transform="rotate(${a})"/>`).join('')}<g class="spin">${[0, 60, 120].map(a => `<circle cx="70" cy="0" r="8" fill="#4C7DFF" transform="rotate(${a}) rotate(${a * 3})"/>`).join('')}</g>
       <circle cx="-7" cy="-5" r="12" fill="#FF5A5F"/><circle cx="8" cy="-3" r="12" fill="#8FD3FF"/><circle cx="0" cy="10" r="12" fill="#FF8F8F"/><circle cx="-3" cy="-11" r="5" fill="#fff" opacity=".6" ${N}/></g>`,
-    skupenstva: () => `${bg('#E8F4FF')}${K.lad(60, 118, 1.5, 'bob')}<g transform="translate(160 108)"><ellipse cx="0" cy="38" rx="26" ry="4" fill="${INK}" opacity=".12" ${N}/><path d="M0 -42 C14 -20 28 -6 28 8 A28 28 0 0 1 -28 8 C-28 -6 -14 -20 0 -42Z" fill="#3D8BFF"/><circle cx="-10" cy="4" r="6" fill="#fff" opacity=".6" ${N}/></g>${cloud(238, 80, 1.4)}<path d="M104 90 H132 M118 82 L132 90 L118 98" fill="none" stroke-width="4"/><path d="M200 90 H228 M214 82 L228 90 L214 98" fill="none" stroke-width="4"/><rect y="146" width="320" height="34" fill="#C9E4F8" ${N}/><path d="M0 146 H320"/>`,
+    skupenstva: () => `${bg('#E8F4FF')}${K.lad(60, 118, 1.5, 'bob')}<g transform="translate(160 108)"><ellipse cx="0" cy="38" rx="26" ry="4" fill="${INK}" opacity=".12" ${N}/><path d="M0 -42 C14 -20 28 -6 28 8 A28 28 0 0 1 -28 8 C-28 -6 -14 -20 0 -42Z" fill="#3D8BFF"/><circle cx="-10" cy="4" r="6" fill="#fff" opacity=".6" ${N}/></g>${cloud(238, 80, 1.4)}<path d="M104 90 H132 M118 82 L132 90 L118 98" fill="none" stroke-width="4"/><path d="M200 90 H228 M214 82 L228 90 L214 98" fill="none" stroke-width="4"/><rect y="146" width="320" height="34" fill="#C9E4F8" ${N} stroke-opacity=".3"/><path d="M0 146 H320" stroke-opacity=".3"/>`,
     svetlo: () => `${bg('#2B2447')}${K.ziarovka(56, 112, 1.5, 'pulse')}<path d="M92 82 L170 100 L92 122Z" fill="#FFF3B0" opacity=".85" ${N}/><path d="M170 66 L210 66 L190 128Z" fill="#E8F6FF" stroke-width="3"/>
       ${['#FF5A5F', '#FF9F1C', '#FFD23F', '#2FBF71', '#3D8BFF', '#B36BFF'].map((c, i) => `<path d="M194 106 L${300} ${60 + i * 14}" stroke="${c}" stroke-width="6" ${''}/>`).join('')}${hviezdicka(40, 30, 1, '#FFE27A', 0)}${hviezdicka(120, 28, .8, '#fff', .6)}`,
     burka: () => `${P.luka({ obloha: '#8C93BA', bezSlnka: true, bezOblakov: true, kopce: '#8CC9A0', trava: '#6DBF7E' })}${cloud(22, 36, 1.5, 0, '#C9CCDD')}${cloud(144, 34, 1.7, -2, '#B8BCD2')}${K.blesk(160, 108, 1.5, 'pulse')}${[60, 100, 210, 234].map((x, i) => drop(x, 90 + (i % 2) * 20, i * .3)).join('')}${kid(266, 154, '#FF9F1C', { flip: true, s: .85 })}`,
     sopka: () => `${bg('#FFD9B5')}${sun(46, 40, 14)}<path d="M40 150 L128 56 H192 L282 150Z" fill="#8B5A2B"/><path d="M128 56 L140 70 L152 54 L168 70 L182 56 L192 56Z" fill="#E0533F"/><path d="M140 62 C134 80 120 94 112 110 C106 124 108 136 102 150 H120 C124 136 126 124 132 112 C140 96 150 80 154 64Z" fill="#FF7A1A" stroke-width="2.5"/><path d="M172 64 C180 82 194 96 202 112 C208 126 212 138 220 150 H238 C230 134 224 120 216 106 C206 90 194 76 186 62Z" fill="#FF9F1C" stroke-width="2.5"/><path d="M124 112 q6 -10 10 -20 M206 108 q-6 -10 -10 -20" fill="none" stroke="#FFD23F" stroke-width="2.5"/>
-      <g class="steam"><circle cx="160" cy="36" r="12" fill="#6A6F94"/><circle cx="176" cy="20" r="14" fill="#8C93BA"/></g>${hviezdicka(120, 40, .8, '#FF5A5F', 0)}${hviezdicka(206, 36, .8, '#FF9F1C', .5)}<rect y="150" width="320" height="30" fill="#C9A06A" ${N}/><path d="M0 150 H320"/>`,
+      <g class="steam"><circle cx="160" cy="36" r="12" fill="#6A6F94"/><circle cx="176" cy="20" r="14" fill="#8C93BA"/></g>${hviezdicka(120, 40, .8, '#FF5A5F', 0)}${hviezdicka(206, 36, .8, '#FF9F1C', .5)}<rect y="150" width="320" height="30" fill="#C9A06A" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>`,
     fotosynteza: () => `${P.luka({ bezSlnka: true, bezKvetov: true })}${sun(72, 60, 16)}${kvet(190, 100, '#FF8FB1')}<path d="M98 74 L144 98" stroke="#FFB300" stroke-width="5" stroke-dasharray="6 5" class="dash"/>${drop(240, 126, 0)}${drop(262, 140, .5)}<path d="M276 70 V96 M268 88 L276 98 L284 88" fill="none" stroke="#3D8BFF" stroke-width="4"/>`,
     potenie: () => `${P.luka({ bezKvetov: true })}${kid(160, 156, '#FF9F1C', { s: 1.5, arm: -20 })}${[[118, 60], [204, 56], [114, 96], [210, 100]].map(([x, y], i) => drop(x, y, i * .4)).join('')}`,
     skytavka: () => `${P.izba()}${kid(120, 156, '#4C7DFF', { s: 1.45 })}${bub(60, 96, 'hik!', '#FFF3B0')}${bub(186, 112, 'hik!', '#FFE27A')}`,
     odtlacky: () => `${P.papier()}<rect x="72" y="26" width="96" height="128" rx="8" fill="#fff"/><rect x="84" y="134" width="72" height="14" rx="5" fill="#3A4FD0"/><g transform="translate(120 88)"><ellipse rx="46" ry="56" fill="#FFE2C8" stroke="none"/>${[10, 18, 26, 34, 42, 50].map(r => `<ellipse rx="${r * .85}" ry="${r + 8}" fill="none" stroke="#3A4FD0" stroke-width="3"/>`).join('')}<path d="M0 -58 V58" stroke="#EAF4FF" stroke-width="3"/></g>${K.lupa(228, 98, 1.5, 'bob')}`,
-    pust: () => `${bg('#FFEBB0')}${sun(266, 38, 18)}<path d="M0 126 C60 92 120 110 170 120 C230 104 280 110 320 128 V180 H0Z" fill="#F7C95A"/><path d="M0 150 C80 128 180 142 320 138 V180 H0Z" fill="#F2B83F"/>
+    pust: () => `${bg('#FFEBB0')}${sun(266, 38, 18)}<path d="M0 126 C60 92 120 110 170 120 C230 104 280 110 320 128 V180 H0Z" fill="#F7C95A" stroke-opacity=".3"/><path d="M0 150 C80 128 180 142 320 138 V180 H0Z" fill="#F2B83F" stroke-opacity=".3"/>
       ${(() => { /* ťava (dvojhrbá): štyri nohy s kolenami a kopytami, dlhý krk v tvare U, hlava s uchom, deka medzi hrbmi */
         const noha = (x, c) => `<path d="M${x - 4} -34 L${x - 4.5} -19 Q${x - 6.5} -16 ${x - 4} -12 L${x - 3.5} -4 H${x + 3.5} L${x + 4} -12 Q${x + 6} -16 ${x + 4.5} -19 L${x + 4} -34Z" fill="${c}" stroke-width="2.5"/><path d="M${x - 5.5} 0 Q${x - 5.5} -4.5 ${x - 3.5} -4.5 H${x + 3.5} Q${x + 5.5} -4.5 ${x + 5.5} 0Z" fill="#7A4A26" stroke-width="2.5"/>`;
         return `<g transform="translate(104 142)"><ellipse cx="2" cy="1" rx="46" ry="5" fill="${INK}" opacity=".15" ${N}/>
@@ -1298,10 +1298,10 @@ Object.assign(ART, (() => {
         <path d="M70 -79 Q75 -78 78 -74" fill="none" stroke="#A86E3A" stroke-width="2"/><g class="blink">${dot(62, -77, 2.3)}</g><path d="M58.5 -80.5 q3 -2 6.5 -.5" fill="none" stroke-width="1.6"/><circle cx="77" cy="-71" r="1.1" fill="${INK}" ${N}/><path d="M71 -67 q4 2 8 -1" fill="none" stroke-width="1.8"/><ellipse cx="66" cy="-70" rx="3" ry="1.8" fill="#FF8FB1" opacity=".8" ${N}/></g>`; })()}
       <g transform="translate(250 142)"><ellipse cx="0" cy="1" rx="26" ry="4" fill="${INK}" opacity=".15" ${N}/><path d="M-6 -12 H-14 Q-22 -12 -22 -20 V-34 Q-22 -38 -18 -38 Q-14 -38 -14 -34 V-22 H-6Z" fill="#4CD07D"/><path d="M6 -18 H14 Q22 -18 22 -26 V-42 Q22 -46 18 -46 Q14 -46 14 -42 V-28 H6Z" fill="#4CD07D"/>
         <rect x="-8" y="-54" width="16" height="54" rx="8" fill="#4CD07D"/><path d="M-2 -48 V-4 M3 -46 V-6" stroke="#2FA65A" stroke-width="1.6"/><path d="M-8 -38 l-3 -1 M-8 -24 l-3 1 M8 -32 l3 -1 M8 -14 l3 1 M-18 -30 l-3 0 M18 -38 l3 0" stroke-width="1.4"/><path d="M-4 -50 Q-6 -36 -5 -8" fill="none" stroke="#9BEFB4" stroke-width="2"/><circle cx="0" cy="-57" r="4.5" fill="#FF6FA8" stroke-width="2"/></g>`,
-    rieky: () => `${bg('#CDEBFF')}${cloud(200, 14, .8)}<path d="M-10 110 L40 40 L70 78 L96 30 L140 100 L170 110Z" fill="#9FA6C4"/><path d="M96 30 L84 48 L96 44 L108 52Z" fill="#fff" stroke-width="2"/><path d="M0 110 H320 V180 H0Z" fill="#8EE07A"/><path d="M96 36 C104 70 140 80 120 108 C100 130 190 134 168 160 C150 176 250 176 268 168 V180 H236 C150 180 110 150 140 130 C160 112 90 96 90 40Z" fill="#3D8BFF" stroke-width="2.5"/><rect y="164" width="320" height="16" fill="#3D8BFF" ${N}/>${tree(46, 150, .8)}${tree(220, 146, .8)}${pine(290, 150, .8)}`,
+    rieky: () => `${bg('#CDEBFF')}${cloud(200, 14, .8)}<path d="M-10 110 L40 40 L70 78 L96 30 L140 100 L170 110Z" fill="#9FA6C4"/><path d="M96 30 L84 48 L96 44 L108 52Z" fill="#fff" stroke-width="2"/><path d="M0 110 H320 V180 H0Z" fill="#8EE07A" stroke-opacity=".3"/><path d="M96 36 C104 70 140 80 120 108 C100 130 190 134 168 160 C150 176 250 176 268 168 V180 H236 C150 180 110 150 140 130 C160 112 90 96 90 40Z" fill="#3D8BFF" stroke-width="2.5"/><rect y="164" width="320" height="16" fill="#3D8BFF" ${N} stroke-opacity=".3"/>${tree(46, 150, .8)}${tree(220, 146, .8)}${pine(290, 150, .8)}`,
     ostrovy: () => `${P.more({ mraky: cloud(214, 16, .6) + cloud(270, 42, .45, -2) })}<g transform="translate(160 146)"><ellipse cx="0" cy="2" rx="98" ry="12" fill="#8FDDFB" stroke="none"/><path d="M-82 4 C-68 -18 -34 -28 0 -28 C36 -28 68 -18 84 4Z" fill="#F7D98B"/><path d="M-52 -10 q6 -3 12 0 M30 -16 q6 -3 12 0 M-12 -20 q5 -3 10 0" fill="none" stroke="#E2B95E" stroke-width="2.5"/>${palma(-40, -22, 1)}<path d="M38 -8 q3 -12 13 -10 q10 -4 13 8Z" fill="#A9B2C3" stroke-width="2.5"/><path d="M46 -14 q3 -2 6 -1" fill="none" stroke="#fff" stroke-width="2"/></g>${pena(52, 270, 148)}<path d="M40 156 q8 -4 16 0 M262 158 q8 -4 16 0" fill="none" stroke="#fff" stroke-width="2.5"/>${vtaci(196, 62)}`,
     ucenie: () => `${P.trieda()}${kid(130, 156, '#4C7DFF', { s: 1.3, arm: -20 })}${K.kniha(234, 140, 1.3, 'bob')}${K.ziarovka(160, 52, 1.2, 'pulse')}${hviezdicka(240, 54, 1, '#FFD23F', 0)}`,
-    trpezlivost: () => `${P.izba()}${K.kvetinac(220, 142, 1.5, '')}${K.budik(120, 122, 1.4, 'bob')}${kid(64, 154, '#2FBF71', { s: .9 })}`,
+    trpezlivost: () => `${P.izba()}${K.kvetinac(220, 142, 1.5, '')}${K.budik(140, 152, 1.4, '')}${kid(64, 154, '#2FBF71', { s: .9 })}`,
     fantazia: () => `${P.luka({ obloha: '#E5D4FF', bezSlnka: true })}${sun(294, 26, 11)}${K.raketa(238, 100, 1.1, 'bob')}${K.sarkan(80, 66, 1.2, 'drift')}${kid(160, 154, '#B36BFF', { arm: -45, s: 1.15 })}${hviezdicka(130, 40, 1, '#FFD23F', 0)}${hviezdicka(200, 36, .8, '#FF8FB1', .6)}`,
     vianoce: () => `${P.izba({ okno: false, obraz: false })}<g transform="translate(160 146)"><rect x="-8" y="-12" width="16" height="16" fill="#9A6234"/><path d="M0 -118 L40 -64 H20 L52 -20 H-52 L-20 -64 H-40Z" fill="#2FB36A"/><path d="M0 -130 L5 -118 L18 -118 L8 -110 L12 -98 L0 -106 L-12 -98 L-8 -110 L-18 -118 L-5 -118Z" fill="#FFD23F" stroke-width="2"/>${[[-14, -60, '#FF5A5F'], [16, -40, '#4C7DFF'], [-24, -30, '#FFD23F'], [6, -84, '#FF8FB1']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke-width="2"/>`).join('')}</g>
       <rect x="70" y="118" width="34" height="28" fill="#FF5A5F"/><path d="M87 118 V146 M70 130 H104" stroke="#FFD23F" stroke-width="5"/><rect x="214" y="124" width="28" height="22" fill="#4C7DFF"/><path d="M228 124 V146 M214 134 H242" stroke="#FFD23F" stroke-width="5"/>${kid(272, 154, '#FF6FA8', { flip: true, s: .8 })}`,
@@ -1310,10 +1310,10 @@ Object.assign(ART, (() => {
     zvspanok: () => `${P.luka({ obloha: '#2E3A87', bezSlnka: true, kopce: '#3E8A6A', trava: '#357A5A' })}${mesiacik(266, 36, 20)}${hviezdicka(60, 30, 1, '#FFE27A', 0)}${hviezdicka(192, 30, .8, '#fff', .5)}${K.pes(100, 156, 1.3, '')}${K.macka(214, 156, 1.3, '')}${[[93.5, 96.2, '#C98A4B'], [106.5, 96.2, '#C98A4B'], [207.5, 101.4, '#FFB060'], [220.5, 101.4, '#FFB060']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}" ${N}/><path d="M${x - 3.2} ${y - .5} q3.2 3.2 6.4 0" fill="none" stroke-width="2"/>`).join('')}${bub(120, 62, 'Zzz', '#E5D4FF')}${bub(230, 76, 'Zzz', '#E5D4FF')}`,
     zvjedlo: () => `${P.luka()}${K.krava(90, 152, 1.2, 'bob')}${K.vevericka(204, 152, 1.2, 'hop')}${K.jablko(262, 150, .9, '')}${kid(28, 156, '#FF9F1C', { s: .6 })}`,
     zvdomov: () => `${P.les()}<g transform="translate(160 150)"><rect x="-14" y="-96" width="28" height="96" fill="#9A6234"/><circle cx="0" cy="-100" r="46" fill="#4CD07D"/><circle cx="-18" cy="-118" r="10" fill="#7FE0A0" ${N}/><ellipse cx="0" cy="-70" rx="30" ry="12" fill="#C98A4B"/><path d="M-30 -72 Q0 -50 30 -72" fill="#C98A4B"/></g>${K.kuriatko(148, 84, .55, 'hop')}${K.kuriatko(174, 84, .55, 'hop', .4)}${K.vevericka(260, 152, 1, '')}`,
-    trojuholniky: () => `${bg('#FFF1DC')}${domcek(64, 146, 1.1, '#FF8FB1')}<g transform="translate(160 120)"><path d="M-48 20 L0 -70 L48 20Z" fill="#FFD23F"/><circle cx="-8" cy="-6" r="8" fill="#E0533F" stroke-width="2"/><circle cx="12" cy="10" r="8" fill="#E0533F" stroke-width="2"/><circle cx="-2" cy="-34" r="6" fill="#E0533F" stroke-width="2"/></g>${K.trojuholnik(252, 120, 1.4, 'bob')}<rect y="150" width="320" height="30" fill="#F2D2A2" ${N}/><path d="M0 150 H320"/>`,
+    trojuholniky: () => `${bg('#FFF1DC')}<rect y="150" width="320" height="30" fill="#F2D2A2" ${N}/><path d="M0 150 H320" stroke-opacity=".3"/>${domcek(64, 146, 1.1, '#FF8FB1')}${tien(160, 148, 46)}<g transform="translate(160 128)"><path d="M-48 20 L0 -70 L48 20Z" fill="#FFD23F"/><circle cx="-8" cy="-6" r="8" fill="#E0533F" stroke-width="2"/><circle cx="12" cy="10" r="8" fill="#E0533F" stroke-width="2"/><circle cx="-2" cy="-34" r="6" fill="#E0533F" stroke-width="2"/></g>${K.trojuholnik(254, 150, 1.4, '')}`,
     zrkadlo: () => `${P.izba({ okno: false, obraz: false })}<rect x="168" y="12" width="136" height="148" rx="12" fill="#B5651D"/><rect x="176" y="20" width="120" height="132" rx="7" fill="#E3F4FF" stroke-width="2.5"/><path d="M186 40 L206 26 M190 60 L218 40" stroke="#fff" stroke-width="4"/>${kid(92, 152, '#FF6FA8', { arm: 55, s: 1.2 })}<g opacity=".75">${kid(236, 152, '#FF6FA8', { arm: 55, s: 1.2, flip: true })}</g>`,
-    teplefarby: () => `<rect width="160" height="180" fill="#FFD9A0" ${N}/><rect x="160" width="160" height="180" fill="#BFE7FF" ${N}/><path d="M160 0 V180" stroke-width="3"/>${sun(80, 62, 22)}${K.ohen(40, 150, 1.2, '')}${K.vlocka(244, 70, 1.5, '')}${K.snehuliak(270, 152, 1)}${K.paleta(160, 156, 1.1, '')}`,
-    upratovanie: () => `${P.izba()}${kos(70, '#4C7DFF')}${K.medvedik(160, 142, 1.3, 'bob')}${K.metla(250, 140, 1.3, 'swap')}${K.puzzle(116, 150, .8, '')}`,
+    teplefarby: () => `<rect width="160" height="180" fill="#FFD9A0" ${N}/><rect x="160" width="160" height="180" fill="#BFE7FF" ${N}/><path d="M160 0 V180" stroke-width="3"/>${sun(80, 62, 22)}${K.ohen(40, 150, 1.2, '')}${K.vlocka(244, 70, 1.5, '')}${K.snehuliak(270, 152, 1)}${K.paleta(112, 154, 1.1, '')}`,
+    upratovanie: () => `${P.izba({ okno: false })}${kos(70, '#4C7DFF')}${K.medvedik(160, 142, 1.3, 'bob')}${K.metla(250, 140, 1.3, 'swap')}${K.puzzle(116, 150, .8, '')}`,
     narodeniny: () => `${P.izba()}${K.torta(160, 140, 1.6, '')}${K.balon(56, 128, 1.2, 'bob')}${K.balon(268, 128, 1.1, 'bob', .6)}${hviezdicka(100, 60, 1, '#FFD23F', 0)}${hviezdicka(206, 30, 1, '#FF5A5F', .5)}`,
     pecenie: () => `${P.kuchyna()}${K.misa(92, 122, 1.3, 'bob')}${K.torta(200, 124, 1.2, '')}${K.mlieko(272, 124, 1, '')}`,
     vietor: () => `${P.luka({ obloha: '#BFE7FF' })}${vietor(20, 40)}${vietor(190, 76)}${K.sarkan(96, 72, 1.1, 'drift')}<g transform="translate(250 146)"><path d="M-14 0 L-8 -70 H8 L14 0Z" fill="#F3D2A2"/>${lopatky(0, -76, 38, '#fff')}</g>`,
@@ -1329,19 +1329,19 @@ Object.assign(ART, (() => {
     papirvyn: () => `${P.papier()}${K.zvitok(100, 134, 1.5, 'bob')}${K.pero(200, 110, 1.3, 'swap')}${tree(274, 152, 1.1)}`,
     okuliare: () => `${bg('#FFF1DC')}<g transform="translate(160 78)"><circle cx="-48" cy="0" r="38" fill="#CDEBFF"/><circle cx="48" cy="0" r="38" fill="#CDEBFF"/><circle cx="-48" cy="0" r="38" fill="none" stroke-width="7"/><circle cx="48" cy="0" r="38" fill="none" stroke-width="7"/><path d="M-10 -4 Q0 -14 10 -4" fill="none" stroke-width="6"/><path d="M-86 -4 L-110 -16 M86 -4 L110 -16" stroke-width="6"/><path d="M-62 -16 L-48 -26 M34 -16 L48 -26" stroke="#fff" stroke-width="5" ${''}/></g>${K.kniha(160, 146, .9, '')}`,
     ladovce: () => `${P.more()}<path d="M96 98 L80 128 L104 156 L168 162 L206 138 L196 98Z" fill="#A9E0FF" opacity=".85"/><path d="M96 98 L120 58 L136 74 L160 38 L196 98Z" fill="#fff"/><path d="M60 98 C80 92 90 104 110 98 C130 92 150 104 170 98 C190 92 200 104 230 98" fill="none" stroke-width="3"/>${drop(124, 82, 0)}${drop(176, 78, .5)}${drop(150, 92, 1)}<path d="M236 106 L246 94 L258 106Z" fill="#fff"/>`,
-    utesy: () => `${bg('#7FD0F5')}<rect y="130" width="320" height="50" fill="#F2D2A2" ${N}/><path d="M0 130 H320"/>${[[40, '#FF6FA8', 70], [88, '#FF9F1C', 90], [220, '#B36BFF', 80], [270, '#FF6FA8', 64]].map(([x, c, h]) => `<g transform="translate(${x} 140)"><path d="M0 0 V${-h} M0 ${-h * .5} L-14 ${-h * .75} M0 ${-h * .6} L14 ${-h * .85}" stroke="${c}" stroke-width="10" fill="none"/><path d="M0 0 V${-h} M0 ${-h * .5} L-14 ${-h * .75} M0 ${-h * .6} L14 ${-h * .85}" stroke="${INK}" stroke-width="2" fill="none" opacity=".4"/></g>`).join('')}${K.ryba('#FF9F1C')(150, 80, 1.2, 'bob')}${K.ryba('#4C7DFF')(190, 112, .9, 'bob', .6)}${[[120, 50], [210, 60], [250, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${4 + i}" fill="#fff" opacity=".7" stroke-width="2"/>`).join('')}`,
+    utesy: () => `${bg('#7FD0F5')}<rect y="130" width="320" height="50" fill="#F2D2A2" ${N} stroke-opacity=".3"/><path d="M0 130 H320" stroke-opacity=".3"/>${[[40, '#FF6FA8', 70], [88, '#FF9F1C', 90], [220, '#B36BFF', 80], [270, '#FF6FA8', 64]].map(([x, c, h]) => `<g transform="translate(${x} 140)"><path d="M0 0 V${-h} M0 ${-h * .5} L-14 ${-h * .75} M0 ${-h * .6} L14 ${-h * .85}" stroke="${c}" stroke-width="10" fill="none"/><path d="M0 0 V${-h} M0 ${-h * .5} L-14 ${-h * .75} M0 ${-h * .6} L14 ${-h * .85}" stroke="${INK}" stroke-width="2" fill="none" opacity=".4"/></g>`).join('')}${K.ryba('#FF9F1C')(150, 80, 1.2, 'bob')}${K.ryba('#4C7DFF')(190, 112, .9, 'bob', .6)}${[[120, 50], [210, 60], [250, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${4 + i}" fill="#fff" opacity=".7" stroke-width="2"/>`).join('')}`,
     recyklacia: () => `${P.luka({ bezKvetov: true, bezMraku: true })}${kos(70, '#4C7DFF')}${kos(160, '#FFD23F')}${kos(250, '#2FBF71')}<g transform="translate(160 36) scale(.85)"><g class="spin"><path d="M-22 0 A22 22 0 0 1 12 -19" fill="none" stroke="#2FBF71" stroke-width="7"/><path d="M22 0 A22 22 0 0 1 -12 19" fill="none" stroke="#2FBF71" stroke-width="7"/><path d="M6 -28 L18 -18 L4 -10Z M-6 28 L-18 18 L-4 10Z" fill="#2FBF71"/></g></g>`,
-    cinskymur: () => `${bg('#CDEBFF')}${sun(40, 30, 14)}<path d="M-10 118 L50 56 L90 100 L140 44 L200 108 L250 70 L330 130 V180 H-10Z" fill="#9FC9A2"/>
-      ${(() => { const W = [[-10, 150], [40, 120], [90, 92], [130, 100], [170, 70], [215, 80], [260, 50], [330, 58]], top = W.map(p => p.join(' ')).join(' L'), bot = W.slice().reverse().map(([x, y]) => x + ' ' + (y + 16)).join(' L'); let zub = ''; for (let i = 0; i < W.length - 1; i++) { const [x1, y1] = W[i], [x2, y2] = W[i + 1], d = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(d / 13), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; for (let k = 0; k < n; k++) { const t = (k + .5) / n; zub += `<rect x="${(x1 + (x2 - x1) * t - 4).toFixed(1)}" y="${(y1 + (y2 - y1) * t - 6).toFixed(1)}" width="8" height="7" fill="#C9B8A0" stroke-width="2" transform="rotate(${a.toFixed(1)} ${(x1 + (x2 - x1) * t).toFixed(1)} ${(y1 + (y2 - y1) * t).toFixed(1)})"/>`; } } const veza = ([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-13" y="-30" width="26" height="46" fill="#C9B8A0"/><path d="M-13 -30 V-38 H-7 V-30 M-3 -30 V-38 H3 V-30 M7 -30 V-38 H13 V-30" fill="#C9B8A0"/><rect x="-5" y="-20" width="10" height="13" rx="2" fill="#5B4B7A" stroke-width="2"/></g>`; return `<path d="M-10 150 L40 120 L90 92 L130 100 L170 70 L215 80 L260 50 L330 58 V180 H-10Z" fill="#6FD68F"/>${zub}<path d="M${top} L${bot}Z" fill="#C9B8A0"/><path d="M${W.map(([x, y]) => x + ' ' + (y + 8)).join(' L')}" fill="none" stroke-width="1.5"/>${veza(W[2])}${veza(W[4])}${veza(W[6])}`; })()}`,
+    cinskymur: () => `${bg('#CDEBFF')}${sun(40, 30, 14)}<path d="M-10 118 L50 56 L90 100 L140 44 L200 108 L250 70 L330 130 V180 H-10Z" fill="#9FC9A2" stroke-opacity=".3"/>
+      ${(() => { const W = [[-10, 150], [40, 120], [90, 92], [130, 100], [170, 70], [215, 80], [260, 50], [330, 58]], top = W.map(p => p.join(' ')).join(' L'), bot = W.slice().reverse().map(([x, y]) => x + ' ' + (y + 16)).join(' L'); let zub = ''; for (let i = 0; i < W.length - 1; i++) { const [x1, y1] = W[i], [x2, y2] = W[i + 1], d = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(d / 13), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; for (let k = 0; k < n; k++) { const t = (k + .5) / n; zub += `<rect x="${(x1 + (x2 - x1) * t - 4).toFixed(1)}" y="${(y1 + (y2 - y1) * t - 6).toFixed(1)}" width="8" height="7" fill="#C9B8A0" stroke-width="2" transform="rotate(${a.toFixed(1)} ${(x1 + (x2 - x1) * t).toFixed(1)} ${(y1 + (y2 - y1) * t).toFixed(1)})"/>`; } } const veza = ([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-13" y="-30" width="26" height="46" fill="#C9B8A0"/><path d="M-13 -30 V-38 H-7 V-30 M-3 -30 V-38 H3 V-30 M7 -30 V-38 H13 V-30" fill="#C9B8A0"/><rect x="-5" y="-20" width="10" height="13" rx="2" fill="#5B4B7A" stroke-width="2"/></g>`; return `<path d="M-10 150 L40 120 L90 92 L130 100 L170 70 L215 80 L260 50 L330 58 V180 H-10Z" fill="#6FD68F" stroke-opacity=".3"/>${zub}<path d="M${top} L${bot}Z" fill="#C9B8A0"/><path d="M${W.map(([x, y]) => x + ' ' + (y + 8)).join(' L')}" fill="none" stroke-width="1.5"/>${veza(W[2])}${veza(W[4])}${veza(W[6])}`; })()}`,
     mayovia: () => `${P.prales()}<g transform="translate(160 150)">${[0, 1, 2, 3].map(i => `<rect x="${-70 + i * 14}" y="${-24 - i * 24}" width="${140 - i * 28}" height="24" fill="${['#C9B994', '#BCAA82', '#AF9C70', '#A28E5E'][i]}"/>`).join('')}<rect x="-26" y="-118" width="52" height="24" fill="#8F7B4E"/><rect x="-8" y="-114" width="16" height="20" fill="${INK}"/><path d="M-6 0 V-94 H6 V0" fill="#C9B994" stroke-width="2"/></g>`,
-    samuraji: () => `${bg('#FFE3EC')}<path d="M70 150 L140 70 H180 L250 150Z" fill="#8FA0D8"/><path d="M140 70 L152 82 L160 72 L170 82 L180 70Z" fill="#fff"/>${[[40, 50], [260, 40], [100, 30], [220, 70]].map(([x, y], i) => list(x, y, '#FF9FBF', i * .3)).join('')}<rect y="150" width="320" height="30" fill="#8EE07A" ${N}/><path d="M0 150 H320"/>${kid(120, 156, '#E0533F', { s: 1.4, extra: '<rect x="-23" y="-38" width="11" height="14" rx="3" fill="#2B2240"/><rect x="12" y="-38" width="11" height="14" rx="3" fill="#2B2240"/><path d="M-15 -30 H15 M-15 -22 H15 M-15 -14 H15" stroke="#FFD23F" stroke-width="2.5"/><path d="M-16 -56 C-16 -74 16 -74 16 -56Z" fill="#3A3055"/><rect x="-20" y="-58" width="40" height="6" rx="3" fill="#7A2230"/><path d="M-8 -68 Q-18 -90 -6 -98 Q-8 -84 -2 -70Z M8 -68 Q18 -90 6 -98 Q8 -84 2 -70Z" fill="#FFD23F" stroke-width="2"/>' })}<g transform="translate(226 152) rotate(8)"><path d="M-4 -100 L4 -104 V-28 H-4Z" fill="#E4E8F0"/><rect x="-11" y="-28" width="22" height="6" rx="3" fill="#FFD23F"/><rect x="-4" y="-22" width="8" height="26" rx="2" fill="#7A2230"/></g>`,
+    samuraji: () => `${bg('#FFE3EC')}<path d="M70 150 L140 70 H180 L250 150Z" fill="#8FA0D8"/><path d="M140 70 L152 82 L160 72 L170 82 L180 70Z" fill="#fff"/>${[[40, 50], [260, 40], [100, 30], [220, 70]].map(([x, y], i) => list(x, y, '#FF9FBF', i * .3)).join('')}<rect y="150" width="320" height="30" fill="#8EE07A" ${N} stroke-opacity=".3"/><path d="M0 150 H320" stroke-opacity=".3"/>${kid(120, 156, '#E0533F', { s: 1.4, extra: '<rect x="-23" y="-38" width="11" height="14" rx="3" fill="#2B2240"/><rect x="12" y="-38" width="11" height="14" rx="3" fill="#2B2240"/><path d="M-15 -30 H15 M-15 -22 H15 M-15 -14 H15" stroke="#FFD23F" stroke-width="2.5"/><path d="M-16 -56 C-16 -74 16 -74 16 -56Z" fill="#3A3055"/><rect x="-20" y="-58" width="40" height="6" rx="3" fill="#7A2230"/><path d="M-8 -68 Q-18 -90 -6 -98 Q-8 -84 -2 -70Z M8 -68 Q18 -90 6 -98 Q8 -84 2 -70Z" fill="#FFD23F" stroke-width="2"/>' })}<g transform="translate(232 52) rotate(180)"><path d="M-4 -100 L4 -104 V-28 H-4Z" fill="#E4E8F0"/><rect x="-11" y="-28" width="22" height="6" rx="3" fill="#FFD23F"/><rect x="-4" y="-22" width="8" height="26" rx="2" fill="#7A2230"/></g><ellipse cx="232" cy="154" rx="12" ry="4" fill="#6FCF5F" stroke-width="2"/>`,
     opelenie: () => `${P.luka({ bezKvetov: true })}${kvet(80, 70, '#FF8FB1')}${kvet(160, 90, '#B36BFF')}${kvet(240, 66, '#FFD23F')}${vcela(130, 66, 0)}${vcela(200, 50, .5)}<g fill="#FFD23F" ${N}>${[[150, 52], [166, 44], [172, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4"/>`).join('')}</g>`,
-    retazec: () => `${P.luka({ bezKvetov: true })}${kvet(50, 70, '#FFD23F')}${K.vevericka(150, 152, 1.2, 'hop')}${K.orol(256, 120, 1.3, 'bob')}<path d="M86 116 H112 M100 108 L112 116 L100 124" fill="none" stroke-width="4"/><path d="M190 116 H212 M202 108 L212 116 L202 124" fill="none" stroke-width="4"/>`,
+    retazec: () => `${P.luka({ bezKvetov: true })}${kvet(50, 70, '#FFD23F')}${K.vevericka(150, 152, 1.2, 'hop')}${K.orol(244, 72, 1.2, 'bob')}<path d="M86 116 H112 M100 108 L112 116 L100 124" fill="none" stroke-width="4"/><path d="M186 114 L208 96 M196 94 L208 96 L206 108" fill="none" stroke-width="4"/>`,
     huby: () => `${P.les()}${[[90, 1, '#E0533F'], [170, 1.5, '#B5651D'], [250, 1.1, '#E0533F']].map(([x, s, c]) => `<g transform="translate(${x} 150) scale(${s})"><g class="breathe"><rect x="-9" y="-30" width="18" height="30" rx="6" fill="#FFF1DC"/><path d="M-30 -28 A30 28 0 0 1 30 -28Z" fill="${c}"/>${c === '#E0533F' ? '<circle cx="-14" cy="-40" r="4" fill="#fff" stroke-width="2"/><circle cx="8" cy="-44" r="5" fill="#fff" stroke-width="2"/><circle cx="18" cy="-34" r="3" fill="#fff" stroke-width="2"/>' : ''}${face(0, -16, .55)}</g></g>`).join('')}`,
-    metro: () => `${bg('#CDEBFF')}<rect y="52" width="320" height="128" fill="#B07A47" ${N}/><path d="M0 52 H320"/><rect y="0" width="320" height="52" fill="#CDEBFF" ${N}/>${domcek(70, 52, .5, '#FF8FB1')}${domcek(250, 52, .5, '#FFD23F')}<rect x="0" y="92" width="320" height="56" rx="28" fill="#4A3F7A"/>
-      <g transform="translate(60 144)"><g class="bob"><rect x="0" y="-44" width="200" height="40" rx="14" fill="#4C7DFF"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${14 + i * 36}" y="-36" width="26" height="20" rx="4" fill="#FFF3B0" stroke-width="2"/>`).join('')}<circle cx="190" cy="-14" r="4" fill="#FFD23F" ${N}/></g></g><path d="M0 148 H320" stroke-width="3"/>`,
-    elektricka: () => `${P.mesto()}<path d="M0 30 H320" stroke-width="2.5"/><g transform="translate(70 144)"><g class="bob"><path d="M42 -76 L56 -92 M56 -92 H86" stroke-width="3.5" fill="none"/><rect x="0" y="-70" width="180" height="62" rx="12" fill="#E0533F"/><rect x="0" y="-34" width="180" height="10" fill="#FFD23F" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${10 + i * 33}" y="-62" width="24" height="24" rx="4" fill="#CDEBFF" stroke-width="2"/>`).join('')}<circle cx="34" cy="-4" r="9" fill="${INK}"/><circle cx="146" cy="-4" r="9" fill="${INK}"/></g></g><path d="M0 152 H320 M0 160 H320" stroke-width="3"/><path d="M20 152 V160 M70 152 V160 M120 152 V160 M170 152 V160 M220 152 V160 M270 152 V160" stroke-width="3"/>`,
-    mosty: () => `${bg('#CDEBFF')}${sun(160, 34, 13)}<rect y="140" width="320" height="40" fill="#3D8BFF" ${N}/><path d="M0 140 H320"/><path d="M0 118 H320" stroke-width="3"/><rect y="118" width="320" height="12" fill="#B3ACC8"/><rect x="70" y="40" width="14" height="108" fill="#E0533F"/><rect x="236" y="40" width="14" height="108" fill="#E0533F"/><path d="M0 100 Q77 38 77 40 Q160 120 243 40 Q243 38 320 100" fill="none" stroke-width="4"/>${[96, 116, 136, 156, 176, 196, 216].map(x => { const t = (x - 77) / 166; return `<path d="M${x} ${(40 + 160 * t - 160 * t * t).toFixed(1)} V118" stroke-width="2"/>`; }).join('')}`,
+    metro: () => `${bg('#CDEBFF')}<rect y="52" width="320" height="128" fill="#B07A47" ${N} stroke-opacity=".3"/><path d="M0 52 H320" stroke-opacity=".3"/><rect y="0" width="320" height="52" fill="#CDEBFF" ${N} stroke-opacity=".3"/>${domcek(70, 52, .5, '#FF8FB1')}${domcek(250, 52, .5, '#FFD23F')}<rect x="0" y="92" width="320" height="56" rx="28" fill="#4A3F7A" stroke-opacity=".3"/>
+      <g transform="translate(60 144)"><g class="bob"><rect x="0" y="-44" width="200" height="40" rx="14" fill="#4C7DFF"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${14 + i * 36}" y="-36" width="26" height="20" rx="4" fill="#FFF3B0" stroke-width="2"/>`).join('')}<circle cx="190" cy="-14" r="4" fill="#FFD23F" ${N}/></g></g><path d="M0 148 H320" stroke-width="3" stroke-opacity=".3"/>`,
+    elektricka: () => `${P.mesto()}<path d="M0 30 H320" stroke-width="2.5" stroke-opacity=".3"/><g transform="translate(70 144)"><g class="bob"><path d="M42 -76 L56 -92 M56 -92 H86" stroke-width="3.5" fill="none"/><rect x="0" y="-70" width="180" height="62" rx="12" fill="#E0533F"/><rect x="0" y="-34" width="180" height="10" fill="#FFD23F" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${10 + i * 33}" y="-62" width="24" height="24" rx="4" fill="#CDEBFF" stroke-width="2"/>`).join('')}<circle cx="34" cy="-4" r="9" fill="${INK}"/><circle cx="146" cy="-4" r="9" fill="${INK}"/></g></g><path d="M0 152 H320 M0 160 H320" stroke-width="3" stroke-opacity=".3"/><path d="M20 152 V160 M70 152 V160 M120 152 V160 M170 152 V160 M220 152 V160 M270 152 V160" stroke-width="3"/>`,
+    mosty: () => `${bg('#CDEBFF')}${sun(160, 34, 13)}<rect y="140" width="320" height="40" fill="#3D8BFF" ${N} stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/><path d="M0 118 H320" stroke-width="3" stroke-opacity=".3"/><rect y="118" width="320" height="12" fill="#B3ACC8" stroke-opacity=".3"/><rect x="70" y="40" width="14" height="108" fill="#E0533F"/><rect x="236" y="40" width="14" height="108" fill="#E0533F"/><path d="M0 100 Q77 38 77 40 Q160 120 243 40 Q243 38 320 100" fill="none" stroke-width="4" stroke-opacity=".3"/>${[96, 116, 136, 156, 176, 196, 216].map(x => { const t = (x - 77) / 166; return `<path d="M${x} ${(40 + 160 * t - 160 * t * t).toFixed(1)} V118" stroke-width="2"/>`; }).join('')}`,
     email: () => `${bg('#E4DCFF')}<g transform="translate(160 84)"><g class="bob"><rect x="-80" y="-52" width="160" height="104" rx="8" fill="#fff"/><path d="M-80 -48 L0 14 L80 -48" fill="none"/><circle cx="50" cy="26" r="22" fill="#FFD23F" stroke-width="3"/><text x="50" y="35" font-size="26" ${TXT} fill="${INK}">@</text></g></g>${K.laptop(64, 160, .9, '')}${K.mobil(262, 140, .8, '')}`,
     cloud: () => `${bg('#CDEBFF')}
       <g transform="translate(160 58)"><g class="drift"><g fill="#fff">${[[-50, 8, 26], [-18, -8, 34], [22, -4, 30], [52, 8, 24]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}"/>`).join('')}<rect x="-52" y="8" width="104" height="26" rx="13"/></g><g fill="#fff" ${N}>${[[-50, 8, 26], [-18, -8, 34], [22, -4, 30], [52, 8, 24]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}"/>`).join('')}<rect x="-52" y="8" width="104" height="26" rx="13"/></g>${face(0, 8, 1.3)}</g></g>

@@ -2735,4 +2735,8 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 - Zmenené len `obrazky.js` a `anglictina.js`. Testy OK (233 tém), build OK. Všetkých 233 sa v appke vykreslí bez chyby (kontrola cez statický server, emulátor mala obsadený iná session).
 - 3. kolo (commity 7ca49a7 až fdd0eb7): nová ruka v en-telo a pri počítaní, vlasy bez plešky, nový tlačiarenský lis; ~45 obrázkov bez presahov
   (nič cez oblaky, slnko, bubliny, okná a tabule, nič odrezané okrajom). Scény majú nové voľby: `P.luka({ bezMraku, bezOblakov })`, `P.mesto({ bezMraku })`, `P.more({ mraky })`, `P.lab({ bezOkna })`.
+- 4. kolo (čiary a vznášanie): široké tvary pozadia (zem, podlaha, more, kopce) majú jemný obrys `stroke-opacity=".3"`, nie tmavú čiaru cez celý obrázok;
+  obal `svg()` má `viewBox="2 2 316 176"`, takže obrysy na samom kraji rámu nevidno. Nič sa nevznáša: veci stoja na zemi, stole alebo stojane, alebo visia
+  (tričko na vešiaku, zvonček na lane, erb a tabuľky na stĺpikoch, meče zapichnuté v zemi, boja namiesto kotvy, poštová taška namiesto lietajúcej obálky).
+  Metla už nejde cez okno, orol nie cez strom. Pravidlo pre ďalšie kresby: široký tvar od kraja po kraj vždy s `stroke-opacity=".3"`.
 - Na zlúčenie: vetvu treba zlúčiť do ďalšieho vydania (5.7 pripravuje `vydanie-57`), zvýšiť verziu a doplniť novinky tam.
