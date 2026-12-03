@@ -658,7 +658,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
   for (let i = 0; i < 40 && Sprievodca.el; i++) {
     const k = SPR_KROKY[Sprievodca.i];
     if (k.v && st.view !== k.v) chyby.push("sprievodca krok " + Sprievodca.i + " na " + st.view);
-    if (k.id === "koniec" && (SPR_KROKY.filter(x => x.cil).length > 7 || !SPR_KROKY.some(x => x.rob && x.hotovo))) chyby.push("sprievodca 5.7: najviac 7 krokov a skutocne vyskusanie");
+    if (k.id === "koniec" && (SPR_KROKY.filter(x => x.cil).length > 12 || !SPR_KROKY.some(x => x.rob && x.hotovo))) chyby.push("sprievodca 5.7: najviac 12 krokov a skutocne vyskusanie");
     if (k.tap) Sprievodca.tukni(); else Sprievodca.dalej();
   }
   if (Sprievodca.el) chyby.push("sprievodca neskoncil");

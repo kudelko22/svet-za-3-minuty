@@ -344,7 +344,7 @@ const DedScena = {
   menuHtml() {
     const tyz = document.getElementById && document.getElementById('tyz-strom'), zv = typeof Zvuk === 'undefined' || Zvuk.on !== false;
     const pol = [['hry', 'Všetky hry', 'data-go="hry"'], ['zvuk', zv ? 'Zvuky: zapnuté' : 'Zvuky: vypnuté', 'data-ded-zvuk aria-pressed="' + zv + '"'],
-      tyz && !tyz.hidden ? ['kalendar', 'Tento týždeň', 'data-ded-tyzden'] : null, ['priatelia', 'Zmeniť dieťa', 'data-deti']].filter(Boolean);
+      ['kalendar', 'Môj strom', 'data-ded-tyzden'], ['priatelia', 'Zmeniť dieťa', 'data-deti']].filter(Boolean);
     return `<div class="ds-menu" role="menu" aria-label="Menu dedinky">${pol.map(([i, n, a]) => `<button class="ds-mp${i === 'zvuk' && !zv ? ' vyp' : ''}" role="menuitem" ${a}><span class="ds-mi">${ikn(i)}</span>${n}</button>`).join('')}</div>`;
   },
   menuPrepni(on) {
@@ -477,7 +477,7 @@ document.addEventListener('click', e => {
   const c = e.target && e.target.closest ? e.target : null;
   if (c && c.closest('[data-ded-menu]')) { e.stopImmediatePropagation(); Zvuk.play('tap'); DedScena.menuPrepni(!DedScena.menu); return; }
   if (c && c.closest('[data-ded-zvuk]')) { e.stopImmediatePropagation(); Zvuk.toggle(); Hlas.stop(); paintHead(); DedScena.menuPrepni(true); return; }
-  if (c && c.closest('[data-ded-tyzden]')) { e.stopImmediatePropagation(); DedScena.menuPrepni(false); const b = document.getElementById('tyz-strom'); if (b) TyzStrom.ukaz(b); return; }
+  if (c && c.closest('[data-ded-tyzden]')) { e.stopImmediatePropagation(); DedScena.menuPrepni(false); Strom.ukaz(); return; } // 5.7: stromček v hlavičke je preč, okno stromu sa otvorí priamo
   if (DedScena.menu && !(c && c.closest('.ds-menu'))) { DedScena.menuPrepni(false); if (!(c && c.closest('button, [data-ded]'))) { e.stopImmediatePropagation(); return; } } // ťuk vedľa menu ho len zavrie
   else if (DedScena.menu) setTimeout(() => DedScena.menuPrepni(false)); // položka menu: urobí svoje (data-go, data-deti) a menu sa zavrie
   const t = c && c.closest('[data-ded], [data-izba-spat]'); if (!t || Prechod.bezi) return;

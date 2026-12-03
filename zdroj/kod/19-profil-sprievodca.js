@@ -11,8 +11,13 @@ const SPR_KROKY = [
   { cil: '.strom-okno [data-strom-zavri]', n: 'Kvapky a kamienky', nalada: 'happy', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Keď sa každý deň niečo naučíš, strom poleješ a pribudne kamienok. Šípkou sa vrátiš späť.' },
   { v: 'domov', cil: '.hero', n: 'Téma dňa', nalada: 'happy', p: 'Každý deň tu čaká nová téma. S rodičom ju prečítate za tri minúty.' },
   { tap: 'dedinka', cil: '#nav-dedinka', n: 'Dedinka', p: 'Teraz ťukni dole na Dedinku.' },
-  { v: 'dedinka', cil: '[data-dst="zacni"]', n: 'Tvoja dedinka', nalada: 'cheer', rob: 1, hotovo: () => typeof DedStav !== 'undefined' && !!DedStav.zap, p: 'Každý domček je hra. A ešte si tu môžeš stavať. Ťukni na Stavať!' },
-  { v: 'dedinka', cil: '#dst-suflik', n: 'Stavanie', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si, čo postavíš. Platí sa hviezdami z tém. Keď skončíš, ťukni na Zrušiť alebo Hotovo.' },
+  { v: 'dedinka', cil: '.ds-hv-st', n: 'Tvoje hviezdy', nalada: 'happy', p: 'Toto je tvoja dedinka. Tu vidíš, koľko máš hviezd. Dostaneš ich za témy a kvízy.' },
+  { v: 'dedinka', cil: '[data-ded="strom"]', n: 'Strom v strede', p: 'V strede dedinky rastie tvoj strom múdrosti. Ten istý ako na Domove.' },
+  { v: 'dedinka', cil: () => document.querySelector('.ds-hra.ds-ok') || document.querySelector('.ds-hra'), n: 'Domčeky sú hry', nalada: 'cheer', p: 'Každý domček je hra. Keď naň ťukneš, hneď sa hrá. Hraním sa hviezdy neminú.' },
+  { v: 'dedinka', ak: () => typeof HRY_VID === 'function' && HRY_VID().some(h => bodyHry() < h.cena), cil: () => document.querySelector('.ds-hra.ds-stavba'), n: 'Ešte sa stavia', p: 'Tento domček má lešenie. Hra v ňom sa otvorí, keď nazbieraš viac hviezd.' },
+  { v: 'dedinka', cil: '[data-cesta-vstup]', n: 'Cesta mesiaca', nalada: 'happy', p: 'Tu je Cesta mesiaca. Každý týždeň nové úlohy a na konci truhlička s odmenou.' },
+  { v: 'dedinka', cil: '[data-dst="zacni"]', n: 'Stavanie', nalada: 'cheer', rob: 1, hotovo: () => typeof DedStav !== 'undefined' && !!DedStav.zap, p: 'A ešte si tu môžeš stavať. Ťukni na Stavať!' },
+  { v: 'dedinka', cil: '#dst-suflik', n: 'Vyber si', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si, čo postavíš. Platí sa hviezdami z tém. Keď skončíš, ťukni na Zrušiť alebo Hotovo.' },
   { id: 'koniec', nalada: 'cheer', oslava: true, tl: [['tema', 'Ideme na tému dňa', 1], ['domov', 'Zavrieť']], p: 'Šikovné! Teraz už vieš, kde je čo. Keď ma budeš chcieť znova, nájdeš ma v karte Ja.' },
 ];
 // Nový účet rodiča (verzia 2.7): najprv pri tvorbe profilu dieťaťa (SPR_UCET), po uložení celá appka (SPR_RODIC).
@@ -46,7 +51,7 @@ const SPR_RODIC = [
   { v: 'ja', cil: '.prof-top', n: 'Profil dieťaťa', nalada: 'happy', p: 'Postavička, meno a vek. Ťuknutím na postavičku ju dieťa prezlečie.' },
   { v: 'ja', cil: '.odznaky-karta', n: 'Odznaky a odmeny', p: 'Za úspechy prichádzajú odznaky a za hviezdy nové veci pre postavičku.' },
   { v: 'ja', ak: () => !maRodica(), cil: () => (x => x && x.closest ? x.closest('section') : null)([...document.querySelectorAll('main .h2')].find(x => x.textContent.trim() === 'Pre rodiča')), n: 'Pre rodiča', p: 'Tu vidíte, čo dieťa tento týždeň prebralo a v ktorých otázkach sa pomýlilo, aby ste sa o nich mohli porozprávať.' },
-  { v: 'ja', cil: () => (x => x && x.closest ? x.closest('.card') : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
+  { v: 'ja', cil: () => (x => x && x.closest ? x.closest('.card, .karta, .ja-rad') || x : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
   { v: 'ja', cil: '.spr-karta', n: 'Sprievodca pre dieťa', p: 'Keď bude chcieť, Sovička ukáže appku aj dieťaťu, jeho slovami. Spustíte ho tu.' },
   { id: 'rodicucet', ak: () => !maRodica(), n: 'Účet rodiča', nalada: 'happy', tl: [['rodicucet', 'Vytvoriť účet rodiča', 1], ['dalej', 'Neskôr']], p: 'Nastavenia, prehľady a mazanie profilov nemajú byť deťom na dosah. Vytvorte si účet rodiča s vlastným PIN-om (4 číslice), zaberie to chvíľku.' },
   { id: 'koniec', n: 'Všetko pripravené!', nalada: 'cheer', oslava: true, tl: [['dieta', 'Ukázať sprievodcu dieťaťu', 1], ['tema', 'Poďme na tému dňa →']], p: 'Teraz už viete všetko. Ukážte appku aj dieťaťu, alebo rovno začnite tému dňa.' },
@@ -92,7 +97,7 @@ const Sprievodca = {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tik);
   },
   ukaz() {
-    const k = this.kroky[this.i], el = this.el, velka = !k.cil, kroky = this.kroky.filter(x => x.cil), poradie = kroky.indexOf(k), nadpis = this.nadpis(k);
+    const k = this.kroky[this.i], el = this.el, velka = !k.cil, kroky = this.kroky.filter(x => x.cil && (!x.ak || x.ak())), poradie = kroky.indexOf(k), nadpis = this.nadpis(k);
     Hlas.stop();
     if (k.v && st.view !== k.v) go(k.v);
     el.classList.toggle('velka', velka); el.classList.toggle('tap', this.caka(k)); el.classList.toggle('volne', !!k.volne);
@@ -119,6 +124,7 @@ const Sprievodca = {
   // posunie stránku tak, aby bolo vidno svietiacu vec aj kartičku pod ňou
   posun() {
     const c = this.ciel(), b = this.el && this.el.querySelector('.spr-bublina');
+    if (c && c.closest && c.closest('#ds-scena') && c.scrollIntoView) { c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
     if (!c || !b || !c.closest || c.closest('.nav, .strom-okno, #top, #dst-suflik') || st.view === 'dedinka') return;
     const r = c.getBoundingClientRect(), cel = r.height + b.offsetHeight + 40, hore = cel < innerHeight ? (innerHeight - cel) / 2 + 12 : 12;
     scrollTo({ top: Math.max(0, scrollY + r.top - hore), behavior: 'smooth' });

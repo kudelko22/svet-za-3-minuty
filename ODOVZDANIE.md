@@ -2781,3 +2781,8 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
   je vytrhnutý list z atlasu (roztrhnutý spodok, nakrivo) s červenou pečiatkou kroku namiesto bodiek. Commit `d5708d9`.
 - Emulátor sa pri reštarte maže: účet znova vytvorí `v57/p0.js` (zdieľané poznámky). Vlastník dostal prihlásený emulátor
   so 100 000 hviezdami (všetkých 17 hier odomknutých).
+- **Sprievodca doplnený (vlastník: „nie je dokončený, detailnejšie predstavenie Dedinky“):** v Dedinke 6 krokov: hviezdy, strom
+  v strede, domček = hra, domček s lešením (len keď je nejaká hra zamknutá), Cesta mesiaca, potom Stavať a výber (skutočne).
+  Scéna Dedinky sa k veci sama posunie (`scrollIntoView` v `posun`). Opravené: v rodičovskom sprievodcovi chýbal cieľ „Rodina
+  a ďalšie deti“; v menu Dedinky po skrytí stromčeka chýbalo „Tento týždeň“, teraz je tam „Môj strom“ (otvorí okno stromu).
+  Overené skriptom `v57/p12.js` a `p13.js` (celý detský sprievodca na telefóne aj počítači, spustenie z karty Ja, celý rodičovský).
