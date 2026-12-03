@@ -760,7 +760,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
     const ok0 = Strom.html(); if (!ok0.includes("data-strom-tema") || ok0.includes("ms-hotovo") || !ok0.includes("Polej strom")) chyby.push("okno stromu: nepoliaty");
     st.dni = [key(vc), dnes]; if (!TyzStrom.jeHotovo()) chyby.push("strom: ma byt poliaty (aj inou temou)");
     const ok = Strom.html(); if (!ok.includes("ms-hotovo") || ok.includes("data-strom-tema") || !ok.includes("data-okruh-otvor") || !ok.includes("data-tyz-prehlad") || !ok.includes("data-strom-zavri")) chyby.push("okno stromu: poliaty");
-    if ((ok.split('class="ms-tyz"')[1].split('</section>')[0].match(/class="kv /g) || []).length !== 7 || (ok.match(/class="ms-rast-st"/g) || []).length !== 1 || !ok.includes('class="sr ') || (ok.match(/<svg class="os-strom/g) || []).length !== 1) chyby.push("okno stromu: 7 kvapiek, rast bez druhej rady stromov, seria");
+    if ((ok.split('class="ms-tyz"')[1].split('</div>')[0].match(/class="kv /g) || []).length !== 7 || (ok.match(/class="ms-rast-st"/g) || []).length !== 1 || !ok.includes('class="sr ') || (ok.match(/<svg class="os-strom/g) || []).length !== 1) chyby.push("okno stromu: 7 kvapiek, rast bez druhej rady stromov, seria");
     if (ok.includes("so-cesta") ||/[\u{1F300}-\u{1FAFF}]/u.test(ok)) chyby.push("okno stromu: cisla stupnov alebo emoji");
     // kvapky: dnes a vcera poliate, buduce dni nie su tlacidla, dni pred prvym dnom ucenia tiez nie
     const tl = (ok.match(/data-tyz-den="[0-9-]+"/g) || []).map(x => x.slice(14, 24));

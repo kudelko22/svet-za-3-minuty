@@ -98,9 +98,10 @@ const Sprievodca = {
     el.classList.toggle('velka', velka); el.classList.toggle('tap', this.caka(k)); el.classList.toggle('volne', !!k.volne);
     const tl = k.tl ? k.tl.map(([a, text, hlavne]) => `<button class="btn wide ${hlavne ? 'zel' : 'dve'}" data-spr="${a}">${text}${hlavne ? ikn('sipka', 'za') : ''}</button>`).join('')
       : this.caka(k) ? '' : `<button class="btn zel" data-spr="dalej">Ďalej${ikn('sipka', 'za')}</button>`;
-    const bodky = velka ? '' : `<span class="spr-bodky" role="img" aria-label="Krok ${poradie + 1} z ${kroky.length}">${kroky.map((x, j) => `<i class="${j < poradie ? 'h' : j === poradie ? 'ter' : ''}"></i>`).join('')}</span>`;
+    // pečiatka kroku ako v atlase (červený atrament, trochu nakrivo); na veľkej kartičke nie je
+    const pec = velka ? '' : `<span class="spr-pec" role="img" aria-label="Krok ${poradie + 1} z ${kroky.length}" style="--r:${(poradie % 2 ? 8 : -7)}deg"><b>${poradie + 1}</b><small>z ${kroky.length}</small></span>`;
     el.querySelector('.spr-obsah').innerHTML = `${velka ? `<div class="spr-velka-sova">${owl(k.nalada || 'hi')}</div>` : ''}
-      <div class="spr-hlava"><div class="spr-nadpis">${bodky}<b>${esc(nadpis)}</b></div>
+      <div class="spr-hlava">${pec}<div class="spr-nadpis"><b>${esc(nadpis)}</b></div>
         <button class="btn kruh dve spr-citaj" data-spr="citaj" aria-label="Prečítať nahlas">${ikn('zvuk')}</button></div>
       <p class="spr-text">${this.veta(k).split(' ').map((w, i) => `<span style="--k:${i}">${esc(w)}</span>`).join(' ')}</p>
       ${this.caka(k) ? `<p class="spr-tip"><i class="spr-tip-ruka">${SPR_RUKA}</i>${this.ty() ? 'Ťukni na to, čo svieti' : 'Ťuknite na to, čo svieti'}</p>` : ''}

@@ -253,11 +253,11 @@ const Strom = {
     const co = ['vyklíči stromček', 'vyrastie mladý strom', 'vyrastie veľký strom', 'strom zakvitne', 'strom bude zlatý'][i];
     const spolu = dalsi ? dalsi.od - S0.od : 1, ma = dalsi ? pocet - S0.od : 1, kv = Math.min(spolu, 16);
     const pas = dalsi ? Array.from({ length: kv }, (_, k) => kvapka(Math.round((k + 1) * spolu / kv) <= ma ? 'hot' : 'bud')).join('') : '';
-    return `<div class="ms-rast" role="img" aria-label="Strom múdrosti: ${esc(S0.n)}, stupeň ${i + 1} zo ${STROM_STUPNE.length}">
+    return `<div class="ms-tabula"><div class="ms-rast" role="img" aria-label="Strom múdrosti: ${esc(S0.n)}, stupeň ${i + 1} zo ${STROM_STUPNE.length}">
         <div class="ms-rast-hl"><span class="ms-rast-n">${esc(S0.n)}</span><span class="ms-rast-st">${STROM_STUPNE.map((x, k) => `<i class="${k < i ? 'hot' : k === i ? 'tu' : ''}"></i>`).join('')}</span></div>
         ${dalsi ? `<div class="ms-rast-pas" style="--n:${kv}">${pas}</div>` : ''}
       </div>
-      <p class="ms-veta">${dalsi ? `Ešte <b>${ch} ${slovoKvapky(ch)}</b> a ${co}.` : 'Tvoj strom je celý zlatý. Krajší nie je!'}</p>`;
+      <p class="ms-veta">${dalsi ? `Ešte <b>${ch} ${slovoKvapky(ch)}</b> a ${co}.` : 'Tvoj strom je celý zlatý. Krajší nie je!'}</p></div><i class="ms-kolik" aria-hidden="true"></i>`;
   },
   html() {
     const pocet = st.dni.length, i = stromStupen(pocet), s = seria(), S0 = STROM_STUPNE[i], hn = hnStupen(), hot = TyzStrom.jeHotovo();
@@ -266,15 +266,20 @@ const Strom = {
     const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, hn, zem: false, t: { kmen: .1, koruna: .2, krok: .05, plody: .6 } });
     return `<div class="ms-hl"><button class="btn kruh dve ms-spat" data-strom-zavri aria-label="Späť">${ikn('spat')}</button><h2 class="n1">Môj strom</h2><span class="ms-stupen">${i + 1}<small>/${STROM_STUPNE.length}</small></span></div>
       <div class="ms-sc${hn ? ' hn' : ''}">${stromScena(`<span class="ms-str" role="img" aria-label="${esc(hn ? HN_TEXT[hn].n : S0.n)}, ${naStrome} ${slovoPlody(naStrome)}">${strom}</span>`, { hn })}
-        <div class="os-listy"></div><p class="ms-bub">${bub}</p>
+        <div class="os-listy">${stromListy(3, i)}</div><p class="ms-bub">${bub}</p>
         <button class="ms-sova" aria-label="Sovička Múdra">${mudra(hn ? 'povzbudenie' : hot ? 'radost' : 'ahoj')}</button></div>
       ${hn ? `<p class="ms-veta">Nič sa nestratilo. Po téme strom hneď ožije${bodyUbudlo() ? ' a hviezdičky sa zobudia' : ''}.</p>` : ''}
       ${hot ? '<p class="ms-hotovo">Dnes je poliaty. Zajtra pribudne ďalšia kvapka.</p>' : `<button class="btn wide ms-tl" data-strom-tema>${ikn('kvapka')}Polej strom: téma dňa</button>`}
-      <section class="ms-blok">${seriaCesta(s, { trieda: 'sr-okno' })}</section>
-      <section class="ms-blok"><h3 class="ms-h">Tento týždeň</h3><div class="ms-tyz">${this.tyzden()}</div></section>
-      <section class="ms-blok"><h3 class="ms-h">Strom rastie</h3>${this.rast(i, pocet)}</section>
+      <div class="ms-luka">
+        <div class="ms-miesto ms-m-seria">${seriaCesta(s, { trieda: 'sr-okno' })}</div>
+        <div class="ms-miesto ms-m-tyz"><h3 class="ms-h">Tento týždeň</h3><div class="ms-konar"><svg class="ms-konar-svg" viewBox="0 0 340 40" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--dz-ink,#2A2356)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar-d)" stroke-width="9"/><path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar)" stroke-width="5.5"/>
+          <path d="M40 11c4-7 12-9 18-7-3 6-10 9-18 7z M150 13c5-8 14-9 20-6-4 6-11 8-20 6z M262 9c-2-8 3-13 10-14 1 7-3 12-10 14z M312 12c6-5 13-5 18-1-5 4-12 4-18 1z" fill="var(--dz-list,#5BC56B)" stroke-width="1.6"/>
+          <path d="M44 10l10-4M155 12l10-5M265 7l4-9" fill="none" stroke="var(--dz-list-d,#2F9A49)" stroke-width="1.2"/></g></svg>
+          <div class="ms-tyz">${this.tyzden()}</div></div></div>
+        <div class="ms-miesto ms-m-rast"><h3 class="ms-h">Strom rastie</h3>${this.rast(i, pocet)}</div>
       <div class="ms-okr"><span class="okruh-tl-ik">${okruhIk(vyb)}</span><span class="ms-okr-t">Témy tento týždeň: <b>${vyb ? esc(vyb.nazov) : 'Zmiešaný'}</b>${oz ? `<small>Od zajtra: ${esc(oz.nazov)}</small>` : ''}</span><button class="btn dve maly" data-okruh-otvor aria-haspopup="dialog">Zmeniť</button></div>
-      <button class="ms-preh" data-tyz-prehlad aria-haspopup="dialog">${ikn('kalendar')}Minulé dni</button>`;
+      <button class="ms-preh" data-tyz-prehlad aria-haspopup="dialog">${ikn('kalendar')}Minulé dni</button></div>`;
   },
   obnov() { const k = document.querySelector('.strom-okno .ms-karta'); if (k) k.innerHTML = this.html(); },
   ukaz() {
@@ -301,7 +306,8 @@ const Strom = {
       const den = e.target.closest('[data-tyz-den]'); if (den) { Zvuk.play('pop'); zavri(); Tyzden.otvor(den.dataset.tyzDen); return; }
       if (e.target.closest('[data-okruh-otvor]')) { Zvuk.play('tap'); Okruh.ukaz(); return; }
       if (e.target.closest('[data-tyz-prehlad]')) { Zvuk.play('tap'); TyzPrehlad.ukaz(); return; }
-      if (e.target.closest('.ms-sova')) { Zvuk.play('hoot'); vibruj(20); return; }
+      if (e.target.closest('.ms-sova')) { Zvuk.play('hoot'); vibruj(20); const sv = e.target.closest('.ms-sova').querySelector('svg.mudra'); if (sv && typeof Mudra === 'object') Mudra.tukni(sv); return; }
+      const kam = e.target.closest('.sr-k'); if (kam) { kam.classList.remove('tuk'); void kam.offsetWidth; kam.classList.add('tuk'); Zvuk.play('pop'); vibruj(10); return; }
       tukniNaStrom(el, e);
     }
   },

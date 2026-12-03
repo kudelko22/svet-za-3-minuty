@@ -1,9 +1,9 @@
 /* Sprievodca appkou (5.7): papierová kartička z atlasu s páskou, modré svetlo na skutočnej veci, Múdra stojí vedľa a ukazuje krídlom.
    Vrstva .spr nechytá ťuknutia (prejdú na svietiacu vec v appke), chytá ich len kartička a Múdra. Kam smie ťuknutie, stráži
    Sprievodca.pustit (19-profil-sprievodca.js). Veľká kartička (začiatok, koniec) prekryje celú obrazovku. */
-.spr { --spr-svetlo: #52B6FF; --spr-tma: rgb(42 35 86 / .58); --spr-papier: #FFFDF7; --spr-linka: rgb(82 182 255 / .14); --spr-paska: #9ED8FF;
+.spr { --spr-pec: #D94A3A; --spr-svetlo: #52B6FF; --spr-tma: rgb(42 35 86 / .58); --spr-papier: #FFFDF7; --spr-linka: rgb(82 182 255 / .14); --spr-paska: #9ED8FF;
   position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: osIn .35s ease-out both; }
-:root[data-rezim="mesacny"] .spr { --spr-svetlo: #8FD0FF; --spr-tma: rgb(8 6 30 / .7); --spr-papier: #2C2A5E; --spr-linka: rgb(143 208 255 / .1); --spr-paska: #5A7FC8; }
+:root[data-rezim="mesacny"] .spr { --spr-pec: #FF8F80; --spr-svetlo: #8FD0FF; --spr-tma: rgb(8 6 30 / .7); --spr-papier: #2C2A5E; --spr-linka: rgb(143 208 255 / .1); --spr-paska: #5A7FC8; }
 .spr.velka { pointer-events: auto; touch-action: manipulation; }
 .spr.pryc { animation: osOut .35s ease-in both; }
 body.spr-on .dz-sova { visibility: hidden; }
@@ -39,10 +39,13 @@ body.spr-on .dz-sova { visibility: hidden; }
 @keyframes sprLet { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-16px) rotate(-8deg) scale(.94); } 80% { transform: translateY(-4px) rotate(4deg); } 100% { transform: none; } }
 @keyframes sprMav { from { transform: rotate(-26deg); } to { transform: rotate(18deg); } }
 
-/* kartička: papier z atlasu (jemné linky), tenký obrys, mäkký tieň, modrá páska navrchu */
+/* kartička: vytrhnutý list z atlasu (jemné linky, roztrhnutý spodný okraj, trochu nakrivo), modrá páska navrchu, pečiatka kroku */
 .spr-bublina { position: fixed; left: 50%; top: 30%; z-index: 2; display: grid; width: min(calc(100% - 28px), 400px); padding: 16px 14px 12px; translate: -50% 0; pointer-events: auto;
-  border: 2px solid var(--dz-obr); border-radius: 18px; background: repeating-linear-gradient(180deg, transparent 0 25px, var(--spr-linka) 25px 26px), var(--spr-papier);
-  box-shadow: var(--dz-t3); transition: top .5s var(--spring); }
+  border: 2px solid var(--dz-obr); border-bottom: 0; border-radius: 16px 16px 0 0; background: repeating-linear-gradient(180deg, transparent 0 25px, var(--spr-linka) 25px 26px), var(--spr-papier);
+  rotate: -.7deg; filter: drop-shadow(0 5px 7px rgb(42 35 86 / .25)); transition: top .5s var(--spring); }
+.spr-bublina::after { content: ""; position: absolute; left: -2px; right: -2px; top: 100%; height: 9px; background: var(--spr-papier);
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 96% 90%, 91% 35%, 86% 80%, 80% 30%, 75% 95%, 69% 40%, 63% 85%, 57% 30%, 51% 90%, 45% 35%, 39% 80%, 33% 30%, 27% 95%, 21% 40%, 15% 85%, 9% 30%, 4% 90%, 0 45%); }
+.spr.velka .spr-bublina { rotate: 0deg; }
 .spr-paska { position: absolute; left: 50%; top: -11px; width: 74px; height: 20px; margin-left: -37px; rotate: -3deg; border-radius: 3px; opacity: .92;
   background: repeating-linear-gradient(135deg, var(--spr-paska) 0 7px, color-mix(in srgb, var(--spr-paska) 70%, #fff) 7px 14px); box-shadow: 0 1px 2px rgb(42 35 86 / .2); }
 .spr-paska::before, .spr-paska::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; background: inherit; }
@@ -53,9 +56,15 @@ body.spr-on .dz-sova { visibility: hidden; }
 @keyframes sprPop { from { transform: translateY(6px) scale(.94); opacity: 0; } }
 @keyframes sprTras { 20%, 60% { translate: calc(-50% - 8px) 0; } 40%, 80% { translate: calc(-50% + 8px) 0; } }
 .spr-obsah { display: grid; gap: 8px; }
-.spr-hlava { display: flex; align-items: flex-start; gap: 10px; }
+.spr-hlava { display: flex; align-items: center; gap: 10px; }
 .spr-nadpis { flex: 1; min-width: 0; display: grid; gap: 5px; }
 .spr-nadpis b { display: block; font: 700 1.3rem/1.15 var(--fd); color: var(--text); }
+.spr-pec { flex: none; display: grid; place-items: center; align-content: center; width: 46px; height: 46px; margin: -4px 0 -2px; rotate: var(--r, -7deg); border: 2.5px solid var(--spr-pec); border-radius: 50%; color: var(--spr-pec);
+  outline: 1.5px dashed color-mix(in srgb, var(--spr-pec) 70%, transparent); outline-offset: -7px; opacity: .88; font-family: var(--fd); mix-blend-mode: multiply; animation: sprPec .45s cubic-bezier(.3, 1.6, .5, 1) .15s both; }
+:root[data-rezim="mesacny"] .spr-pec { mix-blend-mode: normal; }
+.spr-pec b { font-size: 1.2rem; line-height: .9; }
+.spr-pec small { font-size: .6rem; font-weight: 700; line-height: 1; }
+@keyframes sprPec { from { opacity: 0; transform: scale(1.6); } 60% { opacity: .95; } }
 .spr-bodky { display: flex; gap: 5px; }
 .spr-bodky i { width: 9px; height: 9px; border: 2px solid var(--dz-obr); border-radius: 999px; background: var(--card); transition: width .3s var(--spring); }
 .spr-bodky i.h { border-color: var(--dz-zel-d); background: var(--dz-zel); }
