@@ -1399,8 +1399,8 @@ Object.assign(ART, (() => {
       <text x="224" y="38" font-size="22" ${TXT} fill="${INK}">in</text><text x="224" y="164" font-size="14" ${TXT} fill="${INK}">box</text>`,
     'en-hudba': () => `${bg('#F3E8FF')}<rect y="140" width="320" height="40" fill="#D9C8FF"/><path d="M0 140 H320"/>
       <g transform="translate(70 136) rotate(-14)"><rect x="-6" y="-120" width="12" height="62" fill="#8B5A2B"/><path d="M-8 -126 H8 V-110 H-8Z" fill="#6B3A22"/><path d="M0 -62 C-34 -64 -30 -30 -40 -16 C-48 4 -30 14 0 14 C30 14 48 4 40 -16 C30 -30 34 -64 0 -62Z" fill="#E0873A"/><circle cx="0" cy="-26" r="10" fill="${INK}"/><path d="M-12 8 H12" stroke-width="3"/></g>
-      <g transform="translate(176 136)"><g class="bob"><path d="M-36 -44 H36 V-2 Q0 8 -36 -2Z" fill="#FF5A5F"/><ellipse cx="0" cy="-44" rx="36" ry="9" fill="#fff"/><path d="M-36 -34 L-20 -4 M-12 -34 L-4 4 M12 -34 L4 4 M36 -34 L20 -4" stroke-width="2"/></g></g>
-      <path d="M214 98 L246 66 M262 98 L230 66" stroke="#B5651D" stroke-width="6"/>
+      <g transform="translate(176 136)"><g class="bob"><path d="M-36 -44 H36 V-2 Q0 8 -36 -2Z" fill="#FF5A5F"/><ellipse cx="0" cy="-44" rx="36" ry="9" fill="#fff"/><path d="M-36 -34 L-20 -4 M-12 -34 L-4 4 M12 -34 L4 4 M36 -34 L20 -4" stroke-width="2"/>
+        <path d="M-28 -46 L16 -70 M28 -46 L-16 -70" stroke-width="7"/><path d="M-28 -46 L16 -70 M28 -46 L-16 -70" stroke="#D9963B" stroke-width="3.5"/><circle cx="16" cy="-70" r="3.6" fill="#F3D9B1" stroke-width="2"/><circle cx="-16" cy="-70" r="3.6" fill="#F3D9B1" stroke-width="2"/></g></g>
       <g transform="translate(264 128)"><g class="bob">${[0, 1, 2, 3, 4].map(i => `<rect x="${-26 + i * 11}" y="-30" width="11" height="40" rx="2" fill="#fff"/>`).join('')}${[0, 1, 3, 4].map(i => `<rect x="${-26 + i * 11 + 7}" y="-30" width="8" height="24" rx="1.5" fill="${INK}"/>`).join('')}</g></g>
       ${[[120, 40, 0], [200, 24, .6], [250, 50, 1.2]].map(([x, y, d]) => `<g transform="translate(${x} ${y})"><g class="twinkle" style="animation-delay:${d}s"><ellipse cx="0" cy="10" rx="8" ry="6" fill="${INK}"/><path d="M7 10 V-14 Q14 -10 16 -2" fill="none" stroke-width="3.5"/></g></g>`).join('')}`,
   };
