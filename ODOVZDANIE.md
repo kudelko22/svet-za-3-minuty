@@ -2843,3 +2843,7 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
 - Overené skriptom `v57/drv2.js` (skutočné kliknutia myšou na miesto cieľa, kontrola, či cieľ nie je prekrytý) na novom účte
   s 0 hviezdami: celá prehliadka pre rodiča aj sprievodca pre dieťa na 375×740 a 1280×800; poistka skúšaná odstránením cieľa.
 - Verzia 77 / 5.7.2, cache `svet3-v41`, NOVINKY v77. Test a build prešli.
+
+### 5.7.2 NASADENÉ (3. 12. 2026)
+- Na pokyn vlastníka cez hlavnú session („Áno, nasaď“). test, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 77 /
+  5.7.2, cache `svet3-v41`. Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
