@@ -2786,3 +2786,19 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
   Scéna Dedinky sa k veci sama posunie (`scrollIntoView` v `posun`). Opravené: v rodičovskom sprievodcovi chýbal cieľ „Rodina
   a ďalšie deti“; v menu Dedinky po skrytí stromčeka chýbalo „Tento týždeň“, teraz je tam „Môj strom“ (otvorí okno stromu).
   Overené skriptom `v57/p12.js` a `p13.js` (celý detský sprievodca na telefóne aj počítači, spustenie z karty Ja, celý rodičovský).
+## Kontrola obrázkov tém (vetva `claude/obrazky-kontrola-7ad534` z 5.6 `a607397`, 3. 12. 2026, NENASADENÉ, nezlúčené do `main`, verzia NEZMENENÁ)
+
+- Skontrolovaných všetkých **233** obrázkov tém (zadanie hovorilo o 131, také číslo v appke nie je). Dve kolá: 1. kolo kresba a presahy,
+  2. kolo (po pripomienke vlastníka) logika v skutočnej veľkosti: ostrov nesmie ležať na hladine, lode ponorené, postavy na chodníku, nič odseknuté, tváre.
+- Výsledok: **167 v poriadku, 48 opravených, 18 prekreslených** (ťava, nosorožec, röntgen ruky, mikroskop, koľaj, pizza, ruka, vzácna voda, voľby, ostrov s palmou, tvár en-telo, sopka, krabica en-predlozky, en-cinnosti …).
+  Zoznam po jednom: `side-session-notes/local_d90de033-…/obrazky-kontrola.md`.
+- Nové pomocné kresby v `obrazky.js`: `pena(x1, x2, y, farba)` (voda pred loďou či ostrovom, aby boli ponorené) a `palma(x, y, s)`.
+- Opravené aj dve chyby v kóde: `navigacia` a `koleso` vkladali namiesto auta text funkcie (`K.auto` je továreň, volá sa `K.auto()(…)`).
+- Zmenené len `obrazky.js` a `anglictina.js`. Testy OK (233 tém), build OK. Všetkých 233 sa v appke vykreslí bez chyby (kontrola cez statický server, emulátor mala obsadený iná session).
+- 3. kolo (commity 7ca49a7 až fdd0eb7): nová ruka v en-telo a pri počítaní, vlasy bez plešky, nový tlačiarenský lis; ~45 obrázkov bez presahov
+  (nič cez oblaky, slnko, bubliny, okná a tabule, nič odrezané okrajom). Scény majú nové voľby: `P.luka({ bezMraku, bezOblakov })`, `P.mesto({ bezMraku })`, `P.more({ mraky })`, `P.lab({ bezOkna })`.
+- 4. kolo (čiary a vznášanie): široké tvary pozadia (zem, podlaha, more, kopce) majú jemný obrys `stroke-opacity=".3"`, nie tmavú čiaru cez celý obrázok;
+  obal `svg()` má `viewBox="2 2 316 176"`, takže obrysy na samom kraji rámu nevidno. Nič sa nevznáša: veci stoja na zemi, stole alebo stojane, alebo visia
+  (tričko na vešiaku, zvonček na lane, erb a tabuľky na stĺpikoch, meče zapichnuté v zemi, boja namiesto kotvy, poštová taška namiesto lietajúcej obálky).
+  Metla už nejde cez okno, orol nie cez strom. Pravidlo pre ďalšie kresby: široký tvar od kraja po kraj vždy s `stroke-opacity=".3"`.
+- Na zlúčenie: vetvu treba zlúčiť do ďalšieho vydania (5.7 pripravuje `vydanie-57`), zvýšiť verziu a doplniť novinky tam.
