@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.7.2: sprievodca sa nezasekne (3. 12.)
+  { v: 77, obr: () => mudra('radost'), n: 'Sprievodca sa nezasekne', p: 'Pri stavaní v Dedinke svieti tlačidlo, na ktoré treba ťuknúť. A keď sa niečo nedá nájsť, ukáže sa tlačidlo Ďalej.' },
   // 5.7.1: oprava sprievodcu pre nový účet (3. 12.)
   { v: 76, obr: () => mudra('radost'), n: 'Sprievodca opravený', p: 'Pri novom účte sa sprievodca ukáže hneď, ako rodič nastaví PIN, a dá sa prejsť celý až do konca.' },
   // 5.7: okno stromu, séria, sprievodca na vyskúšanie, nová Múdra pri štarte, vstup v štýle 5.4 (3. 12.)

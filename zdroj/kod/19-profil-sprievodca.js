@@ -17,7 +17,7 @@ const SPR_KROKY = [
   { v: 'dedinka', ak: () => typeof HRY_VID === 'function' && HRY_VID().some(h => bodyHry() < h.cena), cil: () => document.querySelector('.ds-hra.ds-stavba'), n: 'Ešte sa stavia', p: 'Tento domček má lešenie. Hra v ňom sa otvorí, keď nazbieraš viac hviezd.' },
   { v: 'dedinka', cil: '[data-cesta-vstup]', n: 'Cesta mesiaca', nalada: 'happy', p: 'Tu je Cesta mesiaca. Každý týždeň nové úlohy a na konci truhlička s odmenou.' },
   { v: 'dedinka', cil: '[data-dst="zacni"]', n: 'Stavanie', nalada: 'cheer', rob: 1, hotovo: () => typeof DedStav !== 'undefined' && !!DedStav.zap, p: 'A ešte si tu môžeš stavať. Ťukni na Stavať!' },
-  { v: 'dedinka', cil: '#dst-suflik', n: 'Vyber si', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si, čo postavíš. Platí sa hviezdami z tém. Keď skončíš, ťukni na Zrušiť alebo Hotovo.' },
+  { v: 'dedinka', cil: () => { const b = [...document.querySelectorAll('[data-dst="zrus"], [data-dst="hotovo"]')].find(x => x.getBoundingClientRect().width > 0); return b || document.getElementById('dst-suflik'); }, n: 'Vyber si', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si dole, čo postavíš. Platí sa hviezdami z tém. Keď skončíš, ťukni na tlačidlo, ktoré svieti.' },
   { id: 'koniec', nalada: 'cheer', oslava: true, tl: [['tema', 'Ideme na tému dňa', 1], ['domov', 'Zavrieť']], p: 'Šikovné! Teraz už vieš, kde je čo. Keď ma budeš chcieť znova, nájdeš ma v karte Ja.' },
 ];
 // Nový účet rodiča (verzia 2.7): najprv pri tvorbe profilu dieťaťa (SPR_UCET), po uložení celá appka (SPR_RODIC).
@@ -117,7 +117,8 @@ const Sprievodca = {
         <button class="btn kruh dve spr-citaj" data-spr="citaj" aria-label="Prečítať nahlas">${ikn('zvuk')}</button></div>
       <p class="spr-text">${this.veta(k).split(' ').map((w, i) => `<span style="--k:${i}">${esc(w)}</span>`).join(' ')}</p>
       ${this.caka(k) ? `<p class="spr-tip"><i class="spr-tip-ruka">${SPR_RUKA}</i>${this.ty() ? 'Ťukni na to, čo svieti' : 'Ťuknite na to, čo svieti'}</p>` : ''}
-      <div class="spr-dole">${k.id === 'koniec' || k.id === 'vitaj' ? '' : `<button class="spr-presk" data-spr="zavri">Preskočiť</button>`}${tl ? `<div class="spr-tlacidla">${tl}</div>` : ''}</div>`;
+      <div class="spr-dole">${k.id === 'koniec' || k.id === 'vitaj' ? '' : `<button class="spr-presk" data-spr="zavri">Preskočiť</button>`}${tl ? `<div class="spr-tlacidla">${tl}</div>` : ''}${this.caka(k) ? `<button class="btn zel spr-zachrana" data-spr="dalej" hidden>Ďalej${ikn('sipka', 'za')}</button>` : ''}</div>`;
+    this.krokOd = Date.now(); this.nevidOd = 0;
     const b = el.querySelector('.spr-bublina'); b.classList.remove('nova', 'tras'); void b.offsetWidth; b.classList.add('nova');
     const mi = el.querySelector('.spr-mudra-in'), vyraz = k.nalada === 'cheer' ? 'oslava' : k.nalada === 'happy' ? 'radost' : 'ahoj';
     if (mi) { if (typeof Mudra === 'object' && mi.querySelector('svg.mudra')) Mudra.reaguj(mi, vyraz); else mi.innerHTML = mudra(vyraz); }
@@ -141,6 +142,7 @@ const Sprievodca = {
     const el = this.el, c = this.ciel(), D = el.querySelector('.spr-diera'), B = el.querySelector('.spr-bublina'), M = el.querySelector('.spr-mudra'), W = innerWidth, H = innerHeight, bh = B.offsetHeight;
     const r = c && c.getBoundingClientRect(), vid = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H;
     const mw = M.offsetWidth || 64, mh = mw * 1.2;
+    this.zachrana(vid);
     if (!vid) {
       Object.assign(D.style, { left: W / 2 + 'px', top: H / 2 + 'px', width: '0px', height: '0px' });
       const by = Math.max(mh + 8, (H - bh) / 2); B.style.top = by + 'px';
@@ -157,6 +159,12 @@ const Sprievodca = {
     else if (W - r.right - mw - 4 > 2) this.sova(r.right + 4, cy, true);
     else if (r.top - mh + 12 > 64) this.sova(Math.min(W - mw - 8, r.left + 12), r.top - mh + 12, false);
     else this.sova(8, by - mh + 16, false);
+  },
+  // poistka (5.7.2): ukáže Ďalej pri kroku, ktorý čaká, keď cieľ nie je vidieť 1,5 s alebo po 12 s bez ťuknutia
+  zachrana(vid) {
+    const b = this.el && this.el.querySelector('.spr-zachrana'); if (!b || !b.hidden) return;
+    const t = Date.now(); if (vid) this.nevidOd = 0; else if (!this.nevidOd) this.nevidOd = t;
+    if ((this.nevidOd && t - this.nevidOd > 1500) || t - (this.krokOd || t) > 12000) { b.hidden = false; const tip = this.el.querySelector('.spr-tip'); if (tip && !vid) tip.hidden = true; }
   },
   // posadí Múdru; pri väčšom presune letí (mávanie krídlami v CSS cez .leti)
   sova(x, y, zrkadlo) {

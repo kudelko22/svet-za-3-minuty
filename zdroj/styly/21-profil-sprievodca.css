@@ -109,3 +109,7 @@ body.spr-on .dz-sova { visibility: hidden; }
 .spr-karta b { display: block; font: 700 1.15rem/1.2 var(--fd); }
 .spr-karta small { display: block; color: var(--muted); font-weight: 700; }
 .spr-karta .auto-play { flex: none; }
+
+/* 5.7.2: poistka Ďalej pri kroku, ktorý čaká na ťuknutie (ukáže sa, keď cieľ nie je vidieť alebo dieťa dlho nič nerobí) */
+.spr-zachrana { margin-left: auto; animation: sprPop .4s var(--spring) both; }
+.spr-zachrana[hidden] { display: none; }

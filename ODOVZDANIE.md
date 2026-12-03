@@ -2833,3 +2833,13 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
 ### 5.7.1 NASADENÉ (3. 12. 2026)
 - Na pokyn vlastníka cez hlavnú session („Áno, nasaď“). test, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 76 /
   5.7.1, cache `svet3-v40`. Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
+
+## 5.7.2 pripravená (vetva `claude/vydanie-57-1ab0c9`, NENASADENÉ, čaká na slovo vlastníka)
+- Vlastník: sprievodca sa zasekne v Dedinke, „ťukni na niečo“ a nič nie je vyznačené. Krok „Vyber si“ (po Stavať) zvýrazňoval
+  celý šuplík stavania, ale pokračoval až po Zrušiť/Hotovo; na telefóne tak svietilo „niečo“, ale nie to, na čo treba ťuknúť.
+  Teraz svieti priamo tlačidlo Zrušiť alebo Hotovo (cieľ je funkcia, ktorá nájde viditeľné tlačidlo).
+- **Poistka pre všetky kroky, čo čakajú na ťuknutie:** skryté tlačidlo Ďalej (`.spr-zachrana`) sa ukáže, keď cieľ 1,5 s nie je
+  na obrazovke (nenašiel sa, je mimo, má nulovú veľkosť) alebo keď dieťa 12 s nič neurobí (`Sprievodca.zachrana` v `poloha`).
+- Overené skriptom `v57/drv2.js` (skutočné kliknutia myšou na miesto cieľa, kontrola, či cieľ nie je prekrytý) na novom účte
+  s 0 hviezdami: celá prehliadka pre rodiča aj sprievodca pre dieťa na 375×740 a 1280×800; poistka skúšaná odstránením cieľa.
+- Verzia 77 / 5.7.2, cache `svet3-v41`, NOVINKY v77. Test a build prešli.
