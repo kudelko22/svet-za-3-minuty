@@ -1341,18 +1341,21 @@ Object.assign(ART, (() => {
     'en-ovocie': () => `${bg('#FFF1DC')}<rect y="118" width="320" height="62" fill="#C98A4B"/><path d="M0 118 H320 M0 146 H320" stroke-width="3"/>${sun(282, 30, 14)}
       ${jablko(48, 100, 1.05)}${banan(106, 100, 1)}${mrkva(160, 94, 1)}${jahoda(210, 102, 1.05)}${hrozno(268, 94, .95)}
       ${cerešňa(70, 156, .75)}${kukurica(134, 160, .7)}${citron(210, 160, .75)}${jablko(280, 160, .6)}`,
-    'en-telo': () => `${bg('#E9F7FF')}<g transform="translate(150 90)">
-      <rect x="-11" y="40" width="22" height="22" fill="#FFD2B0"/><path d="M-66 92 Q-66 64 -30 58 H30 Q66 64 66 92Z" fill="#4C7DFF"/><path d="M-12 58 Q0 68 12 58" fill="none" stroke-width="2.5"/>
-      <circle cx="-54" cy="4" r="12" fill="#FFD2B0"/><circle cx="54" cy="4" r="12" fill="#FFD2B0"/><path d="M-56 0 q4 4 0 8 M56 0 q-4 4 0 8" fill="none" stroke-width="2"/>
-      <circle r="52" fill="#FFD2B0"/><path d="M-53 -2 C-58 -58 58 -58 53 -2 C48 -20 34 -30 18 -26 C8 -36 -10 -36 -20 -27 C-34 -31 -48 -20 -53 -2Z" fill="#8B5A2B"/>
-      <path d="M-30 -18 Q-21 -23 -12 -18 M12 -18 Q21 -23 30 -18" fill="none" stroke-width="3"/>
-      <ellipse cx="-21" cy="-2" rx="9" ry="11" fill="#fff" stroke-width="2.5"/><ellipse cx="21" cy="-2" rx="9" ry="11" fill="#fff" stroke-width="2.5"/>
-      <g class="blink"><circle cx="-20" cy="0" r="5.5" fill="#3D8BFF" stroke="none"/><circle cx="22" cy="0" r="5.5" fill="#3D8BFF" stroke="none"/><circle cx="-20" cy="0" r="2.8" fill="${INK}" stroke="none"/><circle cx="22" cy="0" r="2.8" fill="${INK}" stroke="none"/><circle cx="-18.5" cy="-2" r="1.4" fill="#fff" stroke="none"/><circle cx="23.5" cy="-2" r="1.4" fill="#fff" stroke="none"/></g>
-      <path d="M-4 16 Q0 21 4 16" fill="none" stroke-width="2.5"/>
-      <path d="M-15 26 Q0 42 15 26 Q0 30 -15 26Z" fill="#C9455A" stroke-width="2.5"/><path d="M-6 33 Q0 30 6 33 Q0 36 -6 33Z" fill="#FF8FB1" stroke="none"/>
-      <circle cx="-34" cy="18" r="7" fill="#FF8FB1" opacity=".6" stroke="none"/><circle cx="34" cy="18" r="7" fill="#FF8FB1" opacity=".6" stroke="none"/>
-      <g class="bob"><path d="M52 70 Q92 66 106 26" fill="none" stroke-width="20"/><path d="M52 70 Q92 66 106 26" fill="none" stroke="#4C7DFF" stroke-width="14"/>
-      <g transform="translate(108 4)"><rect x="-15" y="-8" width="30" height="30" rx="13" fill="#FFD2B0"/>${[[-15, -20, -14], [-7, -26, -5], [2, -27, 4], [10, -23, 13]].map(([a, b, r]) => `<rect x="${a}" y="${b}" width="7.5" height="19" rx="3.75" fill="#FFD2B0" transform="rotate(${r} ${a + 4} ${b + 17})"/>`).join('')}<rect x="-24" y="2" width="8.5" height="18" rx="4.25" fill="#FFD2B0" transform="rotate(35 -20 12)"/><rect x="-14" y="-2" width="28" height="12" fill="#FFD2B0" stroke="none"/></g></g></g>`,
+    'en-telo': () => { const SK = '#FFD2B0', prsty = [[-10.5, -40], [-3.5, -45], [3.5, -44], [10.5, -38]], tah = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+      const ruka = `${prsty.map(([x, t]) => tah(`M${x} -16 V${t}`, 10.5, INK)).join('')}${tah('M-11 -9 L-24 -24', 10.5, INK)}${prsty.map(([x, t]) => tah(`M${x} -16 V${t}`, 5.5, SK)).join('')}${tah('M-11 -9 L-24 -24', 5.5, SK)}
+        <rect x="-15" y="-27" width="30" height="29" rx="8" fill="${SK}"/><rect x="-13" y="-30" width="26" height="10" fill="${SK}" stroke="none"/><circle cx="-13" cy="-11" r="4.5" fill="${SK}" stroke="none"/><path d="M-6 -8 q6 3 12 0" fill="none" stroke="#E8A983" stroke-width="2"/>`;
+      return `${bg('#E9F7FF')}<g transform="translate(150 88)">
+      ${tah('M48 68 Q92 66 102 22', 20, INK)}
+      <rect x="-11" y="40" width="22" height="22" fill="${SK}"/><path d="M-66 94 Q-66 64 -30 58 H30 Q66 64 66 94Z" fill="#4C7DFF"/><path d="M-12 58 Q0 68 12 58" fill="none" stroke-width="2.5"/>
+      ${tah('M48 68 Q92 66 102 22', 14, '#4C7DFF')}<g transform="translate(102 22) rotate(8)"><g class="bob">${ruka}</g></g>
+      <circle cx="-53" cy="4" r="12" fill="${SK}"/><circle cx="53" cy="4" r="12" fill="${SK}"/><circle cx="-54" cy="4" r="5" fill="#FFB38A" stroke="none"/><circle cx="54" cy="4" r="5" fill="#FFB38A" stroke="none"/>
+      <circle r="52" fill="${SK}"/><path d="M-52 -4 A52 52 0 0 1 52 -4 C47 -22 32 -30 18 -25 C8 -35 -10 -35 -20 -27 C-34 -31 -48 -20 -52 -4Z" fill="#8B5A2B"/><path d="M-30 -40 q10 -8 22 -8" fill="none" stroke="#B07A45" stroke-width="3"/>
+      <path d="M-30 -16 Q-21 -21 -12 -16 M12 -16 Q21 -21 30 -16" fill="none" stroke-width="3"/>
+      <ellipse cx="-21" cy="0" rx="9" ry="11" fill="#fff" stroke-width="2.5"/><ellipse cx="21" cy="0" rx="9" ry="11" fill="#fff" stroke-width="2.5"/>
+      <g class="blink"><circle cx="-20" cy="2" r="5.5" fill="#3D8BFF" stroke="none"/><circle cx="22" cy="2" r="5.5" fill="#3D8BFF" stroke="none"/><circle cx="-20" cy="2" r="2.8" fill="${INK}" stroke="none"/><circle cx="22" cy="2" r="2.8" fill="${INK}" stroke="none"/><circle cx="-18.5" cy="0" r="1.4" fill="#fff" stroke="none"/><circle cx="23.5" cy="0" r="1.4" fill="#fff" stroke="none"/></g>
+      <path d="M-4 17 Q0 22 4 17" fill="none" stroke-width="2.5"/>
+      <path d="M-15 27 Q0 43 15 27 Q0 31 -15 27Z" fill="#C9455A" stroke-width="2.5"/><path d="M-6 34 Q0 31 6 34 Q0 37 -6 34Z" fill="#FF8FB1" stroke="none"/>
+      <circle cx="-34" cy="19" r="7" fill="#FF8FB1" opacity=".6" stroke="none"/><circle cx="34" cy="19" r="7" fill="#FF8FB1" opacity=".6" stroke="none"/></g>`; },
     'en-skola': () => `${bg('#FFF4DE')}<rect x="40" y="12" width="240" height="84" rx="6" fill="#B5651D"/><rect x="48" y="20" width="224" height="68" rx="3" fill="#2F6B4F"/><text x="160" y="68" font-size="40" ${TXT} fill="#fff">A B C</text>
       <rect y="128" width="320" height="52" fill="#E8B67A"/><path d="M0 128 H320"/>
       <g transform="translate(70 124)"><g class="bob"><rect x="-34" y="-26" width="68" height="30" rx="4" fill="#FF5A5F"/><rect x="-28" y="-20" width="56" height="20" rx="2" fill="#fff"/><path d="M-20 -14 H20 M-20 -8 H12" stroke-width="2"/></g></g>
