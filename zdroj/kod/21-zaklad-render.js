@@ -196,5 +196,5 @@ function render(tichy) {
 }
 
 Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú sa cez brany, fázy rodic*)
-function go(v) { if (DomStrom.otvoreny()) DomStrom.zavri(true); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; st.view = v; render(); window.scrollTo(0, 0); }
+function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; st.view = v; render(); window.scrollTo(0, 0); }
 

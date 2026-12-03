@@ -1,4 +1,4 @@
-// 5.2 dizajn od dizajnérov: kresby dlaždíc Domova, bidielko Múdrej, strom múdrosti za lístkom Domova a let Múdrej pri posúvaní.
+// 5.2 dizajn od dizajnérov: kresby dlaždíc Domova, bidielko Múdrej a let Múdrej pri posúvaní.
 // Kresby majú tmavý obrys var(--dz-ink) (v Mesačnom režime svetlý), farby cez premenné --dz-* zo 70-dizajn.css (deň aj noc).
 
 const DzKresby = {
@@ -62,43 +62,6 @@ const DzKresby = {
       </g><defs><radialGradient id="dz-dom-svetlo"><stop offset="0" stop-color="#FFE9A6"/><stop offset=".7" stop-color="#FFC533"/><stop offset="1" stop-color="#E08A1E"/></radialGradient>
         <radialGradient id="dz-dom-ziara"><stop offset="0" stop-color="#FFE29A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient></defs></g></svg>`,
 };
-
-// Strom múdrosti za lístkom Domova: tlačidlo so stromčekom a kvapkou posunie obsah Domova dole a odkryje strom
-const DomStrom = {
-  sc() { return document.querySelector('.dz-strom-sc'); },
-  otvoreny() { const c = document.body && document.body.classList; return !!(c && c.contains && c.contains('dz-strom-on')); },
-  html() { return st.dietaId ? `<section class="dz-strom-sc" aria-label="Môj strom" aria-hidden="true" inert><div class="ms-karta"></div></section>` : ''; },
-  prepni() { if (this.otvoreny()) this.zavri(); else this.otvor(); },
-  otvor() {
-    const sc = this.sc(); if (!sc) { Strom.ukaz(); return; }
-    sc.querySelector('.ms-karta').innerHTML = Strom.html();
-    const scena = sc.querySelector('.ms-sc'); if (scena) scena.insertAdjacentHTML('beforeend', '<span class="dz-miesto dz-m-strom" data-miesto="strom" data-vyraz="radost"></span>');
-    sc.inert = false; sc.removeAttribute('aria-hidden');
-    document.documentElement.style.setProperty('--dz-sh', sc.offsetHeight + 'px');
-    document.body.classList.add('dz-strom-on');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    Zvuk.play('okno'); Haptika.hraj('tuk');
-    const x = sc.querySelector('[data-strom-zavri]'); if (x && x.focus) x.focus({ preventScroll: true });
-    DzSova.naplanuj(); // Múdra preletí k stromu (miesto sa meria bez posunu obsahu)
-  },
-  zavri(ticho) {
-    const sc = this.sc(); document.body.classList.remove('dz-strom-on');
-    if (sc) { sc.inert = true; sc.setAttribute('aria-hidden', 'true'); }
-    if (!ticho) Zvuk.play('zavri');
-    DzSova.naplanuj();
-  },
-};
-document.addEventListener('click', e => {
-  const sc = e.target.closest && e.target.closest('.dz-strom-sc'); if (!sc) return;
-  e.stopPropagation();
-  Strom.klik(e, sc, () => DomStrom.zavri(true));
-}, true);
-// ťuknutie na odsunutý lístok (vykúka pod stromom) ho vráti späť
-document.addEventListener('click', e => {
-  if (!DomStrom.otvoreny() || !document.body.classList.contains('domov-v')) return;
-  if (e.target.closest('.dz-strom-sc, #top, .nav')) return;
-  if (e.target.closest('main')) { e.preventDefault(); e.stopPropagation(); DomStrom.zavri(); }
-}, true);
 
 // ===== Jedna Múdra pre celú appku =====
 // Obrazovky majú pre ňu miesta (.dz-miesto, data-miesto, data-vyraz). Múdra je jeden prvok #dz-sova nad stránkou.

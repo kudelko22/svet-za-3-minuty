@@ -233,21 +233,6 @@ main.gut > .dz-m-temy { position: absolute; right: 22px; top: -2px; width: 62px;
 .pr-hl { position: relative; }
 .dz-m-pr { position: absolute; left: 148px; bottom: -2px; width: 50px; }
 .dz-m-strom { position: absolute; left: 12px; bottom: 6px; width: 78px; }
-.dz-strom-sc .ms-sova { visibility: hidden; }
-
-/* ===== Strom múdrosti za lístkom Domova: tlačidlo so stromčekom posunie obsah dole a odkryje strom ===== */
-main.gut { position: relative; }
-.dz-strom-sc { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: 10px; z-index: 0;
-  visibility: hidden; opacity: 0; scale: .96; transform-origin: 50% 0; animation: none !important; transition: opacity .35s, scale .45s var(--spring), visibility 0s .45s; }
-.dz-strom-sc .ms-karta { width: 100%; max-height: none; overflow: visible; padding: 8px 14px 16px; border: var(--obrys); border-radius: 20px; background: var(--card); box-shadow: var(--dz-t2); animation: none; }
-.dz-strom-sc .ms-ucho { display: none; }
-.dz-strom-sc .ms-sc { height: 230px; }
-.dz-strom-sc .ms-str { width: 170px; }
-body.domov-v.dz-strom-on .dz-strom-sc { visibility: visible; opacity: 1; scale: 1; transition: opacity .3s .1s, scale .5s var(--spring) .05s, visibility 0s; }
-main.gut > :not(.dz-strom-sc) { transition: translate .55s var(--spring); }
-body.domov-v.dz-strom-on main.gut > :not(.dz-strom-sc):not(.dom-krajina) { translate: 0 calc(var(--dz-sh, 600px) + 18px); }
-body.domov-v.dz-strom-on .dom-start { cursor: pointer; }
-body.domov-v.dz-strom-on .dom-listok { box-shadow: 0 -4px 14px rgb(84 60 20 / .18); }
 
 /* ===== Témy: hľadanie s lupou, štyri oblasti, rozbaľovacie oblasti s mriežkou tém ===== */
 .search { padding: 12px 14px 12px 44px; border: 2px solid var(--dz-obr); border-radius: 14px; box-shadow: var(--dz-t1); font: 400 1rem var(--fb);
@@ -322,7 +307,6 @@ main.gut { padding-bottom: 132px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  main.gut > :not(.dz-strom-sc), .dz-strom-sc { transition: none !important; }
   .dom-nal .dz-kr { animation: none !important; }
   .dz-logo-sova, .dz-akord[open] > .dz-mriezka, .nav button[aria-current="page"] .ni { animation: none !important; }
   .dz-akord-h .dz-sip { transition: none; }

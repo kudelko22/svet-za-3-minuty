@@ -1,0 +1,87 @@
+/* ===== 5.7: okno Môj strom a séria dní po sebe =====
+   Jedno okno stromu všade (zdola vysunutá karta). Roluje len karta: stránka pod ňou je zamknutá (html.ms-zamok),
+   karta má vlastné rolovanie s pan-y, aby ho nezablokoval zákaz približovania a odskakovania z 5.6 (71-nativne.css).
+   Hlavička s tlačidlom Späť ostáva pri rolovaní hore. Séria je chodníček z kamienkov s darčekmi (15b-seria.js). */
+html.ms-zamok, html.ms-zamok body { overflow: hidden; }
+.strom-okno { overscroll-behavior: contain; background: rgb(42 35 86 / .5); }
+.strom-okno .ms-karta { display: flex; flex-direction: column; gap: 12px; width: min(100%, 520px); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
+  overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 18px); border: var(--obrys); border-bottom: 0; border-radius: 26px 26px 0 0; background: var(--fon); box-shadow: 0 -6px 20px rgb(42 35 86 / .22); }
+.strom-okno .ms-karta * { touch-action: pan-y; }
+.strom-okno .ms-ucho { display: none; }
+.ms-hl { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 10px; margin: 0 -14px; padding: 12px 14px 8px; background: var(--fon); }
+.ms-hl .n1 { margin: 0; font-size: 1.5rem; }
+.ms-spat { width: 46px; height: 46px; }
+.ms-stupen { display: inline-flex; align-items: baseline; gap: 1px; padding: 5px 11px; border: 2px solid color-mix(in srgb, var(--leaf, #5BC56B) 60%, var(--dz-obr)); border-radius: 999px; background: color-mix(in srgb, var(--leaf, #5BC56B) 18%, var(--card)); font: 700 1rem/1 var(--fd); color: var(--text); box-shadow: var(--dz-t1); }
+.ms-stupen small { font-size: .78rem; color: var(--muted); }
+.strom-okno .ms-hl .btn.kruh { box-shadow: var(--dz-t1); }
+
+/* scéna: rovnaká krajina ako vo veľkej oslave (slnko cez deň, mesiac v noci), strom v strede, Múdra vľavo */
+.strom-okno .ms-sc { flex: none; height: 214px; border: var(--obrys); border-radius: 20px; box-shadow: var(--dz-t2); background: var(--sc-sky); }
+.ms-sc .so-scena { position: absolute; inset: 0; height: 100%; }
+.ms-sc .so-strom { width: min(52%, 190px); translate: -30% 0; bottom: 2px; }
+.ms-sc .ms-str { position: static; display: block; width: 100%; }
+.strom-okno .ms-sova { left: 8px; bottom: 6px; width: 78px; z-index: 3; }
+.strom-okno .ms-bub { left: 10px; top: 10px; max-width: 46%; padding: 8px 12px 9px; border-radius: 14px 14px 14px 4px; box-shadow: var(--dz-t1); font: 600 .95rem/1.3 var(--fd); color: var(--dz-bub); }
+
+/* bloky: biele karty s tenkým obrysom a mäkkým tieňom (štýl 5.4) */
+.ms-blok { padding: 12px 12px 12px; border: var(--obrys); border-radius: 18px; background: var(--card); box-shadow: var(--dz-t1); }
+.ms-blok .ms-h { margin: 0 0 8px; font: 700 1.08rem/1.2 var(--fd); }
+.ms-blok .ms-tyz { padding: 4px 0 0; border: 0; background: none; }
+.strom-okno .ms-tl, .strom-okno .ms-hotovo { margin: 0; }
+.strom-okno .ms-hotovo { border-width: 2px; font-weight: 700; }
+.strom-okno .ms-veta { margin: 8px 2px 0; font: 400 .95rem/1.35 var(--fb); }
+.strom-okno .ms-veta b { font-weight: 700; }
+.strom-okno .ms-okr { margin: 0; padding: 10px 12px; border: var(--obrys); border-radius: 16px; background: var(--card); }
+.strom-okno .ms-preh { align-self: flex-start; margin: -4px 0 0; }
+
+/* rast: názov stupňa, šesť bodiek stupňov a pásik z kvapiek do ďalšieho stupňa */
+.strom-okno .ms-rast { display: grid; gap: 10px; padding: 0; border: 0; background: none; }
+.strom-okno .ms-rast::before { display: none; }
+.ms-rast-hl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ms-rast-n { font: 700 1.05rem/1.2 var(--fd); color: var(--dz-zel-d, #3E9A47); }
+.ms-rast-st { display: flex; gap: 5px; }
+.ms-rast-st i { width: 12px; height: 12px; border: 2px solid var(--dz-obr); border-radius: 50%; background: var(--card); }
+.ms-rast-st i.hot { border-color: var(--dz-zel-d); background: var(--dz-zel); }
+.ms-rast-st i.tu { width: 26px; border-radius: 999px; border-color: color-mix(in srgb, var(--sun-d, #E79C00) 75%, #3A2A10); background: var(--sun, #FFC533); }
+.ms-rast-pas { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; align-items: end; padding: 8px 8px 6px; border-radius: 14px; background: color-mix(in srgb, var(--sky, #52B6FF) 12%, var(--card)); }
+.ms-rast-pas .kv { display: grid; justify-items: center; }
+.ms-rast-pas .kv svg { width: 100%; max-width: 26px; height: auto; }
+
+/* ===== séria: chodníček z kamienkov ===== */
+.sr { --sr-kamen: #D9D2C4; --sr-kamen-l: #F4EFE4; --sr-kamen-d: #A89E8B; --sr-kamen-z: #F3EEE4; --sr-otaz: #B8AE9C; --sr-cesta: #EFD9AE;
+  display: grid; gap: 8px; }
+:root[data-rezim="mesacny"] .sr { --sr-kamen: #6F6A9E; --sr-kamen-l: #9A95C8; --sr-kamen-d: #48437A; --sr-kamen-z: #3A3670; --sr-otaz: #8A84C8; --sr-cesta: #4A4588; }
+.sr-hl { display: flex; align-items: center; gap: 8px; }
+.sr-ohen { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid color-mix(in srgb, var(--coral, #FF6A4D) 55%, var(--dz-obr)); border-radius: 50%; background: var(--coral-l, #FFE1DA); }
+.sr-ohen .ikn { width: 24px; height: 24px; transform-origin: 50% 90%; animation: plamen 1.4s ease-in-out infinite; }
+.sr-nadpis { font: 700 1.12rem/1.2 var(--fd); color: var(--text); }
+.sr-nadpis b { font-size: 1.45rem; color: var(--coral-d, #D9472F); }
+.sr-cesta { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin: 0; padding: 6px 0 0; list-style: none; }
+.sr-cesta::before { content: ""; position: absolute; left: 6%; right: 6%; top: 62%; height: 10px; border-radius: 999px; background: var(--sr-cesta); opacity: .8; }
+.sr-k { position: relative; display: grid; justify-items: center; gap: 0; min-width: 0; }
+.sr-k:nth-child(even) { translate: 0 -5px; }
+.sr-kamen-svg { display: block; width: 100%; max-width: 62px; height: auto; overflow: visible; }
+.sr-k small { margin-top: -2px; font: 600 .72rem/1.1 var(--fb); color: var(--muted); white-space: nowrap; }
+.sr-k.dnes small { color: var(--text); font-weight: 700; }
+.sr-k.dnes::before { content: ""; position: absolute; left: 50%; top: 10%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sun, #FFC533) 55%, transparent), transparent); }
+.sr-k.dnes .sr-dar-g { transform-origin: 20px 24px; animation: srHop 2.6s ease-in-out infinite; }
+.sr-k.zajtra .sr-kamen-svg { opacity: .9; }
+.sr-k.zajtra small { font-style: normal; color: var(--muted); }
+.sr-veta { margin: 0 2px; font: 400 .92rem/1.35 var(--fb); color: var(--muted); }
+.sr.plna .sr-cesta::after { content: ""; position: absolute; right: -2px; top: 40%; width: 8px; height: 8px; border-radius: 50%; background: var(--sun, #FFC533); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sun, #FFC533) 30%, transparent); }
+@keyframes srHop { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-4deg); } 90% { transform: translateY(0) rotate(3deg); } }
+.anim .sr-k, .strom-okno .sr-k { animation: srIn .45s var(--spring) both; animation-delay: calc(.15s + var(--i) * .06s); }
+@keyframes srIn { from { opacity: 0; transform: translateY(8px) scale(.85); } }
+.sr-k.novy .sr-kamen-svg { animation: srNovy .7s var(--spring) both; animation-delay: var(--d, 1.4s); }
+@keyframes srNovy { from { opacity: 0; transform: translateY(-26px) scale(.6); } }
+
+/* séria vo veľkej oslave: pod veľkým číslom, na celú šírku karty */
+.os-velka .sr-oslava { width: 100%; margin-top: 2px; padding: 10px 10px 8px; border: var(--obrys); border-radius: 16px; background: var(--card); text-align: left; }
+.os-velka .sr-oslava .sr-hl { display: none; }
+
+@media (max-width: 359px) { .sr-k small { font-size: .64rem; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .strom-okno .ms-sc { height: 170px; }
+}
+@media (prefers-reduced-motion: reduce) { .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
