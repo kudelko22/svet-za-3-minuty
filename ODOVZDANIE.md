@@ -2802,3 +2802,15 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
   (tričko na vešiaku, zvonček na lane, erb a tabuľky na stĺpikoch, meče zapichnuté v zemi, boja namiesto kotvy, poštová taška namiesto lietajúcej obálky).
   Metla už nejde cez okno, orol nie cez strom. Pravidlo pre ďalšie kresby: široký tvar od kraja po kraj vždy s `stroke-opacity=".3"`.
 - Na zlúčenie: vetvu treba zlúčiť do ďalšieho vydania (5.7 pripravuje `vydanie-57`), zvýšiť verziu a doplniť novinky tam.
+
+### 5.7 NASADENÉ (3. 12. 2026)
+- Na pokyn vlastníka cez hlavnú session („nahrame … vsetko nahrame“). Zlúčené `claude/obrazky-kontrola-7ad534` (až po `75dadbc`,
+  opravené a prekreslené obrázky tém; `obrazky.js` zlúčený trojcestne po zjednotení koncov riadkov, bez konfliktu).
+- **Animácia aktualizácie** (`18b-aktualizacia.js`, `73-aktualizacia.css`): raz pri prvej verzii so záznamom v `AKTUALIZACIE`
+  (namiesto okna Čo je nové, cez `Novinky.skontroluj`). Krajina so slnkom alebo mesiacom, Múdra priletí, okolo nej vyrastie
+  venček listov, na kopci vyskočia tri kreslené veci (atlas s pečiatkou, strom s kamienkami, maliarsky stojan) s vetou.
+  Preskočiť, Escape, na konci Poďme na to. Pre ďalšiu verziu stačí pridať `AKTUALIZACIE[číslo]` (kresby v `AKT_KRESBY`).
+  Skúška bez zápisu: `?aktualizacia`. Nový používateľ ju nedostane (ako novinky).
+- test (OK), test:rules 188/188, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 75 / 5.7, cache `svet3-v39`.
+  Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
+- Neoverené: skutočný telefón (rolovanie okna stromu prstom, animácia na iPhone).
