@@ -8,7 +8,7 @@ const SPR_RUKA = `<svg viewBox="0 0 64 72" aria-hidden="true"><g stroke="${INK}"
 const SPR_KROKY = [
   { id: 'vitaj', nalada: 'hi', tl: [['dalej', 'Poďme na to', 1], ['zavri', 'Teraz nie']], p: 'Ja som Múdra. Ukážem ti, čo tu je. Ty budeš ťukať a ja budem rozprávať.' },
   { v: 'domov', cil: '.kr-strom', n: 'Tvoj strom', rob: 1, hotovo: () => !!document.querySelector('.strom-okno'), p: 'Toto je tvoj strom múdrosti. Ťukni naň!' },
-  { cil: '.strom-okno [data-strom-zavri]', n: 'Kvapky a kamienky', nalada: 'happy', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Keď sa každý deň niečo naučíš, strom poleješ a pribudne kamienok. Šípkou sa vrátiš späť.' },
+  { cil: '.strom-okno [data-strom-zavri]', n: 'Kvapky za dni', nalada: 'happy', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Keď sa niečo naučíš, strom poleješ a v tráve pribudne kvapka. Šípkou sa vrátiš späť.' },
   { v: 'domov', cil: '.hero', n: 'Téma dňa', nalada: 'happy', p: 'Každý deň tu čaká nová téma. S rodičom ju prečítate za tri minúty.' },
   { tap: 'dedinka', cil: '#nav-dedinka', n: 'Dedinka', p: 'Teraz ťukni dole na Dedinku.' },
   { v: 'dedinka', cil: '.ds-hv-st', n: 'Tvoje hviezdy', nalada: 'happy', p: 'Toto je tvoja dedinka. Tu vidíš, koľko máš hviezd. Dostaneš ich za témy a kvízy.' },
@@ -35,7 +35,7 @@ const SPR_RODIC = [
   { v: 'domov', cil: '.hero', n: 'Téma dňa', nalada: 'happy', p: 'Každý deň jedna krátka téma na 3 minúty. Prečítate ju dieťaťu (alebo ju appka prečíta nahlas), porozprávate sa a dieťa odpovie na otázky. Za tému dňa je najviac hviezd.' },
   { v: 'domov', cil: '.ang-karta', n: 'Kvízik z angličtiny', nalada: 'happy', p: 'Denný kvízik z angličtiny má 6 otázok. Dieťa vyberá preklad slova a dostane krátke vysvetlenie. Ďalšie kvízy sú v Objavuj.' },
   { v: 'domov', cil: '.kr-strom', n: 'Séria a strom múdrosti', rob: 1, hotovo: () => !!document.querySelector('.strom-okno'), p: 'Každý deň s témou rastie séria a na strome múdrosti pribudne plod. Ťuknite na strom a pozrite sa dnu.' },
-  { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Kamienky sú dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
+  { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Plamienok ukáže dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
   { v: 'domov', cil: '#stars', n: 'Hviezdy', nalada: 'cheer', p: 'Hviezdy sú za správne odpovede a odomykajú hry aj nové veci pre postavičku. Za inú tému ako tému dňa je najviac 10 hviezd.' },
   { v: 'ja', cil: '.auto-mala', n: 'Režim do auta', p: 'Jedno ťuknutie a appka prečíta tému aj otázky nahlas, s prestávkou na odpoveď. Hodí sa na cestu, keď šoférujete.' },
   { v: 'ja', cil: '.plocha-karta', ak: () => !!document.querySelector('.plocha-karta'), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },

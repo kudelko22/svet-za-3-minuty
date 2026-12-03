@@ -52,8 +52,8 @@ function srKamen(k, o = {}) {
     <g transform="translate(0 2)">${dar}</g></g></svg>`;
 }
 // veta pod chodníčkom: povzbudí, nikdy nie smutne
-const srVeta = s => s <= 0 ? 'Prvá téma položí prvý kamienok.' : s === 1 ? 'Prvý kamienok je tu. Zajtra pribudne ďalší!'
-  : s < 7 ? `Už ${s} ${s < 5 ? 'kamienky' : 'kamienkov'} po sebe. Do celého týždňa ${7 - s === 1 ? 'chýba už len 1 deň' : `${7 - s < 5 ? 'chýbajú' : 'chýba'} ${7 - s} ${dni(7 - s)}`}.`
+const srVeta = s => s <= 0 ? 'Prvá téma začne sériu.' : s === 1 ? 'Prvý deň je tu. Príď aj zajtra!'
+  : s < 7 ? `Do celého týždňa ${7 - s === 1 ? 'chýba už len 1 deň' : `${7 - s < 5 ? 'chýbajú' : 'chýba'} ${7 - s} ${dni(7 - s)}`}.`
   : 'Celý týždeň a ešte viac. Si naozajstný objaviteľ!';
 // celý chodníček. o.dnesNovy: dnešný kamienok práve pribudol (v oslave doskočí), o.trieda: miesto (okno stromu, oslava)
 function seriaCesta(s, o = {}) {
@@ -67,6 +67,6 @@ function seriaCesta(s, o = {}) {
   const nadpis = s ? `<b>${s}</b> ${dni(s)} po sebe` : 'Séria sa začína';
   return `<div class="sr ${o.trieda || ''}${s >= 7 ? ' plna' : ''}">
     <div class="sr-hl"><span class="sr-ohen">${ikn('plamen')}</span><span class="sr-nadpis">${nadpis}</span></div>
-    <ol class="sr-cesta" style="--n:${kamene.length}">${kamene.join('')}</ol>
+    ${o.bezCesty ? '' : `<ol class="sr-cesta" style="--n:${kamene.length}">${kamene.join('')}</ol>`}
     <p class="sr-veta">${srVeta(s)}</p></div>`;
 }

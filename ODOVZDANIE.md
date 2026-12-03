@@ -2826,3 +2826,6 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
   dostane obyčajné okno s jednou novinkou. Skúška `?aktualizacia` ukáže najnovší záznam.
 - Overené skriptom `v57/p18.js`, `p19.js` (nový účet od nuly: sprievodca pri tvorbe, PIN, celá prehliadka pre rodiča, sprievodca
   dieťaťa z karty Ja, Preskočiť, po znovuotvorení sa neukáže znova) na 390×844 a 1280×800. Test a build prešli.
+- **Okno stromu (vlastník, 5.7.1):** kamienky z okna preč (`seriaCesta(s, { bezCesty: true })`: len plamienok, počet dní a veta),
+  kvapky týždňa už nevisia z konárika na nitkách: sedia na lístkoch v tráve a poliate sa jemne lesknú (`.ms-listky`, 72-strom-57.css).
+  Kamienky ostali vo veľkej oslave série. Texty sprievodcu o kamienkoch upravené. Overené snímkou cez deň aj v noci.

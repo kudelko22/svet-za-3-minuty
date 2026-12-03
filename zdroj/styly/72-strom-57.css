@@ -38,15 +38,19 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ms-luka { display: grid; gap: 22px; padding-top: 6px; }
 .ms-miesto .ms-h { margin: 0 0 6px; font: 700 1.08rem/1.2 var(--fd); color: var(--text); }
 
-/* týždeň: konárik, z ktorého na nitkách visí sedem kvapiek a jemne sa hojdajú */
-.ms-konar { position: relative; padding-top: 14px; transform-origin: 0 20px; animation: msKonar 7s ease-in-out infinite; }
-@keyframes msKonar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(.5deg); } }
-.ms-konar-svg { position: absolute; left: -16px; top: 0; width: calc(100% + 32px); height: 40px; overflow: visible; }
-.strom-okno .ms-tyz { position: relative; display: flex; justify-content: space-around; padding: 22px 0 0; border: 0; background: none; }
-.strom-okno .ms-den { position: relative; transform-origin: 50% -16px; animation: msKvapka 3.2s ease-in-out infinite; animation-delay: calc(var(--k, 0) * -.45s); }
-.strom-okno .ms-den::before { content: ""; position: absolute; left: 50%; top: -16px; width: 1.5px; height: 18px; margin-left: -.75px; background: color-mix(in srgb, var(--ms-konar-d) 70%, transparent); }
+/* týždeň: každá kvapka sedí na lístku v tráve (lístok s tieňom a žilkou), kvapka sa jemne leskne; žiadne nitky ani hojdanie */
+.ms-listky { position: relative; }
+.strom-okno .ms-tyz { position: relative; display: flex; justify-content: space-around; padding: 4px 0 0; border: 0; background: none; }
+.strom-okno .ms-den { position: relative; z-index: 0; padding-bottom: 2px; }
+.strom-okno .ms-den::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 13px; width: 34px; height: 15px; margin-left: -17px; border: 1.8px solid var(--dz-ink, #2A2356); border-radius: 100% 0 100% 0;
+  background: linear-gradient(160deg, var(--dz-list-l, #8FDB8F), var(--dz-list, #5BC56B) 60%, var(--dz-list-d, #2F9A49)); rotate: -8deg; box-shadow: 0 3px 3px rgb(30 70 30 / .18); }
+.strom-okno .ms-den:nth-child(even)::before { rotate: 8deg; border-radius: 0 100% 0 100%; }
+.strom-okno .ms-den .kv svg { position: relative; filter: drop-shadow(0 2px 1px rgb(20 60 90 / .25)); }
+.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; animation: msLesk 3.4s ease-in-out infinite; animation-delay: calc(var(--k, 0) * .5s); }
+.strom-okno .ms-den .kv { position: relative; }
 .strom-okno .ms-den:nth-child(2) { --k: 1; } .strom-okno .ms-den:nth-child(3) { --k: 2; } .strom-okno .ms-den:nth-child(4) { --k: 3; } .strom-okno .ms-den:nth-child(5) { --k: 4; } .strom-okno .ms-den:nth-child(6) { --k: 5; } .strom-okno .ms-den:nth-child(7) { --k: 6; }
-@keyframes msKvapka { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes msLesk { 0%, 70%, 100% { opacity: .15; transform: scale(.6); } 80% { opacity: 1; transform: scale(1.2); } }
+.strom-okno .ms-den small { position: relative; z-index: 1; margin-top: 6px; }
 
 /* rast: drevená tabuľka na kolíku zapichnutá v lúke */
 .ms-tabula { position: relative; z-index: 1; padding: 10px 12px 12px; border: 2px solid var(--ms-drevo-d); border-radius: 10px 12px 9px 11px; rotate: -.8deg;
@@ -107,7 +111,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .os-velka .sr-oslava .sr-hl { display: none; }
 
 @media (max-width: 359px) { .sr-k small { font-size: .64rem; } }
-@media (prefers-reduced-motion: reduce) { .ms-konar, .strom-okno .ms-den, .ms-sc .so-strom .os-koruna, .sr-k.tuk .sr-dar-g, .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .strom-okno .ms-den .kv.hot::after, .ms-sc .so-strom .os-koruna, .sr-k.tuk .sr-dar-g, .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
 
 /* Domov: bublina Múdrej nesmie ísť cez strom vpravo. Šírka sa riadi veľkosťou stromu (stupeň st0 až st5);
    keď je miesta málo (úzky telefón, veľký strom), bublina po chvíli zmizne a strom ostane celý (ťuknutím na Múdru sa vráti iná veta). */

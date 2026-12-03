@@ -271,12 +271,8 @@ const Strom = {
       ${hn ? `<p class="ms-veta">Nič sa nestratilo. Po téme strom hneď ožije${bodyUbudlo() ? ' a hviezdičky sa zobudia' : ''}.</p>` : ''}
       ${hot ? '<p class="ms-hotovo">Dnes je poliaty. Zajtra pribudne ďalšia kvapka.</p>' : `<button class="btn wide ms-tl" data-strom-tema>${ikn('kvapka')}Polej strom: téma dňa</button>`}
       <div class="ms-luka">
-        <div class="ms-miesto ms-m-seria">${seriaCesta(s, { trieda: 'sr-okno' })}</div>
-        <div class="ms-miesto ms-m-tyz"><h3 class="ms-h">Tento týždeň</h3><div class="ms-konar"><svg class="ms-konar-svg" viewBox="0 0 340 40" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--dz-ink,#2A2356)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar-d)" stroke-width="9"/><path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar)" stroke-width="5.5"/>
-          <path d="M40 11c4-7 12-9 18-7-3 6-10 9-18 7z M150 13c5-8 14-9 20-6-4 6-11 8-20 6z M262 9c-2-8 3-13 10-14 1 7-3 12-10 14z M312 12c6-5 13-5 18-1-5 4-12 4-18 1z" fill="var(--dz-list,#5BC56B)" stroke-width="1.6"/>
-          <path d="M44 10l10-4M155 12l10-5M265 7l4-9" fill="none" stroke="var(--dz-list-d,#2F9A49)" stroke-width="1.2"/></g></svg>
-          <div class="ms-tyz">${this.tyzden()}</div></div></div>
+        <div class="ms-miesto ms-m-seria">${seriaCesta(s, { trieda: 'sr-okno', bezCesty: true })}</div>
+        <div class="ms-miesto ms-m-tyz"><h3 class="ms-h">Tento týždeň</h3><div class="ms-listky"><div class="ms-tyz">${this.tyzden()}</div></div></div>
         <div class="ms-miesto ms-m-rast"><h3 class="ms-h">Strom rastie</h3>${this.rast(i, pocet)}</div>
       <div class="ms-okr"><span class="okruh-tl-ik">${okruhIk(vyb)}</span><span class="ms-okr-t">Témy tento týždeň: <b>${vyb ? esc(vyb.nazov) : 'Zmiešaný'}</b>${oz ? `<small>Od zajtra: ${esc(oz.nazov)}</small>` : ''}</span><button class="btn dve maly" data-okruh-otvor aria-haspopup="dialog">Zmeniť</button></div>
       <button class="ms-preh" data-tyz-prehlad aria-haspopup="dialog">${ikn('kalendar')}Minulé dni</button></div>`;

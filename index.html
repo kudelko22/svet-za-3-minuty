@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-URheYg/fD7k7Ck20NAbv9NfgNqn1PV6sHT/Ldi1zNp4=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-2qtV4euG3OSjLOo45vr7rruIxS8VT9w46pOX+UBI8Mc=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4527,15 +4527,19 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ms-luka { display: grid; gap: 22px; padding-top: 6px; }
 .ms-miesto .ms-h { margin: 0 0 6px; font: 700 1.08rem/1.2 var(--fd); color: var(--text); }
 
-/* týždeň: konárik, z ktorého na nitkách visí sedem kvapiek a jemne sa hojdajú */
-.ms-konar { position: relative; padding-top: 14px; transform-origin: 0 20px; animation: msKonar 7s ease-in-out infinite; }
-@keyframes msKonar { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(.5deg); } }
-.ms-konar-svg { position: absolute; left: -16px; top: 0; width: calc(100% + 32px); height: 40px; overflow: visible; }
-.strom-okno .ms-tyz { position: relative; display: flex; justify-content: space-around; padding: 22px 0 0; border: 0; background: none; }
-.strom-okno .ms-den { position: relative; transform-origin: 50% -16px; animation: msKvapka 3.2s ease-in-out infinite; animation-delay: calc(var(--k, 0) * -.45s); }
-.strom-okno .ms-den::before { content: ""; position: absolute; left: 50%; top: -16px; width: 1.5px; height: 18px; margin-left: -.75px; background: color-mix(in srgb, var(--ms-konar-d) 70%, transparent); }
+/* týždeň: každá kvapka sedí na lístku v tráve (lístok s tieňom a žilkou), kvapka sa jemne leskne; žiadne nitky ani hojdanie */
+.ms-listky { position: relative; }
+.strom-okno .ms-tyz { position: relative; display: flex; justify-content: space-around; padding: 4px 0 0; border: 0; background: none; }
+.strom-okno .ms-den { position: relative; z-index: 0; padding-bottom: 2px; }
+.strom-okno .ms-den::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 13px; width: 34px; height: 15px; margin-left: -17px; border: 1.8px solid var(--dz-ink, #2A2356); border-radius: 100% 0 100% 0;
+  background: linear-gradient(160deg, var(--dz-list-l, #8FDB8F), var(--dz-list, #5BC56B) 60%, var(--dz-list-d, #2F9A49)); rotate: -8deg; box-shadow: 0 3px 3px rgb(30 70 30 / .18); }
+.strom-okno .ms-den:nth-child(even)::before { rotate: 8deg; border-radius: 0 100% 0 100%; }
+.strom-okno .ms-den .kv svg { position: relative; filter: drop-shadow(0 2px 1px rgb(20 60 90 / .25)); }
+.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; animation: msLesk 3.4s ease-in-out infinite; animation-delay: calc(var(--k, 0) * .5s); }
+.strom-okno .ms-den .kv { position: relative; }
 .strom-okno .ms-den:nth-child(2) { --k: 1; } .strom-okno .ms-den:nth-child(3) { --k: 2; } .strom-okno .ms-den:nth-child(4) { --k: 3; } .strom-okno .ms-den:nth-child(5) { --k: 4; } .strom-okno .ms-den:nth-child(6) { --k: 5; } .strom-okno .ms-den:nth-child(7) { --k: 6; }
-@keyframes msKvapka { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes msLesk { 0%, 70%, 100% { opacity: .15; transform: scale(.6); } 80% { opacity: 1; transform: scale(1.2); } }
+.strom-okno .ms-den small { position: relative; z-index: 1; margin-top: 6px; }
 
 /* rast: drevená tabuľka na kolíku zapichnutá v lúke */
 .ms-tabula { position: relative; z-index: 1; padding: 10px 12px 12px; border: 2px solid var(--ms-drevo-d); border-radius: 10px 12px 9px 11px; rotate: -.8deg;
@@ -4596,7 +4600,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .os-velka .sr-oslava .sr-hl { display: none; }
 
 @media (max-width: 359px) { .sr-k small { font-size: .64rem; } }
-@media (prefers-reduced-motion: reduce) { .ms-konar, .strom-okno .ms-den, .ms-sc .so-strom .os-koruna, .sr-k.tuk .sr-dar-g, .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .strom-okno .ms-den .kv.hot::after, .ms-sc .so-strom .os-koruna, .sr-k.tuk .sr-dar-g, .sr-k, .sr-k .sr-dar-g, .sr-k.novy .sr-kamen-svg, .sr-ohen .ikn { animation: none !important; } }
 
 /* Domov: bublina Múdrej nesmie ísť cez strom vpravo. Šírka sa riadi veľkosťou stromu (stupeň st0 až st5);
    keď je miesta málo (úzky telefón, veľký strom), bublina po chvíli zmizne a strom ostane celý (ťuknutím na Múdru sa vráti iná veta). */
@@ -9017,12 +9021,8 @@ const Strom = {
       ${hn ? `<p class="ms-veta">Nič sa nestratilo. Po téme strom hneď ožije${bodyUbudlo() ? ' a hviezdičky sa zobudia' : ''}.</p>` : ''}
       ${hot ? '<p class="ms-hotovo">Dnes je poliaty. Zajtra pribudne ďalšia kvapka.</p>' : `<button class="btn wide ms-tl" data-strom-tema>${ikn('kvapka')}Polej strom: téma dňa</button>`}
       <div class="ms-luka">
-        <div class="ms-miesto ms-m-seria">${seriaCesta(s, { trieda: 'sr-okno' })}</div>
-        <div class="ms-miesto ms-m-tyz"><h3 class="ms-h">Tento týždeň</h3><div class="ms-konar"><svg class="ms-konar-svg" viewBox="0 0 340 40" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--dz-ink,#2A2356)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar-d)" stroke-width="9"/><path d="M-4 14C60 8 120 18 180 12S290 6 344 16" fill="none" stroke="var(--ms-konar)" stroke-width="5.5"/>
-          <path d="M40 11c4-7 12-9 18-7-3 6-10 9-18 7z M150 13c5-8 14-9 20-6-4 6-11 8-20 6z M262 9c-2-8 3-13 10-14 1 7-3 12-10 14z M312 12c6-5 13-5 18-1-5 4-12 4-18 1z" fill="var(--dz-list,#5BC56B)" stroke-width="1.6"/>
-          <path d="M44 10l10-4M155 12l10-5M265 7l4-9" fill="none" stroke="var(--dz-list-d,#2F9A49)" stroke-width="1.2"/></g></svg>
-          <div class="ms-tyz">${this.tyzden()}</div></div></div>
+        <div class="ms-miesto ms-m-seria">${seriaCesta(s, { trieda: 'sr-okno', bezCesty: true })}</div>
+        <div class="ms-miesto ms-m-tyz"><h3 class="ms-h">Tento týždeň</h3><div class="ms-listky"><div class="ms-tyz">${this.tyzden()}</div></div></div>
         <div class="ms-miesto ms-m-rast"><h3 class="ms-h">Strom rastie</h3>${this.rast(i, pocet)}</div>
       <div class="ms-okr"><span class="okruh-tl-ik">${okruhIk(vyb)}</span><span class="ms-okr-t">Témy tento týždeň: <b>${vyb ? esc(vyb.nazov) : 'Zmiešaný'}</b>${oz ? `<small>Od zajtra: ${esc(oz.nazov)}</small>` : ''}</span><button class="btn dve maly" data-okruh-otvor aria-haspopup="dialog">Zmeniť</button></div>
       <button class="ms-preh" data-tyz-prehlad aria-haspopup="dialog">${ikn('kalendar')}Minulé dni</button></div>`;
@@ -9122,8 +9122,8 @@ function srKamen(k, o = {}) {
     <g transform="translate(0 2)">${dar}</g></g></svg>`;
 }
 // veta pod chodníčkom: povzbudí, nikdy nie smutne
-const srVeta = s => s <= 0 ? 'Prvá téma položí prvý kamienok.' : s === 1 ? 'Prvý kamienok je tu. Zajtra pribudne ďalší!'
-  : s < 7 ? `Už ${s} ${s < 5 ? 'kamienky' : 'kamienkov'} po sebe. Do celého týždňa ${7 - s === 1 ? 'chýba už len 1 deň' : `${7 - s < 5 ? 'chýbajú' : 'chýba'} ${7 - s} ${dni(7 - s)}`}.`
+const srVeta = s => s <= 0 ? 'Prvá téma začne sériu.' : s === 1 ? 'Prvý deň je tu. Príď aj zajtra!'
+  : s < 7 ? `Do celého týždňa ${7 - s === 1 ? 'chýba už len 1 deň' : `${7 - s < 5 ? 'chýbajú' : 'chýba'} ${7 - s} ${dni(7 - s)}`}.`
   : 'Celý týždeň a ešte viac. Si naozajstný objaviteľ!';
 // celý chodníček. o.dnesNovy: dnešný kamienok práve pribudol (v oslave doskočí), o.trieda: miesto (okno stromu, oslava)
 function seriaCesta(s, o = {}) {
@@ -9137,7 +9137,7 @@ function seriaCesta(s, o = {}) {
   const nadpis = s ? `<b>${s}</b> ${dni(s)} po sebe` : 'Séria sa začína';
   return `<div class="sr ${o.trieda || ''}${s >= 7 ? ' plna' : ''}">
     <div class="sr-hl"><span class="sr-ohen">${ikn('plamen')}</span><span class="sr-nadpis">${nadpis}</span></div>
-    <ol class="sr-cesta" style="--n:${kamene.length}">${kamene.join('')}</ol>
+    ${o.bezCesty ? '' : `<ol class="sr-cesta" style="--n:${kamene.length}">${kamene.join('')}</ol>`}
     <p class="sr-veta">${srVeta(s)}</p></div>`;
 }
 /* Misia dňa: jedna krátka misia na deň (5 typov), body raz za deň, história splnených. Bez tlaku: vynechaný deň nič nestojí. */
@@ -10065,7 +10065,7 @@ const SPR_RUKA = `<svg viewBox="0 0 64 72" aria-hidden="true"><g stroke="${INK}"
 const SPR_KROKY = [
   { id: 'vitaj', nalada: 'hi', tl: [['dalej', 'Poďme na to', 1], ['zavri', 'Teraz nie']], p: 'Ja som Múdra. Ukážem ti, čo tu je. Ty budeš ťukať a ja budem rozprávať.' },
   { v: 'domov', cil: '.kr-strom', n: 'Tvoj strom', rob: 1, hotovo: () => !!document.querySelector('.strom-okno'), p: 'Toto je tvoj strom múdrosti. Ťukni naň!' },
-  { cil: '.strom-okno [data-strom-zavri]', n: 'Kvapky a kamienky', nalada: 'happy', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Keď sa každý deň niečo naučíš, strom poleješ a pribudne kamienok. Šípkou sa vrátiš späť.' },
+  { cil: '.strom-okno [data-strom-zavri]', n: 'Kvapky za dni', nalada: 'happy', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Keď sa niečo naučíš, strom poleješ a v tráve pribudne kvapka. Šípkou sa vrátiš späť.' },
   { v: 'domov', cil: '.hero', n: 'Téma dňa', nalada: 'happy', p: 'Každý deň tu čaká nová téma. S rodičom ju prečítate za tri minúty.' },
   { tap: 'dedinka', cil: '#nav-dedinka', n: 'Dedinka', p: 'Teraz ťukni dole na Dedinku.' },
   { v: 'dedinka', cil: '.ds-hv-st', n: 'Tvoje hviezdy', nalada: 'happy', p: 'Toto je tvoja dedinka. Tu vidíš, koľko máš hviezd. Dostaneš ich za témy a kvízy.' },
@@ -10092,7 +10092,7 @@ const SPR_RODIC = [
   { v: 'domov', cil: '.hero', n: 'Téma dňa', nalada: 'happy', p: 'Každý deň jedna krátka téma na 3 minúty. Prečítate ju dieťaťu (alebo ju appka prečíta nahlas), porozprávate sa a dieťa odpovie na otázky. Za tému dňa je najviac hviezd.' },
   { v: 'domov', cil: '.ang-karta', n: 'Kvízik z angličtiny', nalada: 'happy', p: 'Denný kvízik z angličtiny má 6 otázok. Dieťa vyberá preklad slova a dostane krátke vysvetlenie. Ďalšie kvízy sú v Objavuj.' },
   { v: 'domov', cil: '.kr-strom', n: 'Séria a strom múdrosti', rob: 1, hotovo: () => !!document.querySelector('.strom-okno'), p: 'Každý deň s témou rastie séria a na strome múdrosti pribudne plod. Ťuknite na strom a pozrite sa dnu.' },
-  { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Kamienky sú dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
+  { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Plamienok ukáže dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
   { v: 'domov', cil: '#stars', n: 'Hviezdy', nalada: 'cheer', p: 'Hviezdy sú za správne odpovede a odomykajú hry aj nové veci pre postavičku. Za inú tému ako tému dňa je najviac 10 hviezd.' },
   { v: 'ja', cil: '.auto-mala', n: 'Režim do auta', p: 'Jedno ťuknutie a appka prečíta tému aj otázky nahlas, s prestávkou na odpoveď. Hodí sa na cestu, keď šoférujete.' },
   { v: 'ja', cil: '.plocha-karta', ak: () => !!document.querySelector('.plocha-karta'), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
