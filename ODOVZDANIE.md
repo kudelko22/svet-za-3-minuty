@@ -2723,3 +2723,14 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 ### 5.6 NASADENÉ (2. 12. 2026)
 - `cce995f` pushnuté na `origin/main` priamo z vetvy `claude/zlucenie-56-675c03` (hlavný priečinok má necommitnuté `firebase.json`, `.gitignore`, `video/`, preto sa lokálny `main` neposunul: `git merge --ff-only` odmietol; po vyriešení ho treba posunúť na `cce995f`; lokálny `main` je ešte na 7e8a423).
 - `deploy` (hosting, firestore rules, auth) prešiel z čistého worktree, `video\` nešlo na web. Web: VERZIA_APPKY 74 / 5.6, cache `svet3-v38`. Záloha zip na ploche `svet-za-3-minuty-5.6.zip`.
+
+## Kontrola obrázkov tém (vetva `claude/obrazky-kontrola-7ad534` z 5.6 `a607397`, 3. 12. 2026, NENASADENÉ, nezlúčené do `main`, verzia NEZMENENÁ)
+
+- Skontrolovaných všetkých **233** obrázkov tém (zadanie hovorilo o 131, také číslo v appke nie je). Dve kolá: 1. kolo kresba a presahy,
+  2. kolo (po pripomienke vlastníka) logika v skutočnej veľkosti: ostrov nesmie ležať na hladine, lode ponorené, postavy na chodníku, nič odseknuté, tváre.
+- Výsledok: **167 v poriadku, 48 opravených, 18 prekreslených** (ťava, nosorožec, röntgen ruky, mikroskop, koľaj, pizza, ruka, vzácna voda, voľby, ostrov s palmou, tvár en-telo, sopka, krabica en-predlozky, en-cinnosti …).
+  Zoznam po jednom: `side-session-notes/local_d90de033-…/obrazky-kontrola.md`.
+- Nové pomocné kresby v `obrazky.js`: `pena(x1, x2, y, farba)` (voda pred loďou či ostrovom, aby boli ponorené) a `palma(x, y, s)`.
+- Opravené aj dve chyby v kóde: `navigacia` a `koleso` vkladali namiesto auta text funkcie (`K.auto` je továreň, volá sa `K.auto()(…)`).
+- Zmenené len `obrazky.js` a `anglictina.js`. Testy OK (233 tém), build OK. Všetkých 233 sa v appke vykreslí bez chyby (kontrola cez statický server, emulátor mala obsadený iná session).
+- Na zlúčenie: vetvu treba zlúčiť do ďalšieho vydania (5.7 pripravuje `vydanie-57`), zvýšiť verziu a doplniť novinky tam.
