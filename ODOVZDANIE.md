@@ -2733,4 +2733,6 @@ Len na skutočnom telefóne: pinch a dvojklepnutie na iOS, potiahnutie na obnove
 - Nové pomocné kresby v `obrazky.js`: `pena(x1, x2, y, farba)` (voda pred loďou či ostrovom, aby boli ponorené) a `palma(x, y, s)`.
 - Opravené aj dve chyby v kóde: `navigacia` a `koleso` vkladali namiesto auta text funkcie (`K.auto` je továreň, volá sa `K.auto()(…)`).
 - Zmenené len `obrazky.js` a `anglictina.js`. Testy OK (233 tém), build OK. Všetkých 233 sa v appke vykreslí bez chyby (kontrola cez statický server, emulátor mala obsadený iná session).
+- 3. kolo (commity 7ca49a7 až fdd0eb7): nová ruka v en-telo a pri počítaní, vlasy bez plešky, nový tlačiarenský lis; ~45 obrázkov bez presahov
+  (nič cez oblaky, slnko, bubliny, okná a tabule, nič odrezané okrajom). Scény majú nové voľby: `P.luka({ bezMraku, bezOblakov })`, `P.mesto({ bezMraku })`, `P.more({ mraky })`, `P.lab({ bezOkna })`.
 - Na zlúčenie: vetvu treba zlúčiť do ďalšieho vydania (5.7 pripravuje `vydanie-57`), zvýšiť verziu a doplniť novinky tam.
