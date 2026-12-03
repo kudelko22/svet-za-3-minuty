@@ -2775,3 +2775,9 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
   skutočnými ťuknutiami, novinky pre starého používateľa, let Múdrej; 360×640, 390×844, na šírku, počítač, deň aj noc. Testy, build.
 - **Neoverené:** rolovanie skutočným prstom (emulácia dotyku v bezhlavom Chrome nefunguje ani na prázdnej stránke, skúšané
   kolieskom a posunom karty), skutočný iPhone. Testovací účet na emulátore je v poznámkach `v57/`.
+- **Doplnok (vlastník: „nie všetko karty, svoj dizajn, trochu života“):** okno stromu je miesto pri strome: scéna bez rámu, pod ňou
+  lúka (`--ms-luka`), séria ako kamienky na cestičke, týždeň ako konárik s kvapkami na nitkách (hojdajú sa), rast na drevenej
+  tabuľke na kolíku, koruna stromu sa jemne hýbe vo vetre, kamienok poskočí pod prstom. Séria v oslave bez rámu. Sprievodca
+  je vytrhnutý list z atlasu (roztrhnutý spodok, nakrivo) s červenou pečiatkou kroku namiesto bodiek. Commit `d5708d9`.
+- Emulátor sa pri reštarte maže: účet znova vytvorí `v57/p0.js` (zdieľané poznámky). Vlastník dostal prihlásený emulátor
+  so 100 000 hviezdami (všetkých 17 hier odomknutých).
