@@ -255,7 +255,7 @@ const Cloud = {
     zapis(id, d); zapisStat();
     this.vyber(id, stare ? 'ja' : 'domov');
     // nové dieťa: Sovička ukáže appku; pri úplne novom účte rodičovi celú prehliadku
-    if (!stare) { const rodic = this.novyUcet; this.novyUcet = false; setTimeout(() => Sprievodca.start(rodic ? SPR_RODIC : SPR_KROKY), 1500); }
+    if (!stare) { S.set('videl-verziu', VERZIA_APPKY); if (typeof Novinky !== 'undefined') Novinky.bolo = true; const rodic = this.novyUcet; this.novyUcet = false; setTimeout(() => Sprievodca.start(rodic ? SPR_RODIC : SPR_KROKY), 1500); }
   },
   zmazDieta(id) {
     Rodic.zamkni();

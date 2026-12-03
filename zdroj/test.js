@@ -782,7 +782,7 @@ Object.assign(st, { body: zalohaV22.body, odznaky: zalohaV22.odznaky, vek: zaloh
   // 5.7: séria dní po sebe: správne tvary a kamienok na každý deň (do 7), zajtrajší kamienok len pod 7
   for (const [n, t2] of [[1, '<b>1</b> deň po sebe'], [2, '<b>2</b> dni po sebe'], [4, '<b>4</b> dni po sebe'], [5, '<b>5</b> dní po sebe'], [6, '<b>6</b> dní po sebe'], [12, '<b>12</b> dní po sebe']]) {
     const h2 = seriaCesta(n); if (!h2.includes(t2) || (h2.match(/<li class="sr-k/g) || []).length !== Math.min(n, 7) + (n < 7 ? 1 : 0) || /undefined|NaN/.test(h2) || h2.includes('🔥')) chyby.push('seria ' + n); }
-  if (!AKTUALIZACIE[VERZIA_APPKY] || AKTUALIZACIE[VERZIA_APPKY].veci.some(x => !AKT_KRESBY[x.k] || !AKT_KRESBY[x.k]().includes('<svg') || /undefined|NaN/.test(AKT_KRESBY[x.k]()))) chyby.push('aktualizacia ' + VERZIA_APPKY);
+  if (!Object.keys(AKTUALIZACIE).length || Object.values(AKTUALIZACIE).flatMap(a => a.veci).some(x => !AKT_KRESBY[x.k] || !AKT_KRESBY[x.k]().includes('<svg') || /undefined|NaN/.test(AKT_KRESBY[x.k]()))) chyby.push('aktualizacia: kresby');
   if (!seriaCesta(0).includes('Séria sa začína') || !srVeta(6).includes('chýba už len 1 deň') || !srVeta(2).includes('chýba 5 dní') || !srVeta(4).includes('chýbajú 3 dni')) chyby.push('seria: vety');
   for (const o of ODZNAKY) for (const s2 of ['nie', 'ma', 'cerstva']) { const p = peciatka(o, s2); if (!p.startsWith('<svg') || /undefined|NaN/.test(p)) chyby.push('peciatka ' + o.id + ' ' + s2); }
   st.dni = dniPred; render(); }

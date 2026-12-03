@@ -2814,3 +2814,15 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
 - test (OK), test:rules 188/188, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 75 / 5.7, cache `svet3-v39`.
   Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
 - Neoverené: skutočný telefón (rolovanie okna stromu prstom, animácia na iPhone).
+
+## 5.7.1 pripravená (vetva `claude/vydanie-57-1ab0c9`, NENASADENÉ, čaká na slovo vlastníka)
+- **Chyba:** pri úplne novom účte sa sprievodca vôbec neukázal. Po uložení profilu dieťaťa appka vyžaduje účet rodiča s PIN-om
+  (okno Vytvor si účet rodiča, fáza `rodicTvorba`); `Sprievodca.start` sa v tej chvíli ticho vzdal a už to neskúsil.
+  **Oprava:** `Sprievodca.volno()` a odklad: kým appka nie je voľná (iná fáza, téma, hra, okno novinky, účtu rodiča, oslava,
+  aktualizácia, okno stromu), skúša znova každých 0,8 s (najviac 30 min). Prehliadka pre rodiča sa teraz objaví hneď po PIN-e.
+- **Chyba:** nové dieťa (100 uvítacích hviezd) appka považovala za starého používateľa a mohlo dostať Čo je nové a animáciu.
+  **Oprava:** pri vytvorení dieťaťa sa zapíše `videl-verziu` (30-cloud-ucet.js).
+- Verzia 76 / 5.7.1, cache `svet3-v40`, NOVINKY v76. Animácia aktualizácie má záznam len pre 75, takže kto prejde zo 75,
+  dostane obyčajné okno s jednou novinkou. Skúška `?aktualizacia` ukáže najnovší záznam.
+- Overené skriptom `v57/p18.js`, `p19.js` (nový účet od nuly: sprievodca pri tvorbe, PIN, celá prehliadka pre rodiča, sprievodca
+  dieťaťa z karty Ja, Preskočiť, po znovuotvorení sa neukáže znova) na 390×844 a 1280×800. Test a build prešli.

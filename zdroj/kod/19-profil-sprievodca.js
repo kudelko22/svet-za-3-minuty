@@ -68,14 +68,21 @@ const Sprievodca = {
   nadpis: k => k.n || (k.id === 'vitaj' ? (st.meno ? `Ahoj, ${st.meno}!` : 'Ahoj!') : 'Hotovo!'),
   veta: k => typeof k.p === 'function' ? k.p() : k.p,
   ty() { return this.kroky === SPR_KROKY || this.kroky === SPR_NOVE; },
+  // appka je voľná pre sprievodcu: dieťa v appke, nič nerobí a nie je otvorené iné okno (novinky, účet rodiča, oslava, aktualizácia)
+  volno() { if (st.faza !== 'appka' || !st.dietaId || st.flow || st.hra || st.auto) return false; const ine = document.querySelector('.novinky, .oslava, .os-stredna, .akt, .strom-okno, .ob-prechod'); return !(ine && ine.isConnected); },
   // krok čaká na dieťa: tap = ťuknutie na tlačidlo (obrazovka), rob = skutočná vec v appke (hotovo povie, kedy je urobená)
   caka(k = this.kroky[this.i]) { return !!k && !!(k.tap || k.rob); },
   splnene(k = this.kroky[this.i]) { if (!k || !this.caka(k)) return false; try { return k.hotovo ? !!k.hotovo() : st.view === k.tap; } catch (e) { return false; } },
   // o.brana: kroky na obrazovke tvorby profilu; o.zavriet: čo povedať, keď ho niekto zavrie
   start(kroky = SPR_KROKY, o = {}) {
-    if (o.brana ? st.faza !== 'tvorba' : st.faza !== 'appka' || !st.dietaId || st.flow || st.hra || st.auto) return;
-    const ine = document.querySelector('.novinky, .oslava');
-    if (ine && ine.isConnected) { setTimeout(() => this.start(kroky, o), 700); return; } // počká, kým sa zavrie iné okno
+    clearTimeout(this.odlozT);
+    if (o.brana) { if (st.faza !== 'tvorba') return; }
+    else if (!this.volno()) {
+      // 5.7.1: nový účet najprv vytvára účet rodiča s PIN-om (fáza rodicTvorba) a ukáže okno Vytvor si účet rodiča; predtým sa
+      // sprievodca v tej chvíli ticho vzdal a už sa neukázal. Teraz počká (najviac 30 min), kým je appka voľná, a potom začne.
+      const n = (o._n || 0) + 1; if (n > 2250 || !st.dietaId) return;
+      this.odlozT = setTimeout(() => this.start(kroky, { ...o, _n: n }), 800); return;
+    }
     this.kroky = kroky; this.o = o;
     if (this.el) this.el.remove();
     const el = document.createElement('div');
@@ -214,7 +221,7 @@ const Sprievodca = {
   },
   zavri(hotovo) {
     const el = this.el; if (!el) return;
-    this.el = null; Hlas.stop(); clearInterval(this.zivT);
+    this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT);
     if (document.body.classList) document.body.classList.remove('spr-on');
     el.classList.add('pryc'); setTimeout(() => el.remove(), 350);
     if (!hotovo) toast(this.o.zavriet || (this.ty() ? 'Sprievodcu spustíš znova v karte Ja.' : 'Sprievodcu pre dieťa nájdete v karte Ja.'));
