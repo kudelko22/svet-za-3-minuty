@@ -2829,3 +2829,7 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
 - **Okno stromu (vlastník, 5.7.1):** kamienky z okna preč (`seriaCesta(s, { bezCesty: true })`: len plamienok, počet dní a veta),
   kvapky týždňa už nevisia z konárika na nitkách: sedia na lístkoch v tráve a poliate sa jemne lesknú (`.ms-listky`, 72-strom-57.css).
   Kamienky ostali vo veľkej oslave série. Texty sprievodcu o kamienkoch upravené. Overené snímkou cez deň aj v noci.
+
+### 5.7.1 NASADENÉ (3. 12. 2026)
+- Na pokyn vlastníka cez hlavnú session („Áno, nasaď“). test, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 76 /
+  5.7.1, cache `svet3-v40`. Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
