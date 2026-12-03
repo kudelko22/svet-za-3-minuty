@@ -23,6 +23,14 @@ function cloud(x, y, s = 1, d = 0, f = '#fff') {
 }
 const pine = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-2" width="6" height="10" fill="#9A6234"/><path d="M0 -40 L13 -20 H6 L17 -2 H-17 L-6 -20 H-13Z" fill="#2FB36A"/></g>`;
 const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-14" width="8" height="16" fill="#9A6234"/><circle cx="0" cy="-28" r="17" fill="#4CD07D"/><circle cx="-6" cy="-33" r="5" fill="#9BEFB4" ${N}/></g>`;
+// voda pred predmetom: zakryje spodok trupu lode či ostrova, aby boli ponorené, nie položené na hladine
+const pena = (x1, x2, y, c = '#3DA5FF') => { const n = Math.max(2, Math.round((x2 - x1) / 18)), w = (x2 - x1) / n; let d = `M${x1} ${y}`; for (let i = 0; i < n; i++) d += ` q${(w / 2).toFixed(1)} -4 ${w.toFixed(1)} 0`; return `<path d="${d} V${y + 20} H${x1}Z" fill="${c}" stroke="none"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5"/>`; };
+// palma: kmeň z pníkov, listy oblúkom dohora a kokosy; x, y je päta kmeňa
+function palma(x, y, s = 1) {
+  const listy = [[-46, 18], [-42, -10], [-8, -28], [34, -18], [48, 16]].map(([dx, dy]) => { const l = Math.hypot(dx, dy); let px = -dy / l * 11, py = dx / l * 11; if (py > 0) { px = -px; py = -py; }
+    const mx = dx / 2, my = dy / 2; return `<path d="M0 0 Q${(mx + px).toFixed(1)} ${(my + py).toFixed(1)} ${dx} ${dy} Q${(mx - px * .25).toFixed(1)} ${(my - py * .25).toFixed(1)} 0 0Z" fill="#2FB36A"/><path d="M0 0 Q${(mx + px * .45).toFixed(1)} ${(my + py * .45).toFixed(1)} ${dx * .85} ${dy * .85}" fill="none" stroke="#1E8F50" stroke-width="1.8"/>`; }).join('');
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0 C-5 -30 2 -56 12 -78 L20 -75 C12 -54 8 -28 7 0Z" fill="#B07A45"/>${[-14, -28, -42, -56, -68].map((v, i) => `<path d="M${(-5 + i * 2.8).toFixed(1)} ${v} q7 3 13 -1" fill="none" stroke-width="2"/>`).join('')}<g transform="translate(16 -77)"><g class="breathe">${listy}</g><circle cx="-5" cy="5" r="5" fill="#8B5A2B"/><circle cx="5" cy="6" r="5" fill="#8B5A2B"/></g></g>`;
+}
 const spool = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-10" y="-24" width="20" height="5" rx="2" fill="#C98A4B"/><rect x="-7" y="-19" width="14" height="14" fill="${c}"/><rect x="-10" y="-5" width="20" height="5" rx="2" fill="#C98A4B"/></g>`;
 function kid(x, y, c, o = {}) {
   const skin = o.skin || '#FFD2B0', hair = o.hair || '#6B4226', sx = (o.flip ? -1 : 1) * (o.s || 1), sy = o.s || 1;
@@ -120,7 +128,7 @@ const ART = {
       <circle cx="20" cy="-18" r="12" fill="#fff"/><path d="M14 -29 q3 -8 7 -1 q4 -8 7 2" fill="#FF5A5F"/><path d="M31 -18 l8 3 l-8 3z" fill="#FFA62B"/><g class="blink">${dot(22, -20, 2)}</g><path d="M-8 -2 q8 8 16 0" fill="none" stroke-width="2.5"/></g></g>
     <ellipse cx="96" cy="140" rx="8" ry="10" fill="#FFF8E0"/>
     <g class="swap"><path d="M110 98 H146 M138 90 L146 98 L138 106" fill="none" stroke-width="3.5"/><path d="M146 118 H110 M118 110 L110 118 L118 126" fill="none" stroke-width="3.5"/></g>
-    <g transform="translate(182 112)"><path d="M-26 10 Q-28 -16 0 -18 Q28 -16 26 10Z" fill="#E8A86A"/><path d="M-12 -8 l6 10 M0 -10 l6 10 M12 -8 l6 10" stroke-width="2.5"/>${face(0, 2, .7)}</g>
+    <g transform="translate(182 112)"><path d="M-26 10 Q-28 -16 0 -18 Q28 -16 26 10Z" fill="#E8A86A"/><path d="M-15 -8 q4 -5 9 -6 M-3 -13 q5 -3 9 -2 M9 -11 q4 0 8 4" fill="none" stroke="#FFE0A8" stroke-width="3"/>${face(0, 2, .65)}</g>
     <g transform="translate(266 66) rotate(8)"><g class="bob"><rect x="-38" y="-20" width="76" height="40" rx="5" fill="#9BE3B4"/><circle r="12" fill="#fff"/><text y="5" ${TXT} fill="${INK}" font-size="14">€</text><rect x="-32" y="-14" width="11" height="11" rx="2" fill="#FFD23F"/><rect x="22" y="6" width="10" height="8" rx="2" fill="#C9A6FF"/></g></g>
     <g transform="translate(262 146)"><ellipse cx="0" cy="-6" rx="18" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-14" rx="18" ry="6" fill="#FFD23F"/><ellipse cx="0" cy="-22" rx="18" ry="6" fill="#FFE27A"/><g transform="translate(30 -10)"><g class="spinY"><circle r="10" fill="#FFD23F"/><text y="4" ${TXT} fill="${INK}" font-size="11">€</text></g></g></g>`,
 
@@ -139,9 +147,9 @@ const ART = {
 
   odpad: () => `${bg('#DDF5E8')}${plus(22, 26, '#2FBF71')}${plus(296, 30, '#4C7DFF', .7)}
     <rect y="150" width="320" height="30" fill="#A8E6A0" ${N}/><path d="M0 150 H320"/>
-    <g transform="translate(160 44)"><g class="spin"><circle r="15" fill="#fff" stroke-width="2.5"/><path d="M-8 -3 A9 9 0 0 1 6 -7 M8 3 A9 9 0 0 1 -6 7" fill="none" stroke="#2FBF71" stroke-width="3.5" stroke-linecap="round"/><path d="M4 -12 l5 4 l-7 3z M-4 12 l-5 -4 l7 -3z" fill="#2FBF71" stroke-width="1.5"/></g></g>
+    <g transform="translate(160 22) scale(.85)"><g class="spin"><circle r="15" fill="#fff" stroke-width="2.5"/><path d="M-8 -3 A9 9 0 0 1 6 -7 M8 3 A9 9 0 0 1 -6 7" fill="none" stroke="#2FBF71" stroke-width="3.5" stroke-linecap="round"/><path d="M4 -12 l5 4 l-7 3z M-4 12 l-5 -4 l7 -3z" fill="#2FBF71" stroke-width="1.5"/></g></g>
     ${padá(52, 40, 0, '<rect x="-6" y="-14" width="12" height="24" rx="4" fill="#8FD3FF"/><rect x="-3.5" y="-20" width="7" height="6" fill="#2F62E0"/>')}
-    ${padá(124, 40, .8, '<circle r="10" fill="#fff"/><path d="M-6 -2 l4 3 l3 -5 l4 4" fill="none" stroke-width="2"/>')}
+    ${padá(124, 40, .8, '<rect x="-10" y="-13" width="20" height="26" rx="2" fill="#fff"/><path d="M-6 -7 H6 M-6 -2 H6 M-6 3 H6 M-6 8 H2" stroke-width="2"/>')}
     ${padá(196, 40, 1.6, '<path d="M-8 -12 h16 v4 q4 2 4 6 v14 q0 4 -4 4 h-16 q-4 0 -4 -4 v-14 q0 -4 4 -6z" fill="#A8F0C6"/>')}
     ${padá(268, 40, 2.4, '<path d="M-8 -12 h16 q-6 6 -2 12 q-4 6 2 12 h-16 q6 -6 2 -12 q4 -6 -2 -12z" fill="#FFF3C4"/><ellipse cx="0" cy="-13" rx="9" ry="3" fill="#FF5A5F"/><ellipse cx="0" cy="13" rx="9" ry="3" fill="#FF5A5F"/>')}
     ${kos(52, '#FFD23F')}${kos(124, '#4C7DFF')}${kos(196, '#2FBF71')}${kos(268, '#A0663A')}`,
@@ -192,7 +200,7 @@ const ART = {
   dazd: () => `${bg('#BFE7FF')}${sun(50, 40, 20)}
     <path d="M0 136 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V180 H0Z" fill="#3D8BFF"/>
     <g class="waves"><path d="M16 158 q10 -6 20 0 M120 164 q10 -6 20 0 M200 156 q10 -6 20 0" fill="none" stroke="#BFE7FF" stroke-width="3"/></g>
-    <path d="M232 142 Q270 102 314 142Z" fill="#6FD68F"/>${tree(274, 130, .8)}
+    <path d="M222 152 Q234 128 262 120 Q292 112 324 128 V152Z" fill="#F3D9A0"/><path d="M234 138 Q250 118 274 116 Q300 114 324 126 V134 Q300 128 276 130 Q252 132 234 138Z" fill="#6FD68F" stroke-width="2.5"/>${tree(280, 126, .8)}${pena(210, 324, 146, '#3D8BFF')}
     <g class="rise"><path d="M70 126 q-7 -8 0 -16 q7 -8 0 -16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 6"/><path d="M100 122 q-7 -8 0 -16 q7 -8 0 -16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 6"/></g>
     ${drop(160, 100, 0)}${drop(184, 104, .45)}${drop(208, 100, .9)}${drop(172, 98, 1.1)}${drop(198, 96, .25)}${drop(222, 102, .7)}
     ${cloud(130, 40, 2)}${face(164, 60, 1.3)}`,
@@ -458,13 +466,13 @@ const ART = {
       return `<g stroke="none"><path d="M60 160 V140 C52 132 52 118 62 112 L90 108 C104 112 108 124 102 140 V160Z" fill="#4A5A9E" opacity=".75"/>${ciary(17, '#4A5A9E', .75, false)}
         <rect x="68" y="132" width="9" height="28" rx="4" fill="#fff"/><rect x="83" y="132" width="9" height="28" rx="4" fill="#E8EEFF"/>${[[70, 126], [78, 124], [86, 125], [94, 127], [74, 131], [82, 130], [90, 131]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#fff"/>`).join('')}
         ${ciary(7, '#fff', 1, true)}</g>`; })()}
-    <g transform="translate(224 88)"><g class="bob"><rect x="-46" y="-12" width="92" height="24" rx="10" fill="#fff"/>${[[-46, -12], [-46, 12], [46, -12], [46, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>`).join('')}<rect x="-46" y="-11" width="92" height="22" fill="#fff" ${N}/>${face(0, -2, .8)}</g></g>
+    <g transform="translate(220 64)"><g class="bob"><rect x="-46" y="-12" width="92" height="24" rx="10" fill="#fff"/>${[[-46, -12], [-46, 12], [46, -12], [46, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>`).join('')}<rect x="-46" y="-11" width="92" height="22" fill="#fff" ${N}/>${face(0, -2, .8)}</g></g>
     <g transform="translate(276 154)"><rect x="-18" y="-40" width="36" height="40" rx="4" fill="#fff"/><path d="M-18 -40 L-10 -54 H10 L18 -40Z" fill="#8FD3FF"/><text y="-15" font-size="9" ${TXT} fill="${INK}">MLIEKO</text></g>`,
 
   more: () => `${bg('#CDEBFF')}${sun(52, 40, 16)}${cloud(206, 16, .6, -1)}
     <rect y="98" width="320" height="82" fill="#3DA5FF" ${N}/><path d="M0 100 Q20 92 40 100 T80 100 T120 100 T160 100 T200 100 T240 100 T280 100 T320 100" fill="none"/>
-    <path d="M0 148 Q44 138 88 150 L88 180 H0Z" fill="#F5CF7A"/>
-    <g transform="translate(206 98)"><g class="bob"><path d="M-34 0 H34 L24 18 H-24Z" fill="#FF5A5F"/><path d="M0 0 V-52" stroke-width="3"/><path d="M3 -50 L30 -8 H3Z" fill="#fff"/></g></g>
+    <path d="M0 140 Q48 132 86 148 Q102 158 106 180 H0Z" fill="#F5CF7A"/><path d="M90 152 q8 5 12 14 M98 148 q8 5 13 14" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <g transform="translate(206 116)"><g class="bob"><path d="M-34 0 H34 L24 18 H-24Z" fill="#FF5A5F"/><path d="M0 0 V-52" stroke-width="3"/><path d="M3 -50 L30 -8 H3Z" fill="#fff"/></g></g>${pena(164, 248, 128)}
     ${[[136, 142, 0, '#FFD23F'], [266, 152, .7, '#FF9F1C']].map(([x, y, d, c]) => `<g transform="translate(${x} ${y})"><g class="swap" style="animation-delay:${d}s"><path d="M-14 0 Q0 -12 14 0 Q0 12 -14 0Z M14 0 L24 -8 V8Z" fill="${c}"/>${dot(-7, -1, 1.8)}</g></g>`).join('')}
     <g transform="translate(40 148)"><rect x="-11" y="-28" width="22" height="28" rx="6" fill="#fff"/><path d="M-11 -25 Q0 -38 11 -25Z" fill="#C9D1E3"/><text y="-9" font-size="8" ${TXT} fill="${INK}">SOĽ</text></g>`,
 
@@ -1093,10 +1101,10 @@ Object.assign(ART, (() => {
     // —— Verzia 3.0: obrázky nových tém ——
     bezelektriny: () => `${P.izba({ okno: false, stena: '#3A2F5B', vzor: '#46396B', obraz: false })}<circle cx="160" cy="92" r="64" fill="#FFE27A" opacity=".18" stroke="none"/>${stol(100, 220, 118, '#B5651D', 140)}${K.sviecka(160, 118, 1.5, 'pulse')}${K.kniha(126, 95, .8, '')}`,
     volby: () => `${P.trieda()}${K.urna(160, 142, 1.5, '')}${bub(262, 54, 'Môj hlas!', '#FFE7C2')}${K.zvitok(60, 112, .9, 'bob')}`,
-    rozpocet: () => `${P.izba({ obraz: false })}${stol(70, 250, 108, '#B5651D', 140)}${K.mince(106, 108, 1, '')}${K.mince(140, 108, .9, '')}${K.taska(190, 108, 1.1, '')}${K.tanier(220, 108, .8, '')}${bub(118, 46, 'Plán na týždeň', '#D9F8E6')}`,
+    rozpocet: () => `${P.izba({ obraz: false })}${stol(70, 250, 108, '#B5651D', 140)}${K.mince(106, 108, 1, '')}${K.mince(140, 108, .9, '')}${K.taska(180, 108, 1.1, '')}${K.tanier(218, 108, .7, '')}${bub(118, 46, 'Plán na týždeň', '#D9F8E6')}`,
     rada: () => `${P.obchod()}${kid(70, 152, '#FF6FA8', {})}${kid(130, 152, '#4C7DFF', {})}${kid(190, 152, '#2FBF71', {})}${bub(250, 74, 'Som na rade!', '#FFF3B0')}`,
     navigacia: () => `${P.cesta()}${K.satelit(70, 38, 1.1, 'bob')}<path d="M84 52 L168 104" stroke-dasharray="6 6" stroke-width="3" fill="none"/>${K.auto()(182, 144, 1.1, 'bob')}${K.mobil(264, 96, 1, 'bob')}`,
-    ladvoda: () => `${P.lab()}${K.lad(100, 118, 1.3, 'bob')}${K.vlocka(170, 62, 1.3, 'spin')}${K.teplomer(240, 120, 1.2, '')}`,
+    ladvoda: () => `${P.lab()}${K.lad(100, 100, 1.3, 'bob')}${K.vlocka(170, 62, 1.3, 'spin')}${K.teplomer(240, 120, 1.2, '')}`,
     snih: () => `${P.luka({ obloha: '#E4F0FF', kopce: '#fff', trava: '#F4F8FF', bezKvetov: true, bezSlnka: true })}${K.vlocka(60, 40, 1, 'spin')}${K.vlocka(150, 26, .8, 'spin')}${K.vlocka(250, 46, 1.1, 'spin')}${K.snehuliak(112, 144, 1.2, 'bob')}${K.vlocka(214, 100, .7, 'spin')}`,
     hlad: () => `${P.kuchyna()}${K.jablko(70, 134, 1.1, 'bob')}${K.pizza(124, 134, 1, 'bob', .3)}${K.tanier(190, 134, 1.1, '')}${bub(250, 60, 'Škvr… škvr!', '#FFE1E8')}`,
     mapa: () => `${P.papier()}${K.kompas(90, 100, 1.3, 'spin')}<path d="M150 60 C170 40 200 50 210 70 C230 80 260 70 270 100 C240 128 190 130 150 120Z" fill="#9BE36A"/><path d="M180 90 H240" stroke-dasharray="5 5" stroke-width="3" fill="none"/><path d="M250 92 l8 8 m0 -8 l-8 8" stroke="#E0533F" stroke-width="4"/>`,
@@ -1118,7 +1126,7 @@ Object.assign(ART, (() => {
       <g transform="translate(219 92)"><g class="bob"><path d="M0 -16 C6 -7 11 -1 11 5 A11 11 0 0 1 -11 5 C-11 -1 -6 -7 0 -16Z" fill="#3D8BFF"/>${face(0, 4, .42)}</g></g>
       <ellipse cx="220" cy="141" rx="22" ry="3.5" fill="${INK}" opacity=".12" ${N}/><path d="M203 140 L199 108 H241 L237 140Z" fill="#F4FBFF"/><path d="M202 126 H238 L237 140 H203Z" fill="#8FD3FF" stroke-width="2"/><path d="M205 112 L207 122" stroke="#fff" stroke-width="3"/>`,
     nezna: () => `${P.mesto({ obloha: '#FFE1E8' })}${[[60, 120], [110, 130], [160, 122], [210, 130], [260, 120]].map(([x, y], i) => K.sviecka(x, y, 1, 'pulse', i * .2)).join('')}${bub(160, 40, 'Sloboda!', '#FFF3B0')}`,
-    bunky: () => `${P.lab()}${K.mikroskop(100, 142, 1.2, '')}${K.petri(228, 120, 1.3, 'bob')}`,
+    bunky: () => `${P.lab()}${K.mikroskop(160, 119, 1.1, '')}${K.petri(78, 119, 1.4, 'bob')}`,
     letisko: () => `${P.cesta()}${K.lietadlo(160, 70, 1.5, 'bob')}${K.taska(116, 142, .9, '')}`,
     heslo: () => `${P.digi()}${K.zamok(110, 90, 1.7, 'pulse')}${K.mobil(210, 94, 1.1, 'bob')}${bub(160, 34, 'Heslo: ••••••', '#BFE7FF')}`,
     mladata: () => `${P.luka()}<path d="M66 140 C66 124 120 124 120 140Z" fill="#C98A4B"/><path d="M72 132 l6 -6 M86 128 l4 -7 M102 130 l5 -6" stroke-width="2"/>${K.kuriatko(93, 132, 1, 'hop')}${K.pes(168, 142)}${K.macka(236, 142, 1, 'bob', .5)}`,
@@ -1142,7 +1150,7 @@ Object.assign(ART, (() => {
     hodiny: () => `${P.izba({ okno: false, obraz: false })}<g transform="translate(160 66)"><circle r="44" fill="#fff" stroke-width="4"/>${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => `<path d="M0 -38 V-32" transform="rotate(${a})" stroke-width="${a % 90 ? 2 : 3.5}"/>`).join('')}
       <path d="M0 0 L16 8" stroke-width="4"/><g class="spin"><circle r="30" fill="none" stroke="none"/><path d="M0 0 V-30" stroke="#FF5A5F" stroke-width="3"/></g><circle r="4" fill="${INK}"/></g>${K.budik(62, 142, 1.1, 'swap')}${kid(258, 152, '#B36BFF', { arm: -20, flip: true })}`,
     zachranari: () => `${P.mesto()}${K.hasici(72, 162, .8, '')}${K.sanitka(166, 162, .75, '')}${K.policia(256, 162, .8, '')}<g class="twinkle"><circle cx="166" cy="117" r="7" fill="#8FD3FF" opacity=".6" stroke="none"/></g>`,
-    stratil: () => `${P.mesto()}${kid(116, 162, '#FF9F1C', { s: .85 })}${ludko(204, 164, '#2E3A87', { flip: true, arm: -50, extra: '<path d="M-15 -60 H15 L11 -70 H-11Z" fill="#2E3A87"/><path d="M-17 -60 H17" stroke-width="3"/>' })}${bub(160, 34, 'Pomôžem ti!')}`,
+    stratil: () => `${P.mesto()}${kid(116, 136, '#FF9F1C', { s: .85 })}${ludko(204, 138, '#2E3A87', { flip: true, arm: -50, extra: '<path d="M-15 -60 H15 L11 -70 H-11Z" fill="#2E3A87"/><path d="M-17 -60 H17" stroke-width="3"/>' })}${bub(160, 34, 'Pomôžem ti!')}`,
     cudzi: () => `${P.luka()}${kid(100, 152, '#FF6FA8', { arm: -10 })}${ludko(220, 154, '#8C8FA8', { flip: true, arm: -60, hair: '#2B2240' })}${K.lizanka(188, 84, 1.1, 'swap')}${bub(96, 40, 'Nie, ďakujem!')}`,
     pozor: () => `${P.kuchyna()}<path d="M160 22 L186 66 H134Z" fill="#FFD23F"/><path d="M160 36 V52" stroke-width="4"/><circle cx="160" cy="59" r="2.6" fill="${INK}"/>${K.ohen(72, 120, 1.1, '')}${K.noznice(150, 104, 1.1, '')}${K.lieky(246, 120, 1.2, '')}`,
     jedlo: () => `${P.kuchyna()}${K.jablko(84, 120, 1.2)}${K.chlieb(160, 120, 1.1, '')}${K.mlieko(236, 120, 1.2, 'bob', .5)}`,
@@ -1168,8 +1176,8 @@ Object.assign(ART, (() => {
     rim: () => `${P.luka({ obloha: '#FFE9C7', trava: '#E8D7A0', kopce: '#F0DDB0' })}<g transform="translate(160 140)"><rect x="-70" y="-10" width="140" height="10" fill="#FFF4E0"/><path d="M-76 -76 L0 -104 L76 -76Z" fill="#FFF4E0"/><rect x="-70" y="-78" width="140" height="10" fill="#FFF4E0"/>
       ${[-56, -28, 0, 28, 56].map(x => `<rect x="${x - 6}" y="-68" width="12" height="58" fill="#fff"/>`).join('')}</g>${K.stit('#E0533F', '<circle r="7" fill="#FFD23F" stroke-width="2"/>')(48, 106, 1.1, '')}${K.mec(276, 104, 1.1, 'swap')}`,
     morava: () => `${P.hrad()}${K.kostol(152, 142, .85, '')}${K.zvitok(190, 112, .9, 'bob')}`,
-    objavitelia: () => `${P.more()}<path d="M218 104 C240 86 290 86 312 104Z" fill="#F3D9A0"/><path d="M266 92 C262 70 268 56 274 46" fill="none" stroke-width="5"/><path d="M274 46 C258 40 248 46 244 52 M274 46 C288 36 300 40 304 46 M274 46 C272 32 262 28 256 30" fill="none" stroke="#2FB36A" stroke-width="6"/>
-      ${K.plachetnica(112, 104, 1, 'bob')}${vtaci(170, 40)}`,
+    objavitelia: () => `${P.more()}<path d="M214 106 C232 88 290 86 316 106Z" fill="#F3D9A0"/>${palma(262, 94, .62)}${pena(204, 324, 103)}
+      ${K.plachetnica(112, 136, 1, 'bob')}${pena(64, 160, 130)}${vtaci(170, 40)}`,
     priemysel: () => `${P.luka({ obloha: '#E2E4EE', trava: '#B5C99A', kopce: '#C9D3B0', bezKvetov: true })}${tovaren(70)}${kolaj(152)}${K.lokomotiva(214, 152, .9, '')}`,
     mozog: () => `${P.telo()}${K.mozog(160, 80, 2.6, 'breathe')}${K.blesk(72, 58, 1.2, 'twinkle')}${K.blesk(250, 104, 1.2, 'twinkle', .6)}`,
     zrak: () => `${P.telo('#E8F7FF')}${K.oko(116, 84, 1.5, '')}${K.lupa(220, 80, 1.3, 'swap')}`,
@@ -1181,13 +1189,13 @@ Object.assign(ART, (() => {
     restauracia: () => `${P.izba({ stena: '#FFE9D6' })}${stol(74, 224, 98, '#FF8FB1')}${K.pizza(122, 98, .75, '')}${K.tanier(180, 94, .75, '')}
       ${ludko(272, 154, '#2B2240', { flip: true, arm: -60, skin: '#E8B38A', extra: '<path d="M-6 -36 L0 -30 L6 -36" fill="#fff" stroke-width="2"/>' })}`,
     osebe: () => `${P.luka()}${kid(118, 152, '#FF9F1C', { arm: 20 })}${bub(126, 36, 'Hello! I am Ema.')}${K.lopta(214, 128, 1, 'hop')}`,
-    vikingovia: () => `${P.more()}<g transform="translate(150 106)"><g class="bob"><path d="M-6 -12 V-86" stroke-width="4"/><path d="M-40 -82 H32 V-30 H-40Z" fill="#fff"/><path d="M-40 -70 H32 M-40 -56 H32 M-40 -42 H32" stroke="#FF5A5F" stroke-width="7"/>
-      <path d="M-86 -14 C-62 16 62 16 86 -14Z" fill="#B5651D"/><path d="M86 -14 C98 -30 92 -44 80 -42 C76 -36 82 -32 86 -34" fill="none" stroke-width="5"/>${[-54, -27, 0, 27, 54].map((x, i) => `<circle cx="${x}" cy="-4" r="9" fill="${['#FFD23F', '#4C7DFF', '#FF5A5F'][i % 3]}" stroke-width="2.5"/>`).join('')}</g></g>${vtaci(14, 84)}`,
-    starosta: () => `${P.mesto()}${K.urna(96, 162, 1.1, '')}${ludko(206, 164, '#4C7DFF', { flip: true, arm: -40, extra: '<path d="M-12 -34 L12 -6" stroke="#FFD23F" stroke-width="5"/>' })}${bub(208, 34, 'Dobrý deň!')}`,
+    vikingovia: () => `${P.more()}<g transform="translate(150 118)"><g class="bob"><path d="M-6 -12 V-86" stroke-width="4"/><path d="M-40 -82 H32 V-30 H-40Z" fill="#fff"/><path d="M-40 -70 H32 M-40 -56 H32 M-40 -42 H32" stroke="#FF5A5F" stroke-width="7"/>
+      <path d="M-86 -14 C-62 16 62 16 86 -14Z" fill="#B5651D"/><path d="M86 -14 C98 -30 92 -44 80 -42 C76 -36 82 -32 86 -34" fill="none" stroke-width="5"/>${[-54, -27, 0, 27, 54].map((x, i) => `<circle cx="${x}" cy="-4" r="9" fill="${['#FFD23F', '#4C7DFF', '#FF5A5F'][i % 3]}" stroke-width="2.5"/>`).join('')}</g></g>${pena(54, 248, 122)}${vtaci(14, 84)}`,
+    starosta: () => `${P.mesto()}${K.urna(96, 136, 1.1, '')}${ludko(206, 138, '#4C7DFF', { flip: true, arm: -40, extra: '<path d="M-12 -34 L12 -6" stroke="#FFD23F" stroke-width="5"/>' })}${bub(208, 34, 'Dobrý deň!')}`,
     predaj: () => `${P.luka({ plot: 1 })}<g transform="translate(176 140)"><path d="M-80 -62 V0 M80 -62 V0" stroke-width="5"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${-84 + i * 21} -88 H${-63 + i * 21} V-66 A10.5 6 0 0 1 ${-84 + i * 21} -66Z" fill="${i % 2 ? '#fff' : '#2FBF71'}"/>`).join('')}<rect x="-80" y="-34" width="160" height="34" fill="#E8B67A"/></g>
       ${kid(196, 106, '#FF6FA8', { s: .7 })}${K.jablko(124, 106, .8)}${K.hruska(154, 106, .8, 'bob', .3)}${K.mince(232, 106, .8, '')}`,
     chlieb: () => `${P.luka({ obloha: '#FFF0C8', trava: '#E8C27A', kopce: '#F3D99A', bezKvetov: true })}<g transform="translate(74 140)"><path d="M-16 0 L-8 -66 H8 L16 0Z" fill="#FFF4E0"/><path d="M-12 -66 L0 -80 L12 -66Z" fill="#E0533F"/></g>${lopatky(74, 74, 40, '#F3D2A2')}
-      ${[130, 146, 162, 178, 282, 298, 314].map((x, i) => `<g class="leaf" style="animation-delay:${i * .2}s"><path d="M${x} 176 V146" stroke="#C99A2E" stroke-width="2.5"/><ellipse cx="${x}" cy="142" rx="4" ry="9" fill="#F0C24A" stroke-width="2"/></g>`).join('')}${K.chlieb(232, 142, 1.2)}`,
+      ${[130, 146, 162, 178, 282, 298, 314].map((x, i) => `<g class="leaf" style="animation-delay:${i * .2}s"><path d="M${x} 176 V146" stroke="#C99A2E" stroke-width="2.5"/><ellipse cx="${x}" cy="142" rx="4" ry="9" fill="#F0C24A" stroke-width="2"/></g>`).join('')}<rect x="196" y="160" width="88" height="10" rx="5" fill="#B5651D"/>${K.chlieb(240, 162, 1.05, '')}`,
     chladnicka: () => `${P.kuchyna({ bezPolice: true })}<rect x="30" y="22" width="76" height="158" rx="8" fill="#F4F7FB"/><path d="M30 76 H106 M44 44 V62 M44 92 V118" stroke-width="3"/><rect x="58" y="110" width="40" height="50" rx="4" fill="#CFEFFF" stroke-width="2"/>${K.vlocka(78, 135, 1.3, 'twinkle')}
       ${K.lad(170, 104, 1)}${K.lad(204, 104, .8, 'bob', .4)}${K.mlieko(250, 120, 1.1, '')}`,
     magnet: () => `${P.lab()}${K.magnet(112, 120, 1.3, 'swap')}${K.spinka(168, 108, 1, 'hop')}${K.spinka(196, 108, 1, 'hop', .4)}${K.kompas(258, 120, 1.1, '')}`,
@@ -1204,7 +1212,7 @@ Object.assign(ART, (() => {
       ${tabula(70, 168, 'dad')}${tabula(124, 168, 'mum', '#FFB3C7')}${tabula(178, 168, 'me', '#9BE36A')}${tabula(244, 168, 'granny', '#D9C8FF')}`,
     starostlivost: () => `${P.izba()}${kid(64, 152, '#2FBF71', { arm: -30 })}${K.pes(132, 142, 1.1)}${K.misa(190, 142)}${K.skrecok(250, 142, 1.1, 'hop')}`,
     smer: () => `${P.luka()}<path d="M160 142 V42" stroke-width="5"/>${tabula(202, 64, 'RIGHT →', '#9BE36A')}${tabula(123, 92, '← LEFT', '#FFE27A')}${tabula(160, 30, '↑ UP', '#8FD3FF')}${kid(240, 152, '#FF6FA8', { arm: 40, flip: true })}`,
-    povolania: () => `${P.mesto({ bezSlnka: true })}${ludko(72, 164, '#fff', { extra: '<path d="M-6 -28 H6 M0 -34 V-22" stroke="#FF5A5F" stroke-width="3"/>' })}${ludko(160, 164, '#fff', { d: .3, extra: '<path d="M-14 -60 C-20 -76 -6 -84 0 -76 C6 -84 20 -76 14 -60Z" fill="#fff"/>' })}${ludko(248, 164, '#FF9F1C', { d: .6, extra: helma('#FFD23F') })}
+    povolania: () => `${P.mesto({ bezSlnka: true })}${ludko(72, 140, '#fff', { extra: '<path d="M-6 -28 H6 M0 -34 V-22" stroke="#FF5A5F" stroke-width="3"/>' })}${ludko(160, 140, '#fff', { d: .3, extra: '<path d="M-14 -60 C-20 -76 -6 -84 0 -76 C6 -84 20 -76 14 -60Z" fill="#fff"/>' })}${ludko(248, 140, '#FF9F1C', { d: .6, extra: helma('#FFD23F') })}
       ${tabula(72, 30, 'lekárka', '#fff')}${tabula(160, 30, 'kuchár', '#fff')}${tabula(248, 30, 'stavbár', '#FFE27A')}`,
     mesiace: () => `${P.izba({ obraz: false })}${kalendar(30, 24)}${stol(104, 204, 100, '#FF8FB1')}${K.torta(154, 100, 1)}${pine(252, 142, 2)}${[[244, 104, '#FF5A5F'], [262, 90, '#4C7DFF'], [248, 78, '#FFD23F'], [258, 116, '#FFD23F']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke-width="1.5"/>`).join('')}<g transform="translate(252 58) scale(.8)"><g class="twinkle"><path d="${HV5}" fill="#FFD23F" stroke-width="2"/></g></g>`,
     'pri-vode': () => `${P.more()}<path d="M0 150 C60 136 140 140 200 150 C250 158 290 150 320 146 V180 H0Z" fill="#F3D9A0"/>${K.slnecnik(64, 166, 1, '')}${kid(176, 170, '#FF9F1C', { extra: '<rect x="-15" y="-34" width="30" height="20" rx="6" fill="#FF6B1A"/>' })}
@@ -1213,7 +1221,7 @@ Object.assign(ART, (() => {
     vlak: () => `${P.luka({ bezKvetov: true })}${kolaj(152)}${K.lokomotiva(84, 152, .9, '')}${K.vagon('#FFB3C7')(162, 152, .9, '')}${K.vagon('#9BE36A')(232, 152, .9, '')}${tabula(160, 30, 'STANICA', '#fff')}`,
     pracovne: () => `${P.luka({ trava: '#C9A27A', bezKvetov: true, bezSlnka: true })}${sun(96, 30, 14)}${K.zeriav(216, 142, .9, '')}${K.traktor(80, 142, .9)}${K.nakladne(170, 142, .8, 'bob', .4)}`,
     bicykel: () => `${P.cesta()}${kid(140, 124, '#2FBF71', { s: .8, extra: helma('#FF5A5F') })}${K.bicykel(140, 160, 1, '')}${K.zvoncek(226, 74, 1.2, 'swap')}`,
-    lode: () => `${P.more()}${K.plachetnica(82, 104, .8, 'bob')}${K.parnik(208, 104, .85, 'bob', .5)}${K.kotva(286, 142, 1, 'swap')}`,
+    lode: () => `${P.more()}${K.plachetnica(82, 132, .8, 'bob')}${pena(44, 120, 128)}${K.parnik(208, 134, .85, 'bob', .5)}${pena(160, 256, 129)}${K.kotva(286, 142, 1, 'swap')}`,
     mars: () => `${P.mars()}${K.raketa(84, 76, 1.2)}${K.robot(222, 142, 1.1, 'hop')}`,
     automobil: () => `${P.mesto()}${K.auto('#2FBF71')(120, 164, 1.1, '')}<rect x="226" y="96" width="32" height="66" rx="5" fill="#2FBF71"/><rect x="232" y="104" width="20" height="14" rx="2" fill="#BFFFD9" stroke-width="2"/><path d="M226 140 C200 146 180 150 160 148" fill="none" stroke-width="3"/>${K.bateria(242, 76, 1, 'pulse')}`,
     ohrozene: () => `${P.savana()}${K.nosorozec(100, 142, 1.1)}${K.panda(212, 142, 1.1, 'bob', .5)}${K.orol(240, 44, 1, 'drift')}`,
@@ -1258,7 +1266,7 @@ Object.assign(ART, (() => {
     svetlo: () => `${bg('#2B2447')}${K.ziarovka(56, 112, 1.5, 'pulse')}<path d="M92 82 L170 100 L92 122Z" fill="#FFF3B0" opacity=".85" ${N}/><path d="M170 66 L210 66 L190 128Z" fill="#E8F6FF" stroke-width="3"/>
       ${['#FF5A5F', '#FF9F1C', '#FFD23F', '#2FBF71', '#3D8BFF', '#B36BFF'].map((c, i) => `<path d="M194 106 L${300} ${60 + i * 14}" stroke="${c}" stroke-width="6" ${''}/>`).join('')}${hviezdicka(40, 30, 1, '#FFE27A', 0)}${hviezdicka(120, 28, .8, '#fff', .6)}`,
     burka: () => `${P.luka({ obloha: '#8C93BA', bezSlnka: true, kopce: '#8CC9A0', trava: '#6DBF7E' })}${cloud(30, 16, 1.7, 0, '#C9CCDD')}${cloud(150, 10, 1.9, -2, '#B8BCD2')}${K.blesk(160, 108, 1.5, 'pulse')}${[60, 100, 210, 234].map((x, i) => drop(x, 90 + (i % 2) * 20, i * .3)).join('')}${kid(266, 154, '#FF9F1C', { flip: true, s: .85 })}`,
-    sopka: () => `${bg('#FFD9B5')}${sun(46, 40, 14)}<path d="M40 150 L128 56 H192 L282 150Z" fill="#8B5A2B"/><path d="M128 56 L140 70 L152 54 L168 70 L182 56 L192 56Z" fill="#E0533F"/><path d="M148 66 C150 90 140 110 150 150 H170 C176 120 170 94 172 68Z" fill="#FF7A1A" stroke-width="2.5"/><path d="M186 70 C190 96 196 120 206 150 H222 C214 118 204 92 196 70Z" fill="#FF9F1C" stroke-width="2.5"/>
+    sopka: () => `${bg('#FFD9B5')}${sun(46, 40, 14)}<path d="M40 150 L128 56 H192 L282 150Z" fill="#8B5A2B"/><path d="M128 56 L140 70 L152 54 L168 70 L182 56 L192 56Z" fill="#E0533F"/><path d="M140 62 C134 80 120 94 112 110 C106 124 108 136 102 150 H120 C124 136 126 124 132 112 C140 96 150 80 154 64Z" fill="#FF7A1A" stroke-width="2.5"/><path d="M172 64 C180 82 194 96 202 112 C208 126 212 138 220 150 H238 C230 134 224 120 216 106 C206 90 194 76 186 62Z" fill="#FF9F1C" stroke-width="2.5"/><path d="M124 112 q6 -10 10 -20 M206 108 q-6 -10 -10 -20" fill="none" stroke="#FFD23F" stroke-width="2.5"/>
       <g class="steam"><circle cx="160" cy="36" r="12" fill="#6A6F94"/><circle cx="176" cy="20" r="14" fill="#8C93BA"/></g>${hviezdicka(120, 40, .8, '#FF5A5F', 0)}${hviezdicka(206, 36, .8, '#FF9F1C', .5)}<rect y="150" width="320" height="30" fill="#C9A06A" ${N}/><path d="M0 150 H320"/>`,
     fotosynteza: () => `${P.luka({ bezSlnka: true, bezKvetov: true })}${sun(52, 44, 18)}${kvet(190, 100, '#FF8FB1')}<path d="M82 60 L134 90" stroke="#FFB300" stroke-width="5" stroke-dasharray="6 5" class="dash"/>${drop(240, 126, 0)}${drop(262, 140, .5)}<path d="M276 70 V96 M268 88 L276 98 L284 88" fill="none" stroke="#3D8BFF" stroke-width="4"/>`,
     potenie: () => `${P.luka({ bezKvetov: true })}${kid(160, 156, '#FF9F1C', { s: 1.5, arm: -20 })}${[[118, 60], [204, 56], [114, 96], [210, 100]].map(([x, y], i) => drop(x, y, i * .4)).join('')}`,
@@ -1279,7 +1287,7 @@ Object.assign(ART, (() => {
       <g transform="translate(250 142)"><ellipse cx="0" cy="1" rx="26" ry="4" fill="${INK}" opacity=".15" ${N}/><path d="M-6 -12 H-14 Q-22 -12 -22 -20 V-34 Q-22 -38 -18 -38 Q-14 -38 -14 -34 V-22 H-6Z" fill="#4CD07D"/><path d="M6 -18 H14 Q22 -18 22 -26 V-42 Q22 -46 18 -46 Q14 -46 14 -42 V-28 H6Z" fill="#4CD07D"/>
         <rect x="-8" y="-54" width="16" height="54" rx="8" fill="#4CD07D"/><path d="M-2 -48 V-4 M3 -46 V-6" stroke="#2FA65A" stroke-width="1.6"/><path d="M-8 -38 l-3 -1 M-8 -24 l-3 1 M8 -32 l3 -1 M8 -14 l3 1 M-18 -30 l-3 0 M18 -38 l3 0" stroke-width="1.4"/><path d="M-4 -50 Q-6 -36 -5 -8" fill="none" stroke="#9BEFB4" stroke-width="2"/><circle cx="0" cy="-57" r="4.5" fill="#FF6FA8" stroke-width="2"/></g>`,
     rieky: () => `${bg('#CDEBFF')}${cloud(200, 14, .8)}<path d="M-10 110 L40 40 L70 78 L96 30 L140 100 L170 110Z" fill="#9FA6C4"/><path d="M96 30 L84 48 L96 44 L108 52Z" fill="#fff" stroke-width="2"/><path d="M0 110 H320 V180 H0Z" fill="#8EE07A"/><path d="M96 36 C104 70 140 80 120 108 C100 130 190 134 168 160 C150 176 250 176 268 168 V180 H236 C150 180 110 150 140 130 C160 112 90 96 90 40Z" fill="#3D8BFF" stroke-width="2.5"/><rect y="164" width="320" height="16" fill="#3D8BFF" ${N}/>${tree(46, 150, .8)}${tree(220, 146, .8)}${pine(290, 150, .8)}`,
-    ostrovy: () => `${P.more()}<g transform="translate(160 150)"><path d="M-70 0 C-60 -30 -30 -40 0 -40 C30 -40 60 -30 70 0Z" fill="#F7D98B"/><path d="M0 -38 C-2 -64 4 -84 8 -98" fill="none" stroke="#9A6234" stroke-width="8"/><g class="breathe">${[-50, -20, 20, 50].map(a => `<path d="M8 -98 Q${8 + a * 1.3} ${-120 + Math.abs(a) * .4} ${8 + a * 1.6} ${-92}" fill="none" stroke="#2FB36A" stroke-width="9"/>`).join('')}</g></g>`,
+    ostrovy: () => `${P.more()}<g transform="translate(160 146)"><ellipse cx="0" cy="2" rx="98" ry="12" fill="#8FDDFB" stroke="none"/><path d="M-82 4 C-68 -18 -34 -28 0 -28 C36 -28 68 -18 84 4Z" fill="#F7D98B"/><path d="M-52 -10 q6 -3 12 0 M30 -16 q6 -3 12 0 M-12 -20 q5 -3 10 0" fill="none" stroke="#E2B95E" stroke-width="2.5"/>${palma(-10, -20, 1.2)}<path d="M38 -8 q3 -12 13 -10 q10 -4 13 8Z" fill="#A9B2C3" stroke-width="2.5"/><path d="M46 -14 q3 -2 6 -1" fill="none" stroke="#fff" stroke-width="2"/></g>${pena(52, 270, 148)}<path d="M40 156 q8 -4 16 0 M262 158 q8 -4 16 0" fill="none" stroke="#fff" stroke-width="2.5"/>${vtaci(222, 44)}`,
     ucenie: () => `${P.trieda()}${kid(130, 156, '#4C7DFF', { s: 1.3, arm: -20 })}${K.kniha(220, 140, 1.4, 'bob')}${K.ziarovka(160, 52, 1.2, 'pulse')}${hviezdicka(240, 54, 1, '#FFD23F', 0)}`,
     trpezlivost: () => `${P.izba()}${K.kvetinac(220, 142, 1.5, '')}${K.budik(120, 122, 1.4, 'bob')}${kid(64, 154, '#2FBF71', { s: .9 })}`,
     fantazia: () => `${P.luka({ obloha: '#E5D4FF' })}${K.raketa(244, 100, 1.1, 'bob')}${K.sarkan(80, 66, 1.2, 'drift')}${kid(160, 154, '#B36BFF', { arm: -45, s: 1.15 })}${hviezdicka(130, 40, 1, '#FFD23F', 0)}${hviezdicka(200, 36, .8, '#FF8FB1', .6)}`,
@@ -1298,7 +1306,7 @@ Object.assign(ART, (() => {
     pecenie: () => `${P.kuchyna()}${K.misa(92, 122, 1.3, 'bob')}${K.torta(200, 124, 1.2, '')}${K.mlieko(272, 124, 1, '')}`,
     vietor: () => `${P.luka({ obloha: '#BFE7FF' })}${vietor(20, 40)}${vietor(190, 76)}${K.sarkan(96, 72, 1.1, 'drift')}<g transform="translate(250 146)"><path d="M-14 0 L-8 -70 H8 L14 0Z" fill="#F3D2A2"/>${lopatky(0, -76, 38, '#fff')}</g>`,
     vcera: () => `${P.izba({ okno: false, obraz: false })}${kalendar(30, 50)}${kalendar(126, 40)}${kalendar(222, 50)}<circle cx="159" cy="62" r="0" fill="none"/>${sun(160, 98, 8)}<path d="M104 80 H116 M110 72 L118 80 L110 88" fill="none" stroke-width="3.5"/><path d="M200 80 H212 M206 72 L214 80 L206 88" fill="none" stroke-width="3.5"/>${mesiacik(63, 100, 10)}${K.budik(264, 128, .7, '')}`,
-    mraky: () => `${P.luka()}${cloud(24, 26, 1.7)}${cloud(150, 14, 2.1, -2)}${cloud(240, 56, 1.2, -4)}${drop(190, 92, 0)}${drop(210, 104, .3)}${drop(176, 108, .6)}${kid(80, 154, '#FF9F1C', { arm: -100 })}`,
+    mraky: () => `${P.luka()}${cloud(16, 40, 1.5)}${cloud(138, 46, 1.9, -2)}${cloud(240, 66, 1.1, -4)}${drop(190, 92, 0)}${drop(210, 104, .3)}${drop(176, 108, .6)}${kid(80, 154, '#FF9F1C', { arm: -100 })}`,
     prechod: () => `${P.mesto()}${[104, 126, 148, 170, 192].map(x => `<rect x="${x}" y="141" width="14" height="36" rx="2" fill="#fff" stroke-width="2"/>`).join('')}${K.auto('#FF5A5F')(264, 172, .95, '')}${kid(150, 166, '#FF9F1C', { arm: -60, s: .9 })}`,
     cislo112: () => `${bg('#FFF1DC')}<g transform="translate(160 57)"><rect x="-44" y="-52" width="88" height="104" rx="14" fill="#4C4F6B"/><rect x="-36" y="-40" width="72" height="78" rx="6" fill="#CDEBFF"/><text y="12" font-size="34" ${TXT} fill="#E0533F">112</text></g>${K.sanitka(64, 164, .9, '')}${K.hasici(160, 170, .9, '')}${K.policia(260, 164, .9, '')}`,
     helma: () => `${P.cesta()}${kid(120, 150, '#4C7DFF', { s: 1.3, extra: helma('#E0533F') })}${K.bicykel(240, 148, 1.2, '')}`,
