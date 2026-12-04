@@ -732,6 +732,22 @@ function obnovSklad() {
   if (!el || !h) return;
   el.innerHTML = skladHtml(h); el.classList.toggle('hotova', !!h.hotovo);
 }
+// Pexeso: mriežka podľa voľnej plochy (šírka a výška), karty vyplnia celé okno; stĺpce a rady sa vyberú tak, aby boli karty čo najväčšie a nie príliš pretiahnuté
+function pexMriezka() {
+  const h = st.hra, el = typeof document !== 'undefined' && document.querySelector('.pexeso');
+  if (!h || h.id !== 'pexeso' || !el || !el.clientWidth) return;
+  const W = el.clientWidth, H = el.clientHeight, n = h.karty.length, g = parseFloat(getComputedStyle(el).columnGap) || 10; let naj = null;
+  for (let c = 2; c <= 6; c++) {
+    const r = Math.ceil(n / c), w = (W - g * (c - 1)) / c, v = (H - g * (r - 1)) / r;
+    if (w < 56 || v < 56) continue;
+    const obr = Math.min(w, v * 1.795), q = obr * obr / 1.795 * (n / (c * r)); // veľkosť celého obrázka na karte (pomer 316 : 176) a trest za prázdne miesta
+    if (!naj || q > naj.q) naj = { c, r, q };
+  }
+  if (!naj) naj = { c: n > 12 ? 4 : 3, r: Math.ceil(n / (n > 12 ? 4 : 3)) };
+  el.style.setProperty('--pc', naj.c); el.style.setProperty('--pr', naj.r);
+}
+let pexCas = 0;
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { if (st.hra && st.hra.id === 'pexeso') pexMriezka(); }, 80); });
 // výsledok hry: vyjde slnko, Múdra vyskočí, zospodu hárok s výsledkom a tlačidlami (ako pri kvíze)
 const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy'].includes(id) ? 'hviezda' : 'check';
 function vysledokHry(h) {
@@ -759,7 +775,7 @@ function renderHra() {
   if (h.n51) {
     telo = Hra51.html(h);
   } else if (h.id === 'pexeso') {
-    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid))}</span></span></button>`).join('')}</div>`;
+    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>`;
   } else if (h.id === 'hviezdy') {
     telo = `<div class="nebo" id="nebo">${startTl(h)}</div>
       <p class="hra-pomoc"><span>${STAR('var(--sun)')}+1</span><span>${STAR('var(--coral)')}+3</span><span>${OBLAK}−2</span></p>`;
@@ -790,6 +806,7 @@ function renderHra() {
   ocisluj();
   if (h.hotovo) ukazVysledok(h); else zrusVysledok();
   if (h.id === 'sova') requestAnimationFrame(() => Hra.sovaKresli(h));
+  if (h.id === 'pexeso') pexMriezka();
 }
 
 /* Ihrisko (zoznam hier, 5.0 variant A): hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */
