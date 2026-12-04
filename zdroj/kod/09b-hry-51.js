@@ -112,6 +112,22 @@ function h51Let(z, ciel, o = {}) {
   k.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${(dx * .5).toFixed(1)}px, ${(dy * .5 - (o.obluk ?? 56)).toFixed(1)}px) scale(${((1 + m) / 2).toFixed(2)}) rotate(-8deg)`, offset: .5 },
     { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${m})` }], { duration: o.ms || 520, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }).onfinish = () => k.remove();
 }
+// I alebo Y?: písmeno z tlačidla (kópia, len transform) preletí do medzery; zlé sa kúsok priblíži, medzera sa zatrasie a písmeno sa vráti
+function ypsLet(b, medz, p, ok) {
+  const z = b && b.querySelector && b.querySelector('.yps-z');
+  if (!z || !medz || !z.animate || !h51Pohyb()) return;
+  const a = z.getBoundingClientRect(), c = medz.getBoundingClientRect(), fz = parseFloat(getComputedStyle(z).fontSize) || 36;
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = c.left + c.width / 2 - x0, dy = c.top + c.height * .5 - y0;
+  const m = parseFloat(getComputedStyle(medz).fontSize) / fz;
+  const k = document.createElement('span'); k.className = 'yps-let'; k.textContent = p; k.setAttribute('aria-hidden', 'true'); k.style.fontSize = fz + 'px'; document.body.appendChild(k);
+  const T = (x, y, s, r) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${r}deg) scale(${s.toFixed(3)})`;
+  const ms = ok ? 520 : 640;
+  const kf = ok ? [{ transform: T(x0, y0, 1, 0), color: 'var(--text)' }, { transform: T(x0 + dx * .5, y0 + dy * .5 - 44, (1 + m) / 2 + .12, -6), offset: .5 }, { transform: T(x0 + dx, y0 + dy, m, 0), color: 'var(--sun)' }]
+    : [{ transform: T(x0, y0, 1, 0) }, { transform: T(x0 + dx * .42, y0 + dy * .42 - 20, 1.06, -8), offset: .42, easing: 'ease-in' }, { transform: T(x0 + dx * .46, y0 + dy * .46 - 12, 1.06, 6), offset: .52 }, { transform: T(x0, y0, 1, 0) }];
+  k.animate(kf, { duration: ms, easing: ok ? 'cubic-bezier(.35, 0, .25, 1)' : 'ease-in-out', fill: 'forwards' }).onfinish = () => k.remove();
+  z.animate([{ opacity: 0 }, { opacity: 0, offset: ok ? .85 : .97 }], { duration: ms });
+  if (!ok) medz.animate([{ translate: '0 0' }, { translate: '-5px 0', offset: .2 }, { translate: '5px 0', offset: .4 }, { translate: '-3px 0', offset: .6 }, { translate: '0 0' }], { duration: 360, delay: 230 });
+}
 // obrázok z kresieb hry „Čo je iné?“ (obrazky.js)
 const h51Obr = k => `<span class="kv-it">${ineSvg(INE_OBR[k]())}</span>`;
 const h51Velke = s => s.toLocaleUpperCase('sk');
@@ -260,16 +276,15 @@ const HRY51 = {
     },
     html(h) {
       const k = h.kola[h.i], [a, b] = k.w.split(/\{.\}/);
-      return `<div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
-        <p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
-        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''}>${m}</button>`).join('')}</div>`;
+      return `<div class="yps"><div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
+        <div class="yps-dol"><p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
+        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''} aria-label="${m}"><span class="yps-z">${m}</span></button>`).join('')}</div></div></div>`;
     },
     klik(h, d, b) {
       if (d.h51 !== 'yp') return;
-      const k = h.kola[h.i];
-      const medz = document.querySelector('.tab-medz');
-      if (d.p !== k.p) { h51Let(b, medz, { spat: true }); h.zle.push(d.p); Hra51.zle(h, b); Hra51.obnov(); return; }
-      h51Let(b, medz, { mierka: .7, obluk: 30, ms: 460 });
+      const k = h.kola[h.i], medz = document.querySelector('.tab-medz');
+      if (d.p !== k.p) { ypsLet(b, medz, d.p, false); h.zle.push(d.p); Hra51.zle(h); Hra51.obnov(); return; }
+      ypsLet(b, medz, d.p, true);
       Hra51.dobre(h, 1900);
     },
   },
