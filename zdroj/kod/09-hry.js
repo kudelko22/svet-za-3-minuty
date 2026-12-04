@@ -661,7 +661,7 @@ const KV_SLOVA = { ruky: 'ruky', zuby: 'zuby', srdce: 'srdce', mesiac: 'mesiac',
 // 5.1: ďalšie slová s obrázkami z hry Čo je iné? (kľúč obrázka je samo slovo)
 const KV_SLOVA_OBR = ['žirafa', 'delfín', 'tučniak', 'jahoda', 'paprika', 'uhorka', 'ponorka', 'gitara', 'klavír', 'flauta', 'trúbka', 'kladivo', 'ceruzka', 'nožnice', 'tulipán', 'kaktus', 'medvedík',
   'topánka', 'ponožka', 'autobus', 'pomaranč', 'hrozno', 'slivka', 'kostol', 'žralok', 'pavúk', 'motýľ', 'slnečnica', 'vrtuľník', 'husle', 'lyžica', 'vidlička', 'dáždnik', 'jašterica', 'tiger', 'škola',
-  'paradajka', 'lienka', 'kolobežka', 'korytnačka', 'netopier', 'električka', 'margaréta', 'borovica', 'stolička', 'skrutkovač', 'škorpión', 'sandál', 'čiapka', 'tričko', 'mrkva', 'slivka', 'hruška']; // 5.8: +18 slov
+  'paradajka', 'lienka', 'kolobežka', 'korytnačka', 'netopier', 'električka', 'margaréta', 'borovica', 'stolička', 'skrutkovač', 'škorpión', 'sandál', 'čiapka', 'tričko', 'mrkva', 'hruška']; // 5.8: +16 slov
 // 5.8: Ktorý je iný?: dvojice podobných obrázkov (tri z jedného, jeden z druhého)
 const INY_PARY = [['jablko', 'paprika'], ['jablko', 'hruška'], ['pes', 'mačka'], ['kôň', 'krava'], ['ovca', 'prasa'], ['auto', 'autobus'], ['vlak', 'električka'], ['kapor', 'pstruh'],
   ['ryba', 'delfín'], ['sova', 'orol'], ['vrabec', 'holub'], ['čižma', 'topánka'], ['ponožka', 'čiapka'], ['lyžica', 'vidlička'], ['ceruzka', 'pero'], ['kvet', 'margaréta'], ['ruža', 'tulipán'],
