@@ -2866,3 +2866,6 @@ Overené bezhlavým Chrome so snímkami po fázach letu (375 × 812, 375 × 560 
 - Rýchle skrolovanie hore a dole počas letu.
 - Odchod do témy a návrat domov.
 - `test` a `build` prešli.
+
+### 5.7.3 NASADENÉ (4. 12. 2026)
+Na pokyn vlastníka („Áno, nasaď“): nasadené z `claude/mudra-kridla`, na webe overené `VERZIA_NAZOV = '5.7.3'` a cache `svet3-v42`, pushnuté do `origin/main`, záloha zip na ploche.
