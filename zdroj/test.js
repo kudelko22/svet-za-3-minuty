@@ -410,7 +410,7 @@ for (const mal of [true, false]) for (let u = 1; u <= (mal ? 4 : 5); u++) for (l
   for (const vek of ['mladsi', 'starsi']) { st.vek = vek; st.body = 3000; const mal = vek === 'mladsi', ids = HRY_VID().map(x => x.id).filter(x => HRY51[x]);
     if (ids.join() !== (mal ? 'kosiky,skryte,slabiky,cesticka,hodiny' : 'kosiky,skryte,ypsilon,cesticka,hodiny')) chyby.push('51 hry podla veku ' + ids);
     for (const id of ids) { if (!OBR_HRY[id] || !dedinkaVec(id, {}) || !dedinkaKresby.RAMCEK[id]) chyby.push('51 bez kresby ' + id);
-      const vs = Hra51.urovne(id, mal); if (vs.length < 3 || vs.length > 5) chyby.push('51 pocet urovni ' + id); S.set(h51Kluc(id), 1);
+      const vs = Hra51.urovne(id, mal); if (vs.length < 3 || vs.length > 6) chyby.push('51 pocet urovni ' + id); S.set(h51Kluc(id), 1);
       for (let u = 1; u <= vs.length; u++) {
         Hra.start(id); const h = st.hra; if (!h || !h.n51 || h.faza !== 'vyber' || h.uroven !== u) { chyby.push('51 start ' + id + ' ' + u); break; } render();
         if ((main.innerHTML.match(/data-h51="ur"/g) || []).length !== vs.length || (main.innerHTML.match(/h51-ur zamk/g) || []).length !== vs.length - u) chyby.push('51 vyber ' + id + ' ' + u);

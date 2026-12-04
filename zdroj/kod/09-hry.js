@@ -654,18 +654,29 @@ const TVARY = [
 ];
 const tvar = (t, f) => `<span class="kv-it"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" fill="${f}">${TVARY[t]}</g></svg></span>`;
 const KV_SIL = [() => STAR('var(--sun)'), () => IK.srdce, () => IK.ohen, () => IK.diamant, () => IK.blesk, () => IK.kocka, () => IK.pohar, () => IK.mozog,
-  ...['slon', 'žirafa', 'zajac', 'sova', 'ryba', 'korytnačka', 'motýľ', 'banán', 'lietadlo', 'raketa', 'gitara', 'kaktus', 'dáždnik', 'čižma', 'had', 'pavúk', 'hríb', 'slnečnica'].map(k => () => ineSvg(INE_OBR[k]()))]; // 5.1: tiene zvierat a vecí
+  ...['slon', 'žirafa', 'zajac', 'sova', 'ryba', 'korytnačka', 'motýľ', 'banán', 'lietadlo', 'raketa', 'gitara', 'kaktus', 'dáždnik', 'čižma', 'had', 'pavúk', 'hríb', 'slnečnica',
+    'kôň', 'mačka', 'ťava', 'tučniak', 'škorpión', 'hrozno', 'vrtuľník', 'bicykel', 'kladivo', 'nožnice', 'husle', 'lienka', 'kolobežka', 'jahoda', 'žaba', 'netopier'].map(k => () => ineSvg(INE_OBR[k]()))]; // 5.1: tiene zvierat a vecí
 const KV_SLOVA = { ruky: 'ruky', zuby: 'zuby', srdce: 'srdce', mesiac: 'mesiac', vcely: 'včely', duha: 'dúha', vtaky: 'vtáky', raketa: 'raketa', vlak: 'vlak', hory: 'hory', more: 'more',
   hviezdy: 'hviezdy', bicykel: 'bicykel', lietadlo: 'lietadlo', mozog: 'mozog', magnet: 'magnet', chlieb: 'chlieb', hudba: 'hudba', snih: 'sneh', farby: 'farby', mapa: 'mapa' };
 // 5.1: ďalšie slová s obrázkami z hry Čo je iné? (kľúč obrázka je samo slovo)
 const KV_SLOVA_OBR = ['žirafa', 'delfín', 'tučniak', 'jahoda', 'paprika', 'uhorka', 'ponorka', 'gitara', 'klavír', 'flauta', 'trúbka', 'kladivo', 'ceruzka', 'nožnice', 'tulipán', 'kaktus', 'medvedík',
-  'topánka', 'ponožka', 'autobus', 'pomaranč', 'hrozno', 'slivka', 'kostol', 'žralok', 'pavúk', 'motýľ', 'slnečnica', 'vrtuľník', 'husle', 'lyžica', 'vidlička', 'dáždnik', 'jašterica', 'tiger', 'škola'];
+  'topánka', 'ponožka', 'autobus', 'pomaranč', 'hrozno', 'slivka', 'kostol', 'žralok', 'pavúk', 'motýľ', 'slnečnica', 'vrtuľník', 'husle', 'lyžica', 'vidlička', 'dáždnik', 'jašterica', 'tiger', 'škola',
+  'paradajka', 'lienka', 'kolobežka', 'korytnačka', 'netopier', 'električka', 'margaréta', 'borovica', 'stolička', 'skrutkovač', 'škorpión', 'sandál', 'čiapka', 'tričko', 'mrkva', 'slivka', 'hruška']; // 5.8: +18 slov
+// 5.8: Ktorý je iný?: dvojice podobných obrázkov (tri z jedného, jeden z druhého)
+const INY_PARY = [['jablko', 'paprika'], ['jablko', 'hruška'], ['pes', 'mačka'], ['kôň', 'krava'], ['ovca', 'prasa'], ['auto', 'autobus'], ['vlak', 'električka'], ['kapor', 'pstruh'],
+  ['ryba', 'delfín'], ['sova', 'orol'], ['vrabec', 'holub'], ['čižma', 'topánka'], ['ponožka', 'čiapka'], ['lyžica', 'vidlička'], ['ceruzka', 'pero'], ['kvet', 'margaréta'], ['ruža', 'tulipán'],
+  ['slnko', 'hviezda'], ['mrak', 'dážď'], ['dom', 'škola'], ['lopta', 'pomaranč'], ['mesiac', 'banán'], ['slivka', 'hrozno'], ['loď', 'čln'], ['lietadlo', 'vrtuľník'], ['včela', 'mucha'],
+  ['motýľ', 'netopier'], ['žaba', 'korytnačka'], ['zajac', 'medvedík'], ['gitara', 'husle'], ['paradajka', 'jablko'], ['lienka', 'včela'], ['bicykel', 'kolobežka'], ['strom', 'smrek'], ['sneh', 'dážď']];
 const KV_HRY = {
   iny() {
+    const pary = mix(INY_PARY.length).slice(0, KV_KOL);
     return Array.from({ length: KV_KOL }, (_, r) => {
-      const a = r % 6, b = (a + 1 + nahodne(5)) % 6, ci = nahodne(6), c = KV_FARBY[ci], d = KV_FARBY[(ci + 1 + nahodne(5)) % 6];
+      // 5.8: každé druhé kolo s obrázkami: tri rovnaké a jeden podobný (jablko a paprika, pes a mačka…)
+      if (r % 2) { const [x, y] = INY_PARY[pary[r]], [t, j] = nahodne(2) ? [x, y] : [y, x], iny = nahodne(4);
+        return { prompt: '', otazka: 'Tri sú rovnaké. Ktorý je iný?', moz: Array.from({ length: 4 }, (_, i) => { const n = i === iny ? j : t; return { z: i, nap: n, html: `<span class="kv-it">${ineSvg(INE_OBR[n]())}</span>` }; }), sprav: [iny], tr: 'skryty' }; }
+      const a = nahodne(6), b = (a + 1 + nahodne(5)) % 6, ci = nahodne(6), c = KV_FARBY[ci], d = KV_FARBY[(ci + 1 + nahodne(5)) % 6];
       const inyIdx = nahodne(4);
-      const moz = Array.from({ length: 4 }, (_, i) => ({ z: i, html: i === inyIdx ? (r % 2 === 0 ? tvar(b, c) : tvar(a, d)) : tvar(a, c) }));
+      const moz = Array.from({ length: 4 }, (_, i) => ({ z: i, html: i === inyIdx ? (r % 4 === 0 ? tvar(b, c) : tvar(a, d)) : tvar(a, c) }));
       return { prompt: '', otazka: 'Tri sú rovnaké. Ktorý je iný?', moz, sprav: [inyIdx], tr: 'skryty' };
     });
   },

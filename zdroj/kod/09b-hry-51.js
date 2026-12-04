@@ -136,10 +136,10 @@ const SLAB_LOKO = `<svg class="vl-loko" viewBox="0 0 92 66" aria-hidden="true"><
 const KOS_SK = {
   zvierata: ['Zvieratá', ['pes', 'kôň', 'mačka', 'krava', 'prasa', 'ovca', 'zajac', 'slon', 'lev', 'žirafa']],
   ovocie: ['Ovocie', ['jablko', 'hruška', 'banán', 'pomaranč', 'jahoda', 'hrozno', 'slivka']],
-  zelenina: ['Zelenina', ['mrkva', 'paprika', 'uhorka']],
+  zelenina: ['Zelenina', ['mrkva', 'paprika', 'uhorka', 'paradajka']],
   oblecenie: ['Oblečenie', ['ponožka', 'čiapka', 'tričko', 'čižma', 'topánka', 'sandál']],
   hracky: ['Hračky', ['lopta', 'medvedík', 'kocky']],
-  zem: ['Jazdí po zemi', ['auto', 'autobus', 'bicykel', 'vlak', 'električka']],
+  zem: ['Jazdí po zemi', ['auto', 'autobus', 'bicykel', 'vlak', 'električka', 'metro', 'kolobežka']],
   vzduch: ['Lieta', ['lietadlo', 'vrtuľník', 'raketa']],
   voda: ['Pláva po vode', ['loď', 'ponorka', 'čln']],
   lieta: ['Lieta', ['orol', 'sova', 'vrabec', 'holub', 'včela', 'motýľ', 'mucha']],
@@ -152,17 +152,31 @@ const KOS_SK = {
   vtaky: ['Vtáky', ['orol', 'sova', 'vrabec', 'holub', 'tučniak']],
   ryby: ['Ryby', ['kapor', 'pstruh', 'žralok', 'ryba']],
   plazy: ['Plazy', ['jašterica', 'had', 'korytnačka']],
-  hmyz: ['Hmyz', ['včela', 'motýľ', 'mucha']],
+  hmyz: ['Hmyz', ['včela', 'motýľ', 'mucha', 'lienka']],
+  // 5.8: nové košíky pre ďalšie úrovne
+  kvety: ['Kvety', ['kvet', 'ruža', 'tulipán', 'slnečnica', 'margaréta']],
+  stromy: ['Stromy', ['strom', 'dub', 'smrek', 'jedľa', 'borovica']],
+  pocasie: ['Počasie', ['mrak', 'dážď', 'sneh', 'krúpy']],
+  jedlo: ['Jedlo', ['chlieb', 'mlieko', 'syr', 'maslo', 'jablko', 'mrkva']],
+  pribor: ['Príbor', ['lyžica', 'vidlička', 'nôž']],
+  nabytok: ['Nábytok', ['stôl', 'stolička', 'posteľ']],
+  planety: ['Planéty', ['Zem', 'Mars', 'Jupiter', 'Venuša', 'Saturn']],
+  hviezdy: ['Hviezdy', ['slnko', 'hviezda']],
+  mesiace: ['Mesiace', ['Mesiac', 'mesiac']],
 };
 // zradné veci: pri nich Múdra po správnej odpovedi vysvetlí prečo
 const KOS_PRECO = { netopier: 'Netopier lieta, ale je to cicavec. Kojí mláďatá.', delfín: 'Delfín žije v mori, ale je to cicavec. Dýcha vzduch.', tuleň: 'Tuleň pláva, ale je to cicavec.',
-  tučniak: 'Tučniak nelieta, ale je to vták. Má perie a zobák.', žralok: 'Žralok je ryba. Dýcha žiabrami.', korytnačka: 'Korytnačka je plaz, hoci má pancier.', had: 'Had je plaz. Nemá nohy, ale má šupiny.' };
+  tučniak: 'Tučniak nelieta, ale je to vták. Má perie a zobák.', žralok: 'Žralok je ryba. Dýcha žiabrami.', korytnačka: 'Korytnačka je plaz, hoci má pancier.', had: 'Had je plaz. Nemá nohy, ale má šupiny.',
+  slnko: 'Slnko je hviezda. Je k nám najbližšie, preto je také veľké a jasné.', Zem: 'Zem je planéta. Obieha okolo Slnka a žijeme na nej.', Mesiac: 'Mesiac nie je planéta. Obieha okolo Zeme.',
+  mesiac: 'Aj kosáčik je Mesiac. Vidíme len kúsok, na ktorý svieti Slnko.' };
 const KOS_URO = {
   m: [{ n: 'Zviera alebo ovocie', p: 'Dva košíky', k: ['zvierata', 'ovocie'] }, { n: 'Do kuchyne a do skrine', p: 'Tri košíky', k: ['ovocie', 'zelenina', 'oblecenie'] },
-    { n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Kto lieta a kto pláva', p: 'Zvieratá v troch košíkoch', k: ['lieta', 'plava', 'chodi'] }],
+    { n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Kto lieta a kto pláva', p: 'Zvieratá v troch košíkoch', k: ['lieta', 'plava', 'chodi'] },
+    { n: 'V záhrade a v lese', p: 'Kvety, stromy, počasie', k: ['kvety', 'stromy', 'pocasie'] }, { n: 'Doma', p: 'Jedlo, príbor, nábytok', k: ['jedlo', 'pribor', 'nabytok'] }],
   s: [{ n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Dielňa a hudba', p: 'Náradie, nástroje, písanie', k: ['naradie', 'nastroje', 'pisanie'] },
     { n: 'Cicavec, vták, ryba', p: 'Pozor na zradné zvieratá', k: ['cicavce', 'vtaky', 'ryby'] }, { n: 'Malí a studenokrvní', p: 'Hmyz, plazy, vtáky, ryby', k: ['hmyz', 'plazy', 'vtaky', 'ryby'] },
-    { n: 'Majster prírodovedy', p: 'Štyri košíky, samé zradné', k: ['cicavce', 'vtaky', 'ryby', 'plazy'], zrada: true }],
+    { n: 'Majster prírodovedy', p: 'Štyri košíky, samé zradné', k: ['cicavce', 'vtaky', 'ryby', 'plazy'], zrada: true },
+    { n: 'Vesmír', p: 'Planéta, hviezda alebo mesiac?', k: ['planety', 'hviezdy', 'mesiace'], zrada: true }],
 };
 const KOS_FARBY = ['var(--coral)', 'var(--sky)', 'var(--sun)', 'var(--violet)'];
 function kosKola(u, mal) {
@@ -409,10 +423,13 @@ function skrKruh(v) {
 const SLAB_SL = [
   [['ry-ba', 'ryba'], ['ru-ža', 'ruža'], ['ža-ba', 'žaba'], ['so-va', 'sova'], ['pe-ro', 'pero'], ['pí-la', 'píla'], ['ško-la', 'škola'], ['mu-cha', 'mucha'], ['ťa-va', 'ťava'], ['au-to', 'auto'], ['kra-va', 'krava'], ['pra-sa', 'prasa'], ['vče-la', 'včela']],
   [['mač-ka', 'mačka'], ['lop-ta', 'lopta'], ['ov-ca', 'ovca'], ['za-jac', 'zajac'], ['ti-ger', 'tiger'], ['o-rol', 'orol'], ['ka-por', 'kapor'], ['ba-nán', 'banán'], ['hruš-ka', 'hruška'], ['sliv-ka', 'slivka'], ['čiap-ka', 'čiapka'], ['čiž-ma', 'čižma'],
-    ['koc-ky', 'kocky'], ['hus-le', 'husle'], ['kak-tus', 'kaktus'], ['kos-tol', 'kostol'], ['flau-ta', 'flauta'], ['trúb-ka', 'trúbka'], ['me-siac', 'mesiac'], ['hviez-da', 'hviezda'], ['del-fín', 'delfín'], ['pa-vúk', 'pavúk'], ['mo-týľ', 'motýľ']],
+    ['koc-ky', 'kocky'], ['hus-le', 'husle'], ['kak-tus', 'kaktus'], ['kos-tol', 'kostol'], ['flau-ta', 'flauta'], ['trúb-ka', 'trúbka'], ['me-siac', 'mesiac'], ['hviez-da', 'hviezda'], ['del-fín', 'delfín'], ['pa-vúk', 'pavúk'], ['mo-týľ', 'motýľ'],
+    ['trič-ko', 'tričko'], ['mlie-ko', 'mlieko'], ['ma-slo', 'maslo'], ['mrk-va', 'mrkva'], ['sln-ko', 'slnko'], ['po-steľ', 'posteľ'], ['kla-vír', 'klavír'], ['žra-lok', 'žralok'], ['tu-leň', 'tuleň'],
+    ['vra-bec', 'vrabec'], ['ho-lub', 'holub'], ['hroz-no', 'hrozno'], ['san-dál', 'sandál'], ['met-ro', 'metro'], ['fix-ka', 'fixka'], ['lien-ka', 'lienka']],
   [['ja-ho-da', 'jahoda'], ['ra-ke-ta', 'raketa'], ['gi-ta-ra', 'gitara'], ['kla-di-vo', 'kladivo'], ['ly-ži-ca', 'lyžica'], ['ce-ruz-ka', 'ceruzka'], ['po-nor-ka', 'ponorka'], ['med-ve-dík', 'medvedík'], ['to-pán-ka', 'topánka'],
-    ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['pa-pri-ka', 'paprika'], ['u-hor-ka', 'uhorka'], ['tu-li-pán', 'tulipán'], ['po-ma-ranč', 'pomaranč'], ['au-to-bus', 'autobus'], ['bi-cy-kel', 'bicykel'], ['nož-ni-ce', 'nožnice'], ['sto-lič-ka', 'stolička'], ['ne-to-pier', 'netopier']],
-  [['ja-šte-ri-ca', 'jašterica'], ['ko-ryt-nač-ka', 'korytnačka'], ['sl-neč-ni-ca', 'slnečnica'], ['mar-ga-ré-ta', 'margaréta'], ['bo-ro-vi-ca', 'borovica'], ['vi-dlič-ka', 'vidlička'], ['po-nož-ka', 'ponožka'], ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['bi-cy-kel', 'bicykel']],
+    ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['pa-pri-ka', 'paprika'], ['u-hor-ka', 'uhorka'], ['tu-li-pán', 'tulipán'], ['po-ma-ranč', 'pomaranč'], ['au-to-bus', 'autobus'], ['bi-cy-kel', 'bicykel'], ['nož-ni-ce', 'nožnice'], ['sto-lič-ka', 'stolička'], ['ne-to-pier', 'netopier'],
+    ['po-nož-ka', 'ponožka'], ['vi-dlič-ka', 'vidlička'], ['skrut-ko-vač', 'skrutkovač'], ['vr-tuľ-ník', 'vrtuľník'], ['Ju-pi-ter', 'Jupiter'], ['Ve-nu-ša', 'Venuša']],
+  [['ja-šte-ri-ca', 'jašterica'], ['ko-ryt-nač-ka', 'korytnačka'], ['sl-neč-ni-ca', 'slnečnica'], ['mar-ga-ré-ta', 'margaréta'], ['bo-ro-vi-ca', 'borovica'], ['e-lek-trič-ka', 'električka'], ['pa-ra-daj-ka', 'paradajka'], ['ko-lo-bež-ka', 'kolobežka']],
 ];
 
 /* I alebo Y?: {písmeno} je medzera; y a i podľa úrovne */

@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-xsw7wF3/GElUrg3N/onAGQovGXI610WOvXtZToufaiY=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-2Mx3ktFWy9EI+1nZ/hA1Nq0PikJrya0SW58hMSP19X8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3919,13 +3919,20 @@ main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform
 /* Koľko je hodín? */
 .hod-karta { justify-self: center; padding: 12px; border-radius: 50%; rotate: -1deg; }
 .hod-svg { display: block; width: min(62vw, 230px); height: auto; }
-.hod-hod, .hod-min { transition: transform .5s var(--spring); }
+/* 5.8: pri ďalšej otázke sa ručičky pretočia (09b-hry-51.js, hodOtoc) a až potom vyskočia nové možnosti */
+.hod-moz.hod-caka .kv-btn { visibility: hidden; }
+.hod-moz.hod-vyskoc .kv-btn { animation: hodVyskoc .42s var(--spring) both; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(2) { animation-delay: .07s; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(3) { animation-delay: .14s; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(4) { animation-delay: .21s; }
+@keyframes hodVyskoc { from { opacity: 0; transform: translateY(10px) scale(.8); } }
 .hod-moz .kv-btn { min-height: 62px; font: 800 1.35rem/1 var(--fd); }
 .hod-moz.slovom .kv-btn { font-size: 1.02rem; line-height: 1.2; padding: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .h51-ur, .h51-hraj, .kos-mini, .kos.ciel, .kos.ciel .kos-obr, .tab-medz.plna,  .trat .vlacik, .trat .kol, .trat .vg-k, .vl-dym, .ces-hv, .ces-krok, .skr-kruh, .skr-x { animation: none !important; }
-  .ces-sova, .hod-hod, .hod-min { transition: none; }
+  .ces-sova { transition: none; }
+  .hod-moz.hod-vyskoc .kv-btn { animation: none; }
 }
 
 /* oprava: .kv v 24-domov-strom.css (týždeň a strom 5.1) má rovnaké meno ako obal hier 4.1 a prepisoval ich (úzka karta, obrázky 32 px) */
@@ -7114,18 +7121,29 @@ const TVARY = [
 ];
 const tvar = (t, f) => `<span class="kv-it"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" fill="${f}">${TVARY[t]}</g></svg></span>`;
 const KV_SIL = [() => STAR('var(--sun)'), () => IK.srdce, () => IK.ohen, () => IK.diamant, () => IK.blesk, () => IK.kocka, () => IK.pohar, () => IK.mozog,
-  ...['slon', 'žirafa', 'zajac', 'sova', 'ryba', 'korytnačka', 'motýľ', 'banán', 'lietadlo', 'raketa', 'gitara', 'kaktus', 'dáždnik', 'čižma', 'had', 'pavúk', 'hríb', 'slnečnica'].map(k => () => ineSvg(INE_OBR[k]()))]; // 5.1: tiene zvierat a vecí
+  ...['slon', 'žirafa', 'zajac', 'sova', 'ryba', 'korytnačka', 'motýľ', 'banán', 'lietadlo', 'raketa', 'gitara', 'kaktus', 'dáždnik', 'čižma', 'had', 'pavúk', 'hríb', 'slnečnica',
+    'kôň', 'mačka', 'ťava', 'tučniak', 'škorpión', 'hrozno', 'vrtuľník', 'bicykel', 'kladivo', 'nožnice', 'husle', 'lienka', 'kolobežka', 'jahoda', 'žaba', 'netopier'].map(k => () => ineSvg(INE_OBR[k]()))]; // 5.1: tiene zvierat a vecí
 const KV_SLOVA = { ruky: 'ruky', zuby: 'zuby', srdce: 'srdce', mesiac: 'mesiac', vcely: 'včely', duha: 'dúha', vtaky: 'vtáky', raketa: 'raketa', vlak: 'vlak', hory: 'hory', more: 'more',
   hviezdy: 'hviezdy', bicykel: 'bicykel', lietadlo: 'lietadlo', mozog: 'mozog', magnet: 'magnet', chlieb: 'chlieb', hudba: 'hudba', snih: 'sneh', farby: 'farby', mapa: 'mapa' };
 // 5.1: ďalšie slová s obrázkami z hry Čo je iné? (kľúč obrázka je samo slovo)
 const KV_SLOVA_OBR = ['žirafa', 'delfín', 'tučniak', 'jahoda', 'paprika', 'uhorka', 'ponorka', 'gitara', 'klavír', 'flauta', 'trúbka', 'kladivo', 'ceruzka', 'nožnice', 'tulipán', 'kaktus', 'medvedík',
-  'topánka', 'ponožka', 'autobus', 'pomaranč', 'hrozno', 'slivka', 'kostol', 'žralok', 'pavúk', 'motýľ', 'slnečnica', 'vrtuľník', 'husle', 'lyžica', 'vidlička', 'dáždnik', 'jašterica', 'tiger', 'škola'];
+  'topánka', 'ponožka', 'autobus', 'pomaranč', 'hrozno', 'slivka', 'kostol', 'žralok', 'pavúk', 'motýľ', 'slnečnica', 'vrtuľník', 'husle', 'lyžica', 'vidlička', 'dáždnik', 'jašterica', 'tiger', 'škola',
+  'paradajka', 'lienka', 'kolobežka', 'korytnačka', 'netopier', 'električka', 'margaréta', 'borovica', 'stolička', 'skrutkovač', 'škorpión', 'sandál', 'čiapka', 'tričko', 'mrkva', 'slivka', 'hruška']; // 5.8: +18 slov
+// 5.8: Ktorý je iný?: dvojice podobných obrázkov (tri z jedného, jeden z druhého)
+const INY_PARY = [['jablko', 'paprika'], ['jablko', 'hruška'], ['pes', 'mačka'], ['kôň', 'krava'], ['ovca', 'prasa'], ['auto', 'autobus'], ['vlak', 'električka'], ['kapor', 'pstruh'],
+  ['ryba', 'delfín'], ['sova', 'orol'], ['vrabec', 'holub'], ['čižma', 'topánka'], ['ponožka', 'čiapka'], ['lyžica', 'vidlička'], ['ceruzka', 'pero'], ['kvet', 'margaréta'], ['ruža', 'tulipán'],
+  ['slnko', 'hviezda'], ['mrak', 'dážď'], ['dom', 'škola'], ['lopta', 'pomaranč'], ['mesiac', 'banán'], ['slivka', 'hrozno'], ['loď', 'čln'], ['lietadlo', 'vrtuľník'], ['včela', 'mucha'],
+  ['motýľ', 'netopier'], ['žaba', 'korytnačka'], ['zajac', 'medvedík'], ['gitara', 'husle'], ['paradajka', 'jablko'], ['lienka', 'včela'], ['bicykel', 'kolobežka'], ['strom', 'smrek'], ['sneh', 'dážď']];
 const KV_HRY = {
   iny() {
+    const pary = mix(INY_PARY.length).slice(0, KV_KOL);
     return Array.from({ length: KV_KOL }, (_, r) => {
-      const a = r % 6, b = (a + 1 + nahodne(5)) % 6, ci = nahodne(6), c = KV_FARBY[ci], d = KV_FARBY[(ci + 1 + nahodne(5)) % 6];
+      // 5.8: každé druhé kolo s obrázkami: tri rovnaké a jeden podobný (jablko a paprika, pes a mačka…)
+      if (r % 2) { const [x, y] = INY_PARY[pary[r]], [t, j] = nahodne(2) ? [x, y] : [y, x], iny = nahodne(4);
+        return { prompt: '', otazka: 'Tri sú rovnaké. Ktorý je iný?', moz: Array.from({ length: 4 }, (_, i) => { const n = i === iny ? j : t; return { z: i, nap: n, html: `<span class="kv-it">${ineSvg(INE_OBR[n]())}</span>` }; }), sprav: [iny], tr: 'skryty' }; }
+      const a = nahodne(6), b = (a + 1 + nahodne(5)) % 6, ci = nahodne(6), c = KV_FARBY[ci], d = KV_FARBY[(ci + 1 + nahodne(5)) % 6];
       const inyIdx = nahodne(4);
-      const moz = Array.from({ length: 4 }, (_, i) => ({ z: i, html: i === inyIdx ? (r % 2 === 0 ? tvar(b, c) : tvar(a, d)) : tvar(a, c) }));
+      const moz = Array.from({ length: 4 }, (_, i) => ({ z: i, html: i === inyIdx ? (r % 4 === 0 ? tvar(b, c) : tvar(a, d)) : tvar(a, c) }));
       return { prompt: '', otazka: 'Tri sú rovnaké. Ktorý je iný?', moz, sprav: [inyIdx], tr: 'skryty' };
     });
   },
@@ -7368,7 +7386,10 @@ const Hra51 = {
   },
   telo(h) { return h.faza === 'vyber' ? this.vyberHtml(h) : HRY51[h.id].html(h); },
   html(h) { return `<div id="h51" class="h51 h51-${h.id}" data-kolo="${h.i}">${this.telo(h)}</div>`; },
-  obnov() { const h = st.hra; if (h && h.n51) obnovKolo(document.getElementById('h51'), h, this.telo(h)); },
+  obnov() { const h = st.hra; if (!h || !h.n51) return; const el = document.getElementById('h51'), g = HRY51[h.id];
+    // 5.8: hra môže nové kolo ukázať plynulo (hodiny) namiesto prekreslenia
+    if (el && g.prechod && h.faza === 'hra' && h.i > 0 && el.dataset.kolo === String(h.i - 1) && g.prechod(h, el)) return;
+    obnovKolo(el, h, this.telo(h)); },
   stav(h) { return h.faza === 'vyber' ? ['hviezda', 'Úrovne'] : ['check', h.spravne + ' z ' + h.kola.length]; },
   vyberHtml(h) {
     const info = HRY.find(x => x.id === h.id), vs = this.urovne(h.id, h.mal), mam = this.odomknute(h.id, h.mal);
@@ -7419,10 +7440,10 @@ const SLAB_LOKO = `<svg class="vl-loko" viewBox="0 0 92 66" aria-hidden="true"><
 const KOS_SK = {
   zvierata: ['Zvieratá', ['pes', 'kôň', 'mačka', 'krava', 'prasa', 'ovca', 'zajac', 'slon', 'lev', 'žirafa']],
   ovocie: ['Ovocie', ['jablko', 'hruška', 'banán', 'pomaranč', 'jahoda', 'hrozno', 'slivka']],
-  zelenina: ['Zelenina', ['mrkva', 'paprika', 'uhorka']],
+  zelenina: ['Zelenina', ['mrkva', 'paprika', 'uhorka', 'paradajka']],
   oblecenie: ['Oblečenie', ['ponožka', 'čiapka', 'tričko', 'čižma', 'topánka', 'sandál']],
   hracky: ['Hračky', ['lopta', 'medvedík', 'kocky']],
-  zem: ['Jazdí po zemi', ['auto', 'autobus', 'bicykel', 'vlak', 'električka']],
+  zem: ['Jazdí po zemi', ['auto', 'autobus', 'bicykel', 'vlak', 'električka', 'metro', 'kolobežka']],
   vzduch: ['Lieta', ['lietadlo', 'vrtuľník', 'raketa']],
   voda: ['Pláva po vode', ['loď', 'ponorka', 'čln']],
   lieta: ['Lieta', ['orol', 'sova', 'vrabec', 'holub', 'včela', 'motýľ', 'mucha']],
@@ -7435,17 +7456,31 @@ const KOS_SK = {
   vtaky: ['Vtáky', ['orol', 'sova', 'vrabec', 'holub', 'tučniak']],
   ryby: ['Ryby', ['kapor', 'pstruh', 'žralok', 'ryba']],
   plazy: ['Plazy', ['jašterica', 'had', 'korytnačka']],
-  hmyz: ['Hmyz', ['včela', 'motýľ', 'mucha']],
+  hmyz: ['Hmyz', ['včela', 'motýľ', 'mucha', 'lienka']],
+  // 5.8: nové košíky pre ďalšie úrovne
+  kvety: ['Kvety', ['kvet', 'ruža', 'tulipán', 'slnečnica', 'margaréta']],
+  stromy: ['Stromy', ['strom', 'dub', 'smrek', 'jedľa', 'borovica']],
+  pocasie: ['Počasie', ['mrak', 'dážď', 'sneh', 'krúpy']],
+  jedlo: ['Jedlo', ['chlieb', 'mlieko', 'syr', 'maslo', 'jablko', 'mrkva']],
+  pribor: ['Príbor', ['lyžica', 'vidlička', 'nôž']],
+  nabytok: ['Nábytok', ['stôl', 'stolička', 'posteľ']],
+  planety: ['Planéty', ['Zem', 'Mars', 'Jupiter', 'Venuša', 'Saturn']],
+  hviezdy: ['Hviezdy', ['slnko', 'hviezda']],
+  mesiace: ['Mesiace', ['Mesiac', 'mesiac']],
 };
 // zradné veci: pri nich Múdra po správnej odpovedi vysvetlí prečo
 const KOS_PRECO = { netopier: 'Netopier lieta, ale je to cicavec. Kojí mláďatá.', delfín: 'Delfín žije v mori, ale je to cicavec. Dýcha vzduch.', tuleň: 'Tuleň pláva, ale je to cicavec.',
-  tučniak: 'Tučniak nelieta, ale je to vták. Má perie a zobák.', žralok: 'Žralok je ryba. Dýcha žiabrami.', korytnačka: 'Korytnačka je plaz, hoci má pancier.', had: 'Had je plaz. Nemá nohy, ale má šupiny.' };
+  tučniak: 'Tučniak nelieta, ale je to vták. Má perie a zobák.', žralok: 'Žralok je ryba. Dýcha žiabrami.', korytnačka: 'Korytnačka je plaz, hoci má pancier.', had: 'Had je plaz. Nemá nohy, ale má šupiny.',
+  slnko: 'Slnko je hviezda. Je k nám najbližšie, preto je také veľké a jasné.', Zem: 'Zem je planéta. Obieha okolo Slnka a žijeme na nej.', Mesiac: 'Mesiac nie je planéta. Obieha okolo Zeme.',
+  mesiac: 'Aj kosáčik je Mesiac. Vidíme len kúsok, na ktorý svieti Slnko.' };
 const KOS_URO = {
   m: [{ n: 'Zviera alebo ovocie', p: 'Dva košíky', k: ['zvierata', 'ovocie'] }, { n: 'Do kuchyne a do skrine', p: 'Tri košíky', k: ['ovocie', 'zelenina', 'oblecenie'] },
-    { n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Kto lieta a kto pláva', p: 'Zvieratá v troch košíkoch', k: ['lieta', 'plava', 'chodi'] }],
+    { n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Kto lieta a kto pláva', p: 'Zvieratá v troch košíkoch', k: ['lieta', 'plava', 'chodi'] },
+    { n: 'V záhrade a v lese', p: 'Kvety, stromy, počasie', k: ['kvety', 'stromy', 'pocasie'] }, { n: 'Doma', p: 'Jedlo, príbor, nábytok', k: ['jedlo', 'pribor', 'nabytok'] }],
   s: [{ n: 'Čím cestujeme', p: 'Po zemi, vzduchom, po vode', k: ['zem', 'vzduch', 'voda'] }, { n: 'Dielňa a hudba', p: 'Náradie, nástroje, písanie', k: ['naradie', 'nastroje', 'pisanie'] },
     { n: 'Cicavec, vták, ryba', p: 'Pozor na zradné zvieratá', k: ['cicavce', 'vtaky', 'ryby'] }, { n: 'Malí a studenokrvní', p: 'Hmyz, plazy, vtáky, ryby', k: ['hmyz', 'plazy', 'vtaky', 'ryby'] },
-    { n: 'Majster prírodovedy', p: 'Štyri košíky, samé zradné', k: ['cicavce', 'vtaky', 'ryby', 'plazy'], zrada: true }],
+    { n: 'Majster prírodovedy', p: 'Štyri košíky, samé zradné', k: ['cicavce', 'vtaky', 'ryby', 'plazy'], zrada: true },
+    { n: 'Vesmír', p: 'Planéta, hviezda alebo mesiac?', k: ['planety', 'hviezdy', 'mesiace'], zrada: true }],
 };
 const KOS_FARBY = ['var(--coral)', 'var(--sky)', 'var(--sun)', 'var(--violet)'];
 function kosKola(u, mal) {
@@ -7627,6 +7662,18 @@ const HRY51 = {
       if (d.t !== k.sprav) { h.zle.push(d.t); Hra51.zle(h, b); Hra51.obnov(); return; }
       Hra51.dobre(h, 1500);
     },
+    // 5.8: nové kolo bez prebliknutia (volá Hra51.obnov); false = obyčajné prekreslenie
+    prechod(h, el) {
+      const hh = el.querySelector('.hod-hod'), mm = el.querySelector('.hod-min'), moz = el.querySelector('.hod-moz'), ot = el.querySelector('.hadaj-otazka'), sv = el.querySelector('.hod-svg');
+      if (!el.isConnected || ![hh, mm, moz, ot, sv].every(x => x && typeof x.replaceWith === 'function' && typeof x.setAttribute === 'function')) return false;
+      const k = h.kola[h.i], t = document.createElement('div'); t.innerHTML = this.html(h);
+      const nm = t.querySelector('.hod-moz'), pohyb = h51Pohyb(), ms = 1150;
+      el.dataset.kolo = String(h.i); ot.replaceWith(t.querySelector('.hadaj-otazka')); sv.setAttribute('aria-label', 'Hodiny ukazujú ' + hodText(k.hod, k.min));
+      if (pohyb) nm.classList.add('hod-caka'); moz.replaceWith(nm);
+      const [ah, am] = hodUhly(k.hod, k.min); hodOtoc(hh, ah, pohyb && ms); hodOtoc(mm, am, pohyb && ms, true);
+      if (pohyb) { Zvuk.play('pop'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
+      return true;
+    },
   },
 };
 
@@ -7680,10 +7727,13 @@ function skrKruh(v) {
 const SLAB_SL = [
   [['ry-ba', 'ryba'], ['ru-ža', 'ruža'], ['ža-ba', 'žaba'], ['so-va', 'sova'], ['pe-ro', 'pero'], ['pí-la', 'píla'], ['ško-la', 'škola'], ['mu-cha', 'mucha'], ['ťa-va', 'ťava'], ['au-to', 'auto'], ['kra-va', 'krava'], ['pra-sa', 'prasa'], ['vče-la', 'včela']],
   [['mač-ka', 'mačka'], ['lop-ta', 'lopta'], ['ov-ca', 'ovca'], ['za-jac', 'zajac'], ['ti-ger', 'tiger'], ['o-rol', 'orol'], ['ka-por', 'kapor'], ['ba-nán', 'banán'], ['hruš-ka', 'hruška'], ['sliv-ka', 'slivka'], ['čiap-ka', 'čiapka'], ['čiž-ma', 'čižma'],
-    ['koc-ky', 'kocky'], ['hus-le', 'husle'], ['kak-tus', 'kaktus'], ['kos-tol', 'kostol'], ['flau-ta', 'flauta'], ['trúb-ka', 'trúbka'], ['me-siac', 'mesiac'], ['hviez-da', 'hviezda'], ['del-fín', 'delfín'], ['pa-vúk', 'pavúk'], ['mo-týľ', 'motýľ']],
+    ['koc-ky', 'kocky'], ['hus-le', 'husle'], ['kak-tus', 'kaktus'], ['kos-tol', 'kostol'], ['flau-ta', 'flauta'], ['trúb-ka', 'trúbka'], ['me-siac', 'mesiac'], ['hviez-da', 'hviezda'], ['del-fín', 'delfín'], ['pa-vúk', 'pavúk'], ['mo-týľ', 'motýľ'],
+    ['trič-ko', 'tričko'], ['mlie-ko', 'mlieko'], ['ma-slo', 'maslo'], ['mrk-va', 'mrkva'], ['sln-ko', 'slnko'], ['po-steľ', 'posteľ'], ['kla-vír', 'klavír'], ['žra-lok', 'žralok'], ['tu-leň', 'tuleň'],
+    ['vra-bec', 'vrabec'], ['ho-lub', 'holub'], ['hroz-no', 'hrozno'], ['san-dál', 'sandál'], ['met-ro', 'metro'], ['fix-ka', 'fixka'], ['lien-ka', 'lienka']],
   [['ja-ho-da', 'jahoda'], ['ra-ke-ta', 'raketa'], ['gi-ta-ra', 'gitara'], ['kla-di-vo', 'kladivo'], ['ly-ži-ca', 'lyžica'], ['ce-ruz-ka', 'ceruzka'], ['po-nor-ka', 'ponorka'], ['med-ve-dík', 'medvedík'], ['to-pán-ka', 'topánka'],
-    ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['pa-pri-ka', 'paprika'], ['u-hor-ka', 'uhorka'], ['tu-li-pán', 'tulipán'], ['po-ma-ranč', 'pomaranč'], ['au-to-bus', 'autobus'], ['bi-cy-kel', 'bicykel'], ['nož-ni-ce', 'nožnice'], ['sto-lič-ka', 'stolička'], ['ne-to-pier', 'netopier']],
-  [['ja-šte-ri-ca', 'jašterica'], ['ko-ryt-nač-ka', 'korytnačka'], ['sl-neč-ni-ca', 'slnečnica'], ['mar-ga-ré-ta', 'margaréta'], ['bo-ro-vi-ca', 'borovica'], ['vi-dlič-ka', 'vidlička'], ['po-nož-ka', 'ponožka'], ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['bi-cy-kel', 'bicykel']],
+    ['ži-ra-fa', 'žirafa'], ['lie-ta-dlo', 'lietadlo'], ['pa-pri-ka', 'paprika'], ['u-hor-ka', 'uhorka'], ['tu-li-pán', 'tulipán'], ['po-ma-ranč', 'pomaranč'], ['au-to-bus', 'autobus'], ['bi-cy-kel', 'bicykel'], ['nož-ni-ce', 'nožnice'], ['sto-lič-ka', 'stolička'], ['ne-to-pier', 'netopier'],
+    ['po-nož-ka', 'ponožka'], ['vi-dlič-ka', 'vidlička'], ['skrut-ko-vač', 'skrutkovač'], ['vr-tuľ-ník', 'vrtuľník'], ['Ju-pi-ter', 'Jupiter'], ['Ve-nu-ša', 'Venuša']],
+  [['ja-šte-ri-ca', 'jašterica'], ['ko-ryt-nač-ka', 'korytnačka'], ['sl-neč-ni-ca', 'slnečnica'], ['mar-ga-ré-ta', 'margaréta'], ['bo-ro-vi-ca', 'borovica'], ['e-lek-trič-ka', 'električka'], ['pa-ra-daj-ka', 'paradajka'], ['ko-lo-bež-ka', 'kolobežka']],
 ];
 
 /* I alebo Y?: {písmeno} je medzera; y a i podľa úrovne */
@@ -7771,12 +7821,30 @@ function hodMoznosti(h, m, n, typ) {
   while (out.length < n) { const x = p(1 + nahodne(12), typ === 1 ? 0 : 15 * nahodne(4)); if (!ok.includes(x.join(':'))) { ok.push(x.join(':')); out.push(x); } }
   return mix(out.length).map(i => out[i]);
 }
+// 5.8: uhly ručičiek (hodinová sa posúva aj s minútami)
+const hodUhly = (h, m) => [((h % 12) + m / 60) * 30, m * 6];
+// 5.8: ciferník je vždy svetlý (ako skutočné hodiny), čísla tmavé, aby sa dali prečítať aj v Mesačnom režime;
+// 12, 3, 6 a 9 sú väčšie, hodinové čiarky hrubé, minútové jemné; krátka hrubá hodinová a dlhá tenká minútová ručička s tieňom
+const HOD_TMAVA = '#2B2240';
 function hodinySvg(h, m) {
-  const ah = ((h % 12) + m / 60) * 30, am = m * 6;
-  const cisla = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a = n * Math.PI / 6; return `<text x="${(Math.sin(a) * 68).toFixed(1)}" y="${(-Math.cos(a) * 68 + 7).toFixed(1)}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="${n % 3 ? 17 : 21}" fill="var(--ink)" stroke="none">${n}</text>`; }).join('');
-  const ciarky = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30, r1 = i % 5 ? 84 : 81; return `<path d="M${(Math.sin(a) * r1).toFixed(1)} ${(-Math.cos(a) * r1).toFixed(1)}L${(Math.sin(a) * 88).toFixed(1)} ${(-Math.cos(a) * 88).toFixed(1)}" stroke-width="${i % 5 ? 1.4 : 3}"/>`; }).join('');
-  return `<svg class="hod-svg" viewBox="-104 -104 208 208" role="img" aria-label="Hodiny"><g stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><circle r="98" fill="var(--violet)" stroke-width="3.5"/><circle r="92" fill="var(--card)" stroke-width="3"/>${ciarky}${cisla}
-    <g class="hod-hod" transform="rotate(${ah})"><path d="M-6 8L-5 -40 0 -50 5 -40 6 8z" fill="var(--coral)" stroke-width="3"/></g><g class="hod-min" transform="rotate(${am})"><path d="M-4 10L-3.5 -70 0 -80 3.5 -70 4 10z" fill="var(--violet-d)" stroke-width="3"/></g><circle r="8" fill="var(--sun)" stroke-width="3"/></g></svg>`;
+  const [ah, am] = hodUhly(h, m), s = (a, r) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
+  const cisla = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a = n * Math.PI / 6, v = n % 3 ? 19 : 24; return `<text x="${(Math.sin(a) * 65).toFixed(1)}" y="${(-Math.cos(a) * 65 + v * .36).toFixed(1)}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="${v}" fill="${n % 3 ? HOD_TMAVA : 'var(--violet-d)'}" stroke="none">${n}</text>`; }).join('');
+  const ciarky = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30; return i % 5 ? `<path d="M${s(a, 83)}L${s(a, 87)}" stroke-width="1.5" opacity=".5"/>` : `<path d="M${s(a, 79)}L${s(a, 87)}" stroke-width="3.4"/>`; }).join('');
+  const ruc = (tr, d, f, sw) => `<g class="${tr}" transform="rotate(${tr === 'hod-hod' ? ah : am})"><path d="${d}" transform="translate(2.5 3)" fill="${HOD_TMAVA}" opacity=".18" stroke="none"/><path d="${d}" fill="${f}" stroke-width="${sw}"/></g>`;
+  return `<svg class="hod-svg" viewBox="-104 -104 208 208" role="img" aria-label="Hodiny ukazujú ${hodText(h, m)}"><g stroke="${HOD_TMAVA}" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="98" fill="var(--violet)" stroke-width="3.5"/><path d="M-74 -52A90 90 0 0 1 -22 -92" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/><circle r="90" fill="#FFFDF6" stroke-width="3"/><circle r="74" fill="none" stroke="#EFEBFF" stroke-width="10"/>${ciarky}${cisla}
+    ${ruc('hod-hod', 'M-7.5 10Q-8 -22 -3.5 -42Q0 -50 3.5 -42Q8 -22 7.5 10Q0 14 -7.5 10z', 'var(--coral)', 3)}${ruc('hod-min', 'M-4.5 12Q-4.5 -40 -2 -72Q0 -80 2 -72Q4.5 -40 4.5 12Q0 15 -4.5 12z', 'var(--violet-d)', 3)}
+    <circle r="8.5" fill="var(--sun)" stroke-width="3"/><circle r="2.2" fill="${HOD_TMAVA}" stroke="none"/></g></svg>`;
+}
+// 5.8: ďalšia otázka bez prekreslenia hry: ručičky sa plynule pretočia v smere hodín na nový čas, potom vyskočia nové možnosti
+function hodOtoc(g, ciel, ms, minuta) {
+  const od = +(g.dataset.u ?? (g.getAttribute('transform') || '').replace(/[^\d.-]/g, '')) || 0;
+  let d = ((ciel - od) % 360 + 360) % 360; if (minuta && d < 120) d += 360; // minútová sa vždy aspoň raz poriadne otočí
+  const k = od + d; g.dataset.u = k;
+  if (!ms) { g.setAttribute('transform', `rotate(${k})`); return; }
+  const t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const krok = t => { const p = Math.min(1, (t - t0) / ms); g.setAttribute('transform', `rotate(${(od + d * ease(p)).toFixed(2)})`); if (p < 1) requestAnimationFrame(krok); };
+  requestAnimationFrame(krok);
 }
 // Kto sa skryl?: veci v scéne sú SVG skupiny, nie tlačidlá, preto vlastný poslucháč (aj Enter a medzerník)
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('g[data-h51],rect[data-h51]'); if (g) Hra51.klik(g, g.dataset); });
