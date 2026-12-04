@@ -184,7 +184,8 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-sova { will-change: transform; position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
 .dz-sova:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 16px; }
 .dz-sova.prec { visibility: hidden; }
-.dz-sova.dz-leti { z-index: 70; pointer-events: none; }
+/* aj v lete ostáva pod spodnou lištou a pod pripnutými hlavičkami (z-index 5), lietať nad nimi nesmie */
+.dz-sova.dz-leti { pointer-events: none; }
 .dz-sv-let, .dz-sv-in { display: block; transform-origin: 50% 96%; }
 .dz-sova svg.mudra { display: block; width: 100%; height: auto; }
 /* v lete sa namiesto živej kresby ukážu hotové obrázky (päť polôh krídel); ktorý je vidno, prepína kód (trieda .on),
@@ -223,7 +224,9 @@ body.domov-v.dz-sova-prec .dom-rec { opacity: 0; scale: .7; pointer-events: none
 body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animation: dzBubPrec .4s ease-in 3.8s forwards; }
 @keyframes dzBubPrec { to { opacity: 0; scale: .6; } }
 :root[data-rezim="mesacny"] .dz-noc { display: inline; }
-main.gut > .dz-m-temy { position: absolute; right: 22px; top: -2px; width: 62px; }
+/* Témy: Múdra stojí vpravo pri nadpise na hornom okraji hľadania, ďaleko od hviezd v hlavičke */
+.tm-hl { position: relative; }
+.dz-m-temy { position: absolute; right: 18px; bottom: -26px; width: 60px; }
 .ds-n { position: relative; overflow: visible; }
 .dz-m-ded { position: absolute; left: calc(100% - 22px); bottom: 62%; width: 46px; }
 .pr-m.dz-miesto { width: 100%; }

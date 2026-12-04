@@ -44,7 +44,7 @@ const views = {
         <div class="carousel">${dalsie.map(x => `<button class="cc" data-start="${x.id}" style="--c:${skFarba((skupinaKat(x.k) || {}).id)}">${scene(x)}<b>${x.t}</b></button>`).join('')}</div></section>` : ''}`;
   },
   temy() {
-    return `<h1 class="n0">Témy</h1><span class="dz-miesto dz-m-temy" data-miesto="temy" data-vyraz="zvedava"></span>
+    return `<div class="tm-hl"><h1 class="n0">Témy</h1><span class="dz-miesto dz-m-temy" data-miesto="temy" data-vyraz="zvedava"></span></div>
       <input id="hladaj" class="search" type="search" placeholder="Hľadať, napríklad srdce" aria-label="Hľadať tému">
       <div class="chips" id="filtre"></div>
       <div id="zoznam" class="list"></div>`;

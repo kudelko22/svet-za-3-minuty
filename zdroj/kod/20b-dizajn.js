@@ -107,6 +107,11 @@ const DzSova = {
     if (fix) { l += scrollX; t += scrollY; }
     return { x: l, y: t, w: x.offsetWidth, fix };
   },
+  // spodná hranica letu v okne: horný okraj spodnej lišty (cez lištu Múdra neletí), bez lišty spodok okna
+  spodok() {
+    const n = document.getElementById('nav'), r = n && n.getClientRects().length ? n.getBoundingClientRect() : null;
+    return r && r.top > innerHeight * .5 ? r.top : innerHeight;
+  },
   // kde Múdru práve vidno, v súradniciach stránky (počas letu z vlastných čísel, bez otáčania)
   vidno() {
     if (this.beh && this.poz) return Object.assign({}, this.poz);
@@ -297,7 +302,7 @@ const DzSova = {
       if (u < .72 && i === mav) y -= f.h * k * .03 * Math.sin(T / 288 * Math.PI * 2); // telo sa pri mávaní jemne hojdá
       // drží sa v okne (na konci už presne na mieste)
       const vw = document.documentElement.clientWidth || innerWidth, ww = f.w * k, hh = f.h * k, m = hl(u, .82, 1);
-      const cx = Math.min(Math.max(x, scrollX + 2), scrollX + vw - ww - 2), cy = Math.min(Math.max(y, zvonku ? -Infinity : scrollY + 4), scrollY + innerHeight - hh - 4); // prilet ide zhora zvonku
+      const cx = Math.min(Math.max(x, scrollX + 2), scrollX + vw - ww - 2), cy = Math.min(Math.max(y, zvonku ? -Infinity : scrollY + 4), scrollY + this.spodok() - hh - 4); // prilet ide zhora zvonku, dole po lištu
       x = cx + (x - cx) * m; y = cy + (y - cy) * m;
       // náklon: do smeru letu, pri brzdení dozadu
       const r = smer * (8 * Math.sin(Math.PI * Math.min(1, u / .72)) - 7 * Math.sin(Math.PI * hl(u, .72, 1)));

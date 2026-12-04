@@ -2847,3 +2847,22 @@ Základ: `claude/mudra-kridla` (5.6 + krídla a odlet Múdrej) + zlúčená `cla
 ### 5.7.2 NASADENÉ (3. 12. 2026)
 - Na pokyn vlastníka cez hlavnú session („Áno, nasaď“). test, build, deploy (hosting, rules, auth). Živý web: VERZIA_APPKY 77 /
   5.7.2, cache `svet3-v41`. Push `HEAD:main` z vetvy `claude/vydanie-57-1ab0c9`. Záloha zip na ploche.
+
+## 5.7.3 pripravená: let Múdrej pri skrolovaní a miesto v Témach (vetva `claude/mudra-kridla`, zlúčený `origin/main` 5.7.2, 4. 12. 2026, NENASADENÉ, čaká na slovo vlastníka)
+
+Čo bolo zle:
+- V lete mala Múdra vrstvu `z-index: 70`, spodná lišta má 5. Pri skrolovaní počas letu sa držala v okne až po jeho spodok, takže preletela cez lištu a prekryla ju.
+- Miesto v Témach (`.dz-m-temy`) bolo pripnuté k hornému okraju stránky (`top: -2px` voči telu), sedela priamo na hviezdičkách v hlavičke.
+
+Oprava:
+- `70-dizajn.css`: `.dz-sova.dz-leti` už nemá vlastný z-index (ostáva 4 ako pri sedení). Lieta pod lištou aj pod pripnutými hlavičkami (z-index 5).
+- `20b-dizajn.js`: nové `DzSova.spodok()` (horný okraj `#nav`, bez lišty spodok okna). Let sa v okne drží len po lištu.
+- `12-pohlady.js` + CSS: nadpis Témy je v `.tm-hl` (relative), Múdra stojí vpravo pri nadpise na hornom okraji hľadania (`right: 18px; bottom: -26px; width: 60px`).
+- Verzia 78 / 5.7.3, cache `svet3-v42`, novinka „Múdra lieta krajšie“.
+
+Overené bezhlavým Chrome so snímkami po fázach letu (375 × 812, 375 × 560 a 1280 × 800):
+- Témy: pristane pri nadpise, hviezdičky sú voľné.
+- Domov ↔ domček: pri nízkom okne letí nad lištou a pod ňu zájde len tam, kde je domček za lištou.
+- Rýchle skrolovanie hore a dole počas letu.
+- Odchod do témy a návrat domov.
+- `test` a `build` prešli.
