@@ -189,7 +189,8 @@ const Hra = {
     } else if (id === 'sova') {
       st.hra = { id, skore: 0, beh: false, mal, zivoty: mal ? 3 : 2 };
     } else {
-      const [sl, ri] = mal ? [3, 3] : [4, 3];
+      // skladačka vyplní okno: na výšku (telefón, tablet) 3 stĺpce a 4 rady, na šírku 4 a 3
+      const vysoke = typeof innerWidth === 'number' && (Math.min(innerWidth, 560) - 32) / Math.max(300, innerHeight - 170) < 1.3, [sl, ri] = mal ? [3, 3] : vysoke ? [3, 4] : [4, 3];
       let p; do p = mix(sl * ri); while (p.every((x, i) => x === i));
       st.hra = { id, t: temyDoHry(1)[0].id, sl, ri, p, vyber: null, tahy: 0 };
     }
@@ -591,19 +592,24 @@ const Hra = {
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
-  // Skladačka: ťukni na dva dieliky a vymenia sa
+  // Skladačka: ťukni na dva dieliky a vymenia sa (dieliky si plynule vymenia miesta, správny zapadne a dostane značku)
   diel(poz) {
     const h = st.hra;
     if (!h || h.hotovo) return;
+    h.nove = [];
+    let flip = null;
     if (h.vyber === null) { h.vyber = poz; Zvuk.play('tap'); }
     else if (h.vyber === poz) { h.vyber = null; Zvuk.play('pop'); }
     else {
       const a = h.vyber; h.vyber = null;
+      const el = [...document.querySelectorAll('.diel')], ra = el[a] && el[a].getBoundingClientRect(), rb = el[poz] && el[poz].getBoundingClientRect();
+      if (ra && rb) flip = { a, poz, dx: rb.left - ra.left, dy: rb.top - ra.top };
       [h.p[a], h.p[poz]] = [h.p[poz], h.p[a]]; h.tahy++; obnovStavHry();
-      Zvuk.play(h.p[a] === a || h.p[poz] === poz ? 'ok' : 'whoosh'); if (h.p[a] === a || h.p[poz] === poz) mudraHra('radost', 900);
+      h.nove = [a, poz].filter(j => h.p[j] === j);
+      Zvuk.play(h.nove.length ? 'ok' : 'whoosh'); if (h.nove.length) mudraHra('radost', 900);
       if (h.p.every((x, i) => x === i)) { this.koniec(true, h.tahy); return; }
     }
-    obnovSklad();
+    obnovSklad(flip);
   },
 };
 
@@ -725,12 +731,23 @@ function zasviet(n, ms) {
 }
 function skladHtml(h) {
   const obr = svg(byId(h.t));
-  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span></button>`).join('');
+  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}${kus === poz && (h.nove || []).includes(poz) ? ' zapadol' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}${kus === poz ? ', je na mieste' : ''}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span>${kus === poz ? `<span class="diel-ok" aria-hidden="true">${ikn('check')}</span>` : ''}</button>`).join('');
 }
-function obnovSklad() {
+function skladInfo(h) {
+  const n = h.p.length, ok = h.p.filter((k, i) => k === i).length;
+  return `<span class="st cis">${ikn('check')}Na mieste <b>${ok}</b> z ${n}</span><span class="pruh" aria-hidden="true"><i style="width:${Math.round(ok / n * 100)}%"></i></span>`;
+}
+function obnovSklad(flip) {
   const h = st.hra, el = document.getElementById('sklad');
   if (!el || !h) return;
   el.innerHTML = skladHtml(h); el.classList.toggle('hotova', !!h.hotovo);
+  const inf = document.getElementById('sklad-info'); if (inf) inf.innerHTML = skladInfo(h);
+  // dva vymenené dieliky preletia z miesta toho druhého (len translate, bez skokov)
+  if (flip && h51Pohyb()) {
+    const d = el.querySelectorAll('.diel');
+    [[flip.a, flip.dx, flip.dy], [flip.poz, -flip.dx, -flip.dy]].forEach(([j, x, y]) => { const e = d[j]; if (!e || !e.animate) return; e.style.zIndex = 4;
+      e.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.3, .1, .2, 1)' }).onfinish = () => { e.style.zIndex = ''; }; });
+  }
 }
 // Pexeso: mriežka podľa voľnej plochy (šírka a výška), karty vyplnia celé okno; stĺpce a rady sa vyberú tak, aby boli karty čo najväčšie a nie príliš pretiahnuté
 function pexMriezka() {
@@ -797,7 +814,7 @@ function renderHra() {
       <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g stroke="${INK}">${face(0, 0, 1.1)}</g></svg></button>`).join('')}
       ${startTl(h)}</div>`;
   } else {
-    telo = `<div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div>`;
+    telo = `<div class="sklad-ob"><div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div></div><div class="sklad-info" id="sklad-info">${skladInfo(h)}</div>`;
   }
   main.classList.add('anim');
   main.innerHTML = `<div class="hra hra-${h.id}">
