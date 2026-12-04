@@ -370,7 +370,7 @@ const SKR_FARBY = { macka: ['sun-d', 'drevo-d', 'kamen', 'biela', 'coral'], pes:
 // rozmer scény z voľnej plochy okna: scéna vyplní celú obrazovku (úzka a vysoká na telefóne, štvorcová na tablete), vecí sa zmestí aspoň 24
 let SKR_ROZ = [280, 500];
 function skrRozmer() {
-  const hore = (typeof document !== 'undefined' && document.querySelector('.hra-top')) ? document.querySelector('.hra-top').offsetHeight : 64;
+  const t = typeof document !== 'undefined' && document.querySelector('.hra-top'), hore = (t && t.offsetHeight) || 64;
   const sirka = Math.min(typeof innerWidth === 'number' ? innerWidth : 390, 560) - 32, vyska = (typeof innerHeight === 'number' ? innerHeight : 800) - hore - 138;
   const ar = Math.max(.45, Math.min(1.9, sirka / Math.max(240, vyska)));
   const poctyStlpcov = W => Math.floor((W - 68) / 62) + 1, poctyRadov = H => Math.floor((H - 166) / 44) + 1;
