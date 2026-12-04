@@ -144,13 +144,20 @@
 /* Koľko je hodín? */
 .hod-karta { justify-self: center; padding: 12px; border-radius: 50%; rotate: -1deg; }
 .hod-svg { display: block; width: min(62vw, 230px); height: auto; }
-.hod-hod, .hod-min { transition: transform .5s var(--spring); }
+/* 5.8: pri ďalšej otázke sa ručičky pretočia (09b-hry-51.js, hodOtoc) a až potom vyskočia nové možnosti */
+.hod-moz.hod-caka .kv-btn { visibility: hidden; }
+.hod-moz.hod-vyskoc .kv-btn { animation: hodVyskoc .42s var(--spring) both; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(2) { animation-delay: .07s; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(3) { animation-delay: .14s; }
+.hod-moz.hod-vyskoc .kv-btn:nth-child(4) { animation-delay: .21s; }
+@keyframes hodVyskoc { from { opacity: 0; transform: translateY(10px) scale(.8); } }
 .hod-moz .kv-btn { min-height: 62px; font: 800 1.35rem/1 var(--fd); }
 .hod-moz.slovom .kv-btn { font-size: 1.02rem; line-height: 1.2; padding: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .h51-ur, .h51-hraj, .kos-mini, .kos.ciel, .kos.ciel .kos-obr, .tab-medz.plna,  .trat .vlacik, .trat .kol, .trat .vg-k, .vl-dym, .ces-hv, .ces-krok, .skr-kruh, .skr-x { animation: none !important; }
-  .ces-sova, .hod-hod, .hod-min { transition: none; }
+  .ces-sova { transition: none; }
+  .hod-moz.hod-vyskoc .kv-btn { animation: none; }
 }
 
 /* oprava: .kv v 24-domov-strom.css (týždeň a strom 5.1) má rovnaké meno ako obal hier 4.1 a prepisoval ich (úzka karta, obrázky 32 px) */

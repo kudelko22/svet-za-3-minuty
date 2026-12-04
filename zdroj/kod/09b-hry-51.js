@@ -82,7 +82,10 @@ const Hra51 = {
   },
   telo(h) { return h.faza === 'vyber' ? this.vyberHtml(h) : HRY51[h.id].html(h); },
   html(h) { return `<div id="h51" class="h51 h51-${h.id}" data-kolo="${h.i}">${this.telo(h)}</div>`; },
-  obnov() { const h = st.hra; if (h && h.n51) obnovKolo(document.getElementById('h51'), h, this.telo(h)); },
+  obnov() { const h = st.hra; if (!h || !h.n51) return; const el = document.getElementById('h51'), g = HRY51[h.id];
+    // 5.8: hra môže nové kolo ukázať plynulo (hodiny) namiesto prekreslenia
+    if (el && g.prechod && h.faza === 'hra' && h.i > 0 && el.dataset.kolo === String(h.i - 1) && g.prechod(h, el)) return;
+    obnovKolo(el, h, this.telo(h)); },
   stav(h) { return h.faza === 'vyber' ? ['hviezda', 'Úrovne'] : ['check', h.spravne + ' z ' + h.kola.length]; },
   vyberHtml(h) {
     const info = HRY.find(x => x.id === h.id), vs = this.urovne(h.id, h.mal), mam = this.odomknute(h.id, h.mal);
@@ -341,6 +344,18 @@ const HRY51 = {
       if (d.t !== k.sprav) { h.zle.push(d.t); Hra51.zle(h, b); Hra51.obnov(); return; }
       Hra51.dobre(h, 1500);
     },
+    // 5.8: nové kolo bez prebliknutia (volá Hra51.obnov); false = obyčajné prekreslenie
+    prechod(h, el) {
+      const hh = el.querySelector('.hod-hod'), mm = el.querySelector('.hod-min'), moz = el.querySelector('.hod-moz'), ot = el.querySelector('.hadaj-otazka'), sv = el.querySelector('.hod-svg');
+      if (!el.isConnected || ![hh, mm, moz, ot, sv].every(x => x && typeof x.replaceWith === 'function' && typeof x.setAttribute === 'function')) return false;
+      const k = h.kola[h.i], t = document.createElement('div'); t.innerHTML = this.html(h);
+      const nm = t.querySelector('.hod-moz'), pohyb = h51Pohyb(), ms = 1150;
+      el.dataset.kolo = String(h.i); ot.replaceWith(t.querySelector('.hadaj-otazka')); sv.setAttribute('aria-label', 'Hodiny ukazujú ' + hodText(k.hod, k.min));
+      if (pohyb) nm.classList.add('hod-caka'); moz.replaceWith(nm);
+      const [ah, am] = hodUhly(k.hod, k.min); hodOtoc(hh, ah, pohyb && ms); hodOtoc(mm, am, pohyb && ms, true);
+      if (pohyb) { Zvuk.play('pop'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
+      return true;
+    },
   },
 };
 
@@ -485,12 +500,30 @@ function hodMoznosti(h, m, n, typ) {
   while (out.length < n) { const x = p(1 + nahodne(12), typ === 1 ? 0 : 15 * nahodne(4)); if (!ok.includes(x.join(':'))) { ok.push(x.join(':')); out.push(x); } }
   return mix(out.length).map(i => out[i]);
 }
+// 5.8: uhly ručičiek (hodinová sa posúva aj s minútami)
+const hodUhly = (h, m) => [((h % 12) + m / 60) * 30, m * 6];
+// 5.8: ciferník je vždy svetlý (ako skutočné hodiny), čísla tmavé, aby sa dali prečítať aj v Mesačnom režime;
+// 12, 3, 6 a 9 sú väčšie, hodinové čiarky hrubé, minútové jemné; krátka hrubá hodinová a dlhá tenká minútová ručička s tieňom
+const HOD_TMAVA = '#2B2240';
 function hodinySvg(h, m) {
-  const ah = ((h % 12) + m / 60) * 30, am = m * 6;
-  const cisla = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a = n * Math.PI / 6; return `<text x="${(Math.sin(a) * 68).toFixed(1)}" y="${(-Math.cos(a) * 68 + 7).toFixed(1)}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="${n % 3 ? 17 : 21}" fill="var(--ink)" stroke="none">${n}</text>`; }).join('');
-  const ciarky = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30, r1 = i % 5 ? 84 : 81; return `<path d="M${(Math.sin(a) * r1).toFixed(1)} ${(-Math.cos(a) * r1).toFixed(1)}L${(Math.sin(a) * 88).toFixed(1)} ${(-Math.cos(a) * 88).toFixed(1)}" stroke-width="${i % 5 ? 1.4 : 3}"/>`; }).join('');
-  return `<svg class="hod-svg" viewBox="-104 -104 208 208" role="img" aria-label="Hodiny"><g stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><circle r="98" fill="var(--violet)" stroke-width="3.5"/><circle r="92" fill="var(--card)" stroke-width="3"/>${ciarky}${cisla}
-    <g class="hod-hod" transform="rotate(${ah})"><path d="M-6 8L-5 -40 0 -50 5 -40 6 8z" fill="var(--coral)" stroke-width="3"/></g><g class="hod-min" transform="rotate(${am})"><path d="M-4 10L-3.5 -70 0 -80 3.5 -70 4 10z" fill="var(--violet-d)" stroke-width="3"/></g><circle r="8" fill="var(--sun)" stroke-width="3"/></g></svg>`;
+  const [ah, am] = hodUhly(h, m), s = (a, r) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
+  const cisla = Array.from({ length: 12 }, (_, i) => { const n = i + 1, a = n * Math.PI / 6, v = n % 3 ? 19 : 24; return `<text x="${(Math.sin(a) * 65).toFixed(1)}" y="${(-Math.cos(a) * 65 + v * .36).toFixed(1)}" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="${v}" fill="${n % 3 ? HOD_TMAVA : 'var(--violet-d)'}" stroke="none">${n}</text>`; }).join('');
+  const ciarky = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30; return i % 5 ? `<path d="M${s(a, 83)}L${s(a, 87)}" stroke-width="1.5" opacity=".5"/>` : `<path d="M${s(a, 79)}L${s(a, 87)}" stroke-width="3.4"/>`; }).join('');
+  const ruc = (tr, d, f, sw) => `<g class="${tr}" transform="rotate(${tr === 'hod-hod' ? ah : am})"><path d="${d}" transform="translate(2.5 3)" fill="${HOD_TMAVA}" opacity=".18" stroke="none"/><path d="${d}" fill="${f}" stroke-width="${sw}"/></g>`;
+  return `<svg class="hod-svg" viewBox="-104 -104 208 208" role="img" aria-label="Hodiny ukazujú ${hodText(h, m)}"><g stroke="${HOD_TMAVA}" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="98" fill="var(--violet)" stroke-width="3.5"/><path d="M-74 -52A90 90 0 0 1 -22 -92" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/><circle r="90" fill="#FFFDF6" stroke-width="3"/><circle r="74" fill="none" stroke="#EFEBFF" stroke-width="10"/>${ciarky}${cisla}
+    ${ruc('hod-hod', 'M-7.5 10Q-8 -22 -3.5 -42Q0 -50 3.5 -42Q8 -22 7.5 10Q0 14 -7.5 10z', 'var(--coral)', 3)}${ruc('hod-min', 'M-4.5 12Q-4.5 -40 -2 -72Q0 -80 2 -72Q4.5 -40 4.5 12Q0 15 -4.5 12z', 'var(--violet-d)', 3)}
+    <circle r="8.5" fill="var(--sun)" stroke-width="3"/><circle r="2.2" fill="${HOD_TMAVA}" stroke="none"/></g></svg>`;
+}
+// 5.8: ďalšia otázka bez prekreslenia hry: ručičky sa plynule pretočia v smere hodín na nový čas, potom vyskočia nové možnosti
+function hodOtoc(g, ciel, ms, minuta) {
+  const od = +(g.dataset.u ?? (g.getAttribute('transform') || '').replace(/[^\d.-]/g, '')) || 0;
+  let d = ((ciel - od) % 360 + 360) % 360; if (minuta && d < 120) d += 360; // minútová sa vždy aspoň raz poriadne otočí
+  const k = od + d; g.dataset.u = k;
+  if (!ms) { g.setAttribute('transform', `rotate(${k})`); return; }
+  const t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const krok = t => { const p = Math.min(1, (t - t0) / ms); g.setAttribute('transform', `rotate(${(od + d * ease(p)).toFixed(2)})`); if (p < 1) requestAnimationFrame(krok); };
+  requestAnimationFrame(krok);
 }
 // Kto sa skryl?: veci v scéne sú SVG skupiny, nie tlačidlá, preto vlastný poslucháč (aj Enter a medzerník)
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('g[data-h51],rect[data-h51]'); if (g) Hra51.klik(g, g.dataset); });
