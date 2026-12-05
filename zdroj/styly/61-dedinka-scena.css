@@ -164,3 +164,27 @@ body.ded-v .ds:not(.ds-izba):not(.dst-zap) .ds-scena { background: linear-gradie
 body.ded-v .ds-izba .ds-scena { background: linear-gradient(var(--sun-l) 55%, var(--dv-drevo) 55%); }
 body.ded-v .ds-izba > .dst-stavat { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
 body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+/* v58: pevná obloha za krajinou (26-dedinka-scena.js nebo()): slnko, mesiac, balóny a mraky stoja, keď sa dedinka posúva; výšku a polohu nastaví rozmer() */
+.ds-nebo { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 50%; overflow: hidden; pointer-events: none; background: var(--dv-nebo); }
+.ds-nebo > svg { position: absolute; bottom: 0; left: 50%; width: 100%; height: 100%; overflow: visible; } /* rozmer() dá šírku 1000·k, výšku 300·k a posun o polovicu */
+/* v58: zvieratká žijú (26-dedinka-scena.js zviera()): pomalá prechádzka po svojom okolí a späť (--x1, --x2 vypočíta scéna podľa voľného miesta), medzi tým postoja.
+   ovečka, kravička, ježko sa na konci otočia; sliepka a kačka zobkajú; zajko poskakuje; mačka a psík si na chvíľu ľahnú. V noci spia, pri stavaní a obmedzení pohybu stoja. */
+.ds-zv-p { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-zv { animation: dsZvChod var(--t, 30s) ease-in-out var(--d, 0s) infinite; }
+  .ds-zv-p { animation: dsZvKrok var(--t, 30s) linear var(--d, 0s) infinite; }
+  .ds-zv-chod { animation-name: dsZvOtoc; }
+  .ds-zv-zob { animation-name: dsZvZob; }
+  .ds-zv-hop { animation-name: dsZvHop; }
+  .ds-zv-leh { animation-name: dsZvLeh; }
+}
+:root[data-rezim="mesacny"] :is(.ds-zv, .ds-zv-p), .dst-zap :is(.ds-zv, .ds-zv-p) { animation: none; }
+@keyframes dsZvChod { 0%, 12% { transform: translateX(0); } 32%, 50% { transform: translateX(var(--x1)); } 72%, 88% { transform: translateX(var(--x2)); } 100% { transform: translateX(0); } }
+/* drobné kroky (malé podskoky) len počas chôdze */
+@keyframes dsZvKrok { 0%, 12%, 16%, 20%, 24%, 28%, 32%, 50%, 54%, 58%, 62%, 66%, 70%, 72%, 88%, 92%, 96%, 100% { transform: translateY(0); }
+  14%, 18%, 22%, 26%, 30%, 52%, 56%, 60%, 64%, 68%, 90%, 94%, 98% { transform: translateY(-1.4px); } }
+@keyframes dsZvOtoc { 0%, 50% { transform: scaleX(1); } 52%, 88% { transform: scaleX(-1); } 90%, 100% { transform: scaleX(1); } }
+@keyframes dsZvZob { 0%, 36%, 39.5%, 43%, 76%, 79.5%, 100% { transform: translateY(0) scaleY(1); } 37.5%, 41%, 77.5% { transform: translateY(0) scaleY(.86); }
+  14%, 18%, 22%, 26%, 30%, 54%, 58%, 62%, 66%, 70%, 92%, 96% { transform: translateY(-1.4px) scaleY(1); } }
+@keyframes dsZvHop { 0%, 12%, 17%, 22%, 27%, 32%, 50%, 55%, 60%, 65%, 72%, 88%, 94%, 100% { transform: translateY(0); } 14.5%, 19.5%, 24.5%, 29.5%, 52.5%, 57.5%, 62.5%, 68.5%, 91%, 97% { transform: translateY(-4px); } }
+@keyframes dsZvLeh { 0%, 72%, 89%, 100% { transform: scale(1, 1); } 75%, 86% { transform: scale(1.06, .88); } 16%, 24%, 54%, 62%, 94% { transform: translateY(-1.2px); } }
