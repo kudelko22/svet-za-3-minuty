@@ -2886,3 +2886,19 @@ Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté `.gitignore` a `
 - 3 novinky (v 79).
 
 Neoverené na skutočnom zariadení: pohyb zvieratiek, let písmena, zvuk pri pretočení hodín. Na pohľad: Pexeso na tablete na výšku ukazuje 2 × 6 kariet v stĺpci 528 px.
+
+## Tablet a väčšie obrazovky (vetva `claude/v59-tablet`, 5. 12. 2026, nenasadené)
+
+Základ `origin/main` `2c71603` (5.8 už nasadená). Verzia nezvýšená, `NOVINKY` nedoplnené, nič nepushnuté.
+
+- Nový súbor `zdroj/styly/75-tablet.css` (vložený v `appka.html` za `74-hry-rozlozenie.css`). Iné súbory sa nemenili, Dedinky a hier sa netýka.
+- Od šírky 700 px a výšky 600 px sa horná lišta, obsah a menu zväčšia cez CSS `zoom` (`--tz`): na výšku 1,28 až 1,35
+  (stĺpec 560 px vyplní šírku tabletu), na šírku 1,15 a na veľkom počítači 1,3. V Dedinke (`body.ded-v`) a v hrách (`body.hra-rezim`) zoom nie je.
+- Na šírku (od 900 px) je obsah široký 1020 px: Domov v dvoch stĺpcoch (lístok vľavo, Múdra, stromček, domček a nálepky vpravo), Témy a Angličtina
+  5 stĺpcov, Objavuj oblasti vedľa seba, Ja, Pas objaviteľa, Misia a panel rodiča v dvoch stĺpcoch, téma obrázok vľavo a text vpravo, kvíz otázka vľavo a odpovede vpravo.
+- Okná (strom, týždeň, novinky, oslava, `.okno`) sa zoomujú tiež. Sprievodca a Múdra v lete sa nezoomujú (polohu počíta skript), majú len väčšie rozmery v CSS.
+  Animácia aktualizácie má väčšiu Múdru, nadpis, veci a vety.
+- Pozor: `dvh` v zoomovanom prvku sa násobí zoomom, preto `--vh: calc(100dvh / var(--tz))`. Na mobile (pod 700 px) sa nič nemení.
+- Overené snímkami na emulátore (800 × 1280, 1280 × 800, 375 × 812, 1440 × 900): prihlásenie, tvorba, sprievodca, Domov, Témy, Objavuj, Ja, Pas, Priatelia,
+  Misia, Angličtina, téma, kvíz, rodič, nastavenia, aktualizácia; Dedinka bez zmeny. Skutočný tablet a rozhovor s priateľom (`.dm`) nevidené.
+- Na neskôr: menu (`#nav`) je v Dedinke menšie ako na iných obrazovkách (tam zoom nie je); poslednú kartu menu vlastník prekreslí.
