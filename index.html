@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-MNM3y6pN9lHrEZvi/J6uSIyGGQJfkBeMfjNv0Hn6gPQ=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-AbP6zn1c5mcAv7/pd4brauqrRB9V2lYxDRIfAF3w3OM=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4698,6 +4698,63 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 @media (max-width: 359px) { .akt-vec p { font-size: .8rem; } .akt-nadpis { font-size: 1.7rem; } }
 .akt.tichy *, .akt.tichy { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .akt *, .akt { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; } }
+/* 5.8: hry vyplnia okno (telefón aj tablet), ovládanie palcom dole. Len rozloženie a transform/opacity. */
+.hra-ypsilon, .hra-skryte, .hra-pexeso, .hra-skladacka { min-height: calc(100dvh - 26px); grid-template-rows: auto minmax(0, 1fr); }
+
+/* I alebo Y?: veľká tabuľa hore, veľké tlačidlá dole pod palcom; písmeno preletí do medzery (kópia .yps-let) */
+.h51:has(> .yps) { grid-template-rows: minmax(0, 1fr); }
+.yps { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
+.yps .tabula { align-self: center; height: min(100%, 44dvh); min-height: 150px; padding-block: 18px 30px; }
+.yps .tab-slovo { font-size: clamp(2.4rem, 12.5vw, 4.2rem); }
+.yps-dol { display: grid; gap: 10px; }
+.yps-dol .hadaj-otazka { margin: 0; min-height: 2.6em; display: grid; place-items: center; text-align: center; }
+.yps-moz { gap: 14px; }
+.yps-moz .kv-btn { min-height: clamp(96px, 15dvh, 150px); font-size: clamp(2.8rem, 11vw, 3.6rem); }
+.yps-z { display: inline-block; }
+.yps-moz .kv-btn.ok .yps-z { opacity: .3; }
+.yps-let { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; font: 800 2.2rem/1 var(--fd); will-change: transform; }
+.tab-medz.plna { min-width: .6em; text-align: center; animation: ypsPad .42s .52s var(--spring) both; }
+@keyframes ypsPad { 0% { opacity: 0; transform: scale(1); } 1% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tab-medz.plna { animation: none !important; } .yps-let { display: none; } }
+
+/* Kto sa skryl?: scéna vyplní zvyšok okna (rozmer scény sa počíta v skrRozmer podľa okna) */
+.h51:has(> .skr-pole) { grid-template-rows: auto minmax(0, 1fr); }
+.hra .skr-pole { min-height: 0; height: 100%; }
+.frame .skr-svg { height: 100%; }
+
+/* Pexeso: karty vyplnia celú plochu (počet stĺpcov a radov nastaví pexMriezka podľa šírky a výšky) */
+.hra-pexeso .pexeso { height: 100%; min-height: 0; gap: 10px; grid-template-columns: repeat(var(--pc, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--pr, 4), minmax(0, 1fr)); }
+.hra-pexeso .pex { aspect-ratio: auto; min-height: 0; height: 100%; }
+.hra-pexeso .pex-rub svg { width: min(52%, 76px); height: auto; aspect-ratio: 1; }
+.hra-pexeso .pex-lic svg { padding: 4%; }
+
+/* Skladačka: tabuľa vyplní okno (štvorcová na telefóne, širšia na tablete); dielik na mieste je jasný: plná farba, zelený rám, značka, bez tieňa */
+.hra-skladacka { grid-template-rows: auto minmax(0, 1fr) auto; }
+.sklad-ob { container-type: size; display: grid; place-items: center; min-height: 0; }
+.sklad-ob .sklad { --arn: 1; width: min(100cqw, 100cqh * var(--arn)); height: auto; aspect-ratio: var(--arn); gap: 7px; padding: 7px; border-radius: 22px 24px 22px 25px; }
+@container (max-aspect-ratio: 78/100) { .sklad-ob .sklad { --arn: .8; } }
+@container (min-aspect-ratio: 13/10) { .sklad-ob .sklad { --arn: 1.5; } }
+@container (min-aspect-ratio: 17/10) { .sklad-ob .sklad { --arn: 1.7778; } }
+.sklad-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding-bottom: 4px; }
+.sklad-info .st { gap: 6px; }
+.sklad-info .st .ikn { width: 18px; height: 18px; }
+.sklad-info .pruh { flex: 0 1 160px; }
+.sklad-info .pruh i { display: block; height: 100%; background: var(--teal); transition: width .4s var(--spring); }
+.diel { border-radius: 12px; transition: transform .25s var(--spring), filter .25s, box-shadow .25s; }
+.diel:not(.sedi):not(.vybraty) { transform: scale(.95); filter: brightness(.88) saturate(.8); }
+.diel:not(.sedi)::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55); }
+.diel.sedi::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 4px var(--teal), inset 0 0 0 6px rgb(255 255 255 / .75); }
+.diel.vybraty { z-index: 3; transform: scale(1.06); filter: none; box-shadow: 0 10px 16px rgb(0 0 0 / .4); animation: none; }
+.diel.vybraty::before { box-shadow: inset 0 0 0 5px var(--sun), inset 0 0 0 7px var(--ink); }
+.diel-ok { position: absolute; z-index: 3; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: var(--obrys-m); border-radius: 50%; background: var(--teal); pointer-events: none; }
+.diel-ok .ikn { width: 16px; height: 16px; --iko: #06302B; }
+.diel.zapadol { animation: dielZapadne .55s .22s var(--spring) both; }
+.diel.zapadol .diel-ok { animation: dielZnacka .4s .45s var(--spring) both; }
+@keyframes dielZapadne { 0% { transform: scale(.95); filter: brightness(.88) saturate(.8); } 40% { transform: scale(1.09); filter: none; } 100% { transform: scale(1); filter: none; } }
+@keyframes dielZnacka { 0% { opacity: 0; transform: scale(.3); } 100% { opacity: 1; transform: scale(1); } }
+.sklad.hotova .diel { transform: none; filter: none; }
+.sklad.hotova .diel-ok, .sklad.hotova .diel::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .diel.zapadol, .diel.zapadol .diel-ok { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -6656,7 +6713,8 @@ const Hra = {
     } else if (id === 'sova') {
       st.hra = { id, skore: 0, beh: false, mal, zivoty: mal ? 3 : 2 };
     } else {
-      const [sl, ri] = mal ? [3, 3] : [4, 3];
+      // skladačka vyplní okno: na výšku (telefón, tablet) 3 stĺpce a 4 rady, na šírku 4 a 3
+      const vysoke = typeof innerWidth === 'number' && (Math.min(innerWidth, 560) - 32) / Math.max(300, innerHeight - 170) < 1.3, [sl, ri] = mal ? [3, 3] : vysoke ? [3, 4] : [4, 3];
       let p; do p = mix(sl * ri); while (p.every((x, i) => x === i));
       st.hra = { id, t: temyDoHry(1)[0].id, sl, ri, p, vyber: null, tahy: 0 };
     }
@@ -7058,19 +7116,24 @@ const Hra = {
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
-  // Skladačka: ťukni na dva dieliky a vymenia sa
+  // Skladačka: ťukni na dva dieliky a vymenia sa (dieliky si plynule vymenia miesta, správny zapadne a dostane značku)
   diel(poz) {
     const h = st.hra;
     if (!h || h.hotovo) return;
+    h.nove = [];
+    let flip = null;
     if (h.vyber === null) { h.vyber = poz; Zvuk.play('tap'); }
     else if (h.vyber === poz) { h.vyber = null; Zvuk.play('pop'); }
     else {
       const a = h.vyber; h.vyber = null;
+      const el = [...document.querySelectorAll('.diel')], ra = el[a] && el[a].getBoundingClientRect(), rb = el[poz] && el[poz].getBoundingClientRect();
+      if (ra && rb) flip = { a, poz, dx: rb.left - ra.left, dy: rb.top - ra.top };
       [h.p[a], h.p[poz]] = [h.p[poz], h.p[a]]; h.tahy++; obnovStavHry();
-      Zvuk.play(h.p[a] === a || h.p[poz] === poz ? 'ok' : 'whoosh'); if (h.p[a] === a || h.p[poz] === poz) mudraHra('radost', 900);
+      h.nove = [a, poz].filter(j => h.p[j] === j);
+      Zvuk.play(h.nove.length ? 'ok' : 'whoosh'); if (h.nove.length) mudraHra('radost', 900);
       if (h.p.every((x, i) => x === i)) { this.koniec(true, h.tahy); return; }
     }
-    obnovSklad();
+    obnovSklad(flip);
   },
 };
 
@@ -7203,13 +7266,40 @@ function zasviet(n, ms) {
 }
 function skladHtml(h) {
   const obr = svg(byId(h.t));
-  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span></button>`).join('');
+  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}${kus === poz && (h.nove || []).includes(poz) ? ' zapadol' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}${kus === poz ? ', je na mieste' : ''}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span>${kus === poz ? `<span class="diel-ok" aria-hidden="true">${ikn('check')}</span>` : ''}</button>`).join('');
 }
-function obnovSklad() {
+function skladInfo(h) {
+  const n = h.p.length, ok = h.p.filter((k, i) => k === i).length;
+  return `<span class="st cis">${ikn('check')}Na mieste <b>${ok}</b> z ${n}</span><span class="pruh" aria-hidden="true"><i style="width:${Math.round(ok / n * 100)}%"></i></span>`;
+}
+function obnovSklad(flip) {
   const h = st.hra, el = document.getElementById('sklad');
   if (!el || !h) return;
   el.innerHTML = skladHtml(h); el.classList.toggle('hotova', !!h.hotovo);
+  const inf = document.getElementById('sklad-info'); if (inf) inf.innerHTML = skladInfo(h);
+  // dva vymenené dieliky preletia z miesta toho druhého (len translate, bez skokov)
+  if (flip && h51Pohyb()) {
+    const d = el.querySelectorAll('.diel');
+    [[flip.a, flip.dx, flip.dy], [flip.poz, -flip.dx, -flip.dy]].forEach(([j, x, y]) => { const e = d[j]; if (!e || !e.animate) return; e.style.zIndex = 4;
+      e.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.3, .1, .2, 1)' }).onfinish = () => { e.style.zIndex = ''; }; });
+  }
 }
+// Pexeso: mriežka podľa voľnej plochy (šírka a výška), karty vyplnia celé okno; stĺpce a rady sa vyberú tak, aby boli karty čo najväčšie a nie príliš pretiahnuté
+function pexMriezka() {
+  const h = st.hra, el = typeof document !== 'undefined' && document.querySelector('.pexeso');
+  if (!h || h.id !== 'pexeso' || !el || !el.clientWidth) return;
+  const W = el.clientWidth, H = el.clientHeight, n = h.karty.length, g = parseFloat(getComputedStyle(el).columnGap) || 10; let naj = null;
+  for (let c = 2; c <= 6; c++) {
+    const r = Math.ceil(n / c), w = (W - g * (c - 1)) / c, v = (H - g * (r - 1)) / r;
+    if (w < 56 || v < 56) continue;
+    const obr = Math.min(w, v * 1.795), q = obr * obr / 1.795 * (n / (c * r)); // veľkosť celého obrázka na karte (pomer 316 : 176) a trest za prázdne miesta
+    if (!naj || q > naj.q) naj = { c, r, q };
+  }
+  if (!naj) naj = { c: n > 12 ? 4 : 3, r: Math.ceil(n / (n > 12 ? 4 : 3)) };
+  el.style.setProperty('--pc', naj.c); el.style.setProperty('--pr', naj.r);
+}
+let pexCas = 0;
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { if (st.hra && st.hra.id === 'pexeso') pexMriezka(); }, 80); });
 // výsledok hry: vyjde slnko, Múdra vyskočí, zospodu hárok s výsledkom a tlačidlami (ako pri kvíze)
 const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy'].includes(id) ? 'hviezda' : 'check';
 function vysledokHry(h) {
@@ -7237,7 +7327,7 @@ function renderHra() {
   if (h.n51) {
     telo = Hra51.html(h);
   } else if (h.id === 'pexeso') {
-    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid))}</span></span></button>`).join('')}</div>`;
+    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>`;
   } else if (h.id === 'hviezdy') {
     telo = `<div class="nebo" id="nebo">${startTl(h)}</div>
       <p class="hra-pomoc"><span>${STAR('var(--sun)')}+1</span><span>${STAR('var(--coral)')}+3</span><span>${OBLAK}−2</span></p>`;
@@ -7259,7 +7349,7 @@ function renderHra() {
       <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g stroke="${INK}">${face(0, 0, 1.1)}</g></svg></button>`).join('')}
       ${startTl(h)}</div>`;
   } else {
-    telo = `<div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div>`;
+    telo = `<div class="sklad-ob"><div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div></div><div class="sklad-info" id="sklad-info">${skladInfo(h)}</div>`;
   }
   main.classList.add('anim');
   main.innerHTML = `<div class="hra hra-${h.id}">
@@ -7268,6 +7358,7 @@ function renderHra() {
   ocisluj();
   if (h.hotovo) ukazVysledok(h); else zrusVysledok();
   if (h.id === 'sova') requestAnimationFrame(() => Hra.sovaKresli(h));
+  if (h.id === 'pexeso') pexMriezka();
 }
 
 /* Ihrisko (zoznam hier, 5.0 variant A): hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */
@@ -7419,6 +7510,22 @@ function h51Let(z, ciel, o = {}) {
   k.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${(dx * .5).toFixed(1)}px, ${(dy * .5 - (o.obluk ?? 56)).toFixed(1)}px) scale(${((1 + m) / 2).toFixed(2)}) rotate(-8deg)`, offset: .5 },
     { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${m})` }], { duration: o.ms || 520, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }).onfinish = () => k.remove();
 }
+// I alebo Y?: písmeno z tlačidla (kópia, len transform) preletí do medzery; zlé sa kúsok priblíži, medzera sa zatrasie a písmeno sa vráti
+function ypsLet(b, medz, p, ok) {
+  const z = b && b.querySelector && b.querySelector('.yps-z');
+  if (!z || !medz || !z.animate || !h51Pohyb()) return;
+  const a = z.getBoundingClientRect(), c = medz.getBoundingClientRect(), fz = parseFloat(getComputedStyle(z).fontSize) || 36;
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = c.left + c.width / 2 - x0, dy = c.top + c.height * .5 - y0;
+  const m = parseFloat(getComputedStyle(medz).fontSize) / fz;
+  const k = document.createElement('span'); k.className = 'yps-let'; k.textContent = p; k.setAttribute('aria-hidden', 'true'); k.style.fontSize = fz + 'px'; document.body.appendChild(k);
+  const T = (x, y, s, r) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${r}deg) scale(${s.toFixed(3)})`;
+  const ms = ok ? 520 : 640;
+  const kf = ok ? [{ transform: T(x0, y0, 1, 0), color: 'var(--text)' }, { transform: T(x0 + dx * .5, y0 + dy * .5 - 44, (1 + m) / 2 + .12, -6), offset: .5 }, { transform: T(x0 + dx, y0 + dy, m, 0), color: 'var(--sun)' }]
+    : [{ transform: T(x0, y0, 1, 0) }, { transform: T(x0 + dx * .42, y0 + dy * .42 - 20, 1.06, -8), offset: .42, easing: 'ease-in' }, { transform: T(x0 + dx * .46, y0 + dy * .46 - 12, 1.06, 6), offset: .52 }, { transform: T(x0, y0, 1, 0) }];
+  k.animate(kf, { duration: ms, easing: ok ? 'cubic-bezier(.35, 0, .25, 1)' : 'ease-in-out', fill: 'forwards' }).onfinish = () => k.remove();
+  z.animate([{ opacity: 0 }, { opacity: 0, offset: ok ? .85 : .97 }], { duration: ms });
+  if (!ok) medz.animate([{ translate: '0 0' }, { translate: '-5px 0', offset: .2 }, { translate: '5px 0', offset: .4 }, { translate: '-3px 0', offset: .6 }, { translate: '0 0' }], { duration: 360, delay: 230 });
+}
 // obrázok z kresieb hry „Čo je iné?“ (obrazky.js)
 const h51Obr = k => `<span class="kv-it">${ineSvg(INE_OBR[k]())}</span>`;
 const h51Velke = s => s.toLocaleUpperCase('sk');
@@ -7520,14 +7627,14 @@ const HRY51 = {
       s: [{ n: 'Viac vecí', p: 'Osem vecí, nájdi jednu' }, { n: 'Nájdi všetky', p: 'Dve alebo tri rovnaké' }, { n: 'Skryté za kríkmi', p: 'Niektoré vykúkajú spoza kríkov' }, { n: 'Plná dedinka', p: 'Štrnásť vecí, nájdi všetky' }, { n: 'Orlie oko', p: 'Malé a ďaleko, aj štyri naraz' }] },
     kola(u, mal) {
       const L = mal ? [[5, 1, 0], [8, 1, 0], [9, 2, 0], [11, 3, 1]][u - 1] : [[8, 1, 0], [10, 3, 0], [12, 3, 1], [14, 3, 1], [16, 4, 2]][u - 1];
-      const ciele = mix(SKR_CIELE.length).map(i => SKR_CIELE[i]).slice(0, 6);
+      const ciele = mix(SKR_CIELE.length).map(i => SKR_CIELE[i]).slice(0, 6); skrRozmer();
       return ciele.map(c => skrScena(c, L[0], L[1] === 1 ? 1 : Math.max(2, L[1] - nahodne(2)), L[2]));
     },
     html(h) {
       const k = h.kola[h.i], n = k.ciele.length, nasiel = h.vzate.length;
       return `<div class="card skr-ulohe"><span class="skr-ciel">${dedinkaKresby.svg(k.c, {})}</span><b>${n > 1 ? `Nájdi všetky: ${esc(SKR_MENA[k.c][1])}` : `Nájdi ${esc(SKR_MENA[k.c][0])}`}</b>
         <span class="skr-body">${Array.from({ length: n }, (_, i) => `<i class="${i < nasiel ? 'ok' : ''}"></i>`).join('')}</span></div>
-        <div class="frame skr-pole"><svg class="skr-svg" viewBox="0 0 360 290" role="group" aria-label="Dedinka, v ktorej sa niečo skrylo">${skrPozadie()}<g class="skr-pady">${k.veci.map(skrPad).join('')}</g><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${k.veci.map((v, i) => skrVec(v, i)).join('')}</g><g class="skr-kruhy">${k.veci.filter(v => h.vzate.includes(v.i)).map(skrKruh).join('')}</g>${h.zle.map(z => `<g class="skr-x" transform="translate(${z[0]} ${z[1]})"><path d="M-7 -7l14 14M7 -7l-14 14" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</svg></div>`;
+        <div class="frame skr-pole"><svg class="skr-svg" viewBox="0 0 ${k.W} ${k.H}" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Dedinka, v ktorej sa niečo skrylo">${skrPozadie(k.W, k.H)}<g class="skr-pady">${k.veci.map(skrPad).join('')}</g><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${k.veci.map((v, i) => skrVec(v, i)).join('')}</g><g class="skr-kruhy">${k.veci.filter(v => h.vzate.includes(v.i)).map(skrKruh).join('')}</g>${h.zle.map(z => `<g class="skr-x" transform="translate(${z[0]} ${z[1]})"><path d="M-7 -7l14 14M7 -7l-14 14" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</svg></div>`;
     },
     klik(h, d) {
       if (d.h51 !== 'sk') return;
@@ -7581,16 +7688,15 @@ const HRY51 = {
     },
     html(h) {
       const k = h.kola[h.i], [a, b] = k.w.split(/\{.\}/);
-      return `<div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
-        <p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
-        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''}>${m}</button>`).join('')}</div>`;
+      return `<div class="yps"><div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
+        <div class="yps-dol"><p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
+        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''} aria-label="${m}"><span class="yps-z">${m}</span></button>`).join('')}</div></div></div>`;
     },
     klik(h, d, b) {
       if (d.h51 !== 'yp') return;
-      const k = h.kola[h.i];
-      const medz = document.querySelector('.tab-medz');
-      if (d.p !== k.p) { h51Let(b, medz, { spat: true }); h.zle.push(d.p); Hra51.zle(h, b); Hra51.obnov(); return; }
-      h51Let(b, medz, { mierka: .7, obluk: 30, ms: 460 });
+      const k = h.kola[h.i], medz = document.querySelector('.tab-medz');
+      if (d.p !== k.p) { ypsLet(b, medz, d.p, false); h.zle.push(d.p); Hra51.zle(h); Hra51.obnov(); return; }
+      ypsLet(b, medz, d.p, true);
       Hra51.dobre(h, 1900);
     },
   },
@@ -7685,21 +7791,41 @@ const SKR_INE = ['sliepka', 'kacka', 'zajac', 'jez', 'macka', 'ovca', 'pes', 'st
 const SKR_STROMY = ['gulaty', 'smrek', 'breza', 'jablon', 'ceresna'];
 const SKR_FARBY = { macka: ['sun-d', 'drevo-d', 'kamen', 'biela', 'coral'], pes: ['drevo', 'drevo-d', 'sun-d', 'kamen', 'biela'], sliepka: ['biela', 'drevo', 'sun-d', 'coral'], kacka: ['sun', 'biela', 'drevo', 'sky'] };
 // jedna scéna: ciele + iné veci + stromy vzadu, rozhodené po mriežke s posunom; pri „skrytých“ stojí pred cieľom krík
+// rozmer scény z voľnej plochy okna: scéna vyplní celú obrazovku (úzka a vysoká na telefóne, štvorcová na tablete), vecí sa zmestí aspoň 24
+let SKR_ROZ = [280, 500];
+function skrRozmer() {
+  const t = typeof document !== 'undefined' && document.querySelector('.hra-top'), hore = (t && t.offsetHeight) || 64;
+  const sirka = Math.min(typeof innerWidth === 'number' ? innerWidth : 390, 560) - 32, vyska = (typeof innerHeight === 'number' ? innerHeight : 800) - hore - 138;
+  const ar = Math.max(.45, Math.min(1.9, sirka / Math.max(240, vyska)));
+  const poctyStlpcov = W => Math.floor((W - 68) / 62) + 1, poctyRadov = H => Math.floor((H - 166) / 44) + 1;
+  let W = 280, H = Math.round(W / ar);
+  if (ar > 1.2) { H = 290; W = Math.round(H * ar); }
+  else for (; W < 420 && poctyStlpcov(W) * poctyRadov(H) < 24; W += 10) H = Math.round(W / ar);
+  SKR_ROZ = [W, Math.max(260, H)];
+  return SKR_ROZ;
+}
+// miesta v scéne: stĺpce a rady podľa rozmeru, nepárne rady posunuté o pol kroku
+function skrMiesta(W, H) {
+  const c = Math.max(3, Math.floor((W - 68) / 62) + 1), r = Math.max(3, Math.floor((H - 166) / 44) + 1), sp = (W - 68) / (c - .5), dy = Math.min(52, (H - 166) / Math.max(1, r - 1)), miesta = [];
+  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) miesta.push([34 + (i + (j % 2 ? .5 : 0)) * sp + nahodne(12) - 6, 136 + j * dy + nahodne(8)]);
+  return miesta;
+}
 function skrScena(c, n, kolko, skryt) {
-  const miesta = [];
-  for (let r = 0; r < 4; r++) for (let s = 0; s < 6; s++) miesta.push([32 + s * 64 + (r % 2 ? 30 : 0) + nahodne(14) - 7, 136 + r * 44 + nahodne(8)]);
-  const por = mix(miesta.length).map(i => miesta[i]).filter(([x]) => x > 22 && x < 338), veci = [], ciele = [];
-  const vec = (k, [x, y], ciel) => { const v = { k, x, y, s: (.95 + (y - 136) / 140 * .5) * (n > 13 ? .8 : 1), zrk: Math.random() < .5, f: SKR_FARBY[k] ? SKR_FARBY[k][nahodne(SKR_FARBY[k].length)] : null }; if (ciel) ciele.push(veci.length); veci.push(v); return v; };
+  const [W, H] = SKR_ROZ, hl = H - 136 - 30;
+  const miesta = skrMiesta(W, H), por = mix(miesta.length).map(i => miesta[i]);
+  const veci = [], ciele = [];
+  const vec = (k, [x, y], ciel) => { const v = { k, x, y, s: (.95 + (y - 136) / hl * .5) * (n > 13 ? .8 : 1), zrk: Math.random() < .5, f: SKR_FARBY[k] ? SKR_FARBY[k][nahodne(SKR_FARBY[k].length)] : null }; if (ciel) ciele.push(veci.length); veci.push(v); return v; };
   for (let i = 0; i < kolko; i++) { const v = vec(c, por.shift(), true); if (skryt && i < skryt + (n > 13 ? 1 : 0)) veci.push({ k: 'ker', x: v.x + (nahodne(2) ? 12 : -12) * v.s, y: v.y + 4, s: v.s * 1.05, krik: true }); }
   const ine = mix(SKR_INE.length).map(i => SKR_INE[i]).filter(k => k !== c);
   for (let i = 0; veci.filter(v => !v.krik).length < n && por.length; i++) vec(ine[i % ine.length], por.shift(), false);
   // stromy vzadu (nedajú sa ťuknúť, len krajina)
-  const stromy = [0, 1, 2, 3].map(i => ({ k: SKR_STROMY[(i + nahodne(5)) % 5], x: 25 + i * 100 + nahodne(40), y: 120 + nahodne(8), s: .9, strom: true }));
-  return { c, ciele: ciele.map(x => x + stromy.length), veci: [...stromy, ...veci].map((v, i) => ({ ...v, i })).sort((a, b) => a.y - b.y || (a.krik ? 1 : -1)) };
+  const stromy = [0, 1, 2, 3].map(i => ({ k: SKR_STROMY[(i + nahodne(5)) % 5], x: (i + .5) * W / 4 + nahodne(24) - 12, y: 120 + nahodne(8), s: .9, strom: true }));
+  return { c, W, H, ciele: ciele.map(x => x + stromy.length), veci: [...stromy, ...veci].map((v, i) => ({ ...v, i })).sort((a, b) => a.y - b.y || (a.krik ? 1 : -1)) };
 }
 // pozadie: nebo, mraky, vzdialený kopec a zelená lúka; päty stromov (y 120 a viac) stoja vždy v zelenej, nad líniou trávy (y 90 až 106)
 const SKR_KVET = [[22, 160, 'coral'], [70, 150, 'sun'], [96, 262, 'violet'], [150, 150, 'coral'], [196, 244, 'sun'], [244, 156, 'violet'], [300, 166, 'coral'], [338, 252, 'sun'], [48, 282, 'sun'], [316, 280, 'violet']];
-const skrPozadie = () => `<rect width="360" height="290" fill="var(--dv-nebo)"/><circle cx="318" cy="34" r="17" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5" class="skr-slnko"/><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none">${dedinkaVec('oblak1', { x: 66, y: 44, s: .62 })}${dedinkaVec('oblak2', { x: 196, y: 30, s: .5 })}</g><path d="M0 84Q60 50 130 76T260 64T360 74V290H0z" fill="var(--dv-kopec2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 106Q90 90 180 100T360 94V290H0z" fill="var(--dv-zem)" stroke="var(--ink)" stroke-width="2.5"/><g pointer-events="none" stroke="var(--ink)" stroke-width="1.2">${SKR_KVET.map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="var(--' + c + ')"/>').join('')}</g>`;
+const skrPozadie = (W = 360, H = 290) => { const k = W / 360, f = ([x, y, c]) => [x * k, y <= 110 ? y : 100 + (y - 100) * (H - 100) / 190, c];
+  return `<rect width="${W}" height="${H}" fill="var(--dv-nebo)"/><circle cx="${W - 42}" cy="34" r="17" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5" class="skr-slnko"/><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none">${dedinkaVec('oblak1', { x: 66 * k, y: 44, s: .62 })}${dedinkaVec('oblak2', { x: 196 * k, y: 30, s: .5 })}</g><path d="M0 84Q${60 * k} 50 ${130 * k} 76T${260 * k} 64T${W} 74V${H}H0z" fill="var(--dv-kopec2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 106Q${90 * k} 90 ${180 * k} 100T${W} 94V${H}H0z" fill="var(--dv-zem)" stroke="var(--ink)" stroke-width="2.5"/><g pointer-events="none" stroke="var(--ink)" stroke-width="1.2">${SKR_KVET.map(f).map(([x, y, c]) => '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="var(--' + c + ')"/>').join('')}</g>`; };
 // vec v scéne: viditeľná kresba sama chytí ťuknutie (bez neviditeľných plôch navrchu); stromy a kríky ťuknutie prepúšťajú, aby sa dalo ťuknúť na vykúkajúcu vec za krížkom
 function skrVec(v, poz) {
   const html = dedinkaVec(v.k, { x: v.x, y: v.y, s: v.s, zrkadlo: v.zrk, ...(v.f ? { farba: v.f } : {}) });

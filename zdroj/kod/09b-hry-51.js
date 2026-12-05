@@ -115,6 +115,22 @@ function h51Let(z, ciel, o = {}) {
   k.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${(dx * .5).toFixed(1)}px, ${(dy * .5 - (o.obluk ?? 56)).toFixed(1)}px) scale(${((1 + m) / 2).toFixed(2)}) rotate(-8deg)`, offset: .5 },
     { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${m})` }], { duration: o.ms || 520, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }).onfinish = () => k.remove();
 }
+// I alebo Y?: písmeno z tlačidla (kópia, len transform) preletí do medzery; zlé sa kúsok priblíži, medzera sa zatrasie a písmeno sa vráti
+function ypsLet(b, medz, p, ok) {
+  const z = b && b.querySelector && b.querySelector('.yps-z');
+  if (!z || !medz || !z.animate || !h51Pohyb()) return;
+  const a = z.getBoundingClientRect(), c = medz.getBoundingClientRect(), fz = parseFloat(getComputedStyle(z).fontSize) || 36;
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = c.left + c.width / 2 - x0, dy = c.top + c.height * .5 - y0;
+  const m = parseFloat(getComputedStyle(medz).fontSize) / fz;
+  const k = document.createElement('span'); k.className = 'yps-let'; k.textContent = p; k.setAttribute('aria-hidden', 'true'); k.style.fontSize = fz + 'px'; document.body.appendChild(k);
+  const T = (x, y, s, r) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${r}deg) scale(${s.toFixed(3)})`;
+  const ms = ok ? 520 : 640;
+  const kf = ok ? [{ transform: T(x0, y0, 1, 0), color: 'var(--text)' }, { transform: T(x0 + dx * .5, y0 + dy * .5 - 44, (1 + m) / 2 + .12, -6), offset: .5 }, { transform: T(x0 + dx, y0 + dy, m, 0), color: 'var(--sun)' }]
+    : [{ transform: T(x0, y0, 1, 0) }, { transform: T(x0 + dx * .42, y0 + dy * .42 - 20, 1.06, -8), offset: .42, easing: 'ease-in' }, { transform: T(x0 + dx * .46, y0 + dy * .46 - 12, 1.06, 6), offset: .52 }, { transform: T(x0, y0, 1, 0) }];
+  k.animate(kf, { duration: ms, easing: ok ? 'cubic-bezier(.35, 0, .25, 1)' : 'ease-in-out', fill: 'forwards' }).onfinish = () => k.remove();
+  z.animate([{ opacity: 0 }, { opacity: 0, offset: ok ? .85 : .97 }], { duration: ms });
+  if (!ok) medz.animate([{ translate: '0 0' }, { translate: '-5px 0', offset: .2 }, { translate: '5px 0', offset: .4 }, { translate: '-3px 0', offset: .6 }, { translate: '0 0' }], { duration: 360, delay: 230 });
+}
 // obrázok z kresieb hry „Čo je iné?“ (obrazky.js)
 const h51Obr = k => `<span class="kv-it">${ineSvg(INE_OBR[k]())}</span>`;
 const h51Velke = s => s.toLocaleUpperCase('sk');
@@ -216,14 +232,14 @@ const HRY51 = {
       s: [{ n: 'Viac vecí', p: 'Osem vecí, nájdi jednu' }, { n: 'Nájdi všetky', p: 'Dve alebo tri rovnaké' }, { n: 'Skryté za kríkmi', p: 'Niektoré vykúkajú spoza kríkov' }, { n: 'Plná dedinka', p: 'Štrnásť vecí, nájdi všetky' }, { n: 'Orlie oko', p: 'Malé a ďaleko, aj štyri naraz' }] },
     kola(u, mal) {
       const L = mal ? [[5, 1, 0], [8, 1, 0], [9, 2, 0], [11, 3, 1]][u - 1] : [[8, 1, 0], [10, 3, 0], [12, 3, 1], [14, 3, 1], [16, 4, 2]][u - 1];
-      const ciele = mix(SKR_CIELE.length).map(i => SKR_CIELE[i]).slice(0, 6);
+      const ciele = mix(SKR_CIELE.length).map(i => SKR_CIELE[i]).slice(0, 6); skrRozmer();
       return ciele.map(c => skrScena(c, L[0], L[1] === 1 ? 1 : Math.max(2, L[1] - nahodne(2)), L[2]));
     },
     html(h) {
       const k = h.kola[h.i], n = k.ciele.length, nasiel = h.vzate.length;
       return `<div class="card skr-ulohe"><span class="skr-ciel">${dedinkaKresby.svg(k.c, {})}</span><b>${n > 1 ? `Nájdi všetky: ${esc(SKR_MENA[k.c][1])}` : `Nájdi ${esc(SKR_MENA[k.c][0])}`}</b>
         <span class="skr-body">${Array.from({ length: n }, (_, i) => `<i class="${i < nasiel ? 'ok' : ''}"></i>`).join('')}</span></div>
-        <div class="frame skr-pole"><svg class="skr-svg" viewBox="0 0 360 290" role="group" aria-label="Dedinka, v ktorej sa niečo skrylo">${skrPozadie()}<g class="skr-pady">${k.veci.map(skrPad).join('')}</g><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${k.veci.map((v, i) => skrVec(v, i)).join('')}</g><g class="skr-kruhy">${k.veci.filter(v => h.vzate.includes(v.i)).map(skrKruh).join('')}</g>${h.zle.map(z => `<g class="skr-x" transform="translate(${z[0]} ${z[1]})"><path d="M-7 -7l14 14M7 -7l-14 14" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</svg></div>`;
+        <div class="frame skr-pole"><svg class="skr-svg" viewBox="0 0 ${k.W} ${k.H}" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Dedinka, v ktorej sa niečo skrylo">${skrPozadie(k.W, k.H)}<g class="skr-pady">${k.veci.map(skrPad).join('')}</g><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${k.veci.map((v, i) => skrVec(v, i)).join('')}</g><g class="skr-kruhy">${k.veci.filter(v => h.vzate.includes(v.i)).map(skrKruh).join('')}</g>${h.zle.map(z => `<g class="skr-x" transform="translate(${z[0]} ${z[1]})"><path d="M-7 -7l14 14M7 -7l-14 14" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</svg></div>`;
     },
     klik(h, d) {
       if (d.h51 !== 'sk') return;
@@ -277,16 +293,15 @@ const HRY51 = {
     },
     html(h) {
       const k = h.kola[h.i], [a, b] = k.w.split(/\{.\}/);
-      return `<div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
-        <p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
-        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''}>${m}</button>`).join('')}</div>`;
+      return `<div class="yps"><div class="tabula"><span class="tab-slovo">${esc(a)}<span class="tab-medz${h.odp ? ' plna' : ''}">${h.odp ? esc(k.p) : ''}</span>${esc(b)}</span><span class="krieda"></span></div>
+        <div class="yps-dol"><p class="hadaj-otazka">${h.odp ? esc(k.x) : 'Ktoré písmeno chýba?'}</p>
+        <div class="kv-moz kv-2 yps-moz">${k.moz.map(m => `<button class="btn dve kv-btn${h.odp && m === k.p ? ' ok' : ''}${h.zle.includes(m) ? ' zle' : ''}" data-h51="yp" data-p="${m}"${h.zle.includes(m) ? ' disabled' : ''} aria-label="${m}"><span class="yps-z">${m}</span></button>`).join('')}</div></div></div>`;
     },
     klik(h, d, b) {
       if (d.h51 !== 'yp') return;
-      const k = h.kola[h.i];
-      const medz = document.querySelector('.tab-medz');
-      if (d.p !== k.p) { h51Let(b, medz, { spat: true }); h.zle.push(d.p); Hra51.zle(h, b); Hra51.obnov(); return; }
-      h51Let(b, medz, { mierka: .7, obluk: 30, ms: 460 });
+      const k = h.kola[h.i], medz = document.querySelector('.tab-medz');
+      if (d.p !== k.p) { ypsLet(b, medz, d.p, false); h.zle.push(d.p); Hra51.zle(h); Hra51.obnov(); return; }
+      ypsLet(b, medz, d.p, true);
       Hra51.dobre(h, 1900);
     },
   },
@@ -381,21 +396,41 @@ const SKR_INE = ['sliepka', 'kacka', 'zajac', 'jez', 'macka', 'ovca', 'pes', 'st
 const SKR_STROMY = ['gulaty', 'smrek', 'breza', 'jablon', 'ceresna'];
 const SKR_FARBY = { macka: ['sun-d', 'drevo-d', 'kamen', 'biela', 'coral'], pes: ['drevo', 'drevo-d', 'sun-d', 'kamen', 'biela'], sliepka: ['biela', 'drevo', 'sun-d', 'coral'], kacka: ['sun', 'biela', 'drevo', 'sky'] };
 // jedna scéna: ciele + iné veci + stromy vzadu, rozhodené po mriežke s posunom; pri „skrytých“ stojí pred cieľom krík
+// rozmer scény z voľnej plochy okna: scéna vyplní celú obrazovku (úzka a vysoká na telefóne, štvorcová na tablete), vecí sa zmestí aspoň 24
+let SKR_ROZ = [280, 500];
+function skrRozmer() {
+  const t = typeof document !== 'undefined' && document.querySelector('.hra-top'), hore = (t && t.offsetHeight) || 64;
+  const sirka = Math.min(typeof innerWidth === 'number' ? innerWidth : 390, 560) - 32, vyska = (typeof innerHeight === 'number' ? innerHeight : 800) - hore - 138;
+  const ar = Math.max(.45, Math.min(1.9, sirka / Math.max(240, vyska)));
+  const poctyStlpcov = W => Math.floor((W - 68) / 62) + 1, poctyRadov = H => Math.floor((H - 166) / 44) + 1;
+  let W = 280, H = Math.round(W / ar);
+  if (ar > 1.2) { H = 290; W = Math.round(H * ar); }
+  else for (; W < 420 && poctyStlpcov(W) * poctyRadov(H) < 24; W += 10) H = Math.round(W / ar);
+  SKR_ROZ = [W, Math.max(260, H)];
+  return SKR_ROZ;
+}
+// miesta v scéne: stĺpce a rady podľa rozmeru, nepárne rady posunuté o pol kroku
+function skrMiesta(W, H) {
+  const c = Math.max(3, Math.floor((W - 68) / 62) + 1), r = Math.max(3, Math.floor((H - 166) / 44) + 1), sp = (W - 68) / (c - .5), dy = Math.min(52, (H - 166) / Math.max(1, r - 1)), miesta = [];
+  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) miesta.push([34 + (i + (j % 2 ? .5 : 0)) * sp + nahodne(12) - 6, 136 + j * dy + nahodne(8)]);
+  return miesta;
+}
 function skrScena(c, n, kolko, skryt) {
-  const miesta = [];
-  for (let r = 0; r < 4; r++) for (let s = 0; s < 6; s++) miesta.push([32 + s * 64 + (r % 2 ? 30 : 0) + nahodne(14) - 7, 136 + r * 44 + nahodne(8)]);
-  const por = mix(miesta.length).map(i => miesta[i]).filter(([x]) => x > 22 && x < 338), veci = [], ciele = [];
-  const vec = (k, [x, y], ciel) => { const v = { k, x, y, s: (.95 + (y - 136) / 140 * .5) * (n > 13 ? .8 : 1), zrk: Math.random() < .5, f: SKR_FARBY[k] ? SKR_FARBY[k][nahodne(SKR_FARBY[k].length)] : null }; if (ciel) ciele.push(veci.length); veci.push(v); return v; };
+  const [W, H] = SKR_ROZ, hl = H - 136 - 30;
+  const miesta = skrMiesta(W, H), por = mix(miesta.length).map(i => miesta[i]);
+  const veci = [], ciele = [];
+  const vec = (k, [x, y], ciel) => { const v = { k, x, y, s: (.95 + (y - 136) / hl * .5) * (n > 13 ? .8 : 1), zrk: Math.random() < .5, f: SKR_FARBY[k] ? SKR_FARBY[k][nahodne(SKR_FARBY[k].length)] : null }; if (ciel) ciele.push(veci.length); veci.push(v); return v; };
   for (let i = 0; i < kolko; i++) { const v = vec(c, por.shift(), true); if (skryt && i < skryt + (n > 13 ? 1 : 0)) veci.push({ k: 'ker', x: v.x + (nahodne(2) ? 12 : -12) * v.s, y: v.y + 4, s: v.s * 1.05, krik: true }); }
   const ine = mix(SKR_INE.length).map(i => SKR_INE[i]).filter(k => k !== c);
   for (let i = 0; veci.filter(v => !v.krik).length < n && por.length; i++) vec(ine[i % ine.length], por.shift(), false);
   // stromy vzadu (nedajú sa ťuknúť, len krajina)
-  const stromy = [0, 1, 2, 3].map(i => ({ k: SKR_STROMY[(i + nahodne(5)) % 5], x: 25 + i * 100 + nahodne(40), y: 120 + nahodne(8), s: .9, strom: true }));
-  return { c, ciele: ciele.map(x => x + stromy.length), veci: [...stromy, ...veci].map((v, i) => ({ ...v, i })).sort((a, b) => a.y - b.y || (a.krik ? 1 : -1)) };
+  const stromy = [0, 1, 2, 3].map(i => ({ k: SKR_STROMY[(i + nahodne(5)) % 5], x: (i + .5) * W / 4 + nahodne(24) - 12, y: 120 + nahodne(8), s: .9, strom: true }));
+  return { c, W, H, ciele: ciele.map(x => x + stromy.length), veci: [...stromy, ...veci].map((v, i) => ({ ...v, i })).sort((a, b) => a.y - b.y || (a.krik ? 1 : -1)) };
 }
 // pozadie: nebo, mraky, vzdialený kopec a zelená lúka; päty stromov (y 120 a viac) stoja vždy v zelenej, nad líniou trávy (y 90 až 106)
 const SKR_KVET = [[22, 160, 'coral'], [70, 150, 'sun'], [96, 262, 'violet'], [150, 150, 'coral'], [196, 244, 'sun'], [244, 156, 'violet'], [300, 166, 'coral'], [338, 252, 'sun'], [48, 282, 'sun'], [316, 280, 'violet']];
-const skrPozadie = () => `<rect width="360" height="290" fill="var(--dv-nebo)"/><circle cx="318" cy="34" r="17" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5" class="skr-slnko"/><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none">${dedinkaVec('oblak1', { x: 66, y: 44, s: .62 })}${dedinkaVec('oblak2', { x: 196, y: 30, s: .5 })}</g><path d="M0 84Q60 50 130 76T260 64T360 74V290H0z" fill="var(--dv-kopec2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 106Q90 90 180 100T360 94V290H0z" fill="var(--dv-zem)" stroke="var(--ink)" stroke-width="2.5"/><g pointer-events="none" stroke="var(--ink)" stroke-width="1.2">${SKR_KVET.map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="var(--' + c + ')"/>').join('')}</g>`;
+const skrPozadie = (W = 360, H = 290) => { const k = W / 360, f = ([x, y, c]) => [x * k, y <= 110 ? y : 100 + (y - 100) * (H - 100) / 190, c];
+  return `<rect width="${W}" height="${H}" fill="var(--dv-nebo)"/><circle cx="${W - 42}" cy="34" r="17" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5" class="skr-slnko"/><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" pointer-events="none">${dedinkaVec('oblak1', { x: 66 * k, y: 44, s: .62 })}${dedinkaVec('oblak2', { x: 196 * k, y: 30, s: .5 })}</g><path d="M0 84Q${60 * k} 50 ${130 * k} 76T${260 * k} 64T${W} 74V${H}H0z" fill="var(--dv-kopec2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 106Q${90 * k} 90 ${180 * k} 100T${W} 94V${H}H0z" fill="var(--dv-zem)" stroke="var(--ink)" stroke-width="2.5"/><g pointer-events="none" stroke="var(--ink)" stroke-width="1.2">${SKR_KVET.map(f).map(([x, y, c]) => '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="var(--' + c + ')"/>').join('')}</g>`; };
 // vec v scéne: viditeľná kresba sama chytí ťuknutie (bez neviditeľných plôch navrchu); stromy a kríky ťuknutie prepúšťajú, aby sa dalo ťuknúť na vykúkajúcu vec za krížkom
 function skrVec(v, poz) {
   const html = dedinkaVec(v.k, { x: v.x, y: v.y, s: v.s, zrkadlo: v.zrk, ...(v.f ? { farba: v.f } : {}) });

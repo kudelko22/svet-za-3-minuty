@@ -1,0 +1,57 @@
+/* 5.8: hry vyplnia okno (telefón aj tablet), ovládanie palcom dole. Len rozloženie a transform/opacity. */
+.hra-ypsilon, .hra-skryte, .hra-pexeso, .hra-skladacka { min-height: calc(100dvh - 26px); grid-template-rows: auto minmax(0, 1fr); }
+
+/* I alebo Y?: veľká tabuľa hore, veľké tlačidlá dole pod palcom; písmeno preletí do medzery (kópia .yps-let) */
+.h51:has(> .yps) { grid-template-rows: minmax(0, 1fr); }
+.yps { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; min-height: 0; }
+.yps .tabula { align-self: center; height: min(100%, 44dvh); min-height: 150px; padding-block: 18px 30px; }
+.yps .tab-slovo { font-size: clamp(2.4rem, 12.5vw, 4.2rem); }
+.yps-dol { display: grid; gap: 10px; }
+.yps-dol .hadaj-otazka { margin: 0; min-height: 2.6em; display: grid; place-items: center; text-align: center; }
+.yps-moz { gap: 14px; }
+.yps-moz .kv-btn { min-height: clamp(96px, 15dvh, 150px); font-size: clamp(2.8rem, 11vw, 3.6rem); }
+.yps-z { display: inline-block; }
+.yps-moz .kv-btn.ok .yps-z { opacity: .3; }
+.yps-let { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; font: 800 2.2rem/1 var(--fd); will-change: transform; }
+.tab-medz.plna { min-width: .6em; text-align: center; animation: ypsPad .42s .52s var(--spring) both; }
+@keyframes ypsPad { 0% { opacity: 0; transform: scale(1); } 1% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tab-medz.plna { animation: none !important; } .yps-let { display: none; } }
+
+/* Kto sa skryl?: scéna vyplní zvyšok okna (rozmer scény sa počíta v skrRozmer podľa okna) */
+.h51:has(> .skr-pole) { grid-template-rows: auto minmax(0, 1fr); }
+.hra .skr-pole { min-height: 0; height: 100%; }
+.frame .skr-svg { height: 100%; }
+
+/* Pexeso: karty vyplnia celú plochu (počet stĺpcov a radov nastaví pexMriezka podľa šírky a výšky) */
+.hra-pexeso .pexeso { height: 100%; min-height: 0; gap: 10px; grid-template-columns: repeat(var(--pc, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--pr, 4), minmax(0, 1fr)); }
+.hra-pexeso .pex { aspect-ratio: auto; min-height: 0; height: 100%; }
+.hra-pexeso .pex-rub svg { width: min(52%, 76px); height: auto; aspect-ratio: 1; }
+.hra-pexeso .pex-lic svg { padding: 4%; }
+
+/* Skladačka: tabuľa vyplní okno (štvorcová na telefóne, širšia na tablete); dielik na mieste je jasný: plná farba, zelený rám, značka, bez tieňa */
+.hra-skladacka { grid-template-rows: auto minmax(0, 1fr) auto; }
+.sklad-ob { container-type: size; display: grid; place-items: center; min-height: 0; }
+.sklad-ob .sklad { --arn: 1; width: min(100cqw, 100cqh * var(--arn)); height: auto; aspect-ratio: var(--arn); gap: 7px; padding: 7px; border-radius: 22px 24px 22px 25px; }
+@container (max-aspect-ratio: 78/100) { .sklad-ob .sklad { --arn: .8; } }
+@container (min-aspect-ratio: 13/10) { .sklad-ob .sklad { --arn: 1.5; } }
+@container (min-aspect-ratio: 17/10) { .sklad-ob .sklad { --arn: 1.7778; } }
+.sklad-info { display: flex; align-items: center; justify-content: center; gap: 12px; padding-bottom: 4px; }
+.sklad-info .st { gap: 6px; }
+.sklad-info .st .ikn { width: 18px; height: 18px; }
+.sklad-info .pruh { flex: 0 1 160px; }
+.sklad-info .pruh i { display: block; height: 100%; background: var(--teal); transition: width .4s var(--spring); }
+.diel { border-radius: 12px; transition: transform .25s var(--spring), filter .25s, box-shadow .25s; }
+.diel:not(.sedi):not(.vybraty) { transform: scale(.95); filter: brightness(.88) saturate(.8); }
+.diel:not(.sedi)::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55); }
+.diel.sedi::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 4px var(--teal), inset 0 0 0 6px rgb(255 255 255 / .75); }
+.diel.vybraty { z-index: 3; transform: scale(1.06); filter: none; box-shadow: 0 10px 16px rgb(0 0 0 / .4); animation: none; }
+.diel.vybraty::before { box-shadow: inset 0 0 0 5px var(--sun), inset 0 0 0 7px var(--ink); }
+.diel-ok { position: absolute; z-index: 3; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: var(--obrys-m); border-radius: 50%; background: var(--teal); pointer-events: none; }
+.diel-ok .ikn { width: 16px; height: 16px; --iko: #06302B; }
+.diel.zapadol { animation: dielZapadne .55s .22s var(--spring) both; }
+.diel.zapadol .diel-ok { animation: dielZnacka .4s .45s var(--spring) both; }
+@keyframes dielZapadne { 0% { transform: scale(.95); filter: brightness(.88) saturate(.8); } 40% { transform: scale(1.09); filter: none; } 100% { transform: scale(1); filter: none; } }
+@keyframes dielZnacka { 0% { opacity: 0; transform: scale(.3); } 100% { opacity: 1; transform: scale(1); } }
+.sklad.hotova .diel { transform: none; filter: none; }
+.sklad.hotova .diel-ok, .sklad.hotova .diel::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .diel.zapadol, .diel.zapadol .diel-ok { animation: none !important; } }
