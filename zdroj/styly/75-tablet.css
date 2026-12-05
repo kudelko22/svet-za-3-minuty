@@ -50,8 +50,6 @@
   .akt-dole { width: min(100%, 460px); }
   .akt-ok { font-size: 1.3rem; padding-block: 16px 20px; }
 
-  /* Domov na výšku: viac vzduchu, aby obsah siahal nižšie (stromček, domček a nálepky nie sú natlačené) */
-  body.domov-v #main { padding-bottom: 24px; }
   body.domov-v .dom-nal .nalepka { min-height: 140px; }
 
   /* Kvíz: otázka a odpovede v strede javiska, nie natlačené hore */

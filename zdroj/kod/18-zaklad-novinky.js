@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8.2: Domov na tablete sa dá posunúť až dole (5. 12.)
+  { v: 81, obr: () => mudra('zvedava'), n: 'Domov celý', p: 'Na tablete sa Domov dá posunúť až dole, takže Angličtinu a Objavuj už nezakrýva menu.' },
   // 5.8.1: appka na tablete a počítači (5. 12.)
   { v: 80, obr: () => mudra('radost'), n: 'Väčšie na tablete', p: 'Na tablete a počítači je všetko väčšie: písmo, obrázky aj tlačidlá. Keď tablet otočíš na šírku, Domov, témy, kvízy aj Pas objaviteľa sa rozložia vedľa seba.' },
   // 5.8: živšia Dedinka, hry na celú obrazovku, hodiny, nový obsah v hrách (5. 12.)
