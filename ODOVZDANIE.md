@@ -2887,9 +2887,9 @@ Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté `.gitignore` a `
 
 Neoverené na skutočnom zariadení: pohyb zvieratiek, let písmena, zvuk pri pretočení hodín. Na pohľad: Pexeso na tablete na výšku ukazuje 2 × 6 kariet v stĺpci 528 px.
 
-## Tablet a väčšie obrazovky: 5.8.1 (vetva `claude/v59-tablet`, 5. 12. 2026, nenasadené)
+## Tablet a väčšie obrazovky: 5.8.1 (vetva `claude/v59-tablet`, 5. 12. 2026, NASADENÉ)
 
-Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Pripravené ako **5.8.1**: `VERZIA_APPKY` 80, cache `svet3-v44`, `NOVINKY` „Väčšie na tablete“. Nič nepushnuté, nenasadené (čaká na slovo vlastníka).
+Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Pripravené ako **5.8.1**: `VERZIA_APPKY` 80, cache `svet3-v44`, `NOVINKY` „Väčšie na tablete“. Nasadené 5. 12. na slovo vlastníka („Áno, nasaď“), na webe overené `VERZIA_NAZOV` 5.8.1 a cache `svet3-v44`; pushnuté do `origin/main`, záloha zip na ploche.
 
 - Nový súbor `zdroj/styly/75-tablet.css` (vložený v `appka.html` za `74-hry-rozlozenie.css`). Iné súbory sa nemenili, Dedinky a hier sa netýka.
 - Od šírky 700 px a výšky 600 px sa horná lišta, obsah a menu zväčšia cez CSS `zoom` (`--tz`): na výšku 1,28 až 1,35
