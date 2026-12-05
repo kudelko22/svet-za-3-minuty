@@ -2905,4 +2905,5 @@ Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Priprave
   (plátno; je len širšie a vyššie). Na šírku hry `--tz-hra` 1,12 a stĺpec 600 px. Ihriská s výškou v dvh (.nebo, .bub-pole, .luka) prepočítané cez `--vh`.
   V `09b-hry-51.js` (h51Let) sa let predmetu delí `currentCSSZoom`, aby dopadol presne aj v zoome. Menu (`#nav`) má zoom aj v Dedinke; horná časť Dedinky nie.
 - Overené aj všetkých 20 hier a Dedinka na 800 × 1280 a 1280 × 800, hry a Dedinka na 375 × 812. Výber úrovne v Kto sa skryl? a I alebo Y? ostal ako v 5.8 (menší).
+- **5.8.2** (nasadené 5. 12. na slovo vlastníka): vlastník hlásil, že na tablete (ikona na ploche, na výšku) sa niekde nedá posúvať. Chyba bola na Domove: `75-tablet.css` prepisoval spodnú medzeru `main` (132 px pre menu) na 24 px, nálepky Angličtina a Objavuj ostali pod menu. Odstránené. Dotykový posun (CDP `dispatchTouchEvent`, `mobile: true`) preverený na všetkých obrazovkách a oknách na 800 × 1280 a 1280 × 800, nič iné pod menu neostáva. V Témach chyba nenájdená, ak vlastník ešte niečo nájde, treba presné miesto. Verzia 81, cache `svet3-v45`.
 - Na neskôr: poslednú kartu menu vlastník prekreslí.
