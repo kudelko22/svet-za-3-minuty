@@ -166,7 +166,7 @@ body.ded-v .ds-izba > .dst-stavat { bottom: calc(98px + env(safe-area-inset-bott
 body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
 /* v58: pevná obloha za krajinou (26-dedinka-scena.js nebo()): slnko, mesiac, balóny a mraky stoja, keď sa dedinka posúva; výšku a polohu nastaví rozmer() */
 .ds-nebo { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 50%; overflow: hidden; pointer-events: none; background: var(--dv-nebo); }
-.ds-nebo > svg { display: block; width: 100%; height: 100%; }
+.ds-nebo > svg { position: absolute; bottom: 0; left: 50%; width: 100%; height: 100%; overflow: visible; } /* rozmer() dá šírku 1000·k, výšku 300·k a posun o polovicu */
 /* v58: zvieratká žijú (26-dedinka-scena.js zviera()): pomalá prechádzka po svojom okolí a späť (--x1, --x2 vypočíta scéna podľa voľného miesta), medzi tým postoja.
    ovečka, kravička, ježko sa na konci otočia; sliepka a kačka zobkajú; zajko poskakuje; mačka a psík si na chvíľu ľahnú. V noci spia, pri stavaní a obmedzení pohybu stoja. */
 .ds-zv-p { transform-box: fill-box; transform-origin: 50% 100%; }
