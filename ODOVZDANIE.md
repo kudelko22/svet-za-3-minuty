@@ -2869,3 +2869,20 @@ Overené bezhlavým Chrome so snímkami po fázach letu (375 × 812, 375 × 560 
 
 ### 5.7.3 NASADENÉ (4. 12. 2026)
 Na pokyn vlastníka („Áno, nasaď“): nasadené z `claude/mudra-kridla`, na webe overené `VERZIA_NAZOV = '5.7.3'` a cache `svet3-v42`, pushnuté do `origin/main`, záloha zip na ploche.
+
+## 5.8 NASADENÉ (5. 12. 2026): živšia Dedinka, hry na celú obrazovku, hodiny, viac obsahu
+
+Na pokyn vlastníka cez hlavnú session („Áno, vydaj“). Vetva `claude/v58-hry-obsah-be7435` (zlúčené `v58-hry-rozlozenie` a `v58-dedinka`),
+push ako rýchly posun `8cb9388..4c6e02c` do `origin/main`, deploy (hosting, rules bez zmeny, auth) z tohto worktree. Na webe overené
+`VERZIA_APPKY = 79`, `VERZIA_NAZOV = '5.8'`, cache `svet3-v43`. Záloha `Plocha\svet-za-3-minuty-5.8-20261205.zip` (bez `.git` a `node_modules`).
+Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté `.gitignore` a `firebase.json` vlastníka).
+
+Čo je v 5.8 (podrobne v zložke poznámok: `v58-hry-obsah.md`, `v58-hry-rozlozenie.md`, `v58-dedinka.md`, `zlucenie-58.md`):
+- Dedinka: pevná obloha za krajinou, mierka podľa obrazovky (tablet, počítač), zvieratká sa prechádzajú a v noci spia, zástavky na lampách, chodníky napojené.
+- Hry na celú obrazovku: I alebo Y (let písmena), Kto sa skryl? (scéna podľa okna), Pexeso (mriežka podľa okna), Skladačka (dielik na mieste, počítadlo); štýly `74-hry-rozlozenie.css`.
+- Koľko je hodín?: ručičky sa pri ďalšej otázke plynule pretočia (`hodOtoc`, `HRY51.hodiny.prechod`, háčik `prechod` v `Hra51.obnov`), svetlý ciferník aj v noci.
+- Kresby: 7 prekreslených (banán, uhorka, sneh, krúpy, stôl, stolička, flauta), 3 nové (paradajka, lienka, kolobežka).
+- Obsah: Do košíkov 6 + 6 úrovní (V záhrade a v lese, Doma, Vesmír), Vláčik 86 slov, Ktorý je iný? s obrázkovými kolami (35 dvojíc), Nájdi tieň 42, Poskladaj slovo 73. Test pripúšťa až 6 úrovní.
+- 3 novinky (v 79).
+
+Neoverené na skutočnom zariadení: pohyb zvieratiek, let písmena, zvuk pri pretočení hodín. Na pohľad: Pexeso na tablete na výšku ukazuje 2 × 6 kariet v stĺpci 528 px.
