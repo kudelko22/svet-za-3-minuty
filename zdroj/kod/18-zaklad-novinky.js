@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8.1: appka na tablete a počítači (5. 12.)
+  { v: 80, obr: () => mudra('radost'), n: 'Väčšie na tablete', p: 'Na tablete a počítači je všetko väčšie: písmo, obrázky aj tlačidlá. Keď tablet otočíš na šírku, Domov, témy, kvízy aj Pas objaviteľa sa rozložia vedľa seba.' },
   // 5.8: živšia Dedinka, hry na celú obrazovku, hodiny, nový obsah v hrách (5. 12.)
   { v: 79, obr: () => mudra('radost'), n: 'Dedinka ožila', p: 'Zvieratká sa prechádzajú a v noci spia. Obloha pri posúvaní ostáva na mieste a Dedinka sa zmestí aj na tablet a počítač.' },
   { v: 79, obr: () => mudra('zvedava'), n: 'Hodiny sa pretáčajú', p: 'V hre Koľko je hodín? sa pri ďalšej otázke ručičky pekne pretočia na nový čas. Ciferník je čitateľný aj v noci.' },

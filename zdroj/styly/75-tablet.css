@@ -7,7 +7,19 @@
    --tz je zväčšenie, --vh výška okna v súradniciach zoomovaného obsahu. */
 @media (min-width: 700px) and (min-height: 600px) {
   :root { --tz: 1.28; --vh: calc(100dvh / var(--tz)); }
-  body:not(.ded-v):not(.hra-rezim) :is(#top, #main, #nav) { zoom: var(--tz); }
+  body:not(.ded-v):not(.hra-rezim) #main, body:not(.ded-v) #top, #nav { zoom: var(--tz); }
+  /* Hry: zväčšia sa všetky, ktoré nemajú vlastné rozloženie na celé okno. Pexeso, Skladačka, Kto sa skryl? a I alebo Y? si rozmer počítajú
+     z okna samy (74-hry-rozlozenie.css), Lietajúca sova kreslí na plátno; tie sa zväčšia len pri výbere úrovne. */
+  body.hra-rezim #main:has(> .hra:not(.hra-pexeso):not(.hra-skladacka):not(.hra-skryte):not(.hra-ypsilon):not(.hra-sova)) { zoom: var(--tz-hra, var(--tz)); }
+  /* ihriská s výškou podľa okna: dvh sa v zoome násobí, preto výška cez --vh (výška okna delená zväčšením hry) */
+  body.hra-rezim { --vh: calc(100dvh / var(--tz-hra, var(--tz))); }
+  .hra .nebo { height: min(calc(var(--vh) * .66), 620px); }
+  .hra .bub-pole { height: min(calc(var(--vh) * .6), 560px); }
+  .hra .luka { min-height: min(calc(var(--vh) * .58), 520px); }
+  /* Lietajúca sova: plátno sa nezoomuje (bolo by rozmazané), ale je širšie a vyššie; svet hry sa prispôsobí rozmeru plátna */
+  body.hra-rezim #main.gut:has(> .hra-sova) { max-width: min(880px, 100%); }
+  .hra-sova > .hra-top { zoom: var(--tz); }
+  .hra-sova .sova-cv { height: min(78dvh, 1000px); }
 
   /* Okná nad stránkou (strom, týždeň, novinky, oslava, všeobecné okno) rastú tiež; výška sa delí zväčšením, aby sa zmestili */
   :is(.okno, .nov-karta, .ms-karta, .okruh-karta, .os-stredna .osr-list) { zoom: var(--tz); }
@@ -57,6 +69,9 @@
   :root { --tz: 1.15; --vh: calc(100dvh / var(--tz)); }
   #main.gut, #top > .gut { max-width: 1020px; }
   #nav.nav { max-width: 600px; }
+  /* Hry na šírku: väčšie ako ostatné obrazovky (hra má málo textu a je v jednom stĺpci) a stĺpec trochu širší */
+  :root { --tz-hra: 1.12; }
+  body.hra-rezim #main.gut { max-width: 600px; }
 
   /* Domov: lístok s témou dňa vľavo, Múdra so stromčekom, domček a nálepky vpravo */
   body.domov-v #main { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }

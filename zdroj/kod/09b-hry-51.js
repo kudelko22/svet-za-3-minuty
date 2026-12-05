@@ -105,11 +105,13 @@ const Hra51 = {
 const h51Pohyb = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function h51Let(z, ciel, o = {}) {
   if (!z || !ciel || !z.animate || !h51Pohyb()) return;
-  const a = z.getBoundingClientRect(), c = ciel.getBoundingClientRect();
-  const dx = c.left + c.width / 2 - (a.left + a.width / 2), dy = c.top + c.height * (o.vyska || .5) - (a.top + a.height / 2);
+  // zm: zväčšenie na tablete (CSS zoom, 75-tablet.css); obdĺžniky sú v bodoch obrazovky, posun a kópia v bodoch hry
+  const a = z.getBoundingClientRect(), c = ciel.getBoundingClientRect(), zm = z.currentCSSZoom || 1;
+  const dx = (c.left + c.width / 2 - (a.left + a.width / 2)) / zm, dy = (c.top + c.height * (o.vyska || .5) - (a.top + a.height / 2)) / zm;
   if (o.spat) { z.animate([{ translate: '0 0' }, { translate: `${(dx * .35).toFixed(1)}px ${(dy * .35).toFixed(1)}px`, offset: .4 }, { translate: '0 0' }], { duration: 460, easing: 'ease-in-out' }); return; }
   const k = z.cloneNode(true);
-  Object.assign(k.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: '0', zIndex: '60', pointerEvents: 'none', animation: 'none' });
+  Object.assign(k.style, { position: 'fixed', left: a.left / zm + 'px', top: a.top / zm + 'px', width: a.width / zm + 'px', height: a.height / zm + 'px', margin: '0', zIndex: '60', pointerEvents: 'none', animation: 'none' });
+  if (zm !== 1) k.style.zoom = zm;
   k.setAttribute('aria-hidden', 'true'); document.body.appendChild(k);
   const m = o.mierka || .45;
   k.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${(dx * .5).toFixed(1)}px, ${(dy * .5 - (o.obluk ?? 56)).toFixed(1)}px) scale(${((1 + m) / 2).toFixed(2)}) rotate(-8deg)`, offset: .5 },

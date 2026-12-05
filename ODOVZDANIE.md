@@ -2887,9 +2887,9 @@ Lokálny `main` v hlavnom priečinku som nemenil (necommitnuté `.gitignore` a `
 
 Neoverené na skutočnom zariadení: pohyb zvieratiek, let písmena, zvuk pri pretočení hodín. Na pohľad: Pexeso na tablete na výšku ukazuje 2 × 6 kariet v stĺpci 528 px.
 
-## Tablet a väčšie obrazovky (vetva `claude/v59-tablet`, 5. 12. 2026, nenasadené)
+## Tablet a väčšie obrazovky: 5.8.1 (vetva `claude/v59-tablet`, 5. 12. 2026, nenasadené)
 
-Základ `origin/main` `2c71603` (5.8 už nasadená). Verzia nezvýšená, `NOVINKY` nedoplnené, nič nepushnuté.
+Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Pripravené ako **5.8.1**: `VERZIA_APPKY` 80, cache `svet3-v44`, `NOVINKY` „Väčšie na tablete“. Nič nepushnuté, nenasadené (čaká na slovo vlastníka).
 
 - Nový súbor `zdroj/styly/75-tablet.css` (vložený v `appka.html` za `74-hry-rozlozenie.css`). Iné súbory sa nemenili, Dedinky a hier sa netýka.
 - Od šírky 700 px a výšky 600 px sa horná lišta, obsah a menu zväčšia cez CSS `zoom` (`--tz`): na výšku 1,28 až 1,35
@@ -2901,4 +2901,8 @@ Základ `origin/main` `2c71603` (5.8 už nasadená). Verzia nezvýšená, `NOVIN
 - Pozor: `dvh` v zoomovanom prvku sa násobí zoomom, preto `--vh: calc(100dvh / var(--tz))`. Na mobile (pod 700 px) sa nič nemení.
 - Overené snímkami na emulátore (800 × 1280, 1280 × 800, 375 × 812, 1440 × 900): prihlásenie, tvorba, sprievodca, Domov, Témy, Objavuj, Ja, Pas, Priatelia,
   Misia, Angličtina, téma, kvíz, rodič, nastavenia, aktualizácia; Dedinka bez zmeny. Skutočný tablet a rozhovor s priateľom (`.dm`) nevidené.
-- Na neskôr: menu (`#nav`) je v Dedinke menšie ako na iných obrazovkách (tam zoom nie je); poslednú kartu menu vlastník prekreslí.
+- Hry (5.8.1): zoom aj v hrách okrem Pexesa, Skladačky, Kto sa skryl?, I alebo Y? (rozmer si počítajú z okna, 74-hry-rozlozenie.css) a Lietajúcej sovy
+  (plátno; je len širšie a vyššie). Na šírku hry `--tz-hra` 1,12 a stĺpec 600 px. Ihriská s výškou v dvh (.nebo, .bub-pole, .luka) prepočítané cez `--vh`.
+  V `09b-hry-51.js` (h51Let) sa let predmetu delí `currentCSSZoom`, aby dopadol presne aj v zoome. Menu (`#nav`) má zoom aj v Dedinke; horná časť Dedinky nie.
+- Overené aj všetkých 20 hier a Dedinka na 800 × 1280 a 1280 × 800, hry a Dedinka na 375 × 812. Výber úrovne v Kto sa skryl? a I alebo Y? ostal ako v 5.8 (menší).
+- Na neskôr: poslednú kartu menu vlastník prekreslí.

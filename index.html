@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-ew+k7+Jp9tFjKVMIcxIygYz93lf+4B9Z2HBwffwZcgE=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-RmUzVwlW5WcfJrHIE9dqFnHFMM1SsiFqHykzBlR+DmQ=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4788,7 +4788,19 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
    --tz je zväčšenie, --vh výška okna v súradniciach zoomovaného obsahu. */
 @media (min-width: 700px) and (min-height: 600px) {
   :root { --tz: 1.28; --vh: calc(100dvh / var(--tz)); }
-  body:not(.ded-v):not(.hra-rezim) :is(#top, #main, #nav) { zoom: var(--tz); }
+  body:not(.ded-v):not(.hra-rezim) #main, body:not(.ded-v) #top, #nav { zoom: var(--tz); }
+  /* Hry: zväčšia sa všetky, ktoré nemajú vlastné rozloženie na celé okno. Pexeso, Skladačka, Kto sa skryl? a I alebo Y? si rozmer počítajú
+     z okna samy (74-hry-rozlozenie.css), Lietajúca sova kreslí na plátno; tie sa zväčšia len pri výbere úrovne. */
+  body.hra-rezim #main:has(> .hra:not(.hra-pexeso):not(.hra-skladacka):not(.hra-skryte):not(.hra-ypsilon):not(.hra-sova)) { zoom: var(--tz-hra, var(--tz)); }
+  /* ihriská s výškou podľa okna: dvh sa v zoome násobí, preto výška cez --vh (výška okna delená zväčšením hry) */
+  body.hra-rezim { --vh: calc(100dvh / var(--tz-hra, var(--tz))); }
+  .hra .nebo { height: min(calc(var(--vh) * .66), 620px); }
+  .hra .bub-pole { height: min(calc(var(--vh) * .6), 560px); }
+  .hra .luka { min-height: min(calc(var(--vh) * .58), 520px); }
+  /* Lietajúca sova: plátno sa nezoomuje (bolo by rozmazané), ale je širšie a vyššie; svet hry sa prispôsobí rozmeru plátna */
+  body.hra-rezim #main.gut:has(> .hra-sova) { max-width: min(880px, 100%); }
+  .hra-sova > .hra-top { zoom: var(--tz); }
+  .hra-sova .sova-cv { height: min(78dvh, 1000px); }
 
   /* Okná nad stránkou (strom, týždeň, novinky, oslava, všeobecné okno) rastú tiež; výška sa delí zväčšením, aby sa zmestili */
   :is(.okno, .nov-karta, .ms-karta, .okruh-karta, .os-stredna .osr-list) { zoom: var(--tz); }
@@ -4838,6 +4850,9 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   :root { --tz: 1.15; --vh: calc(100dvh / var(--tz)); }
   #main.gut, #top > .gut { max-width: 1020px; }
   #nav.nav { max-width: 600px; }
+  /* Hry na šírku: väčšie ako ostatné obrazovky (hra má málo textu a je v jednom stĺpci) a stĺpec trochu širší */
+  :root { --tz-hra: 1.12; }
+  body.hra-rezim #main.gut { max-width: 600px; }
 
   /* Domov: lístok s témou dňa vľavo, Múdra so stromčekom, domček a nálepky vpravo */
   body.domov-v #main { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
@@ -4946,16 +4961,16 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=79"></script>
-<script src="obrazky.js?v=79"></script>
-<script src="misie.js?v=79"></script>
-<script src="kvizy.js?v=79"></script>
-<script src="tyzden.js?v=79"></script>
-<script src="anglictina.js?v=79"></script>
-<script src="rodic-brana.js?v=79"></script>
-<script src="rodic-panel.js?v=79"></script>
+<script src="temy.js?v=80"></script>
+<script src="obrazky.js?v=80"></script>
+<script src="misie.js?v=80"></script>
+<script src="kvizy.js?v=80"></script>
+<script src="tyzden.js?v=80"></script>
+<script src="anglictina.js?v=80"></script>
+<script src="rodic-brana.js?v=80"></script>
+<script src="rodic-panel.js?v=80"></script>
 <script>
-const VERZIA_APPKY = 79; const VERZIA_NAZOV = '5.8'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 80; const VERZIA_NAZOV = '5.8.1'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -7649,11 +7664,13 @@ const Hra51 = {
 const h51Pohyb = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function h51Let(z, ciel, o = {}) {
   if (!z || !ciel || !z.animate || !h51Pohyb()) return;
-  const a = z.getBoundingClientRect(), c = ciel.getBoundingClientRect();
-  const dx = c.left + c.width / 2 - (a.left + a.width / 2), dy = c.top + c.height * (o.vyska || .5) - (a.top + a.height / 2);
+  // zm: zväčšenie na tablete (CSS zoom, 75-tablet.css); obdĺžniky sú v bodoch obrazovky, posun a kópia v bodoch hry
+  const a = z.getBoundingClientRect(), c = ciel.getBoundingClientRect(), zm = z.currentCSSZoom || 1;
+  const dx = (c.left + c.width / 2 - (a.left + a.width / 2)) / zm, dy = (c.top + c.height * (o.vyska || .5) - (a.top + a.height / 2)) / zm;
   if (o.spat) { z.animate([{ translate: '0 0' }, { translate: `${(dx * .35).toFixed(1)}px ${(dy * .35).toFixed(1)}px`, offset: .4 }, { translate: '0 0' }], { duration: 460, easing: 'ease-in-out' }); return; }
   const k = z.cloneNode(true);
-  Object.assign(k.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: '0', zIndex: '60', pointerEvents: 'none', animation: 'none' });
+  Object.assign(k.style, { position: 'fixed', left: a.left / zm + 'px', top: a.top / zm + 'px', width: a.width / zm + 'px', height: a.height / zm + 'px', margin: '0', zIndex: '60', pointerEvents: 'none', animation: 'none' });
+  if (zm !== 1) k.style.zoom = zm;
   k.setAttribute('aria-hidden', 'true'); document.body.appendChild(k);
   const m = o.mierka || .45;
   k.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: `translate(${(dx * .5).toFixed(1)}px, ${(dy * .5 - (o.obluk ?? 56)).toFixed(1)}px) scale(${((1 + m) / 2).toFixed(2)}) rotate(-8deg)`, offset: .5 },
@@ -9801,6 +9818,8 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8.1: appka na tablete a počítači (5. 12.)
+  { v: 80, obr: () => mudra('radost'), n: 'Väčšie na tablete', p: 'Na tablete a počítači je všetko väčšie: písmo, obrázky aj tlačidlá. Keď tablet otočíš na šírku, Domov, témy, kvízy aj Pas objaviteľa sa rozložia vedľa seba.' },
   // 5.8: živšia Dedinka, hry na celú obrazovku, hodiny, nový obsah v hrách (5. 12.)
   { v: 79, obr: () => mudra('radost'), n: 'Dedinka ožila', p: 'Zvieratká sa prechádzajú a v noci spia. Obloha pri posúvaní ostáva na mieste a Dedinka sa zmestí aj na tablet a počítač.' },
   { v: 79, obr: () => mudra('zvedava'), n: 'Hodiny sa pretáčajú', p: 'V hre Koľko je hodín? sa pri ďalšej otázke ručičky pekne pretočia na nový čas. Ciferník je čitateľný aj v noci.' },
