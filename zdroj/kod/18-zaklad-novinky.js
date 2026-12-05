@@ -1,6 +1,10 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8: živšia Dedinka, hry na celú obrazovku, hodiny, nový obsah v hrách (5. 12.)
+  { v: 79, obr: () => mudra('radost'), n: 'Dedinka ožila', p: 'Zvieratká sa prechádzajú a v noci spia. Obloha pri posúvaní ostáva na mieste a Dedinka sa zmestí aj na tablet a počítač.' },
+  { v: 79, obr: () => mudra('zvedava'), n: 'Hodiny sa pretáčajú', p: 'V hre Koľko je hodín? sa pri ďalšej otázke ručičky pekne pretočia na nový čas. Ciferník je čitateľný aj v noci.' },
+  { v: 79, obr: () => mudra('oslava'), n: 'Viac v hrách', p: 'Nové úrovne v hre Do košíkov, viac slov vo vláčiku, tieňov a obrázkov. Pexeso, Skladačka, Kto sa skryl? a I alebo Y? sú na celú obrazovku.' },
   // 5.7.3: Múdra lieta pod lištou a v Témach sedí pri nadpise (4. 12.)
   { v: 78, obr: () => mudra('zvedava'), n: 'Múdra lieta krajšie', p: 'Múdra už pri lietaní nepreletí cez spodnú lištu. A v Témach sedí pri nadpise, takže hviezdičky vidno.' },
   // 5.7.2: sprievodca sa nezasekne (3. 12.)
