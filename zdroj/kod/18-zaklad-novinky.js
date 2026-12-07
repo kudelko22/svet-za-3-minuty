@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8.3: dedinka na iPhone s iOS 26 bez dvojitého okraja pod hodinami (7. 12.)
+  { v: 82, obr: () => mudra('zvedava'), n: 'Dedinka na každom telefóne', p: 'Na novších iPhonoch je obloha dedinky až pod hodinami a tlačidlá hore sú na svojom mieste, nie posunuté.' },
   // 5.8.2: Domov na tablete sa dá posunúť až dole (5. 12.)
   { v: 81, obr: () => mudra('zvedava'), n: 'Domov celý', p: 'Na tablete sa Domov dá posunúť až dole, takže Angličtinu a Objavuj už nezakrýva menu.' },
   // 5.8.1: appka na tablete a počítači (5. 12.)

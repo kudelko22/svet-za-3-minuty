@@ -188,3 +188,8 @@ body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-botto
   14%, 18%, 22%, 26%, 30%, 54%, 58%, 62%, 66%, 70%, 92%, 96% { transform: translateY(-1.4px) scaleY(1); } }
 @keyframes dsZvHop { 0%, 12%, 17%, 22%, 27%, 32%, 50%, 55%, 60%, 65%, 72%, 88%, 94%, 100% { transform: translateY(0); } 14.5%, 19.5%, 24.5%, 29.5%, 52.5%, 57.5%, 62.5%, 68.5%, 91%, 97% { transform: translateY(-4px); } }
 @keyframes dsZvLeh { 0%, 72%, 89%, 100% { transform: scale(1, 1); } 75%, 86% { transform: scale(1.06, .88); } 16%, 24%, 54%, 62%, 94% { transform: translateY(-1.2px); } }
+
+/* 5.8.3 výrez a hodiny: stránka je inak odsunutá spod hodín (html padding v zostav.js). Na iPhone s iOS 26 (appka na ploche) je ten okraj vždy,
+   nie len v nočnom režime, a dedinka ho rátala dvakrát: hore ostal svetlý pruh a menu, hviezdy, Cesta mesiaca a Stavať zišli nižšie.
+   V dedinke a izbe preto stránka okraj nemá: obloha ide až pod hodiny a od výrezu sa odsadí len panel hore (.ds-hore, raz). */
+html:has(> body.ded-v) { padding-block: 0; }

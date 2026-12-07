@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-ZAuQ5AjMN+1NNPnErHkhkXXQS8/1NDEU5crXIQG2juw=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-C6emmnvy7PZ9Oeik70ZxCbgcobHPqShSYJXcqy+QuUI=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3235,6 +3235,11 @@ body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-botto
   14%, 18%, 22%, 26%, 30%, 54%, 58%, 62%, 66%, 70%, 92%, 96% { transform: translateY(-1.4px) scaleY(1); } }
 @keyframes dsZvHop { 0%, 12%, 17%, 22%, 27%, 32%, 50%, 55%, 60%, 65%, 72%, 88%, 94%, 100% { transform: translateY(0); } 14.5%, 19.5%, 24.5%, 29.5%, 52.5%, 57.5%, 62.5%, 68.5%, 91%, 97% { transform: translateY(-4px); } }
 @keyframes dsZvLeh { 0%, 72%, 89%, 100% { transform: scale(1, 1); } 75%, 86% { transform: scale(1.06, .88); } 16%, 24%, 54%, 62%, 94% { transform: translateY(-1.2px); } }
+
+/* 5.8.3 výrez a hodiny: stránka je inak odsunutá spod hodín (html padding v zostav.js). Na iPhone s iOS 26 (appka na ploche) je ten okraj vždy,
+   nie len v nočnom režime, a dedinka ho rátala dvakrát: hore ostal svetlý pruh a menu, hviezdy, Cesta mesiaca a Stavať zišli nižšie.
+   V dedinke a izbe preto stránka okraj nemá: obloha ide až pod hodiny a od výrezu sa odsadí len panel hore (.ds-hore, raz). */
+html:has(> body.ded-v) { padding-block: 0; }
 /* 5.1 Moja dedinka: režim stavania (27-dedinka-stavanie.js). Šuflík dole má pevnú výšku, scéna nad ním sa zmenší, aby bolo vidieť všetky rady.
    Pohyb len s dôvodom: vec dopadne a zvíri prach, voľné miesto pre vybranú vec jemne dýcha. Pri obmedzení pohybu nič. */
 body.ded-stav #top, body.ded-stav #nav { display: none; }
@@ -4959,16 +4964,16 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=81"></script>
-<script src="obrazky.js?v=81"></script>
-<script src="misie.js?v=81"></script>
-<script src="kvizy.js?v=81"></script>
-<script src="tyzden.js?v=81"></script>
-<script src="anglictina.js?v=81"></script>
-<script src="rodic-brana.js?v=81"></script>
-<script src="rodic-panel.js?v=81"></script>
+<script src="temy.js?v=82"></script>
+<script src="obrazky.js?v=82"></script>
+<script src="misie.js?v=82"></script>
+<script src="kvizy.js?v=82"></script>
+<script src="tyzden.js?v=82"></script>
+<script src="anglictina.js?v=82"></script>
+<script src="rodic-brana.js?v=82"></script>
+<script src="rodic-panel.js?v=82"></script>
 <script>
-const VERZIA_APPKY = 81; const VERZIA_NAZOV = '5.8.2'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 82; const VERZIA_NAZOV = '5.8.3'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -9816,6 +9821,8 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.8.3: dedinka na iPhone s iOS 26 bez dvojitého okraja pod hodinami (7. 12.)
+  { v: 82, obr: () => mudra('zvedava'), n: 'Dedinka na každom telefóne', p: 'Na novších iPhonoch je obloha dedinky až pod hodinami a tlačidlá hore sú na svojom mieste, nie posunuté.' },
   // 5.8.2: Domov na tablete sa dá posunúť až dole (5. 12.)
   { v: 81, obr: () => mudra('zvedava'), n: 'Domov celý', p: 'Na tablete sa Domov dá posunúť až dole, takže Angličtinu a Objavuj už nezakrýva menu.' },
   // 5.8.1: appka na tablete a počítači (5. 12.)
