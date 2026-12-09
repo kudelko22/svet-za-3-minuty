@@ -2908,3 +2908,22 @@ Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Priprave
 - **5.8.2** (nasadené 5. 12. na slovo vlastníka): vlastník hlásil, že na tablete (ikona na ploche, na výšku) sa niekde nedá posúvať. Chyba bola na Domove: `75-tablet.css` prepisoval spodnú medzeru `main` (132 px pre menu) na 24 px, nálepky Angličtina a Objavuj ostali pod menu. Odstránené. Dotykový posun (CDP `dispatchTouchEvent`, `mobile: true`) preverený na všetkých obrazovkách a oknách na 800 × 1280 a 1280 × 800, nič iné pod menu neostáva. V Témach chyba nenájdená, ak vlastník ešte niečo nájde, treba presné miesto. Verzia 81, cache `svet3-v45`.
 - **5.8.3** (nasadené 7. 12. na slovo vlastníka): na iPhone 17 Pro (iOS 26, appka na ploche) bola dedinka posunutá. iOS 26 kreslí stránku aj pod hodiny (safe-area-inset-top 62 aj pri status-bar-style default), html padding zo `zostav.js` stránku odsunie a `.ds-hore` pridal okraj ešte raz. Oprava v `61-dedinka-scena.css`: `html:has(> body.ded-v) { padding-block: 0 }`. Overené v Chrome s `Emulation.setSafeAreaInsetsOverride` (402 × 874 s okrajom 62, 393 × 852 bez okraja, na šírku). Na skutočnom iPhone neoverené. Možno to isté na iOS 26 ešte inde, kde sa `env(safe-area-inset-top)` pridáva v obsahu (napr. `.vs-sc`, `.rd-hl`, `.so-bub`, `body.ang-rezim main`), zatiaľ neriešené. Verzia 82, cache `svet3-v46`.
 - Na neskôr: poslednú kartu menu vlastník prekreslí.
+
+## Strom múdrosti 5.9 (session strom, vetva claude/wonderful-carson-779528)
+
+Stav 9. 12. 2026: hotové a commitnuté vo vetve, verzia nezvýšená, nenasadené, na zlúčenie do 5.9.
+
+- **Kresba:** `stromSvg` v `zdroj/kod/15-domov-strom-oslava.js` už nemá korunu z kruhov. Kmeň, z neho konáre a tenšie konáriky
+  (`stKostra`, pevné semienko na stupeň), na nich veľké listy so žilkami (`stList`), každý tretí tmavší vzadu za konármi.
+  Listy pribúdajú s dňami učenia (`ST_LISTY`, `stromListov`) a sadajú rovnomerne na konáre, nie v špirále. Plody (séria) visia na stopkách.
+- **Pohyb:** `zdroj/styly/72b-strom-59.css`. Konár sa natiahne (`os-kon`, dash s `pathLength`), list sa rozvinie (`os-lf`), nový list dňa
+  vyrazí ako púčik so žiarou (`os-puk`, `os-ziara`), nový plod sa nafúkne na stopke (`os-pnovy`), listy trepocú (`os-tr`).
+  V Dedinke, priateľoch a malých stromoch je rast vypnutý.
+- **Zvuk:** nový `rast` v `02-zaklad-zvuk-hlas-efekty.js` (konárik, puk, šuchot, dva tóny). Hrá vo veľkej oslave a na Domove.
+- **Okno Môj strom:** strom pri otvorení vyrastie celý, je väčší (scéna 256 px), stojí vpravo, bublina je nad Múdrou. Menu jemne:
+  stupne na tabuľke sú lístky, v hlavičke lístok pri čísle.
+- **Domov:** listov pribúda s každým dňom. Keď od poslednej návštevy pribudol list (`S` kľúč `strom-videl-<dieťa>`),
+  rozvinie sa pred očami so zvukom. Koruna sa jemne kýve.
+- **Overené:** testy, build, snímky na emulátore (375, 800×1280, 1280×800, 1440×900, noc). Skripty a snímky v zdieľaných
+  poznámkach `strom59\`. Neoverené: skutočný telefón a zvuk naživo.
+- Pri zlúčení: v `zdroj/appka.html` pribudol riadok `72b-strom-59.css` za `72-strom-57.css`.
