@@ -26,7 +26,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ms-sc .so-scena { position: absolute; inset: 0; height: 100%; }
 .ms-sc .so-strom { width: min(50%, 190px); translate: -30% 0; bottom: 4px; }
 .ms-sc .ms-str { position: static; display: block; width: 100%; }
-.ms-sc .so-strom .os-koruna { transform-origin: 50% 90%; animation: msVietor 6s ease-in-out infinite; }
+.ms-sc .so-strom .os-koruna { transform-origin: 50% 90%; }
 @keyframes msVietor { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(1.2deg); } }
 .strom-okno .ms-sova { left: 14px; bottom: 8px; width: 78px; z-index: 3; }
 .strom-okno .ms-bub { left: 14px; top: 64px; max-width: 46%; padding: 8px 12px 9px; border-radius: 14px 14px 14px 4px; box-shadow: var(--dz-t1); font: 600 .95rem/1.3 var(--fd); color: var(--dz-bub); }
@@ -46,7 +46,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   background: linear-gradient(160deg, var(--dz-list-l, #8FDB8F), var(--dz-list, #5BC56B) 60%, var(--dz-list-d, #2F9A49)); rotate: -8deg; box-shadow: 0 3px 3px rgb(30 70 30 / .18); }
 .strom-okno .ms-den:nth-child(even)::before { rotate: 8deg; border-radius: 0 100% 0 100%; }
 .strom-okno .ms-den .kv svg { position: relative; filter: drop-shadow(0 2px 1px rgb(20 60 90 / .25)); }
-.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; animation: msLesk 3.4s ease-in-out infinite; animation-delay: calc(var(--k, 0) * .5s); }
+.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; }
 .strom-okno .ms-den .kv { position: relative; }
 .strom-okno .ms-den:nth-child(2) { --k: 1; } .strom-okno .ms-den:nth-child(3) { --k: 2; } .strom-okno .ms-den:nth-child(4) { --k: 3; } .strom-okno .ms-den:nth-child(5) { --k: 4; } .strom-okno .ms-den:nth-child(6) { --k: 5; } .strom-okno .ms-den:nth-child(7) { --k: 6; }
 @keyframes msLesk { 0%, 70%, 100% { opacity: .15; transform: scale(.6); } 80% { opacity: 1; transform: scale(1.2); } }
@@ -80,7 +80,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 :root[data-rezim="mesacny"] .sr { --sr-kamen: #6F6A9E; --sr-kamen-l: #9A95C8; --sr-kamen-d: #48437A; --sr-kamen-z: #3A3670; --sr-otaz: #8A84C8; --sr-cesta: #4A4588; }
 .sr-hl { display: flex; align-items: center; gap: 8px; }
 .sr-ohen { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid color-mix(in srgb, var(--coral, #FF6A4D) 55%, var(--dz-obr)); border-radius: 50%; background: var(--coral-l, #FFE1DA); }
-.sr-ohen .ikn { width: 24px; height: 24px; transform-origin: 50% 90%; animation: plamen 1.4s ease-in-out infinite; }
+.sr-ohen .ikn { width: 24px; height: 24px; transform-origin: 50% 90%; }
 .sr-nadpis { font: 700 1.12rem/1.2 var(--fd); color: var(--text); }
 .sr-nadpis b { font-size: 1.45rem; color: var(--coral-d, #D9472F); }
 .sr-cesta { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin: 0; padding: 6px 0 0; list-style: none; }
@@ -92,7 +92,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .sr-k small { margin-top: -2px; font: 600 .72rem/1.1 var(--fb); color: var(--muted); white-space: nowrap; }
 .sr-k.dnes small { color: var(--text); font-weight: 700; }
 .sr-k.dnes::before { content: ""; position: absolute; left: 50%; top: 10%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sun, #FFC533) 55%, transparent), transparent); }
-.sr-k.dnes .sr-dar-g { transform-origin: 20px 24px; animation: srHop 2.6s ease-in-out infinite; }
+.sr-k.dnes .sr-dar-g { transform-origin: 20px 24px; }
 .sr-k.zajtra .sr-kamen-svg { opacity: .9; }
 .sr-k.zajtra small { font-style: normal; color: var(--muted); }
 .sr-veta { margin: 0 2px; font: 400 .92rem/1.35 var(--fb); color: var(--muted); }
@@ -127,6 +127,6 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 /* kvapka pri strome na Domove: plná = dnes poliaty, prerušovaná = ešte nie (kedysi stromček v hlavičke) */
 .kr-kv { position: absolute; right: 8%; bottom: 6%; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--dz-obr); border-radius: 50%; background: var(--card); box-shadow: var(--dz-t1); }
 .kr-kv .kv svg { display: block; width: 20px; height: 20px; }
-.kr-kv .kv.tu svg { animation: krKvapka 2.4s ease-in-out infinite; }
+/* 10. 12.: kvapka pri strome sa sama nehýbe */
 @keyframes krKvapka { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
 @media (prefers-reduced-motion: reduce) { .kr-kv .kv svg { animation: none !important; } }
