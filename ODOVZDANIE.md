@@ -3015,3 +3015,6 @@ Plné meranie a zoznam: poznámka `optimalizacia.md` v zložke hlavnej session.
 - Pamäť bez úniku, Firestore bez zbytočných čítaní (0 požiadaviek pri prechode kariet).
 - Pri zlúčení: `zdroj/appka.html` má nový riadok `80-pokoj-bez-pohybu.css` za `75-tablet.css`, musí ostať posledný (kontroluje test).
 - `test` a `build` prešli, skúšané na emulátore 375×812, 800×1280, 1440×900 (Domov, Témy, Ja, Priatelia, Hry).
+
+## Vydanie 5.9.2 (10. 12.)
+Zlúčené štyri vetvy (pôvodný strom s novým rastom, Dedinka bez ľudí a vetra s chodníkmi, Múdra bez konára na počítači, optimalizácia s `80-pokoj-bez-pohybu.css` ako posledným štýlom) na 5.9.1. `VERZIA_APPKY` 85, `VERZIA_NAZOV` 5.9.2, cache `svet3-v49`. Testy, `test:rules` (188/188) a build prešli, nasadené, živý web hlási 5.9.2. Skúšané na emulátore: Domov, strom, Dedinka na 375×812 a 800×1280, Domov na 1440×900. Neoverené: veľký strom (vyšší stupeň), Dedinka na 1440×900, skutočný iPhone/iPad. Tip: emulátor drží starú verziu v service workeri, pri skúške odregistrovať SW a zmazať cache.
