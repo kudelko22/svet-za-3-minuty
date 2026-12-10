@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-C6emmnvy7PZ9Oeik70ZxCbgcobHPqShSYJXcqy+QuUI=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-w5K7WwKYDLWcNN0cmrtOK/w9vl2umaCGhWjzMIqeAyc=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4662,6 +4662,74 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .kr-kv .kv.tu svg { animation: krKvapka 2.4s ease-in-out infinite; }
 @keyframes krKvapka { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
 @media (prefers-reduced-motion: reduce) { .kr-kv .kv svg { animation: none !important; } }
+/* ===== 5.9: strom rastie naozaj =====
+   Kmeň sa vytiahne, konáre sa natiahnu od miesta, kde rastú (os-kon), na konci konárikov sa rozvinú listy (os-lf),
+   nový list dňa najprv vyrazí ako púčik (os-puk), nový plod sa nafúkne na stopke (os-stopka, os-pnovy). Potom listy jemne trepocú. */
+.os-kon { animation: osKon var(--dl, .42s) cubic-bezier(.4, .1, .4, 1) var(--d) both; }
+@keyframes osKon { 0% { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+.os-lf { transform-box: fill-box; transform-origin: 0% 50%; animation: osList .75s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
+@keyframes osList { 0% { transform: scale(.15, .04) rotate(-40deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(.75, .4) rotate(-8deg); } 80% { transform: scale(1.08, 1.12) rotate(3deg); } 100% { transform: none; } }
+.os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) calc(var(--d) + .45s) both; }
+@keyframes osListNovy { 0% { transform: scale(.1, .03) rotate(-55deg); opacity: 0; } 15% { opacity: 1; } 45% { transform: scale(.55, .2) rotate(-25deg); } 75% { transform: scale(1.18, 1.2) rotate(6deg); } 100% { transform: none; } }
+.os-puk { transform-box: fill-box; transform-origin: 0% 50%; animation: osPuk 1.1s ease-out var(--d) both; }
+@keyframes osPuk { 0% { transform: scale(0); } 30% { transform: scale(1.3); } 45% { transform: scale(1); } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.4); opacity: 0; } }
+/* listy sa jemne hýbu vo vetre: každý trochu inak, aby to nebolo strojové */
+.os-tr { transform-box: fill-box; transform-origin: 0% 50%; animation: osTrepot 3.6s ease-in-out calc(var(--d) + 1s) infinite; }
+.os-tr.tr2 { animation-duration: 4.6s; animation-direction: reverse; }
+@keyframes osTrepot { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(4deg); } 70% { transform: rotate(-3deg); } }
+.os-stopka { transform-box: fill-box; transform-origin: 50% 0; animation: osRast .35s ease-out var(--d) both; }
+.os-pnovy { transform-box: fill-box; transform-origin: 50% 0; animation: osPnovy 1.1s cubic-bezier(.3, 1.5, .5, 1) var(--d) both; }
+@keyframes osPnovy { 0% { transform: scale(0); } 30% { transform: scale(.35); } 60% { transform: scale(1.18, .9); } 80% { transform: scale(.95, 1.05); } 100% { transform: none; } }
+.os-plod { transform-origin: 50% 0; }
+.os-trava { transform-box: fill-box; transform-origin: 50% 100%; animation: osZem .5s cubic-bezier(.3, 1.4, .5, 1) .2s both; }
+
+/* malé stromy (Domov, Dedinka, priatelia, novinky, pred a po): kresba hotová hneď, pohyb len vo vetre */
+.kr-strom .os-kon, .kr-strom .os-lf, .kr-strom .os-puk, .kr-strom .os-trava, .kr-strom .os-stopka, .kr-strom .os-pnovy,
+.ds-strom .os-kon, .ds-strom .os-lf, .ds-strom .os-puk, .ds-strom .os-tr, .ds-strom .os-trava, .ds-strom .os-stopka, .ds-strom .os-pnovy,
+.strom-mini .os-strom *, .tsm .os-strom *, .os-pred-po .os-strom *, .akt-strom .os-strom *, .premena .os-strom *, .nov-obr .os-strom * { animation: none; }
+
+/* Domov: strom vyrastá z kopca a je jemne živý. Koruna sa kýve, listy trepocú, raz za čas zafúka vietor.
+   Keď od poslednej návštevy pribudol list, na Domove sa rozvinie pred očami (trieda rastie). */
+.kr-strom .os-koruna { transform-origin: 50% 100%; animation: krVietor 7s ease-in-out infinite; }
+@keyframes krVietor { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(1.4deg); } 26% { transform: rotate(-.4deg); } 32% { transform: rotate(.9deg); } 60% { transform: rotate(-1deg); } }
+.kr-strom.rastie .os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) 1.5s both; }
+.kr-strom.rastie .os-puk { animation: osPuk 1.1s ease-out 1.05s both; }
+.kr-strom.rastie .os-strom { animation: krRastie 1.6s ease-out 1.2s; }
+@keyframes krRastie { 40% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sun, #FFC533) 70%, transparent)); } }
+/* Domov: strom stojí na kopci, mierne zapustený, aby rástol zo zeme */
+.kr-strom .os-trava { animation: none; }
+
+/* okno Môj strom: strom vyrastie vždy, keď sa okno otvorí (kmeň, konáre, listy, plody), potom sa jemne kýve */
+.ms-sc .so-strom .os-koruna { animation: msVietor 6s ease-in-out 2.4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .os-kon, .os-lf, .os-puk, .os-tr, .os-stopka, .os-pnovy, .os-trava, .kr-strom .os-koruna, .kr-strom.rastie .os-strom { animation: none !important; }
+}
+
+/* okno Môj strom: strom je väčší, aby boli listy a plody dobre vidno; scéna je o kúsok vyššia */
+.strom-okno .ms-sc { height: 256px; }
+.ms-sc .so-strom { width: min(60%, 226px); translate: -28% 0; bottom: 2px; }
+.strom-okno .ms-karta { background: radial-gradient(circle at 12% 0, var(--ms-luka-d) 0 2px, transparent 3px) 0 0 / 46px 38px, radial-gradient(circle at 70% 60%, var(--ms-luka-d) 0 1.5px, transparent 2.5px) 0 0 / 58px 44px,
+    linear-gradient(to bottom, var(--sc-sky) 0 314px, var(--sc-front) 314px, var(--ms-luka) 394px); background-attachment: local; }
+.ms-sc .so-strom { left: auto; right: max(6px, calc(50% - 250px)); translate: 0 0; }
+.strom-okno .ms-bub { top: auto; bottom: 104px; max-width: min(40%, 200px); }
+
+/* jemne upravené menu okna: stupne stromu na tabuľke sú lístky (prejdené zelené, terajší väčší a svieti, ďalšie len obrys),
+   stupeň v hlavičke má lístok */
+.ms-rast-st { align-items: center; }
+.ms-rast-st i { width: 13px; height: 13px; border-radius: 0 100% 0 100%; rotate: -10deg; }
+.ms-rast-st i.hot { background: linear-gradient(150deg, var(--dz-list-l, #8FDB8F), var(--dz-zel, #5BC56B) 65%); }
+.ms-rast-st i.tu { width: 19px; height: 19px; border-radius: 0 100% 0 100%; border-color: var(--dz-zel-d, #2F9A49); background: linear-gradient(150deg, #C8F2B0, var(--dz-zel, #5BC56B)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun, #FFC533) 45%, transparent); animation: msListSt 3s ease-in-out infinite; }
+@keyframes msListSt { 0%, 100% { rotate: -10deg; } 50% { rotate: 4deg; } }
+.ms-stupen::before { content: ""; align-self: center; width: 11px; height: 11px; margin-right: 5px; border: 1.8px solid var(--dz-zel-d, #2F9A49); border-radius: 0 100% 0 100%; background: var(--dz-zel, #5BC56B); rotate: -10deg; }
+@media (prefers-reduced-motion: reduce) { .ms-rast-st i.tu { animation: none; } }
+
+/* nový list dňa: za ním sa na chvíľu rozžiari mäkké svetlo, aby ho dieťa našlo */
+.os-ziara { transform-box: fill-box; transform-origin: center; opacity: 0; animation: osZiara 2.4s ease-out calc(var(--d) + .3s) both; }
+@keyframes osZiara { 0% { opacity: 0; transform: scale(.3); } 35% { opacity: .85; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5); } }
+.kr-strom .os-ziara, .ds-strom .os-ziara { animation: none; opacity: 0; }
+.kr-strom.rastie .os-ziara { animation: osZiara 2.4s ease-out 1.3s both; }
+@media (prefers-reduced-motion: reduce) { .os-ziara { animation: none !important; opacity: 0; } }
 /* 5.7: animácia aktualizácie (kod/18b-aktualizacia.js). Celá obrazovka je krajina: obloha so slnkom (v noci mesiac) a mrakmi,
    tri kopce. Múdra priletí, okolo nej vyrastie veniec listov, potom na kopci vyskočia kreslené veci z noviniek s vetou.
    Fázy: .f1 (Múdra a nadpis), .f2 až .f4 (veci), .hotovo (tlačidlo). .tichy = bez pohybu. */
@@ -5210,6 +5278,15 @@ const Zvuk = (() => {
       [N.C5, N.E5, N.G5].forEach((f, i) => kal(c, f, .12 + i * .13, .24, 1));
       kal(c, N.C6, .51, .22, 1.2); zvon(c, N.C7, .55, .05, .7);
     },
+    // 5.9 Strom rastie: konárik sa natiahne (mäkký drevený tón stúpa a dvakrát ťukne), vyrazí púčik (puk),
+    // list sa rozvinie (šuchot lístia nahor) a zaznejú dva tóny kalimby so zvončekom
+    rast: c => {
+      const t0 = c.currentTime;
+      osc(c, 'triangle', 150, t0, .05, .36, .03, 330); drevo(c, 520, .04, .05, .05); drevo(c, 660, .17, .04, .05);
+      osc(c, 'sine', 420, t0 + .38, .09, .12, .003, 980);
+      sum(c, .48, .34, .06, 900, 3600, 1.4); sum(c, .6, .26, .04, 1600, 4800, 1.8);
+      kal(c, N.E5, .5, .2, .9); kal(c, N.A5, .68, .22, 1.1); zvon(c, N.E6 * 2, .78, .03, .6);
+    },
     // Pečiatka: nový odznak, pečiatka „Hotovo“
     dopad1: c => nahravka(c, 'peciatka', 0, .85) || drevo(c, 120, 0, .3, .15),
     dopad2: c => { nahravka(c, 'peciatka', 0, .9, .9) || drevo(c, 110, 0, .3, .16); kal(c, N.C5, .04, .12, .8, true); },
@@ -5235,7 +5312,7 @@ const Zvuk = (() => {
   const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
   const meno = n => zvuky[n] ? n : MENA[n];
   // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, rast: 1.8, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
   const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
   const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
@@ -9153,36 +9230,76 @@ const KORUNA_VIAC = [[98, 106, 28, '#3DBB6A'], [222, 104, 28, '#3DBB6A'], [160, 
 const PLODY = [[150, 92], [186, 104], [124, 118], [168, 128], [204, 130], [140, 68], [194, 74], [112, 96], [158, 106], [218, 104], [132, 142], [182, 148], [100, 112], [222, 116], [160, 42], [146, 144]];
 const KVETY = [[132, 64], [184, 58], [108, 120], [214, 118], [160, 86], [198, 136], [122, 146], [160, 30], [94, 98], [228, 96]];
 const plod = (i, hn = 0) => `<circle r="10" fill="${hn >= 2 ? ['#8B5A2B', '#7A5530', '#6E4A28'][i % 3] : ['#FF5A5F', '#FFD23F', '#FF9F1C', '#FF6FA8', '#B36BFF'][i % 5]}" stroke-width="3"/><path d="M0 -10 C1 -14 4 -16 7 -16 C6 -12 3 -10 0 -10Z" fill="#2FBF71" stroke-width="2"/><path d="M-5.5 -2 A6 6 0 0 1 -2 -6" fill="none" stroke="#fff" stroke-width="2.4"/>`;
-/* 5.0: nová kresba stromu. Koruna je jedna silueta s obrysom a tromi tónmi vnútri, na kmeni Múdrina koralová šatka (od Mladého stromu),
-   od Veľkého stromu dutina. Plody v troch farbách palety, košík s visačkou „+N“. Vädnutie mení tóny koruny a pridáva opadané listy.
-   Súradnice: stred kmeňa x 120, zem y 228. Triedy os-* nesú pohyb (rast, nafúknutie koruny zdola nahor, plody, kývanie). */
+/* 5.9: strom z konárov a listov (vlastník, 9. 12.). Nie kruhy na sebe: z kmeňa vyrastú konáre, z nich tenšie konáriky a na nich veľké listy.
+   Kostra je pre každý stupeň rovnaká (pevné semienko), listy pribúdajú s dňami učenia a sadajú si rovnomerne na konáre, plody (dni série) visia pod konármi.
+   Súradnice: stred kmeňa x 120, zem y 228. Triedy os-* nesú pohyb: kmeň sa vytiahne, konár sa natiahne (os-kon), púčik (os-puk), list sa rozvinie (os-lf). */
 // tóny korún sú premenné z 24-domov-strom.css, aby mal strom v Mesačnom režime nočné farby
 const ST_TON = { z: ['var(--st-z0)', 'var(--st-z1)', 'var(--st-z2)'], 1: ['var(--st-10)', 'var(--st-11)', 'var(--st-12)'], 2: ['var(--st-20)', 'var(--st-21)', 'var(--st-22)'], 3: ['var(--st-30)', 'var(--st-31)', 'var(--st-32)'], zl: ['#FFE48C', 'var(--sun)', 'var(--sun-d)'] };
-const ST_KOR = {
-  1: [[101, 158, 15, 2], [141, 156, 16, 1], [120, 138, 25, 0]],
-  2: [[88, 133, 25, 2], [152, 131, 26, 2], [120, 110, 38, 1], [121, 82, 25, 0]],
-  3: [[72, 121, 31, 2], [168, 119, 32, 2], [120, 99, 48, 1], [90, 71, 31, 1], [150, 69, 31, 0], [120, 47, 27, 0]],
-};
-const ST_PLD = {
-  1: [[120, 136], [101, 158], [141, 156]],
-  2: [[120, 114], [92, 133], [149, 129], [121, 80], [102, 98], [140, 96]],
-  3: [[120, 108], [90, 126], [151, 124], [100, 78], [142, 74], [68, 110], [171, 106], [120, 50], [128, 134], [84, 96], [158, 94], [106, 132], [58, 130], [182, 128], [137, 52], [103, 52]],
-};
-const ST_KVT = [[62, 60], [178, 56], [42, 124], [200, 122], [120, 20], [96, 40], [146, 38], [22, 104], [218, 102]];
 const ST_VELK = [1, .96, .93, 1, 1.05, 1.1];
 const ST_VYSKA = [.3, .52, .7, .9, .95, 1]; // ako vysoko strom siaha (na plynulé vyrastenie z predošlého stupňa)
+// listy podľa dní učenia: [na začiatku stupňa, pribudne za deň, najviac]
+const ST_LISTY = [[0, 0, 0], [3, 2, 6], [9, 2, 16], [20, 1.6, 32], [34, .8, 46], [48, .5, 60]];
+const stromListov = (i, pocet = st.dni.length) => i ? Math.min(ST_LISTY[i][2], Math.round(ST_LISTY[i][0] + Math.max(0, pocet - STROM_STUPNE[i].od) * ST_LISTY[i][1])) : 0;
+// kostra stupňa: konáre [kde začína, uhol, dĺžka, hrúbka], potom sa každý rozvetví na dva tenšie (pevné semienko = strom vyzerá vždy rovnako)
+const ST_KOSTRA_DEF = {
+  1: { hl: 0, kon: [[120, 178, -146, 24, 4.2], [120, 168, -36, 26, 4.2], [120, 160, -94, 20, 4]], max: 0 },
+  2: { hl: 1, kon: [[120, 146, -142, 40, 7.5], [120, 142, -92, 36, 7], [120, 146, -40, 40, 7.5]], max: 1 },
+  3: { hl: 2, kon: [[118, 150, -144, 40, 9], [119, 146, -116, 46, 9.5], [120, 144, -89, 42, 9], [121, 146, -63, 46, 9.5], [122, 150, -36, 40, 9]], max: 2 },
+};
+const stRnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+const stBod = (b, t) => { const u = 1 - t; return [u * u * b.x + 2 * u * t * b.cx + t * t * b.x1, u * u * b.y + 2 * u * t * b.cy + t * t * b.y1, Math.atan2(2 * u * (b.cy - b.y) + 2 * t * (b.y1 - b.cy), 2 * u * (b.cx - b.x) + 2 * t * (b.x1 - b.cx)) * 180 / Math.PI]; };
+const ST_KOSTRA = {};
+function stKostra(st0) {
+  if (ST_KOSTRA[st0]) return ST_KOSTRA[st0];
+  const D = ST_KOSTRA_DEF[Math.min(st0, 3)], r = stRnd(4242 + st0 * 977), kon = [], siroky = st0 === 5 ? 1.03 : 1;
+  const pridaj = (x, y, a, len, w, h, z) => {
+    const ar = a * Math.PI / 180, x1 = x + Math.cos(ar) * len * siroky, y1 = y + Math.sin(ar) * len, ohyb = (r() - .5) * .4 * len;
+    const b = { x, y, x1, y1, cx: (x + x1) / 2 - Math.sin(ar) * ohyb, cy: (y + y1) / 2 + Math.cos(ar) * ohyb, w, h, z: z + r() * .08 };
+    kon.push(b);
+    if (h < D.max) for (const s of [-1, 1]) {
+      let a2 = a + s * (20 + r() * 12) + (r() - .5) * 8; a2 += (-90 - a2) * .14; a2 = Math.max(-188, Math.min(8, a2));
+      const t0 = h === 0 ? .78 + r() * .12 : 1, [px, py] = stBod(b, t0);
+      pridaj(px, py, a2, len * (.66 + r() * .1), w * .62, h + 1, b.z + t0 * .32);
+    }
+  };
+  D.kon.forEach(([x, y, a, len, w], k) => pridaj(x, y, a + (r() - .5) * 6, len * (.94 + r() * .12), w, 0, k * .05));
+  // miesta na listy: na konárikoch najvyššej úrovne (tip a tri miesta pozdĺž), na hrubších konároch jedno-dve
+  const miesta = kon.map((b, bi) => {
+    const m = [], na = b.h === D.max ? [1, .78, .55, .34] : b.h === D.max - 1 ? [.8, .55, .3] : [];
+    na.forEach((t, k) => { const [x, y, a] = stBod(b, t), tip = t === 1, s = k % 2 ? -1 : 1;
+      m.push({ x, y, a: tip ? a + (r() - .5) * 24 : a + s * (42 + r() * 22), s: (tip ? 1.12 : .86) + r() * .26, z: b.z + t * .32 + r() * .1, b: bi }); });
+    return m;
+  });
+  // poradie listov: vždy na konár, ktorý má zatiaľ najmenej (rovnomerne, nie v kruhu ani v špirále), pri rovnosti rozhodne semienko
+  const listy = [], ma = miesta.map(() => 0), los = miesta.map(() => r()), spolu = miesta.reduce((a, m) => a + m.length, 0);
+  for (let n = 0; n < spolu; n++) {
+    let kde = -1, naj = 9;
+    miesta.forEach((m, bi) => { if (ma[bi] < m.length) { const v = ma[bi] / m.length + los[bi] * .2 + (kon[bi].h < D.max ? .35 : 0); if (v < naj) { naj = v; kde = bi; } } });
+    listy.push(miesta[kde][ma[kde]++]); los[kde] = r();
+  }
+  // plody visia pod konárikmi, striedavo vľavo a vpravo
+  const pl = [];
+  for (const [h, t] of [[D.max, .5], [D.max - 1, .55], [D.max, .85]]) kon.filter(b => b.h === h).forEach(b => { const [x, y] = stBod(b, t); if (!pl.some(p => Math.hypot(p.x - x, p.y - y) < 17)) pl.push({ x, y, l: x < 120, q: r() + (h === D.max && t === .5 ? 0 : 1) }); });
+  const L = pl.filter(p => p.l).sort((a, b) => a.q - b.q), P = pl.filter(p => !p.l).sort((a, b) => a.q - b.q), plody = [];
+  while (L.length || P.length) { if (P.length) plody.push(P.shift()); if (L.length) plody.push(L.shift()); }
+  return (ST_KOSTRA[st0] = { kon, listy, plody, max: D.max, tipy: kon.filter(b => b.h === D.max) });
+}
 const stHviezda = (x, y, r, f) => `<path d="M${x} ${y - r}C${x} ${y - r * .3} ${x + r * .3} ${y} ${x + r} ${y}C${x + r * .3} ${y} ${x} ${y + r * .3} ${x} ${y + r}C${x} ${y + r * .3} ${x - r * .3} ${y} ${x - r} ${y}C${x - r * .3} ${y} ${x} ${y - r * .3} ${x} ${y - r}Z" fill="${f}" stroke-width="2.5"/>`;
-// o: stupen, plody, kos, novy (index plodu, 'kos' alebo -1), z (veľkosť pred vyrastením), hn (vädnutie 0–3), sova, zem ('kopec' | 'tien' | false), t (časy)
+// jeden list: stopka, svetlejšia horná polovica, obrys, stredná žilka a bočné žilky; novy = najprv púčik, potom sa list rozvinie
+const stList = (T, f, novy) => `${novy ? `<circle class="os-ziara" cx="16" r="20" fill="#FFF4B8" stroke="none"/><circle class="os-puk" cx="6" cy="0" r="4" fill="${T[0]}" stroke-width="2"/>` : ''}<g class="os-lf${novy ? ' novy' : ''}"><path d="M0 0h6" fill="none" stroke-width="2.4"/>
+  <path d="M5 0C9 -9 21 -11 29 0C21 10 9 9 5 0Z" fill="${T[f]}" stroke="none"/><path d="M5 0C9 -9 21 -11 29 0Z" fill="${T[0]}" stroke="none" opacity="${f ? .75 : .5}"/>
+  <path d="M5 0C9 -9 21 -11 29 0C21 10 9 9 5 0Z" fill="none" stroke-width="2.3"/><path d="M8 .2Q17 -.6 26 0M13 -.2l3.4 -4M19 -.3l3 -3.4M13 .2l3.4 3.8M19 .3l3 3.3" fill="none" stroke="${T[2]}" stroke-width="1.4" opacity=".8"/></g>`;
+// o: stupen, plody, kos, novy (index plodu, 'kos' alebo -1), listy (počet), novyList, z (veľkosť pred vyrastením), hn (vädnutie 0–3), sova, zem ('kopec' | 'tien' | false), t (časy)
 function stromSvg(o) {
   const st0 = o.stupen, hn = o.hn || 0, zl = st0 === 5 && !hn, T = hn ? ST_TON[hn] : zl ? ST_TON.zl : ST_TON.z, m = ST_VELK[st0];
-  const t = { kmen: .25, koruna: .6, krok: .08, plody: 1.2, novy: 2, sova: 2.4, rast: 3, ...(o.t || {}) }, d = x => ` style="--d:${x.toFixed(2)}s"`;
+  const t = { kmen: .25, koruna: .6, vetva: .24, dl: .42, plody: 1.6, novy: 2, sova: 2.4, rast: 3, ...(o.t || {}) }, d = x => ` style="--d:${x.toFixed(2)}s"`;
   const zem = o.zem === undefined ? 'kopec' : o.zem;
   let s = '';
   if (st0 === 0) {
     s = `<circle cx="120" cy="150" r="34" fill="none" stroke="var(--leaf-d)" stroke-width="3" stroke-dasharray=".1 9" opacity=".55"/>
       <path d="M84 229C90 210 150 210 156 229Z" fill="#A66A3F"/><path d="M100 222h8M129 220h10M114 225h6" fill="none" stroke="#7E4A2A" stroke-width="2.5"/>
       <g class="os-klicok"><path d="M120 214V190" fill="none" stroke-width="8"/><path d="M120 214V190" fill="none" stroke="var(--leaf-d)" stroke-width="3"/>
-      <path d="M120 191c-1-8-7-12-15-11c1 8 7 12 15 11z" fill="var(--leaf)" stroke-width="2.5"/><path d="M120 189c0-7 5-11 12-10c0 7-5 11-12 10z" fill="#8BDD90" stroke-width="2.5"/></g>`;
+      <g transform="translate(120 191) rotate(-150) scale(.62)">${stList(T, 1)}</g><g transform="translate(120 189) rotate(-28) scale(.56)">${stList(T, 0)}</g></g>`;
   } else {
     let k = '';
     if (st0 === 1) k = `<path d="M120 226C117 206 123 186 120 158" fill="none" stroke-width="11"/><path d="M120 226C117 206 123 186 120 158" fill="none" stroke="#A66A3F" stroke-width="5.5"/>`;
@@ -9191,21 +9308,33 @@ function stromSvg(o) {
       <path d="M127 146c0 44 1 62 12 78c-7-2-11-2-16 0z" fill="#8A5530" stroke="none"/><path d="M110 168q3 7 0 15M131 200q-2 6 1 11" fill="none" stroke="#7E4A2A" stroke-width="2.5"/>
       <ellipse cx="119" cy="190" rx="8" ry="10.5" fill="#4E2C1C" stroke-width="2.5"/><path d="M114 186q5-6 10 0" fill="none" stroke="#7E4A2A" stroke-width="2"/>`;
     if (st0 >= 2) { const w = st0 === 2 ? 9 : 16, y = st0 === 2 ? 176 : 162; k += `<g fill="var(--coral)" stroke-width="2.5"><path d="M${120 + w - 4} ${y + 9}l9 15l-10-4zM${120 + w - 8} ${y + 10}l-2 16l-7-9z"/><path d="M${120 - w} ${y}C${120 - w / 2} ${y + 5} ${120 + w / 2} ${y + 5} ${120 + w} ${y}L${120 + w + 1} ${y + 9}C${120 + w / 2} ${y + 14} ${120 - w / 2} ${y + 14} ${120 - w - 1} ${y + 9}Z"/><circle cx="${120 + w - 5}" cy="${y + 9}" r="4.5"/></g>`; }
-    // koruna: obláčiky sa nafúknu zdola nahor; najprv obrys celej siluety, potom plochy v troch tónoch, odlesky a jemné tiene
-    const kruhy = (st0 >= 3 ? [...(st0 === 5 ? [[45, 108, 19, 2], [195, 106, 19, 2]] : []), ...ST_KOR[3], ...(st0 === 5 ? [[120, 24, 17, 0]] : [])] : ST_KOR[st0])
-      .slice().sort((a, b) => b[1] - a[1]), dk = i => d(t.koruna + i * t.krok);
-    let kr = kruhy.map(([x, y, r], i) => `<circle class="os-k"${dk(i)} cx="${x}" cy="${y}" r="${r}" fill="${T[1]}" stroke-width="6"/>`).join('');
-    kr += kruhy.map(([x, y, r, c], i) => `<circle class="os-k"${dk(i)} cx="${x}" cy="${y}" r="${r}" fill="${T[c]}" stroke="none"/>`).join('');
-    kr += kruhy.map(([x, y, r, c], i) => c < 2 ? `<path class="os-k"${dk(i)} d="M${(x - r * .62).toFixed(1)} ${(y - r * .16).toFixed(1)}q${(r * .1).toFixed(1)} ${(-r * .42).toFixed(1)} ${(r * .48).toFixed(1)} ${(-r * .56).toFixed(1)}" fill="none" stroke="#fff" stroke-width="3.2" opacity=".6"/>` : '').join('');
-    kr += kruhy.map(([x, y, r], i) => r > 20 ? `<path class="os-k"${dk(i)} d="M${(x + r * .02).toFixed(1)} ${(y + r * .52).toFixed(1)}q${(r * .3).toFixed(1)} ${(r * .1).toFixed(1)} ${(r * .46).toFixed(1)} ${(-r * .22).toFixed(1)}" fill="none" stroke-width="2.4" opacity=".42"/>` : '').join('');
-    const kEnd = t.koruna + kruhy.length * t.krok, kv = st0 === 4 ? 7 : st0 === 5 ? 4 : 0;
-    if (kv && hn < 2) kr += ST_KVT.slice(0, kv).map(([x, y], i) => { let p = ''; for (let a = 0; a < 5; a++) { const u = a * 1.2566 - 1.57; p += `<circle cx="${(4.6 * Math.cos(u)).toFixed(1)}" cy="${(4.6 * Math.sin(u)).toFixed(1)}" r="3.6"/>`; }
-      return `<g transform="translate(${x} ${y})"><g class="os-kvet"${d(kEnd + i * .06)} fill="${zl ? '#fff' : '#FFD9E0'}" stroke-width="1.8">${p}<circle r="2.8" fill="${zl ? 'var(--coral)' : 'var(--sun)'}"/></g></g>`; }).join('');
+    const K = stKostra(st0), kd = b => t.koruna + b.z * t.vetva * 3 + b.h * t.vetva;
+    // konáre: najprv obrysy všetkých (spoje splynú), potom kôra a svetlá hrana; každý sa natiahne od miesta, kde rastie
+    const cesta = b => `d="M${b.x.toFixed(1)} ${b.y.toFixed(1)}Q${b.cx.toFixed(1)} ${b.cy.toFixed(1)} ${b.x1.toFixed(1)} ${b.y1.toFixed(1)}" pathLength="1" stroke-dasharray="1 1"`;
+    const nL0 = o.listy !== undefined ? o.listy : stromListov(st0, typeof st === 'object' && st.dni && stromStupen() === st0 ? st.dni.length : STROM_STUPNE[st0].od + 6);
+    const nL = Math.max(1, Math.round(Math.min(nL0, K.listy.length) * [1, 1, .8, .6][hn]));
+    const LZ = K.listy.slice(0, nL), novyL = o.novyList && !hn ? nL - 1 : -1, vzadu = i => i % 3 === 2 && i !== novyL && st0 >= 2;
+    const list = (l, i) => {
+      const dd = i === novyL ? t.novy : t.koruna + l.z * t.vetva * 3 + (K.max + 1) * t.vetva + t.dl * .5 + (i % 5) * .03;
+      return `<g transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.a.toFixed(0)}) scale(${(l.s * (vzadu(i) ? 1.12 : i === novyL ? 1.25 : 1)).toFixed(2)})"${d(dd)}><g class="os-tr${i % 4 ? '' : ' tr2'}">${stList(T, vzadu(i) ? 2 : i % 4 === 1 ? 0 : 1, i === novyL)}</g></g>`;
+    };
+    let kr = LZ.map((l, i) => vzadu(i) ? list(l, i) : '').join('');
+    kr += K.kon.map(b => `<path class="os-kon" ${cesta(b)}${d(kd(b))} fill="none" stroke-width="${(b.w + 5).toFixed(1)}"/>`).join('');
+    kr += K.kon.map(b => `<path class="os-kon" ${cesta(b)}${d(kd(b))} fill="none" stroke="#A66A3F" stroke-width="${b.w.toFixed(1)}"/>`).join('');
+    kr += K.kon.filter(b => b.w > 5).map(b => `<path class="os-kon" ${cesta(b)}${d(kd(b) + .05)} fill="none" stroke="#C98B58" stroke-width="${(b.w * .28).toFixed(1)}" opacity=".7" transform="translate(-${(b.w * .18).toFixed(1)} -${(b.w * .12).toFixed(1)})"/>`).join('');
+    // listy: počet podľa dní učenia (každý tretí je tmavší vzadu za konármi), pri silnom vädnutí časť opadne; nový list dňa vyrazí ako púčik a rozvinie sa
+    kr += LZ.map((l, i) => vzadu(i) ? '' : list(l, i)).join('');
+    const kEnd = t.koruna + (K.max + 1) * t.vetva + t.dl + .3, kv = st0 === 4 ? 7 : st0 === 5 ? 4 : 0;
+    if (kv && hn < 2) kr += K.tipy.filter((b, i) => i % 2 === 0).slice(0, kv).map((b, i) => { let p = ''; for (let a = 0; a < 5; a++) { const u = a * 1.2566 - 1.57; p += `<circle cx="${(4.6 * Math.cos(u)).toFixed(1)}" cy="${(4.6 * Math.sin(u)).toFixed(1)}" r="3.6"/>`; }
+      const [x, y] = stBod(b, .9);
+      return `<g transform="translate(${x.toFixed(1)} ${(y - 4).toFixed(1)})"><g class="os-kvet"${d(kEnd + i * .06)} fill="${zl ? '#fff' : '#FFD9E0'}" stroke-width="1.8">${p}<circle r="2.8" fill="${zl ? 'var(--coral)' : 'var(--sun)'}"/></g></g>`; }).join('');
     const FC = zl ? ['var(--coral)', 'var(--violet)', 'var(--teal)'] : hn >= 2 ? ['#B4892B', '#A38F62', '#C29A57'] : ['var(--coral)', 'var(--sun)', 'var(--violet)'];
-    const jeden = (i, f = FC[i % 3]) => `<circle r="8.5" fill="${f}" stroke-width="2.5"/><path d="M0 -8.5q1-5 6.5-5.5q0 5-6.5 5.5z" fill="${hn >= 2 ? '#96B03C' : 'var(--leaf-d)'}" stroke-width="2"/><path d="M-4.6 -1.2a5 5 0 0 1 3.2-3.5" fill="none" stroke="#fff" stroke-width="2"/>`;
-    kr += ST_PLD[Math.min(st0, 3)].slice(0, o.plody || 0).map(([x, y], i) => i === o.novy
-      ? `<g transform="translate(${x} ${y})"><circle class="os-kruh"${d(t.novy)} r="11" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray=".1 7"/><g class="os-novy"${d(t.novy)}><g class="os-hoj"${d(t.novy + 1)}>${jeden(i)}</g></g></g>`
-      : `<g transform="translate(${x} ${y})"><g class="os-plod"${d(t.plody + i * .07)}><g class="os-hoj"${d(t.plody + i * .07 + .6)}>${jeden(i)}</g></g></g>`).join('');
+    const jeden = (i, f = FC[i % 3]) => `<circle cy="13" r="8.5" fill="${f}" stroke-width="2.5"/><path d="M0 4.5q1-5 6.5-5.5q0 5-6.5 5.5z" fill="${hn >= 2 ? '#96B03C' : 'var(--leaf-d)'}" stroke-width="2"/><path d="M-4.6 11.8a5 5 0 0 1 3.2-3.5" fill="none" stroke="#fff" stroke-width="2"/>`;
+    const stopka = `<path d="M0 0v5" fill="none" stroke-width="2.4"/>`;
+    // plod visí na stopke pod konárikom; nový plod nespadne z neba: stopka sa natiahne, vyrazí púčik a plod sa nafúkne
+    kr += K.plody.slice(0, o.plody || 0).map(({ x, y }, i) => i === o.novy
+      ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="os-kruh"${d(t.novy + .3)} cy="13" r="11" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray=".1 7"/><g class="os-hoj"${d(t.novy + 1.4)}><g class="os-stopka"${d(t.novy)}>${stopka}</g><g class="os-pnovy"${d(t.novy + .3)}>${jeden(i)}</g></g></g>`
+      : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="os-hoj"${d(t.plody + i * .07 + .6)}><g class="os-plod"${d(t.plody + i * .07)}>${stopka}${jeden(i)}</g></g></g>`).join('');
     if (zl) kr += [[34, 60, 9, '#fff', .2], [206, 54, 7, '#fff', .9], [176, 22, 6, '#FFE48C', 1.4], [58, 28, 5, '#FFE48C', .5]].map(([x, y, r, f, z]) => `<g transform="translate(${x} ${y})"><g class="os-iskra" style="--d:${z}s">${stHviezda(0, 0, r, f)}</g></g>`).join('');
     s = `<g class="os-kmen"${d(t.kmen)}>${k}</g><g class="os-koruna">${kr}</g>`;
   }
@@ -9213,6 +9342,8 @@ function stromSvg(o) {
   if (zem === 'kopec') v += `<path class="os-zem" d="M14 226C50 206 190 206 226 226C190 240 50 240 14 226Z" fill="${hn >= 2 ? '#BFD08A' : 'var(--sc-front, #5BC56B)'}" stroke-width="3"/>`;
   else if (zem === 'tien') v += `<ellipse cx="120" cy="229" rx="${st0 ? 46 : 34}" ry="6" fill="#2A2356" opacity=".16" stroke="none"/>`;
   v += `<g transform="translate(120 228) scale(${m}) translate(-120 -228)"><g class="os-rast${o.z ? ' vyrast' : ''}"${o.z ? ` style="--z:${o.z.toFixed(3)};--d:${t.rast}s"` : ''}>${s}</g></g>`;
+  // tráva pri kmeni: strom vyrastá zo zeme, nie stojí na nej
+  if (zem && st0) v += `<path class="os-trava" d="M${st0 >= 3 ? 86 : 98} 229q4-10 6 0q3-12 7 0M${st0 >= 3 ? 142 : 134} 229q3-11 6 0q4-9 7 0" fill="none" stroke="var(--leaf-d)" stroke-width="2.6"/>`;
   if (hn) v += [[46, 220, 20], [196, 224, -30], [70, 229, 60], [178, 230, -10], [34, 226, -50], [206, 218, 40]].slice(0, hn * 2).map(([x, y, a]) => `<path d="M0 0q6-8 15-2q-6 9-15 2z" transform="translate(${x} ${y}) rotate(${a})" fill="${T[1]}" stroke-width="2"/>`).join('');
   if (o.kos) { const FK = ['var(--coral)', 'var(--sun)', 'var(--violet)'];
     v += `<g transform="translate(196 214)"><g class="os-kos${o.novy === 'kos' ? ' novy' : ''}"${d(o.novy === 'kos' ? t.novy : t.plody)}><path d="M-12 -7C-12 -27 12 -27 12 -7" fill="none" stroke-width="3"/>${[[-7, -9, 0], [7, -9, 1], [0, -16, 2]].slice(0, Math.min(3, o.kos)).map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="7" fill="${FK[i]}" stroke-width="2.5"/>`).join('')}<path d="M-18 -7H18L13 13H-13Z" fill="#E2A93C" stroke-width="3"/><path d="M-15 0H15M-14 6H14" fill="none" stroke="#B07A1C" stroke-width="2.2"/><g transform="translate(24 -22) rotate(8)"><rect x="-15" y="-10" width="30" height="19" rx="7" fill="#fff" stroke-width="2.5"/><text x="0" y="4.5" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="12.5" fill="#2A2356" stroke="none">+${o.kos}</text></g></g></g>`; }
@@ -9286,9 +9417,9 @@ const Oslava = {
     const naStrome = Math.min(s, S0.plody), kos = Math.max(0, s - S0.plody), novy = kos ? 'kos' : naStrome - 1, vyrastol = i > iPred, casy = [];
     const ozil = hnPredDnes; hnPredDnes = 0;
     const plan = planSerie(s, pocet), rast = plan.zmena && !tiche, W = ozil && !tiche ? 2.6 : 0; // 4.6: W = ako dlho je strom vyschnutý, kým ho ožije vietor
-    const pocetK = i === 1 ? 3 : i >= 3 ? 9 : 6, tPlody = .6 + pocetK * .08 + (S0.kvety ? .5 : .1), tNovy = tPlody + Math.max(0, naStrome - 1) * .07 + .35;
-    const tRast = tNovy + 1.1, tSova = (vyrastol ? tRast + .9 : tNovy + 1), tHviezda = tSova + .5, tTlacidlo = tHviezda + .5;
-    const zPred = vyrastol ? ST_VYSKA[iPred] / ST_VYSKA[i] : 0, cerstvy = { stupen: i, plody: naStrome, kos, novy, z: zPred, sova: true, sovaVyraz: 'oslava', zem: false, t: { plody: tPlody, novy: tNovy, sova: tSova, rast: tRast } };
+    const urovne = i === 1 ? 1 : i === 2 ? 2 : 3, tPlody = .6 + urovne * .24 + .42 + (S0.kvety ? 1.1 : .9), tNovy = tPlody + Math.max(0, naStrome - 1) * .07 + .35;
+    const tRast = tNovy + 1.7, tSova = (vyrastol ? tRast + .9 : tNovy + 1), tHviezda = tSova + .5, tTlacidlo = tHviezda + .5;
+    const zPred = vyrastol ? ST_VYSKA[iPred] / ST_VYSKA[i] : 0, cerstvy = { stupen: i, plody: naStrome, kos, novy, listy: stromListov(i, pocet), novyList: true, z: zPred, sova: true, sovaVyraz: 'oslava', zem: false, t: { plody: tPlody, novy: tNovy, sova: tSova, rast: tRast } };
     const odz = (st.flow && st.flow.noveOdznaky) || [];
     const el = document.createElement('div');
     el.className = 'oslava os-velka' + (W ? ' ozil' : ''); el.style.setProperty('--w', W + 's'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', vyrastol ? 'Strom múdrosti vyrástol' : 'Séria rastie');
@@ -9325,12 +9456,12 @@ const Oslava = {
     }
     Zvuk.play('whoosh');
     o(.3, () => Zvuk.play('start'));
-    for (let k = 0; k < pocetK; k += 2) o(.6 + k * .08, () => Zvuk.play('pop'));
+    for (let k = 0; k < urovne; k++) o(.6 + k * .24, () => Zvuk.play('krid')); // konáre sa naťahujú, lístie šuchoce
     for (let k = 0; k < Math.min(naStrome - 1, 8); k++) o(tPlody + k * .07, () => Zvuk.play('ton' + (k % 4)));
-    o(tNovy, () => Zvuk.play('whoosh'));
-    o(tNovy + .75, () => {
-      Zvuk.play('dopad1'); setTimeout(() => Zvuk.play('cink'), 120); vibruj(30);
-      const p = el.querySelector('.os-novy, .os-kos.novy'); if (p) { const [x, y] = stred(p); FX.burst(x, y, 18, ['star', 'dot'], 7); }
+    o(tNovy, () => Zvuk.play('rast')); // 5.9: nový list a plod vyrastú (konárik, púčik, list sa rozvinie), nič nepadá z neba
+    o(tNovy + 1.25, () => {
+      Zvuk.play('cink'); vibruj(30);
+      const p = el.querySelector('.os-pnovy, .os-kos.novy, .os-lf.novy'); if (p) { const [x, y] = stred(p); FX.burst(x, y, 18, ['star', 'dot'], 7); }
     });
     if (vyrastol && !plan.pokojne) o(tRast, () => { Zvuk.play('win'); vibruj([40, 30, 40]); FX.ohnostroj(2); });
     if (!plan.pokojne) o(tSova + .45, () => Zvuk.play('hoot'));
@@ -9383,7 +9514,8 @@ const Strom = {
     const pocet = st.dni.length, i = stromStupen(pocet), s = seria(), S0 = STROM_STUPNE[i], hn = hnStupen(), hot = TyzStrom.jeHotovo();
     const naStrome = Math.min(s, S0.plody), kos = Math.max(0, s - S0.plody), Ty = TY(), vyb = Ty.okruhy().find(o => o.id === Ty.vybrany()), zaj = Ty.odZajtra(), oz = zaj && Ty.okruhy().find(o => o.id === zaj);
     const bub = !pocet ? 'Tu vyrastie tvoj strom. Prvá téma ho zasadí!' : hn ? 'Strom je smädný. Jedna téma ho poleje!' : hot ? 'Dnes je strom poliaty. Príď zajtra!' : 'Polej strom: preber tému dňa!';
-    const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, hn, zem: false, t: { kmen: .1, koruna: .2, krok: .05, plody: .6 } });
+    // 5.9: pri otvorení strom vyrastie: kmeň, konáre, listy, nakoniec plody
+    const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, listy: stromListov(i, pocet), hn, zem: false, t: { kmen: .1, koruna: .45, vetva: .22, plody: i === 1 ? 1.5 : 2.3 } });
     return `<div class="ms-hl"><button class="btn kruh dve ms-spat" data-strom-zavri aria-label="Späť">${ikn('spat')}</button><h2 class="n1">Môj strom</h2><span class="ms-stupen">${i + 1}<small>/${STROM_STUPNE.length}</small></span></div>
       <div class="ms-sc${hn ? ' hn' : ''}">${stromScena(`<span class="ms-str" role="img" aria-label="${esc(hn ? HN_TEXT[hn].n : S0.n)}, ${naStrome} ${slovoPlody(naStrome)}">${strom}</span>`, { hn })}
         <div class="os-listy">${stromListy(3, i)}</div><p class="ms-bub">${bub}</p>
@@ -9435,7 +9567,11 @@ const StromKrajina = {
     const pocet = st.dni.length, i = stromStupen(pocet), s = seria(), S0 = STROM_STUPNE[i], hn = hnStupen(), naStrome = Math.min(s, S0.plody), kos = Math.max(0, s - S0.plody);
     const popis = `Strom múdrosti: ${S0.n.toLowerCase()}${hn ? ', ' + HN_TEXT[hn].n.toLowerCase() : ''}, ${naStrome} ${slovoPlody(naStrome)}. Otvoriť`;
     const hot = TyzStrom.jeHotovo(); // kvapka pri strome: plná = dnes poliaty (predtým v stromčeku v hlavičke)
-    return `<span class="kr-strom st${i}${hn ? ' schne' : ''}" data-strom role="button" tabindex="0" aria-label="${popis}${hot ? ' Dnes je poliaty.' : ' Dnes ešte nie je poliaty.'}">${stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, hn, zem: 'tien' })}<i class="kr-kv">${kvapka(hot ? 'hot' : 'tu')}</i></span>`;
+    // 5.9: listy pribúdajú s každým dňom učenia; keď od poslednej návštevy Domova pribudol, rozvinie sa pred očami
+    const listy = stromListov(i, pocet), kl = 'strom-videl-' + st.dietaId, videl = S.get(kl, null), rastie = !hn && videl !== null && videl !== i * 100 + listy && listy > 0;
+    if (videl !== i * 100 + listy) S.set(kl, i * 100 + listy);
+    if (rastie) setTimeout(() => { if (document.querySelector('.kr-strom.rastie')) Zvuk.play('rast'); }, 1050);
+    return `<span class="kr-strom st${i}${hn ? ' schne' : ''}${rastie ? ' rastie' : ''}" data-strom role="button" tabindex="0" aria-label="${popis}${hot ? ' Dnes je poliaty.' : ' Dnes ešte nie je poliaty.'}">${stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, listy, novyList: rastie, hn, zem: 'tien' })}<i class="kr-kv">${kvapka(hot ? 'hot' : 'tu')}</i></span>`;
   },
 };
 /* 5.7: séria dní po sebe ako chodníček z kamienkov. Každý deň série je kamienok s malým darčekom

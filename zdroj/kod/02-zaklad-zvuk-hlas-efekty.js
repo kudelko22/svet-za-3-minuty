@@ -174,6 +174,15 @@ const Zvuk = (() => {
       [N.C5, N.E5, N.G5].forEach((f, i) => kal(c, f, .12 + i * .13, .24, 1));
       kal(c, N.C6, .51, .22, 1.2); zvon(c, N.C7, .55, .05, .7);
     },
+    // 5.9 Strom rastie: konárik sa natiahne (mäkký drevený tón stúpa a dvakrát ťukne), vyrazí púčik (puk),
+    // list sa rozvinie (šuchot lístia nahor) a zaznejú dva tóny kalimby so zvončekom
+    rast: c => {
+      const t0 = c.currentTime;
+      osc(c, 'triangle', 150, t0, .05, .36, .03, 330); drevo(c, 520, .04, .05, .05); drevo(c, 660, .17, .04, .05);
+      osc(c, 'sine', 420, t0 + .38, .09, .12, .003, 980);
+      sum(c, .48, .34, .06, 900, 3600, 1.4); sum(c, .6, .26, .04, 1600, 4800, 1.8);
+      kal(c, N.E5, .5, .2, .9); kal(c, N.A5, .68, .22, 1.1); zvon(c, N.E6 * 2, .78, .03, .6);
+    },
     // Pečiatka: nový odznak, pečiatka „Hotovo“
     dopad1: c => nahravka(c, 'peciatka', 0, .85) || drevo(c, 120, 0, .3, .15),
     dopad2: c => { nahravka(c, 'peciatka', 0, .9, .9) || drevo(c, 110, 0, .3, .16); kal(c, N.C5, .04, .12, .8, true); },
@@ -199,7 +208,7 @@ const Zvuk = (() => {
   const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
   const meno = n => zvuky[n] ? n : MENA[n];
   // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, rast: 1.8, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
   const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
   const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
