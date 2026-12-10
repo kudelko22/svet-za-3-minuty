@@ -1,6 +1,10 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.9: strom múdrosti, živšia Dedinka, opravy (10. 12.)
+  { v: 83, obr: () => mudra('oslava'), n: 'Strom rastie', p: 'Tvoj strom múdrosti je krajší a rastie s každou témou. Hrá pri tom zvuk a nájdeš ho aj v okne Môj strom a na Domove.' },
+  { v: 83, obr: () => mudra('radost'), n: 'Živšia Dedinka', p: 'Dedinka má lepšie chodníky, zvieratká sa po nich prechádzajú a všetko sa prispôsobí veľkosti obrazovky.' },
+  { v: 83, obr: () => mudra('zvedava'), n: 'Menej starostí', p: 'Témy sa samy neotvárajú a Múdra letí pekne aj na veľkých obrazovkách.' },
   // 5.8.3: dedinka na iPhone s iOS 26 bez dvojitého okraja pod hodinami (7. 12.)
   { v: 82, obr: () => mudra('zvedava'), n: 'Dedinka na každom telefóne', p: 'Na novších iPhonoch je obloha dedinky až pod hodinami a tlačidlá hore sú na svojom mieste, nie posunuté.' },
   // 5.8.2: Domov na tablete sa dá posunúť až dole (5. 12.)
