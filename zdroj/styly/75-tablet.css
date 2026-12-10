@@ -135,7 +135,8 @@
   body.domov-v .dom-mud { bottom: 6px; }
   body.domov-v .kr-strom { scale: 1.1; transform-origin: 100% 100%; bottom: 14px; right: 18px; }
   body.domov-v .dom-rec { max-width: max(150px, calc(100% - 126px - 190px)); }
-  body.domov-v #main > .dz-bydlo { margin-top: 10px; }
+  /* domček na konári len tam, kde sa Domov posúva a Múdra do neho letí (telefón, tablet na výšku); na šírku by visel prázdny vo vzduchu */
+  body.domov-v #main > .dz-bydlo { display: none; }
 }
 
 /* Kvíz na šírku: otázka väčším písmom, aby karta vedľa odpovedí nebola malá */

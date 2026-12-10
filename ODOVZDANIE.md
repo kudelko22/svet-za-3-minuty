@@ -2958,3 +2958,16 @@ chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
 
 ## Vydanie 5.9 (10. 12.)
 Zlúčené tri vetvy (strom múdrosti, živšia Dedinka s chodníkmi, Témy sa samy neotvárajú + let Múdry) do `main`, `VERZIA_APPKY` 83, `VERZIA_NAZOV` 5.9, cache `svet3-v47`, pridané NOVINKY 5.9. Konflikty boli len v `ODOVZDANIE.md` a `index.html` (ten je nanovo zostavený buildom). Testy, `test:rules` a build prešli; nasadené, živý web hlása 5.9. Na emulátore skúšané: Môj strom a Domov, Dedinka, Témy, Múdra na 375×812, 800×1280 a 1280×800. Neoverené: skutočný iPhone/iPad a rast stromu po viacerých dňoch.
+
+## Bidlo Múdrej len tam, kde do neho letí (vetva `claude/mudra-kridla`, zlúčený `origin/main` 5.9.1 `df1f571`, 10. 12. 2026, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Vlastník: na počítači je stále bidlo, hoci sova nelieta, a vyzerá, že levituje.
+
+Príčina: na šírku (počítač, od 900 px na šírku) sa Domov zmestí bez posúvania. Múdra preto nikdy neletí do domčeka a domček na konári visel prázdny vo vzduchu pod kopčekom so stromom.
+
+Oprava: v `75-tablet.css`, v bloku na šírku, je `body.domov-v #main > .dz-bydlo { display: none; }`. Múdra na počítači stojí na trávnatom kopčeku. Miesto `dom` je skryté, preto `ciel()` vráti miesto `domov` aj pri malom posune a sova nikam neletí. Na telefóne a tablete na výšku sa Domov posúva a bidlo ostáva, Múdra do domčeka letí.
+
+Overené snímkami:
+- 1440 × 900 a 1280 × 800: bez bidla, aj s posunom stránky ostáva na kopčeku.
+- 800 × 1280 a 375 × 812: pri posune priletí na bidlo.
+- `test` a `build` prešli.
