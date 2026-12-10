@@ -2908,3 +2908,27 @@ Základ `origin/main` `2c71603` (5.8 už nasadená, zlúčiť netreba). Priprave
 - **5.8.2** (nasadené 5. 12. na slovo vlastníka): vlastník hlásil, že na tablete (ikona na ploche, na výšku) sa niekde nedá posúvať. Chyba bola na Domove: `75-tablet.css` prepisoval spodnú medzeru `main` (132 px pre menu) na 24 px, nálepky Angličtina a Objavuj ostali pod menu. Odstránené. Dotykový posun (CDP `dispatchTouchEvent`, `mobile: true`) preverený na všetkých obrazovkách a oknách na 800 × 1280 a 1280 × 800, nič iné pod menu neostáva. V Témach chyba nenájdená, ak vlastník ešte niečo nájde, treba presné miesto. Verzia 81, cache `svet3-v45`.
 - **5.8.3** (nasadené 7. 12. na slovo vlastníka): na iPhone 17 Pro (iOS 26, appka na ploche) bola dedinka posunutá. iOS 26 kreslí stránku aj pod hodiny (safe-area-inset-top 62 aj pri status-bar-style default), html padding zo `zostav.js` stránku odsunie a `.ds-hore` pridal okraj ešte raz. Oprava v `61-dedinka-scena.css`: `html:has(> body.ded-v) { padding-block: 0 }`. Overené v Chrome s `Emulation.setSafeAreaInsetsOverride` (402 × 874 s okrajom 62, 393 × 852 bez okraja, na šírku). Na skutočnom iPhone neoverené. Možno to isté na iOS 26 ešte inde, kde sa `env(safe-area-inset-top)` pridáva v obsahu (napr. `.vs-sc`, `.rd-hl`, `.so-bub`, `body.ang-rezim main`), zatiaľ neriešené. Verzia 82, cache `svet3-v46`.
 - Na neskôr: poslednú kartu menu vlastník prekreslí.
+
+## Živšia Dedinka a nové chodníky (vetva `claude/fervent-joliot-2fc9af` z 5.8.3 `2261e8b`, pre 5.9, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+**Chodníky (prečo sa doteraz „neopravili“):** staré chodníky boli krivky od dverí rovno k ceste alebo k susedným dverám. Nevedeli o veciach v ceste, preto
+truhlička, lampa, zástavky, stánok aj smerovník stáli priamo na chodníku. Ďalej išli za korunou stromu, kvety lúky rástli na chodníku a dlhé rovné pásy
+s ostrými zákrutami vyzerali ako káble. Teraz (`26-dedinka-scena.js`, `chodniky()`, `prekazky()`):
+- Chodník sa hľadá po mriežke (Dijkstra): od dverí kúsok dopredu, potom k ceste, k prednej polovici námestia alebo k už hotovému chodníku (vetvia sa ako strom).
+  Päty vecí sú zakázané, za vecou, na poliach a tesne pri veciach je drahšie. Jazierko, okraj mapy a cesta za korunou stromu sú zakázané alebo nie sú cieľom.
+- Krivka sa zjednoduší, vyhladí a na dlhom úseku sa jemne vlní. Chodník je pás, ktorý je vpredu širší (perspektíva), má okrúhle konce, svetlý stred a kamienky po krajoch.
+- Kvety a kytice lúky sa chodníkom vyhnú (maska). `DS_POLIA` a `DS_LUKA` sú spoločné konštanty. Výpočet trvá asi 20 ms.
+
+**Život (`26b-dedinka-zivot.js`, `61b-dedinka-zivot.css`):**
+- Dedinčania (chlapec so psíkom, dievčatko s balónikom, babka s košíkom, druhé dievčatko): po hlavnej ceste chodia tam a späť. Po chodníkoch vyjdú z dverí,
+  prejdú sa a vrátia sa domov. Pohyb ide cez SMIL `animateMotion` a so zmenou hĺbky sa zmenšujú. V noci chodí len dedko s lampášom.
+  Pri obmedzení pohybu stoja, pri stavaní nie sú.
+- Vtáky na oblohe, kývanie trávy a stromov dieťaťa, vlnky a ryba v jazierku.
+- Ťuknutie: domček klop-klop a obláčik, zvieratko poskočí so srdiečkom, strom sa zatrasie a spadnú listy, z kvetov vyletí motýlik, jazierko (kruhy a ryba),
+  dedinčan poskočí a povie „Ahoj!“. Na veciach dieťaťa je obal `.ds-ziv[data-ziv]` (len mimo stavania, nie v úvode, `veci(true)`).
+- Prispôsobenie: tablet na výšku má väčšiu dedinku (strop mierky 2 namiesto 1,7, menej prázdnej oblohy). Balóny sú bližšie k stredu, nezakrývajú tlačidlá.
+
+Overené snímkami (bezhlavý Chrome, statický server bez cloudu): 375 × 812, 402 × 874 (deň, noc, nová), 800 × 1280, 1280 × 800, 2400 široké, stavanie.
+Pohyb ľudí bol overený dvoma snímkami po sebe, ťuknutia snímkou počas reakcie. `test` a `build` prešli. Na skutočnom zariadení to nikto nevidel
+(plynulosť na starom telefóne, SMIL v Safari, zvuk klop-klop). Treba ešte zvýšiť verziu a doplniť NOVINKY, napríklad: „Dedinka ožila: po chodníkoch
+chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
