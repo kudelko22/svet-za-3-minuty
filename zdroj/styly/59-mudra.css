@@ -33,7 +33,9 @@ svg.mudra { overflow: visible; }
 .mz-zije[data-v="zvedava"] .mz-extra { transform-origin: 50% 100%; animation: mzLupa 4s ease-in-out infinite; }
 .mz-zije[data-v="premysla"] .mz-extra { animation: mzPlava 3s ease-in-out infinite alternate; }
 
-@keyframes mzDych { 50% { scale: 1.016 .984; } }
+/* dýchanie cez transform, nie vlastnosť scale: na prvku <svg> Chrome vlastnosť scale neposkladá mimo hlavného vlákna
+   (SVGTargetHasIndependentTransformProperty), takže by sa celá stránka prepočítavala 60-krát za sekundu. Vyzerá rovnako. */
+@keyframes mzDych { 50% { transform: scale(1.016, .984); } }
 @keyframes mzZmurk { 0%, 44%, 47.5%, 86%, 89%, 92.5%, 100% { transform: none; } 45.6%, 87.4%, 90.8% { transform: scaleY(.1); } }
 @keyframes mzPozri { 0%, 26%, 50%, 62%, 84%, 100% { transform: none; } 30%, 46% { transform: translate(3px, -2px); } 66%, 80% { transform: translate(-3px, 1px); } }
 @keyframes mzHlava { 0%, 52%, 82%, 100% { transform: none; } 58%, 74% { transform: rotate(-5deg); } 78% { transform: rotate(1deg); } }

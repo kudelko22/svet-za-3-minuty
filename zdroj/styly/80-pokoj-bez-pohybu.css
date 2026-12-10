@@ -1,0 +1,43 @@
+/* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
+   Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
+   tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
+   Ostávajú aj ukazovatele, ktoré niečo hlásia: načítavanie (koliesko, kostra zoznamu, úvod, aktualizácia), sprievodca (ruka, svetlo),
+   práve sa číta nahlas, dochádza čas v hre, pohyb, ktorý je súčasť hry. Strom múdrosti rieši session stromu, Múdru jej súbory.
+   Súbor je posledný, takže pri rovnakom selektore vyhrá. Test (zdroj/test.js) stráži, aby nová nekonečná animácia mimo Múdry a Dedinky
+   neprešla bez toho, aby bola tu vypnutá alebo v zozname výnimiek testu. */
+
+/* hlavička a tlačidlá: avatar, lesk na hlavnom tlačidle */
+.av { animation: none; }
+.btn.cta::after { animation: none; display: none; }
+
+/* obrázky tém (kreslené pohyby v obrázkoch); žmurkanie Múdry (.ow-blink) ostáva */
+svg .spin, svg .bob, svg .hop, svg .drift, svg .blink, svg .beat, svg .pulse, svg .ballot, svg .coin, svg .rain, svg .rise, svg .flag,
+svg .pk1, svg .pk2, svg .ecg, svg .dash, svg .steam, svg .twinkle, svg .heartup, svg .leaf, svg .fall, svg .fall2, svg .bounce, svg .zzz,
+svg .flame, svg .fly, svg .speed, svg .lift, svg .breathe, svg .shakeX, svg .sign, svg .pen, svg .write, svg .gate, svg .needle, svg .ring,
+svg .spinY, svg .grow, svg .swap, svg .snip, svg .beam, svg .waves, svg .birds, svg .svetlo, svg .bzz, svg .kridla, svg .brush, svg .utek,
+svg .krid2 { animation: none; }
+
+/* karty a dlaždice: obrázky tém a aktivít, kruhy detí pri výbere, misia, anglický obrázok */
+.act-e, .tile-e, .dieta .kruh-av, .misia-obr { animation: none; }
+/* medaily, odznaky, štítky noviniek, ikona v menu s novinkou */
+.odznak.ma .medaila, .medaila.velka, .odznak.na-vyber, .odznaky-karta.novinka, .nov-stitok { animation: none; }
+.nav button.novinka .ni, .nav button.novinka::after { animation: none; }
+/* ikony ohňa (séria), téma dňa */
+.mini .ii .ik, .os-ohen .ik, .os-ohen .ikn, .so-luce { animation: none; }
+/* oslavy: točiace sa lúče, padajúce lístky (jednorazové .raz ostávajú) */
+.burst, .slnko .luce, .vysl-slnko .luce, .osr-luce g, .up-luce, .os-list:not(.raz) { animation: none; }
+/* hry: hviezdy a tlačidlo Začať, obrázky na dlaždiciach hier, tlačidlo Hraj, hviezda na trati */
+.hv.hviezda svg, .hv.velka svg, .hv-start, .dlazdica:not(.zamknuta) .hr-obr svg, .h51-hraj, .ces-hv { animation: none; }
+/* priatelia: kruhy, korunka, šípka dole */
+.pr-kruhy span, .pr-koruna .ikn, .dm-dole .ikn { animation: none; }
+/* pas: čerstvá pečiatka */
+.pas-pol.cerstva .pas-pec::before { animation: none; }
+/* pridanie na plochu: žiara a hviezdičky (ruka, ktorá ukazuje, ostáva) */
+.pl-svit, .pl-hv { animation: none; }
+/* Domov: oblaky, dym a hviezdy v krajine okolo stromu */
+.kr-mrak, .kr-d, .kr-hv { animation: none; }
+/* Dedinka: strom na námestí, oblaky, balóny, truhla (kývanie, žiara, poskakovanie, lúče), hviezdička na tlačidle Cesta mesiaca, medaila na ceste */
+.ds-strom .os-koruna, .ds-mrak, .ds-balon > g { animation: none; }
+.tr-v-dedinke, .tr-v-dedinke .tr-zar, .tr-okno:not(.otvorena):not(.tuk):not(.prichod) .tr-skok, .tr-okno:not(.otvorena) .tr-ziara,
+.tr-okno.otvorena .tr-luce, .tr-velka .tr-lesk { animation: none; }
+.ds-cv-hv, .ct-noc .ct-stop.dost .ct-med { animation: none; }

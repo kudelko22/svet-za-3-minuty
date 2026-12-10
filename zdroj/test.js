@@ -1175,5 +1175,18 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   if (zle.length) { console.log('CHYBY sukromie', zle); process.exit(1); } }
 // staršie telefóny: lookbehind (?<= (?<! v regulárnom výraze Safari pred iOS 16.4 nepozná, celý skript appky by na ňom spadol
 { const zle = [...html.matchAll(/\(\?<[=!]/g)].map(m => html.slice(m.index - 40, m.index + 20)); if (zle.length) { console.log('CHYBY starsie telefony: lookbehind', zle); process.exit(1); } }
+// 10. 12. 2026, pravidlo vlastníka: samy od seba sa hýbu len Múdra a vybrané veci v Dedinke. Každá nekonečná animácia mimo súborov Múdry,
+// Dedinky a stromu musí byť vypnutá v styly/80-pokoj-bez-pohybu.css, alebo byť ukazovateľ zo zoznamu nižšie (načítavanie, sprievodca, hra).
+{ const P = path.join(__dirname, 'styly'), poradie = [...fs.readFileSync(path.join(__dirname, 'appka.html'), 'utf8').matchAll(/@vloz styly\/([\w.-]+)\*\//g)].map(m => m[1]);
+  const pravidla = f => [...fs.readFileSync(path.join(P, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim().split(',').map(s => s.trim().replace(/\s+/g, ' ')), telo: m[2] }));
+  const POVOLENE_SUBORY = /^(59-mudra|60-pokoj|60-dedinka|61-dedinka|61b-dedinka|62-dedinka|62b-dedinka|62c-dedinka|70-dizajn|24-domov-strom|72-strom|72b-strom|80-pokoj)/;
+  const VYNIMKY = /(\.owl|\.ow-|\.mz-|mudra|dz-sova|brana-owl|\.spr-|\.koliesko|\.uvod-|\.akt-|\.pr-tien|\.pr-kostra|\.citaj\.on|\.hs-cas\.malo|\.bublina|\.vl-dym|\.pl-ruka)/;
+  if (!poradie.includes('80-pokoj-bez-pohybu.css') || poradie[poradie.length - 1] !== '80-pokoj-bez-pohybu.css') { console.log('CHYBY pohyb: 80-pokoj-bez-pohybu.css musí byť posledný štýl'); process.exit(1); }
+  const vypnute = new Set(pravidla('80-pokoj-bez-pohybu.css').filter(r => /animation:\s*none/.test(r.telo)).flatMap(r => r.sel));
+  const zle = [];
+  for (const f of poradie) if (!POVOLENE_SUBORY.test(f)) for (const r of pravidla(f))
+    if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo) || /animation-iteration-count:\s*infinite/.test(r.telo))
+      for (const s of r.sel) if (!VYNIMKY.test(s) && !vypnute.has(s) && ![...vypnute].some(v => v.startsWith(s + ':not('))) zle.push(f + ': ' + s);
+  if (zle.length) { console.log('CHYBY pohyb: nekonečná animácia mimo Múdry a Dedinky (vypnúť v 80-pokoj-bez-pohybu.css)', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
