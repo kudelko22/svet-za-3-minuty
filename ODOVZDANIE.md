@@ -2950,3 +2950,8 @@ Overené snímkami (bezhlavý Chrome, statický server bez cloudu): 375 × 812, 
 Pohyb ľudí bol overený dvoma snímkami po sebe, ťuknutia snímkou počas reakcie. `test` a `build` prešli. Na skutočnom zariadení to nikto nevidel
 (plynulosť na starom telefóne, SMIL v Safari, zvuk klop-klop). Treba ešte zvýšiť verziu a doplniť NOVINKY, napríklad: „Dedinka ožila: po chodníkoch
 chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
+## 5.9 opravy: Témy sa samy neotvárajú, let Múdrej na veľkých obrazovkách (vetva `claude/focused-jemison-ef009d`, NENASADENÉ, verzia sa nemenila)
+
+- **Témy**: `TEMY_OTV` (13-priatelia.js) mala predvolene otvorenú prvú oblasť (Príroda a vesmír) a pamätala si otvorené aj po odchode. Teraz je prázdna a `go()` (21-zaklad-render.js) ju pri vstupe do Tém vymaže. Overené: 0 otvorených oblastí na 375, 800, 1280 a 1440.
+- **Let Múdrej**: `DzSova.miera()` (20b-dizajn.js) počítala polohu a šírku z `offset*`, ktoré sú bez CSS zoomu z 5.8.1, takže na tablete a počítači sedela vedľa miesta a bola menšia. Teraz sa násobí zoomom (`currentCSSZoom`). Miesto na Domove a v Témach má rovnakú šírku `--sova-w` (80 px telefón, 108 px od 900 px na šírku, na tablete a počítači ju ešte zväčší zoom), takže počas letu sa veľkosť nemení. Múdra v Témach stojí vľavo od hviezdičiek (`right: 140px`), nie na nich. Bublina na Domove posunutá (`left` 98 a 126 px).
+- Overené v Chrome na emulátore 375 × 812, 375 × 600, 800 × 1280, 1280 × 800, 1440 × 900: let Domov ↔ Témy so skrolovaním počas letu, nikdy cez lištu, pristane presne na mieste. Skutočný tablet neskúšaný.
