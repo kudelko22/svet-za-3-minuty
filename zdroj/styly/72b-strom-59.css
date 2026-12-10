@@ -66,3 +66,10 @@
 .kr-strom .os-ziara, .ds-strom .os-ziara { animation: none; opacity: 0; }
 .kr-strom.rastie .os-ziara { animation: osZiara 2.4s ease-out 1.3s both; }
 @media (prefers-reduced-motion: reduce) { .os-ziara { animation: none !important; opacity: 0; } }
+
+/* 5.9.2: pôvodná koruna sa rozvinie od kmeňa ako jeden celok (nie kruh po kruhu): najprv úzka a nízka nad konármi,
+   potom sa roztiahne do šírky aj výšky, jemne prepruží a ustáli sa; po nej vyrazia listy na okraji a plody */
+.os-korrast { transform-box: fill-box; transform-origin: 50% 100%; animation: osKorRast 1.05s cubic-bezier(.25, .9, .35, 1) var(--d) both; }
+@keyframes osKorRast { 0% { transform: scale(.18, .1); opacity: 0; } 12% { opacity: 1; } 45% { transform: scale(.7, .62); } 72% { transform: scale(1.05, 1.07); } 88% { transform: scale(.98, .99); } 100% { transform: none; } }
+.kr-strom .os-korrast, .ds-strom .os-korrast, .strom-mini .os-korrast { animation: none; }
+@media (prefers-reduced-motion: reduce) { .os-korrast { animation: none !important; } }

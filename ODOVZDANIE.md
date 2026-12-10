@@ -2958,3 +2958,15 @@ chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
 
 ## Vydanie 5.9 (10. 12.)
 Zlúčené tri vetvy (strom múdrosti, živšia Dedinka s chodníkmi, Témy sa samy neotvárajú + let Múdry) do `main`, `VERZIA_APPKY` 83, `VERZIA_NAZOV` 5.9, cache `svet3-v47`, pridané NOVINKY 5.9. Konflikty boli len v `ODOVZDANIE.md` a `index.html` (ten je nanovo zostavený buildom). Testy, `test:rules` a build prešli; nasadené, živý web hlása 5.9. Na emulátore skúšané: Môj strom a Domov, Dedinka, Témy, Múdra na 375×812, 800×1280 a 1280×800. Neoverené: skutočný iPhone/iPad a rast stromu po viacerých dňoch.
+
+Doplnok 10. 12. 2026 (5.9.2, na žiadosť hlavnej session; vlastník: „vráť pôvodný pekný strom, ale s lepšími animáciami“):
+
+- Kresba je zasa z 5.8.3: koruna z kruhov s obrysom a tromi tónmi, plody na pôvodných miestach (`ST_KOR`, `ST_PLD`). Kostra z 5.9
+  (`stKostra`, konáriky s veľkými listami) je preč.
+- Rast: kmeň sa vytiahne, z neho sa natiahnu konáre (`ST_KON`, `os-kon`) schované pod korunou, koruna sa rozvinie od kmeňa ako celok
+  (`os-korrast` v `72b-strom-59.css`, nie kruh po kruhu), potom vyrazia listy na okraji koruny (`stOkraj`, `stList`) a plody sa nafúknu.
+  Listov na okraji pribúda s dňami učenia (`ST_LISTY`, najviac 3 až 12), sú rozložené striedavo vľavo, vpravo a hore, nie v špirále.
+  Poradie plodov je tiež striedavé. Nový list dňa vyrazí ako púčik so žiarou, nový plod sa nafúkne, nič nepadá z neba. Zvuk `rast` ostal.
+- Domov: rovnaký strom, rozvinie sa nový list, keď pribudol (`strom-videl-<dieťa>`). Okno Môj strom má jemné zmeny menu z 5.9 (lístky stupňov).
+- Overené snímkami 375 × 812, 800 × 1280, 1440 × 900 (emulátor na 5050 mala obsadený iná session, snímky boli zo statického servera
+  `strom59\srv.js` na porte 5077, bez prihlásenia). Testy a build prešli.
