@@ -2988,3 +2988,15 @@ Na pokyn vlastníka („odstráň tých ľudí z dedinky, nie sú pekní, a opra
   už chodník má (pás pri obzore je povolený pri ceste). Overené výpočtom: plná dedinka 26 vchodov a 26 chodníkov. Po presune chalúpky a pridaní stodoly,
   iglu, stanu a skleníka 30 a 30. Nová dedinka s novou chalúpkou a hríbikom má 4 chodníky.
 - Snímky: 375 × 812, 800 × 1280, 1280 × 800, 1440 × 900 (deň aj noc), presun domčekov, nová dedinka s domčekom. `test` a `build` prešli.
+## Bidlo Múdrej len tam, kde do neho letí (vetva `claude/mudra-kridla`, zlúčený `origin/main` 5.9.1 `df1f571`, 10. 12. 2026, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Vlastník: na počítači je stále bidlo, hoci sova nelieta, a vyzerá, že levituje.
+
+Príčina: na šírku (počítač, od 900 px na šírku) sa Domov zmestí bez posúvania. Múdra preto nikdy neletí do domčeka a domček na konári visel prázdny vo vzduchu pod kopčekom so stromom.
+
+Oprava: v `75-tablet.css`, v bloku na šírku, je `body.domov-v #main > .dz-bydlo { display: none; }`. Múdra na počítači stojí na trávnatom kopčeku. Miesto `dom` je skryté, preto `ciel()` vráti miesto `domov` aj pri malom posune a sova nikam neletí. Na telefóne a tablete na výšku sa Domov posúva a bidlo ostáva, Múdra do domčeka letí.
+
+Overené snímkami:
+- 1440 × 900 a 1280 × 800: bez bidla, aj s posunom stránky ostáva na kopčeku.
+- 800 × 1280 a 375 × 812: pri posune priletí na bidlo.
+- `test` a `build` prešli.
