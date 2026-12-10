@@ -2958,3 +2958,19 @@ chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
 
 ## Vydanie 5.9 (10. 12.)
 Zlúčené tri vetvy (strom múdrosti, živšia Dedinka s chodníkmi, Témy sa samy neotvárajú + let Múdry) do `main`, `VERZIA_APPKY` 83, `VERZIA_NAZOV` 5.9, cache `svet3-v47`, pridané NOVINKY 5.9. Konflikty boli len v `ODOVZDANIE.md` a `index.html` (ten je nanovo zostavený buildom). Testy, `test:rules` a build prešli; nasadené, živý web hlása 5.9. Na emulátore skúšané: Môj strom a Domov, Dedinka, Témy, Múdra na 375×812, 800×1280 a 1280×800. Neoverené: skutočný iPhone/iPad a rast stromu po viacerých dňoch.
+
+## Optimalizácia a „nič sa samo nehýbe“ (vetva `claude/musing-grothendieck-63b1b2` nad 5.9.1 `df1f571`, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Plné meranie a zoznam: poznámka `optimalizacia.md` v zložke hlavnej session.
+- **Dýchanie Múdry** (`59-mudra.css`, `mzDych`): `scale` na `<svg>` Chrome neposkladá mimo hlavného vlákna, stránka sa prepočítavala
+  60× za sekundu. Teraz `transform: scale()`, vyzerá rovnako (0,0000 px rozdiel). Pomalý mobil, nečinnosť: Domov 2154 → 119 ms za 5 s,
+  Priatelia 2389 → 123 ms, Témy 2184 → 971 ms, Ja 3227 → 1631 ms (zvyšok je Múdra v kontajneri letu `.dz-sv-let`, súbory bidla).
+- **Dedinka** som nemenil: vetva `claude/fervent-joliot-2fc9af` odstránila ľudí (SMIL) a vietor v tráve, čo bolo 100 % výkonu.
+  Po zlúčení oboch vetiev: 5000 → 662 ms za 5 s.
+- **Pravidlo vlastníka 10. 12.** (samy sa hýbu len Múdra a zvieratká, dym, svetlá v Dedinke): nový posledný štýl
+  `zdroj/styly/80-pokoj-bez-pohybu.css` vypína stále pohyby kariet, ikon, tlačidiel, štítkov, obrázkov tém, osláv, hlavičky,
+  krajiny na Domove a v Dedinke stromu, oblakov, balónov a truhly. Ukazovatele (načítavanie, sprievodca, čítanie nahlas, čas v hre) ostali.
+  Strom nechaný na session stromu. Test v `zdroj/test.js` stráži, aby sa nekonečná animácia mimo Múdry, Dedinky a stromu nevrátila.
+- Pamäť bez úniku, Firestore bez zbytočných čítaní (0 požiadaviek pri prechode kariet).
+- Pri zlúčení: `zdroj/appka.html` má nový riadok `80-pokoj-bez-pohybu.css` za `75-tablet.css`, musí ostať posledný (kontroluje test).
+- `test` a `build` prešli, skúšané na emulátore 375×812, 800×1280, 1440×900 (Domov, Témy, Ja, Priatelia, Hry).
