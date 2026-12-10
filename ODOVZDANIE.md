@@ -2958,3 +2958,16 @@ chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
 
 ## Vydanie 5.9 (10. 12.)
 Zlúčené tri vetvy (strom múdrosti, živšia Dedinka s chodníkmi, Témy sa samy neotvárajú + let Múdry) do `main`, `VERZIA_APPKY` 83, `VERZIA_NAZOV` 5.9, cache `svet3-v47`, pridané NOVINKY 5.9. Konflikty boli len v `ODOVZDANIE.md` a `index.html` (ten je nanovo zostavený buildom). Testy, `test:rules` a build prešli; nasadené, živý web hlása 5.9. Na emulátore skúšané: Môj strom a Domov, Dedinka, Témy, Múdra na 375×812, 800×1280 a 1280×800. Neoverené: skutočný iPhone/iPad a rast stromu po viacerých dňoch.
+
+## Dedinka: bez ľudí, vchody a chodníky ku každým dverám (vetva `claude/fervent-joliot-2fc9af` nad 5.9.1 `df1f571`, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+Na pokyn vlastníka („odstráň tých ľudí z dedinky, nie sú pekní, a oprav chodníčky a cesty do domčekov a hier vstupy“):
+- **Ľudia sú preč** (`26b-dedinka-zivot.js`, `61b-dedinka-zivot.css`). Podľa pravidla, že samy sa hýbu len Múdra a vybrané veci dedinky (zvieratká, dym, svetlá),
+  je preč aj kývanie trávy a stromov dieťaťa a stále vlnky na jazierku. Ostali vtáky, ryba (kruhy na vode len pri jej skoku) a reakcie na ťuknutie.
+- **Vchody:** stodola, iglu, skleník a stan majú v `obrazky.js` (`DVERE_X`) stred dverí, takže dostanú značku dverí a chodník (stan predtým chodník nemal).
+  Hra bez dverí v kresbe (stánky, ceruzky so sovou, hviezdy, krtko, fontána, vyhliadka, vláčik, ihrisko) má pred vchodom nízku koralovú rohožku s hviezdou
+  (`DedScena.brana`). Rohožka sa dá ťuknúť ako hra a nič nezakrýva. Bránka sa skúšala, ale zakrývala kresby. Pred vchodom každej hry je zaoblený plácok, kde chodník končí.
+- **Chodníky:** úsek za budovou je skoro zakázaný (cena 40 namiesto 5), takže chodník nejde za budovou ani cez ňu. Hra na konci cesty pri obzore (Skladačka)
+  už chodník má (pás pri obzore je povolený pri ceste). Overené výpočtom: plná dedinka 26 vchodov a 26 chodníkov. Po presune chalúpky a pridaní stodoly,
+  iglu, stanu a skleníka 30 a 30. Nová dedinka s novou chalúpkou a hríbikom má 4 chodníky.
+- Snímky: 375 × 812, 800 × 1280, 1280 × 800, 1440 × 900 (deň aj noc), presun domčekov, nová dedinka s domčekom. `test` a `build` prešli.

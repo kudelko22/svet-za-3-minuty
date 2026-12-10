@@ -2167,7 +2167,7 @@ const VOLBY = {
 const volba = (kluc, dim, v) => { const [a, b] = dim.split('.'); return b ? { [a]: { [b]: v } } : { [a]: v }; };
 /* spoločné svetlo zľava: tieň pod každou vecou padá doprava, trs trávy v päte, chodníček k dverám. Tieň a tráva sa pri zrkadlení nepreklápajú. */
 const BEZ_TIEN = { oblak1: 1, oblak2: 1, oblak3: 1, koberec: 1, kamen_cesta: 1, jazierko: 1, prazdne: 1, mostik: 1, obraz: 1, rybnik: 1, lesenie: 0 };
-const DVERE_X = { domov: 0, chalupka: 0, vezicka: 0, hrib: -4, kniznica: 0, kaviaren: 11, dielna: 11, zamocek: 0, hvezdaren: 0, majak: 0, zvonica: 0, pexeso: 0, iny: 0, slovo: 0, opakuj: 0, hodiny: 0, pocitaj: 17, hadaj: 18, ypsilon: 18, cesticka: 10, skladacka: 14 };
+const DVERE_X = { domov: 0, chalupka: 0, stodola: 0, iglu: 0, sklenik: 0, stan: 0, vezicka: 0, hrib: -4, kniznica: 0, kaviaren: 11, dielna: 11, zamocek: 0, hvezdaren: 0, majak: 0, zvonica: 0, pexeso: 0, iny: 0, slovo: 0, opakuj: 0, hodiny: 0, pocitaj: 17, hadaj: 18, ypsilon: 18, cesticka: 10, skladacka: 14 };
 function zem(kluc, vnutri) {
   if (BEZ_TIEN[kluc]) return '';
   const w = (RAMCEK[kluc] || [0, 0, 40])[2], rx = Math.max(10, w * (vnutri ? .36 : .42)), cx = rx * .14;
