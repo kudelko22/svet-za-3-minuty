@@ -74,7 +74,7 @@ html[data-rezim="mesacny"] { --st-z0: #5DB59A; --st-z1: #3A9A7E; --st-z2: #24705
 .tyz-strom .tsm { display: block; width: 40px; margin-top: -6px; }
 .tyz-strom .tsm .os-strom * { animation: none !important; }
 .tyz-strom > .kv { --kvs: 22px; position: absolute; right: -7px; bottom: -7px; filter: drop-shadow(0 2px 0 var(--ink)); }
-.tyz-strom > .kv.tu svg { animation: kvVolaj 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.tyz-strom > .kv.tu svg { transform-origin: 50% 90%; } /* 10. 12.: bez stáleho pohybu */
 @keyframes kvVolaj { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.18) rotate(-8deg); } 90% { transform: scale(1.1) rotate(6deg); } }
 .tyz-strom.schne { background: var(--sun-l); }
 .tyz-strom:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
