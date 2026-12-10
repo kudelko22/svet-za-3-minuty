@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-kBDAXK2UE3LOK89UAAriayGrqp02gKp4ccDOFedTA+o=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-aii5a8fsMiZ55ZiruRxHYoBGvUCBd0+onhIw84gJ6FY=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3242,39 +3242,20 @@ body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-botto
    nie len v nočnom režime, a dedinka ho rátala dvakrát: hore ostal svetlý pruh a menu, hviezdy, Cesta mesiaca a Stavať zišli nižšie.
    V dedinke a izbe preto stránka okraj nemá: obloha ide až pod hodiny a od výrezu sa odsadí len panel hore (.ds-hore, raz). */
 html:has(> body.ded-v) { padding-block: 0; }
-/* v59 Živá dedinka (26b-dedinka-zivot.js): dedinčania na chodníkoch, vtáky, vietor v tráve a stromoch, ryba v jazierku, reakcie na ťuknutie.
-   Všetko je jemné a pomalé; pri obmedzení pohybu sa nič nehýbe (ľudia stoja), reakcie na ťuk ostanú len so zvukom. */
-:root { --ds-koza: #FFD3B0; --ds-vlasy-b: #F1EEF8; }
-:root[data-rezim="mesacny"] { --ds-koza: #C99C8E; --ds-vlasy-b: #B9B4D6; }
-.ds-cl, .ds-ziv, .ds-jazero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ds-cl .ds-n1, .ds-cl .ds-n2 { transform-box: fill-box; transform-origin: 50% 0; }
+/* v59 Živá dedinka (26b-dedinka-zivot.js): vtáky, ryba v jazierku, reakcie na ťuknutie. Samy sa hýbu len zvieratká (aj vtáky a ryba), dym a svetlá.
+   Pri obmedzení pohybu sa nič nehýbe, reakcie na ťuk ostanú len so zvukom. */
+.ds-ziv, .ds-jazero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ds-ef { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  /* chôdza: nohy sa striedajú, telo sa jemne hojdá, balónik sa kýve, psík vrtí chvostom */
-  .ds-cl .ds-n1 { animation: dsNoha var(--tk, .5s) ease-in-out infinite alternate; }
-  .ds-cl .ds-n2 { animation: dsNoha var(--tk, .5s) ease-in-out calc(var(--tk, .5s) * -1) infinite alternate; }
-  .ds-cl .ds-cl-telo { animation: dsClHoj var(--tk, .5s) ease-in-out infinite alternate; }
-  .ds-cl-bal { transform-box: fill-box; transform-origin: 30% 100%; animation: dsClBal 3.2s ease-in-out infinite alternate; }
-  .ds-pes-o { transform-box: fill-box; transform-origin: 100% 100%; animation: dsOcas .32s ease-in-out infinite alternate; }
-  /* vietor: trsy trávy a stromy dieťaťa sa pomaly kývu, každý inak posunutý */
-  .ds-tr { transform-box: fill-box; transform-origin: 50% 100%; animation: dsTrava 3.8s ease-in-out var(--d, 0s) infinite alternate; }
-  .ds-kyv { transform-box: fill-box; transform-origin: 50% 100%; animation: dsKyv 6.5s ease-in-out var(--d, 0s) infinite alternate; }
   /* vtáky preletia oblohou a mávajú krídlami */
   .ds-kdl { animation: dsKdl var(--t, 60s) linear var(--d, 0s) infinite; }
   .ds-kdl2 { animation-name: dsKdl2; }
   .ds-vt-k { transform-box: fill-box; transform-origin: 50% 100%; animation: dsVtMav .4s ease-in-out var(--d, 0s) infinite alternate; }
-  /* jazierko: vlnky a ryba, ktorá raz za čas vyskočí */
-  .ds-vlna { transform-box: fill-box; transform-origin: center; animation: dsVlna 6.5s ease-out var(--d, 0s) infinite; }
+  /* jazierko: ryba raz za čas vyskočí (kruhy na vode len pri skoku) */
   .ds-ryba { animation: dsRyba 13s ease-in-out -4s infinite; }
   .ds-crr { transform-box: fill-box; transform-origin: center; animation: dsCrr 13s ease-out -4s infinite; }
 }
 .ds-ryba, .ds-crr { opacity: 0; }
-@keyframes dsNoha { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
-@keyframes dsClHoj { from { transform: translateY(0); } to { transform: translateY(-.8px); } }
-@keyframes dsClBal { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
-@keyframes dsOcas { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
-@keyframes dsTrava { from { rotate: -5deg; } to { rotate: 6deg; } }
-@keyframes dsKyv { from { rotate: -.9deg; } to { rotate: 1.1deg; } }
 @keyframes dsKdl { 0% { transform: translate(-160px, 0); } 30% { transform: translate(260px, -10px); } 60% { transform: translate(680px, 6px); } 100% { transform: translate(1160px, -4px); } }
 @keyframes dsKdl2 { 0% { transform: translate(1160px, 0); } 40% { transform: translate(620px, 8px); } 70% { transform: translate(240px, -6px); } 100% { transform: translate(-160px, 2px); } }
 @keyframes dsVtMav { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
@@ -3290,7 +3271,6 @@ html:has(> body.ded-v) { padding-block: 0; }
 .ds-ziv.ds-r-strom { animation: dsRStrom .8s ease-out; }
 .ds-ziv.ds-r-kvet { animation: dsRKvet .7s ease-out; }
 .ds-ziv.ds-r-kyv { animation: dsRKyv .5s ease-out; }
-.ds-cl-skok.ds-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: dsRSkok .6s ease-out; }
 @keyframes dsRDom { 18% { transform: scale(1.05, .93); } 42% { transform: translateY(-2px) scale(.97, 1.05); } 66% { transform: scale(1.02, .98); } }
 @keyframes dsRSkok { 18% { transform: scale(1.08, .9); } 45% { transform: translateY(-12px) scale(.95, 1.06); } 72% { transform: translateY(0) scale(1.07, .93); } }
 @keyframes dsRStrom { 15% { transform: rotate(-3deg); } 35% { transform: rotate(3deg); } 55% { transform: rotate(-2deg); } 75% { transform: rotate(1deg); } }
@@ -3304,15 +3284,12 @@ html:has(> body.ded-v) { padding-block: 0; }
 .ds-ef-kruh { transform-box: fill-box; transform-origin: center; animation: dsVlna 1.3s ease-out var(--d, 0s) both; }
 .ds-ryba.ds-skace { animation: dsRybaT 1.3s ease-in-out both; }
 .ds-crr.ds-skace { animation: dsCrrT 1.3s ease-out both; }
-.ds-bub { transform-box: fill-box; transform-origin: 50% 100%; animation: dsBub 1.9s ease-out both; }
 @keyframes dsEfDym { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -28px) scale(1.5); } }
 @keyframes dsEfSrdce { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: translateY(-6px) scale(1.1); } 100% { opacity: 0; transform: translateY(-30px) scale(.9); } }
 @keyframes dsEfList { 0% { opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(calc(var(--x, 0px) * -.6), 18px) rotate(90deg); } 100% { opacity: 0; transform: translate(var(--x, 0px), 42px) rotate(230deg); } }
 @keyframes dsEfMot { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: translate(-4px, -10px) scale(.8); } 60% { transform: translate(16px, -30px) scale(.8); } 100% { opacity: 0; transform: translate(34px, -58px) scale(.8); } }
 @keyframes dsRybaT { 0% { opacity: 0; transform: translate(-9px, 3px) rotate(-55deg); } 10% { opacity: 1; } 45% { transform: translate(0, -14px) rotate(0); } 85% { opacity: 1; transform: translate(9px, 1px) rotate(55deg); } 100% { opacity: 0; transform: translate(9px, 3px) rotate(60deg); } }
 @keyframes dsCrrT { 0% { opacity: .9; transform: translateX(-9px) scale(.5); } 30% { opacity: 0; transform: translateX(-9px) scale(1.6); } 80% { opacity: 0; transform: translateX(9px) scale(.5); } 85% { opacity: .9; } 100% { opacity: 0; transform: translateX(9px) scale(1.7); } }
-@keyframes dsBub { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ds-ziv[class*="ds-r-"], .ds-cl-skok.ds-hop, .ds-ef > * { animation-duration: .01s; } .ds-bub { animation: none; } }
 /* 5.1 Moja dedinka: režim stavania (27-dedinka-stavanie.js). Šuflík dole má pevnú výšku, scéna nad ním sa zmenší, aby bolo vidieť všetky rady.
    Pohyb len s dôvodom: vec dopadne a zvíri prach, voľné miesto pre vybranú vec jemne dýcha. Pri obmedzení pohybu nič. */
 body.ded-stav #top, body.ded-stav #nav { display: none; }
@@ -5156,16 +5133,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=84"></script>
-<script src="obrazky.js?v=84"></script>
-<script src="misie.js?v=84"></script>
-<script src="kvizy.js?v=84"></script>
-<script src="tyzden.js?v=84"></script>
-<script src="anglictina.js?v=84"></script>
-<script src="rodic-brana.js?v=84"></script>
-<script src="rodic-panel.js?v=84"></script>
+<script src="temy.js?v=85"></script>
+<script src="obrazky.js?v=85"></script>
+<script src="misie.js?v=85"></script>
+<script src="kvizy.js?v=85"></script>
+<script src="tyzden.js?v=85"></script>
+<script src="anglictina.js?v=85"></script>
+<script src="rodic-brana.js?v=85"></script>
+<script src="rodic-panel.js?v=85"></script>
 <script>
-const VERZIA_APPKY = 84; const VERZIA_NAZOV = '5.9.1'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 85; const VERZIA_NAZOV = '5.9.2'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -10070,6 +10047,10 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.9.2: pôvodný strom s krajším rastom, Dedinka s chodníkmi k domčekom, plynulejší chod (10. 12.)
+  { v: 85, obr: () => mudra('radost'), n: 'Strom ako predtým', p: 'Vrátil sa tvoj pôvodný strom a rastie krajšie. Keď sa ti podarí nová téma, pekne sa rozrastie.' },
+  { v: 85, obr: () => mudra('zvedava'), n: 'Chodníky k domčekom', p: 'V Dedinke vedie chodník ku každým dverám a ku vchodu do hier. Na počítači už Múdra nesedí na konári.' },
+  { v: 85, obr: () => mudra('oslava'), n: 'Plynulejšie', p: 'Appka beží plynulejšie. Samy sa hýbu len Múdra a zvieratká v Dedinke.' },
   // 5.9.1: strom na Domove stojí na tráve (10. 12.)
   { v: 84, obr: () => mudra('radost'), n: 'Strom stojí na zemi', p: 'Na veľkej obrazovke strom na Domove rastie z trávnatého kopčeka a bublina Múdrej ho už neprekrýva.' },
   // 5.9: strom múdrosti, živšia Dedinka, opravy (10. 12.)
@@ -12572,11 +12553,11 @@ const DedScena = {
     const dedDx = (k, zrk) => { const c = this._dvere || (this._dvere = {}); if (!(k in c)) c[k] = (K && K.dvereX ? K.dvereX(k) : null) || 0; return zrk ? -c[k] : c[k]; };
     const dvere = [], kamene = [];
     { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s }); }
-    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s }); });
+    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, hra: 1 }); }); // v59: každá hra má pred vchodom plácok (krajina), hra bez dverí aj bránku (veci)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
-      if (vec.sk === 'domcek' && typ !== 'stan') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s });
+      if (vec.sk === 'domcek') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s });
       if (typ === 'kamen_cesta') kamene.push({ x: m.x, y: m.y - 2 * m.s, s: m.s, kamen: 1 });
     });
     // mriežka: bunka 7 × 4 jednotky scény (výška je v perspektíve stlačená)
@@ -12587,11 +12568,11 @@ const DedScena = {
     const elipsa = (cx, cy, rx, ry, f) => { for (let j = bj(cy - ry); j <= bj(cy + ry); j++) for (let i = bi(cx - rx); i <= bi(cx + rx); i++) { const x = i * GX, y = Y0 + j * GY; if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && cena[j * C + i] < f) cena[j * C + i] = f; } };
     DS_POLIA.forEach(([x0, x1, y0, y1]) => plocha(x0, x1, y0 - 4, y1 + 2, 3));
     prek.forEach(o => { if (o.typ === 'kamen_cesta') return; const s = Math.max(.45, o.s);
-      plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 5); plocha(o.l + 1, o.p - 1, o.y - 10 * s, o.y + 4 * s, Infinity); });
+      plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 40); plocha(o.l + 1, o.p - 1, o.y - 10 * s, o.y + 4 * s, Infinity); });
     const jx = Math.round(dsSx(140)); elipsa(jx, 318, 90, 30, Infinity);
-    for (let j = 0; j < RW; j++) { cena[j * C] = cena[j * C + C - 1] = Infinity; if (Y0 + j * GY < 226) for (let i = 0; i < C; i++) cena[j * C + i] = Infinity; }
+    for (let j = 0; j < RW; j++) { cena[j * C] = cena[j * C + C - 1] = Infinity; if (Y0 + j * GY < 226) for (let i = 0; i < C; i++) if (Math.abs(i * GX - dsCx(226)) > 26) cena[j * C + i] = Infinity; /* za obzorom len pri konci cesty (hra na jej konci) */ }
     // ciele: hlavná cesta, predná polovica námestia; za korunou stromu cesta nie je cieľ (chodník by tam nebolo vidieť)
-    for (let j = 0; j < RW; j++) { const y = Y0 + j * GY; if (y < 226) continue; const cx = dsCx(y), hw = dsCw(y) / 2 - 1.5;
+    for (let j = 0; j < RW; j++) { const y = Y0 + j * GY; if (y < 222) continue; const cx = dsCx(y), hw = dsCw(y) / 2 - 1.5;
       for (let i = bi(cx - hw); i <= bi(cx + hw); i++) { const k = j * C + i; ciel[k] = y > DS_STROM[1] - 6 || y < DS_STROM[1] - 178 ? 1 : 0; cena[k] = 1; } }
     plocha(DS_X - 118, DS_X + 118, DS_STROM[1] - 172, DS_STROM[1] - 8, 6);
     for (let j = bj(DS_STROM[1]); j <= bj(DS_STROM[1] + 21); j++) for (let i = bi(DS_X - 82); i <= bi(DS_X + 82); i++) { const x = i * GX, y = Y0 + j * GY; if (((x - DS_X) / 80) ** 2 + ((y - DS_STROM[1]) / 20) ** 2 < 1) ciel[j * C + i] = 1; }
@@ -12631,6 +12612,7 @@ const DedScena = {
       if (b.length > 1 || v.kamen) out.push({ b, dvere: !v.kamen }); oznac(b);
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
+    out.plac = dvere.filter(v => v.hra);
     out.maska = (x, y) => { const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
     this._chodniky = out;
     return out;
@@ -12695,7 +12677,10 @@ const DedScena = {
       for (let i = 1; i < b.length - 1; i++) { dl += Math.hypot(b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]); if (dl < 34) continue; dl = 0; z = -z; const p = b[i], q = b[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, w = chW(p[1], k) / 2 + 1, s = dsMier(p[1]);
         kam += `<ellipse cx="${f1(p[0] - dy / n * w * z)}" cy="${f1(p[1] + dx / n * w * z)}" rx="${f1(3.4 * s)}" ry="${f1(2 * s)}" fill="var(--dv-kamen)" stroke="var(--ink)" stroke-width="1.2"/>`; }
       return `<path d="${stuha(b, k)}" fill="var(--dv-cesta)"/>${konce(b, k, ' fill="var(--dv-cesta)"')}<path d="${stred(b)}" fill="none" stroke="var(--ds-cesta-l)" stroke-width="${f1(chW(b[b.length - 1][1], k) * .3)}" opacity=".5"/>${kam}`; }).join('');
-    const cesta = `${chObrys}<path d="${pas(.5)}" fill="var(--dv-cesta)" stroke="var(--ink)" stroke-width="2.6"/>${chVypln}
+    const P = (chodniky.plac || []).map(v => ({ x: v.x, y: v.y + 5 * v.s, rx: 15 * v.s + 3, ry: 4.6 * v.s + 2, s: v.s }));
+    const plObrys = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx + 2.3)}" ry="${f1(p.ry + 2.3)}" fill="var(--ink)"/>`).join('');
+    const plVypln = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx)}" ry="${f1(p.ry)}" fill="var(--dv-cesta)"/>`).join('');
+    const cesta = `${chObrys}${plObrys}<path d="${pas(.5)}" fill="var(--dv-cesta)" stroke="var(--ink)" stroke-width="2.6"/>${chVypln}${plVypln}
       <path d="${ciara(-1, .4)}" fill="none" stroke="var(--ds-cesta-d)" stroke-width="2.2" opacity=".55"/><path d="${ciara(1, .4)}" fill="none" stroke="var(--ds-cesta-d)" stroke-width="2.2" opacity=".55"/>
       <path d="${pas(.16)}" fill="var(--ds-cesta-l)" opacity=".6"/>${vnut.join('')}${kam.join('')}`;
     // jazierko vľavo vzadu: breh, voda s odleskom, lekná, trstina a kamene
@@ -12718,7 +12703,7 @@ const DedScena = {
     let tex = '';
     for (let i = 0; i < 18; i++) { const y = 250 + rnd() * 390, x = rnd() * W, s = dsMier(y); tex += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1((30 + rnd() * 50) * s)}" ry="${f1((5 + rnd() * 5) * s)}" fill="var(${i % 3 ? '--dv-lis-l' : '--dv-lis-d'})" opacity="${i % 3 ? .16 : .1}"/>`; }
     for (let i = 0; i < 130; i++) { const y = 236 + rnd() * 410, x = rnd() * W, s = dsMier(y); if (!volne(x, y)) continue;
-      tex += `<path${i % 3 ? '' : ` class="ds-tr" style="--d:-${(i % 7) * .6}s"`} transform="translate(${f1(x)} ${f1(y)}) scale(${(s * (.7 + rnd() * .5)).toFixed(2)})" d="M-5 0q-1-6-4-9M0 0q0-8 1-12M5 0q1-6 5-8" fill="none" stroke="var(--dv-lis-d)" stroke-width="2.2"/>`; }
+      tex += `<path transform="translate(${f1(x)} ${f1(y)}) scale(${(s * (.7 + rnd() * .5)).toFixed(2)})" d="M-5 0q-1-6-4-9M0 0q0-8 1-12M5 0q1-6 5-8" fill="none" stroke="var(--dv-lis-d)" stroke-width="2.2"/>`; }
     const FK = ['#fff', 'var(--dv-ruzova)', 'var(--sun)', 'var(--coral)', 'var(--violet)', 'var(--sky)'];
     for (let i = 0; i < 64; i++) { const y = 250 + rnd() * 390, x = rnd() * W, s = dsMier(y); if (!volne(x, y, 14)) continue;
       tex += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})"><path d="M0 0v-7" fill="none" stroke="var(--dv-lis-d)" stroke-width="1.6"/><circle cy="-8" r="3.4" fill="${FK[i % 6]}" stroke="var(--ink)" stroke-width="1.3"/><circle cy="-8" r="1.2" fill="var(--sun)" stroke="none"/></g>`; }
@@ -12822,7 +12807,7 @@ const DedScena = {
     return `<g class="ds-namestie">${kruh}${this.tuk('strom', t.popis, `<g class="ds-strom${t.hn ? ' schne' : ''}" data-strom>${strom}</g>`)}</g>`;
   },
   // všetky veci zoradené zozadu dopredu (päta vyššie = ďalej), aby sa prekrývali ako v krajine
-  // ziv (v59, len scéna dedinky, nie úvod): veci dieťaťa reagujú na ťuk, stromy sa kývu vo vetre, po chodníkoch chodia dedinčania (26b-dedinka-zivot.js)
+  // ziv (v59, len scéna dedinky, nie úvod): veci dieťaťa reagujú na ťuk (26b-dedinka-zivot.js)
   veci(ziv = false) {
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2, v = [];
     // položené veci dieťaťa (z dát Dedinky, s farbami a zrkadlom)
@@ -12837,7 +12822,6 @@ const DedScena = {
       let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, ...dedVolby(kres, volby) }), zem = dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
       const zv = this.zviera(typ, kres, m, !!zrk, kl, prek);
       if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
-      if (ziv && vec.sk === 'strom') telo = `<g class="ds-kyv" style="--d:-${(m.x * 7 % 50) / 10}s">${telo}</g>`;
       if (ziv && !DedStav.zap) telo = `<g class="ds-ziv" data-ziv="${kl}">${telo}</g>`;
       v.push({ y: m.y, html: zem + DedStav.obal(kl, telo, m, typ, !!zrk) }); // 27-dedinka-stavanie.js: pri stavaní sa dá ťuknúť
     });
@@ -12856,10 +12840,10 @@ const DedScena = {
       const popis = m.stav === 'stavba' ? `${m.h.n}: stavia sa, odomkne sa pri ${m.h.cena} hviezdach` : m.stav === 'spi' ? `${m.h.n} spí, kým strom vädne` : `${m.h.n}${r != null ? ', rekord ' + rekordText(m.h.id, r) : ''}. Hrať`;
       const telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s }) + this.cenovka(m.x + 30 * m.s, m.y + 2, m.h.cena) : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s });
       v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, 58) + this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
+      if (m.stav !== 'stavba' && !(dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id) != null)) v.push({ y: m.y + 6 * m.s, html: this.tuk('hra:' + m.h.id, popis, this.brana(m.x, m.y + 7 * m.s, m.s), ' ds-hra ds-brana') });
     });
     if (typeof DedCesta !== 'undefined') DedCesta.scena().forEach(x => v.push(x)); // smerovník Cesta mesiaca a čakajúca truhlička (27-dedinka-cesta.js)
     v.push({ y: DS_STROM[1], html: this.namestie() });
-    if (ziv && !DedStav.zap && typeof DedZivot !== 'undefined') DedZivot.ludia(this._chodniky).forEach(x => v.push(x));
     return v.sort((a, b) => a.y - b.y).map(x => x.html).join('');
   },
   // v58: jemný život zvieratiek. Vráti [začiatok, koniec obalu, nesie tieň] alebo null. Zvieratko sa pomaly prejde po svojom okolí a späť, medzi tým postojí
@@ -12875,6 +12859,13 @@ const DedScena = {
     const a = Math.floor(Math.max(0, Math.min(vl, vp, 18 * m.s) - 5)), h = [...kl].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) >>> 0, sm = DRUH[1] * (zrk ? -1 : 1);
     const t = 26 + h % 14, dl = -((h >>> 5) % 100) / 100 * t, kam = a >= 4 ? sm * a : 0;
     return [`<g class="ds-zv" style="--x1:${kam}px;--x2:${-kam}px;--t:${t}s;--d:${dl.toFixed(1)}s"><g class="ds-zv-p ds-zv-${DRUH[0]}">`, '</g></g>', !!kam];
+  },
+  // v59: rohožka pred vchodom hry, ktorá nemá v kresbe dvere (stánok, vláčik, krtko, fontána…): nízka, nič nezakryje, chodník končí pri nej
+  brana(x, y, s) {
+    const o = 'M-16 -1.6Q-16 -6.2 -11 -6.2H11Q16 -6.2 16 -1.6Q16 3 11 3H-11Q-16 3 -16 -1.6Z', w = v => (v / s).toFixed(2);
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})" stroke-width="${w(2)}"><ellipse cx="1.5" cy="2.6" rx="17" ry="3" fill="var(--ds-tien)" opacity=".18" stroke="none"/>
+      <path d="${o}" fill="var(--coral)"/><path d="M-12.4 -1.6Q-12.4 -3.9 -9.8 -3.9H9.8Q12.4 -3.9 12.4 -1.6Q12.4 .8 9.8 .8H-9.8Q-12.4 .8 -12.4 -1.6Z" fill="none" stroke="#fff" stroke-width="${w(1.1)}" stroke-dasharray="${w(2)} ${w(2.4)}" opacity=".85"/>
+      <path d="M0 -5.6l1.5 2.6 3.2.4-2.4 1.6.7 2.8-3-1.5-3 1.5.7-2.8-2.4-1.6 3.2-.4z" fill="var(--sun)" stroke-width="${w(1.1)}"/></g>`;
   },
   tabulka(x, y, s) {
     return `<g transform="translate(${x} ${y}) scale(${s})" stroke-width="${(2.2 / s).toFixed(2)}"><ellipse cx="4" cy="1" rx="20" ry="4" fill="var(--ink)" opacity=".14" stroke="none"/><path d="M-2 0v-30h4v30z" fill="var(--dv-drevo-d)"/>
@@ -13046,87 +13037,9 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && DedScena.menu) { DedScena.menuPrepni(false); const b = document.querySelector('[data-ded-menu]'); if (b) b.focus(); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-ded]')) { e.preventDefault(); e.stopImmediatePropagation(); DedScena.klik(e.target); } }, true);
 try { window.addEventListener('resize', () => { if (st.view === 'dedinka' || st.view === 'izba') DedScena.rozmer(); }); } catch (e) { /* test bez prehliadača */ }
-/* v59 Živá dedinka: dedinčania sa prechádzajú po chodníkoch (vyjdú z dverí, prejdú sa a vrátia sa domov), vtáky na oblohe, vietor v tráve a stromoch,
-   ryba v jazierku a reakcie na ťuknutie (domček, zvieratko, strom, kvety, jazierko, dedinčan). Scéna: 26-dedinka-scena.js, štýly: 61b-dedinka-zivot.css.
-   Pohyb po chodníku je SMIL (animateMotion), lebo ide po krivke chodníka a funguje v Chrome aj v Safari. Pri obmedzení pohybu (tiche) ľudia stoja. */
+/* v59 Živá dedinka: vtáky na oblohe, ryba v jazierku a reakcie na ťuknutie (domček, zvieratko, strom, kvety, jazierko). Scéna: 26-dedinka-scena.js, štýly: 61b-dedinka-zivot.css.
+   Pravidlo vlastníka (5.9.1): samy sa hýbu len Múdra a vybrané veci dedinky (zvieratká, dym, svetlá); ľudia po chodníkoch a vietor v tráve sú preč. */
 const DedZivot = {
-  // dedinčania: kresba v bode päty, otočená doprava, výška asi 30 pri mierke 1. Nohy (ds-n1, ds-n2) kráčajú v CSS.
-  kresba(druh) {
-    const koza = 'var(--ds-koza)', N = '<path class="ds-n1" d="M-1.9 -10.5V-1"/><path class="ds-n2" d="M1.9 -10.5V-1"/>';
-    const nohy = (h = 10.5) => `<g stroke="var(--ink)" stroke-width="2.6">${N.replace(/-10\.5/g, -h)}</g>`;
-    const hlava = (vl, extra = '') => `<circle cy="-25.6" r="6" fill="${koza}" stroke-width="1.5"/>${vl}<circle cx="2.7" cy="-25.6" r=".95" fill="var(--ink)" stroke="none"/>
-      <circle cx="3.6" cy="-23.3" r="1.3" fill="var(--dv-ruzova)" stroke="none" opacity=".9"/><path d="M3.1 -22.2q1.3.9 2.5-.2" fill="none" stroke-width=".9"/>${extra}`;
-    if (druh === 'dievca' || druh === 'dievca2') {
-      const [sat, bal] = druh === 'dievca' ? ['var(--coral)', 'var(--sky)'] : ['var(--teal)', 'var(--sun)'];
-      return `<g class="ds-cl-telo">${nohy()}
-        <path d="M-4 -19.6Q0 -21.2 4 -19.6L7.2 -9Q0 -7.2 -7.2 -9Z" fill="${sat}" stroke-width="1.5"/><path d="M-5.6 -10.4Q0 -9 5.6 -10.4" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray=".1 2.6" opacity=".9"/>
-        <path d="M-2.4 -19.8q2.4 2.1 4.8 0" fill="none" stroke="#fff" stroke-width="1.2"/>
-        <path d="M1.4 -17.6q3.2 1.6 5 -2" fill="none" stroke="${koza}" stroke-width="2.3"/><path d="M1.4 -17.6q3.2 1.6 5 -2" fill="none" stroke-width=".7" opacity=".35"/>
-        ${hlava(`<path d="M-6 -25.4a6 6 0 0 1 12 -.6q-2.6-2.4-6.6-1.8q-2.4 2.6-5.4 2.4z" fill="var(--dv-drevo-d)" stroke-width="1.3"/><circle cx="-6.6" cy="-23.8" r="2.5" fill="var(--dv-drevo-d)" stroke-width="1.2"/><path d="M-5.2 -27.6l-2.2-1.6v3.2zM-5.2 -27.6l2-1.8v3.4z" fill="${sat}" stroke-width=".9"/>`)}
-        <g class="ds-cl-bal"><path d="M6.4 -19.6q-2.4-7.4 1.8-14.8" fill="none" stroke-width=".9"/><ellipse cx="8.6" cy="-40.2" rx="5.2" ry="6.2" fill="${bal}" stroke-width="1.4"/>
-          <path d="M7.6 -33.9h2l-1 1.6z" fill="${bal}" stroke-width=".9"/><ellipse cx="6.6" cy="-42.2" rx="1.3" ry="2.1" fill="#fff" opacity=".65" stroke="none"/></g></g>`;
-    }
-    if (druh === 'babka') return `<g class="ds-cl-telo">${nohy(6.5)}
-        <path d="M-4.6 -17.4Q0 -19 4.6 -17.4L6.8 -5.4Q0 -4 -6.8 -5.4Z" fill="var(--violet)" stroke-width="1.5"/><path d="M-.6 -15.6h5.2l1.1 9.6q-3.6.8-7 0z" fill="#fff" stroke-width="1"/>
-        <path d="M-4.4 -19.4Q0 -22 4.4 -19.4L5 -15.4Q0 -13.8 -5 -15.4Z" fill="var(--teal)" stroke-width="1.4"/>
-        <g transform="translate(0 1.5)">${hlava(`<path d="M-6 -25.6a6 6 0 0 1 12 0q-3-3-6-2.4q-3-.6-6 2.4z" fill="var(--ds-vlasy-b)" stroke-width="1.3"/><circle cx="-5.8" cy="-29" r="2.8" fill="var(--ds-vlasy-b)" stroke-width="1.2"/>`,
-          '<circle cx="3.2" cy="-25.7" r="1.9" fill="none" stroke-width=".9"/><path d="M1.3 -25.9h-1.4" stroke-width=".8"/>')}</g>
-        <path d="M2.2 -16q2.8 1.6 3.6 4.4" fill="none" stroke="${'var(--teal)'}" stroke-width="2.4"/>
-        <path d="M3 -12.4h8.4l-1.2 5.4h-6z" fill="var(--dv-drevo)" stroke-width="1.2"/><path d="M4.2 -12.4q3-5.4 6 0" fill="none" stroke-width="1.1"/><path d="M3.6 -10h7.2" stroke="var(--dv-drevo-d)" stroke-width=".8" fill="none"/>
-        <circle cx="5.6" cy="-13.2" r="1.8" fill="var(--coral)" stroke-width=".9"/><circle cx="8.8" cy="-13.4" r="1.8" fill="var(--sun)" stroke-width=".9"/></g>`;
-    if (druh === 'chlapec') return `<g class="ds-cl-telo">${nohy(11)}
-        <path d="M-3.8 -13h7.6l.6 4.2h-3.4l-.8-1.6-.8 1.6h-3.4z" fill="var(--violet-d)" stroke-width="1.3"/>
-        <path d="M-4.2 -20Q0 -21.6 4.2 -20L4.4 -12.6H-4.4Z" fill="var(--sun)" stroke-width="1.5"/><path d="M-4 -17.2h8.2M-4.2 -14.8h8.5" stroke="var(--coral)" stroke-width="1.1" fill="none"/>
-        <path d="M1.6 -18q3.4 1 4.6 3.2" fill="none" stroke="${koza}" stroke-width="2.3"/>
-        ${hlava('<path d="M-6 -26.2a6 6 0 0 1 12 0z" fill="var(--teal)" stroke-width="1.3"/><path d="M5.2 -26.4h4.6q.7 1.5-.7 1.7h-4z" fill="var(--teal)" stroke-width="1.1"/><path d="M-6 -25.6q1 2.2 3 1.2" fill="var(--dv-drevo-d)" stroke-width="1"/>')}
-        <path d="M6.2 -14.8Q11.4 -9.8 15.6 -9.4" fill="none" stroke="var(--coral)" stroke-width="1"/>
-        <g class="ds-pes"><g class="ds-pes-o"><path d="M12.4 -7q-3-1.6-2.6-4.6" fill="none" stroke-width="1.6"/></g>
-          <path d="M14 -4.4v4.2M16.2 -4.4v4.2M19.6 -4.4v4.2M21.6 -4.4v4.2" stroke-width="1.8"/>
-          <ellipse cx="17.6" cy="-5.6" rx="5.6" ry="3.4" fill="var(--dv-krem)" stroke-width="1.3"/><ellipse cx="16" cy="-6.8" rx="2" ry="1.4" fill="var(--dv-drevo)" stroke="none"/>
-          <circle cx="23.4" cy="-9" r="3.3" fill="var(--dv-krem)" stroke-width="1.3"/><path d="M22 -11.6q-2 1-1.2 4" fill="var(--dv-drevo)" stroke-width="1"/><ellipse cx="26.6" cy="-8.4" rx="1.1" ry=".9" fill="var(--ink)" stroke="none"/>
-          <circle cx="24.4" cy="-9.6" r=".7" fill="var(--ink)" stroke="none"/><path d="M20.8 -6.6h2.8" stroke="var(--coral)" stroke-width="1.2"/></g></g>`;
-    // v noci: dedko s lampášom (svetlo okolo lampáša)
-    return `<g class="ds-cl-telo"><circle cx="8" cy="-10" r="15" fill="var(--sun)" opacity=".22" stroke="none"/><circle cx="8" cy="-10" r="8" fill="var(--sun-l)" opacity=".3" stroke="none"/>${nohy(9)}
-        <path d="M-4.6 -21Q0 -22.6 4.6 -21L5.6 -8.4Q0 -7 -5.6 -8.4Z" fill="var(--teal-d, #2A8A80)" stroke-width="1.5"/><path d="M0 -20.6V-9" stroke-width=".8" stroke-dasharray=".1 2.4" fill="none"/>
-        <path d="M2 -18.6q4 2 5.4 5.2" fill="none" stroke="var(--teal-d, #2A8A80)" stroke-width="2.4"/>
-        ${hlava('<path d="M-6.4 -27.4h12.8l-1.4-1.4q-.6-4.6-5-4.6q-4.4 0-5 4.6z" fill="var(--violet-d)" stroke-width="1.3"/><path d="M-6 -24.6q2 1.6 3.6.4" fill="#fff" stroke-width=".9"/>')}
-        <path d="M7.8 -13.6v2.4" stroke-width="1"/><rect x="5.4" y="-11.4" width="5" height="6.4" rx="1.2" fill="var(--sun-l)" stroke-width="1.2"/><path d="M5 -11.4h5.8M5.4 -5h5" stroke-width="1.2"/></g>`;
-  },
-  // trasy: hlavná cesta (od námestia dopredu) a najviac tri chodníky od dverí, rozložené po dedinke; z každej trasy krivka a mierka na koncoch
-  trasy(ch) {
-    const cesta = []; for (let y = 446; y <= 566; y += 12) cesta.push([dsCx(y) - dsCw(y) * .2, y]);
-    const dl = b => b.reduce((s, p, i) => i ? s + Math.hypot(p[0] - b[i - 1][0], p[1] - b[i - 1][1]) : 0, 0);
-    const kand = (ch || []).filter(c => c.dvere && c.b.length > 3).map(c => ({ b: c.b, L: dl(c.b), x: c.b[c.b.length >> 1][0] })).filter(c => c.L >= 70 && c.L <= 700)
-      .sort((a, b) => Math.abs(a.x - DS_X) - Math.abs(b.x - DS_X) - (b.L - a.L) * .4);
-    const vyber = [];
-    kand.forEach(c => { if (vyber.length < 3 && vyber.every(v => Math.abs(v.x - c.x) > 220)) vyber.push(c); });
-    return [{ b: cesta, L: dl(cesta), cesta: 1 }, ...vyber];
-  },
-  ludia(ch) {
-    const T = this.trasy(ch), f1 = v => v.toFixed(1), out = [];
-    const DRUHY = [['chlapec', 13], ['dievca', 14], ['babka', 9], ['dievca2', 14]];
-    T.forEach((tr, i) => {
-      const [druh, rych] = DRUHY[i % DRUHY.length]; out.push(this.clovek(tr, druh, rych, i, 'dv-den'));
-      if (tr.cesta) out.push(this.clovek(tr, 'lampas', 8, 7, 'dv-noc')); // v noci len dedko s lampášom po ceste
-    });
-    return out;
-  },
-  clovek(tr, druh, rych, i, trieda) {
-    const f1 = v => v.toFixed(2), b = tr.b, a = b[0], z = b[b.length - 1], m = y => dsMier(y) * 1.02, ys = b.map(p => p[1]), hlb = Math.max(...ys) + .4;
-    const d = `M${b.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}`, von = Math.sign(z[0] - a[0]) || 1;
-    const telo = `<g class="ds-cl-skok">${this.kresba(druh)}</g>`, tuk = ` data-ziv-x="clovek" aria-hidden="true"`;
-    if (tiche) { const p = b[b.length >> 1]; return { y: p[1], html: `<g class="ds-cl ${trieda}"${tuk} transform="translate(${f1(p[0])} ${f1(p[1])})"><g class="ds-cl-m" transform="scale(${f1(m(p[1]))})"><g transform="scale(${von} 1)">${telo}</g></g></g>` }; }
-    const t = Math.round(2 * tr.L / rych / (tr.cesta ? .9 : .76)), zac = -((i * 0.29 + .17) % 1) * t;
-    const an = (atr, typ, hod, kt, ext = '') => `<${typ} attributeName="${atr}" dur="${t}s" begin="${zac.toFixed(1)}s" repeatCount="indefinite" values="${hod}" keyTimes="${kt}"${ext}/>`;
-    // cez deň: vyjde z dverí, prejde sa, chvíľu postojí, vráti sa a zmizne vo dverách; po ceste chodí tam a späť
-    const KT = tr.cesta ? '0;.45;.5;.95;1' : '0;.06;.44;.48;.86;1', KP = tr.cesta ? '0;1;1;0;0' : '0;0;1;1;0;0';
-    const s0 = m(a[1]), s1 = m(z[1]), SV = tr.cesta ? `${f1(s0)};${f1(s1)};${f1(s1)};${f1(s0)};${f1(s0)}` : `${f1(s0)};${f1(s0)};${f1(s1)};${f1(s1)};${f1(s0)};${f1(s0)}`;
-    const otoc = an('transform', 'animateTransform', `${von} 1;${-von} 1;${von} 1`, tr.cesta ? '0;.475;.975' : '0;.46;.93', ' type="scale" calcMode="discrete"');
-    const vid = tr.cesta ? '' : an('opacity', 'animate', '0;1;1;0;0', '0;.05;.86;.91;1');
-    return { y: hlb, html: `<g class="ds-cl ${trieda}"${tuk} style="--tk:${(.5 * 13 / rych).toFixed(2)}s">
-      <animateMotion dur="${t}s" begin="${zac.toFixed(1)}s" repeatCount="indefinite" path="${d}" keyPoints="${KP}" keyTimes="${KT}" calcMode="linear"/>${vid}
-      <g class="ds-cl-m">${an('transform', 'animateTransform', SV, KT, ' type="scale"')}<g class="ds-cl-o">${otoc}${telo}</g></g></g>` };
-  },
   // vtáky: dva kŕdliky pomaly preletia oblohou (cez deň), mávajú krídlami
   vtaky() {
     const vt = (x, y, k, d) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="ds-vt-k" style="--d:${d}s"><path d="M-8 0q4-5 8 0q4-5 8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g></g>`;
@@ -13134,11 +13047,9 @@ const DedZivot = {
       <g class="ds-kdl" style="--t:58s;--d:-12s"><g transform="translate(0 150)">${vt(0, 0, 1, 0)}${vt(22, 9, .85, -.2)}${vt(-16, 12, .75, -.35)}</g></g>
       <g class="ds-kdl ds-kdl2" style="--t:74s;--d:-50s"><g transform="translate(0 122)">${vt(0, 0, .8, -.1)}${vt(17, 7, .7, -.3)}</g></g></g>`;
   },
-  // jazierko: vlnky a ryba, ktorá občas vyskočí (súradnice jazierka z krajiny)
+  // jazierko: ryba, ktorá občas vyskočí (súradnice jazierka z krajiny)
   jazero(jx, jy) {
-    return `<g class="ds-jz-ziv"><ellipse class="ds-vlna" cx="${jx - 20}" cy="${jy + 2}" rx="10" ry="3" fill="none" stroke="#fff" stroke-width="1.6" style="--d:0s"/>
-      <ellipse class="ds-vlna" cx="${jx + 26}" cy="${jy - 3}" rx="8" ry="2.4" fill="none" stroke="#fff" stroke-width="1.4" style="--d:-3.4s"/>
-      <g transform="translate(${jx + 4} ${jy})"><g class="ds-ryba"><path d="M-6 0q6-5 12 0q-6 5-12 0zM-6 0l-4-3v6z" fill="var(--coral)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="3" cy="-.8" r=".8" fill="var(--ink)"/></g>
+    return `<g class="ds-jz-ziv"><g transform="translate(${jx + 4} ${jy})"><g class="ds-ryba"><path d="M-6 0q6-5 12 0q-6 5-12 0zM-6 0l-4-3v6z" fill="var(--coral)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="3" cy="-.8" r=".8" fill="var(--ink)"/></g>
       <ellipse class="ds-crr" rx="9" ry="2.6" fill="none" stroke="#fff" stroke-width="1.6"/></g></g>`;
   },
   // ťuknutie: reakcia podľa druhu veci; vráti true, ak ťuk spracovala
@@ -13149,14 +13060,6 @@ const DedZivot = {
     const bb = el.getBBox(), cx = bb.x + bb.width / 2, f1 = v => v.toFixed(1);
     const efekt = (html, ms = 1700) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.setAttribute('class', 'ds-ef'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; g.appendChild(e); setTimeout(() => e.remove(), ms); };
     const pohyb = trieda => { el.classList.remove(trieda); void el.getBoundingClientRect(); el.classList.add(trieda); clearTimeout(el._zt); el._zt = setTimeout(() => el.classList.remove(trieda), 900); };
-    if (x === 'clovek') {
-      const sk2 = el.querySelector('.ds-cl-skok'), m = el.querySelector('.ds-cl-m'); if (!sk2 || !m) return true;
-      sk2.classList.remove('ds-hop'); void sk2.getBoundingClientRect(); sk2.classList.add('ds-hop'); setTimeout(() => sk2.classList.remove('ds-hop'), 700);
-      if (!m.querySelector('.ds-bub')) { const b = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.setAttribute('class', 'ds-bub');
-        b.innerHTML = `<path d="M-15 -52h30a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6h-11l-4 5-2-5h-13a6 6 0 0 1-6-6v-6a6 6 0 0 1 6-6z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text y="-39.6" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="10.5" fill="var(--text)">Ahoj!</text>`;
-        m.appendChild(b); setTimeout(() => b.remove(), 1900); }
-      Zvuk.play('pop'); return true;
-    }
     if (x === 'jazero') {
       const r = el.querySelector('.ds-ryba'), c = el.querySelector('.ds-crr');
       [r, c].forEach(n => { if (n) { n.classList.remove('ds-skace'); void n.getBoundingClientRect(); n.classList.add('ds-skace'); setTimeout(() => n.classList.remove('ds-skace'), 1500); } });

@@ -1,6 +1,10 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.9.2: pôvodný strom s krajším rastom, Dedinka s chodníkmi k domčekom, plynulejší chod (10. 12.)
+  { v: 85, obr: () => mudra('radost'), n: 'Strom ako predtým', p: 'Vrátil sa tvoj pôvodný strom a rastie krajšie. Keď sa ti podarí nová téma, pekne sa rozrastie.' },
+  { v: 85, obr: () => mudra('zvedava'), n: 'Chodníky k domčekom', p: 'V Dedinke vedie chodník ku každým dverám a ku vchodu do hier. Na počítači už Múdra nesedí na konári.' },
+  { v: 85, obr: () => mudra('oslava'), n: 'Plynulejšie', p: 'Appka beží plynulejšie. Samy sa hýbu len Múdra a zvieratká v Dedinke.' },
   // 5.9.1: strom na Domove stojí na tráve (10. 12.)
   { v: 84, obr: () => mudra('radost'), n: 'Strom stojí na zemi', p: 'Na veľkej obrazovke strom na Domove rastie z trávnatého kopčeka a bublina Múdrej ho už neprekrýva.' },
   // 5.9: strom múdrosti, živšia Dedinka, opravy (10. 12.)
