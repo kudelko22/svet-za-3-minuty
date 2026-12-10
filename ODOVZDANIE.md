@@ -2970,3 +2970,9 @@ Doplnok 10. 12. 2026 (5.9.2, na žiadosť hlavnej session; vlastník: „vráť 
 - Domov: rovnaký strom, rozvinie sa nový list, keď pribudol (`strom-videl-<dieťa>`). Okno Môj strom má jemné zmeny menu z 5.9 (lístky stupňov).
 - Overené snímkami 375 × 812, 800 × 1280, 1440 × 900 (emulátor na 5050 mala obsadený iná session, snímky boli zo statického servera
   `strom59\srv.js` na porte 5077, bez prihlásenia). Testy a build prešli.
+- Doplnok 10. 12. (vlastník: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova“): strom nemá pokojový pohyb.
+  Preč je kývanie koruny (`osKyv`, `msVietor`, `krVietor`), trepot listov, hojdanie plodov, trblietanie iskier, padajúce listy v okne,
+  lesk kvapiek, plameň a skok darčeka v sérii okna, poskakovanie kvapky pri strome na Domove. Ostal len rast po udalosti
+  (otvorenie okna, oslava, nový list na Domove) a trasenie po ťuknutí. Padajúce listy v oslave padnú raz.
+  Overené cez `document.getAnimations()`: po raste v okne beží len Múdra, na Domove nič. Opravená zrážka mien: moje
+  kľúčové snímky rozvinutia listu boli `osList` ako padajúce listy v oslave, teraz `osListRoz`.

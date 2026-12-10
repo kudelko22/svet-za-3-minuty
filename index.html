@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-3tWdx5hFVo1TDv/sp35jEAAYT9uPh8W0rzzHHMG8wDI=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-kBDAXK2UE3LOK89UAAriayGrqp02gKp4ccDOFedTA+o=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -1096,15 +1096,15 @@ body.ang-rezim main.gut { padding-block: max(14px, env(safe-area-inset-top)) 120
 @keyframes osZem { from { transform: scaleY(0); } }
 .os-kmen { transform-box: fill-box; transform-origin: 50% 100%; animation: osRast .6s cubic-bezier(.3, 1.4, .5, 1) var(--d, .15s) both; }
 .os-k { transform-box: fill-box; transform-origin: 50% 80%; animation: osPop .5s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
-.os-koruna, .os-klicok { transform-box: fill-box; transform-origin: 50% 100%; animation: osKyv 5s ease-in-out 2.5s infinite; }
+.os-koruna, .os-klicok { transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes osKyv { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(1.2deg); } 70% { transform: rotate(-1deg); } }
 .os-koruna.tras, .os-klicok.tras { animation: osTras .7s ease-out; }
 @keyframes osTras { 15% { transform: rotate(-4.5deg); } 40% { transform: rotate(4deg); } 65% { transform: rotate(-2.5deg); } 85% { transform: rotate(1deg); } }
 .os-plod { transform-box: fill-box; transform-origin: center; animation: osPlod .5s cubic-bezier(.3, 1.8, .5, 1) var(--d) both; }
-.os-hoj { transform-box: fill-box; transform-origin: 50% 0; animation: osHoj 2.8s ease-in-out var(--d) infinite; }
+.os-hoj { transform-box: fill-box; transform-origin: 50% 0; animation: none; /* 10. 12.: strom stojí, plody sa samy nehojdajú */ }
 @keyframes osHoj { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 .os-kvet, .os-iskra { transform-box: fill-box; transform-origin: center; animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
-.os-iskra { animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both, osTrblie 2.4s ease-in-out calc(var(--d) + .5s) infinite; }
+.os-iskra { animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
 @keyframes osTrblie { 50% { transform: scale(1.25) rotate(12deg); } }
 .os-novy { transform-box: fill-box; transform-origin: center; animation: osNovy .85s cubic-bezier(.3, 1.3, .5, 1) var(--d) both; }
 @keyframes osNovy { 0% { transform: translateY(-260px) scale(.5) rotate(-60deg); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateY(6px) scale(1.2, .85); } 100% { transform: none; } }
@@ -4630,7 +4630,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ms-sc .so-scena { position: absolute; inset: 0; height: 100%; }
 .ms-sc .so-strom { width: min(50%, 190px); translate: -30% 0; bottom: 4px; }
 .ms-sc .ms-str { position: static; display: block; width: 100%; }
-.ms-sc .so-strom .os-koruna { transform-origin: 50% 90%; animation: msVietor 6s ease-in-out infinite; }
+.ms-sc .so-strom .os-koruna { transform-origin: 50% 90%; }
 @keyframes msVietor { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(1.2deg); } }
 .strom-okno .ms-sova { left: 14px; bottom: 8px; width: 78px; z-index: 3; }
 .strom-okno .ms-bub { left: 14px; top: 64px; max-width: 46%; padding: 8px 12px 9px; border-radius: 14px 14px 14px 4px; box-shadow: var(--dz-t1); font: 600 .95rem/1.3 var(--fd); color: var(--dz-bub); }
@@ -4650,7 +4650,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   background: linear-gradient(160deg, var(--dz-list-l, #8FDB8F), var(--dz-list, #5BC56B) 60%, var(--dz-list-d, #2F9A49)); rotate: -8deg; box-shadow: 0 3px 3px rgb(30 70 30 / .18); }
 .strom-okno .ms-den:nth-child(even)::before { rotate: 8deg; border-radius: 0 100% 0 100%; }
 .strom-okno .ms-den .kv svg { position: relative; filter: drop-shadow(0 2px 1px rgb(20 60 90 / .25)); }
-.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; animation: msLesk 3.4s ease-in-out infinite; animation-delay: calc(var(--k, 0) * .5s); }
+.strom-okno .ms-den .kv.hot::after { content: ""; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -6px; border-radius: 50%; background: #fff; opacity: .2; }
 .strom-okno .ms-den .kv { position: relative; }
 .strom-okno .ms-den:nth-child(2) { --k: 1; } .strom-okno .ms-den:nth-child(3) { --k: 2; } .strom-okno .ms-den:nth-child(4) { --k: 3; } .strom-okno .ms-den:nth-child(5) { --k: 4; } .strom-okno .ms-den:nth-child(6) { --k: 5; } .strom-okno .ms-den:nth-child(7) { --k: 6; }
 @keyframes msLesk { 0%, 70%, 100% { opacity: .15; transform: scale(.6); } 80% { opacity: 1; transform: scale(1.2); } }
@@ -4684,7 +4684,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 :root[data-rezim="mesacny"] .sr { --sr-kamen: #6F6A9E; --sr-kamen-l: #9A95C8; --sr-kamen-d: #48437A; --sr-kamen-z: #3A3670; --sr-otaz: #8A84C8; --sr-cesta: #4A4588; }
 .sr-hl { display: flex; align-items: center; gap: 8px; }
 .sr-ohen { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid color-mix(in srgb, var(--coral, #FF6A4D) 55%, var(--dz-obr)); border-radius: 50%; background: var(--coral-l, #FFE1DA); }
-.sr-ohen .ikn { width: 24px; height: 24px; transform-origin: 50% 90%; animation: plamen 1.4s ease-in-out infinite; }
+.sr-ohen .ikn { width: 24px; height: 24px; transform-origin: 50% 90%; }
 .sr-nadpis { font: 700 1.12rem/1.2 var(--fd); color: var(--text); }
 .sr-nadpis b { font-size: 1.45rem; color: var(--coral-d, #D9472F); }
 .sr-cesta { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; margin: 0; padding: 6px 0 0; list-style: none; }
@@ -4696,7 +4696,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .sr-k small { margin-top: -2px; font: 600 .72rem/1.1 var(--fb); color: var(--muted); white-space: nowrap; }
 .sr-k.dnes small { color: var(--text); font-weight: 700; }
 .sr-k.dnes::before { content: ""; position: absolute; left: 50%; top: 10%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sun, #FFC533) 55%, transparent), transparent); }
-.sr-k.dnes .sr-dar-g { transform-origin: 20px 24px; animation: srHop 2.6s ease-in-out infinite; }
+.sr-k.dnes .sr-dar-g { transform-origin: 20px 24px; }
 .sr-k.zajtra .sr-kamen-svg { opacity: .9; }
 .sr-k.zajtra small { font-style: normal; color: var(--muted); }
 .sr-veta { margin: 0 2px; font: 400 .92rem/1.35 var(--fb); color: var(--muted); }
@@ -4731,24 +4731,20 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 /* kvapka pri strome na Domove: plná = dnes poliaty, prerušovaná = ešte nie (kedysi stromček v hlavičke) */
 .kr-kv { position: absolute; right: 8%; bottom: 6%; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--dz-obr); border-radius: 50%; background: var(--card); box-shadow: var(--dz-t1); }
 .kr-kv .kv svg { display: block; width: 20px; height: 20px; }
-.kr-kv .kv.tu svg { animation: krKvapka 2.4s ease-in-out infinite; }
+/* 10. 12.: kvapka pri strome sa sama nehýbe */
 @keyframes krKvapka { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px); } }
 @media (prefers-reduced-motion: reduce) { .kr-kv .kv svg { animation: none !important; } }
 /* ===== 5.9: strom rastie naozaj =====
    Kmeň sa vytiahne, konáre sa natiahnu od miesta, kde rastú (os-kon), na konci konárikov sa rozvinú listy (os-lf),
-   nový list dňa najprv vyrazí ako púčik (os-puk), nový plod sa nafúkne na stopke (os-stopka, os-pnovy). Potom listy jemne trepocú. */
+   nový list dňa najprv vyrazí ako púčik (os-puk), nový plod sa nafúkne na stopke (os-stopka, os-pnovy). Potom strom stojí (vlastník 10. 12.: strom sa sám nehýbe, pohyb len po udalosti alebo ťuknutí). */
 .os-kon { animation: osKon var(--dl, .42s) cubic-bezier(.4, .1, .4, 1) var(--d) both; }
 @keyframes osKon { 0% { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
-.os-lf { transform-box: fill-box; transform-origin: 0% 50%; animation: osList .75s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
-@keyframes osList { 0% { transform: scale(.15, .04) rotate(-40deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(.75, .4) rotate(-8deg); } 80% { transform: scale(1.08, 1.12) rotate(3deg); } 100% { transform: none; } }
+.os-lf { transform-box: fill-box; transform-origin: 0% 50%; animation: osListRoz .75s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
+@keyframes osListRoz { 0% { transform: scale(.15, .04) rotate(-40deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(.75, .4) rotate(-8deg); } 80% { transform: scale(1.08, 1.12) rotate(3deg); } 100% { transform: none; } }
 .os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) calc(var(--d) + .45s) both; }
 @keyframes osListNovy { 0% { transform: scale(.1, .03) rotate(-55deg); opacity: 0; } 15% { opacity: 1; } 45% { transform: scale(.55, .2) rotate(-25deg); } 75% { transform: scale(1.18, 1.2) rotate(6deg); } 100% { transform: none; } }
 .os-puk { transform-box: fill-box; transform-origin: 0% 50%; animation: osPuk 1.1s ease-out var(--d) both; }
 @keyframes osPuk { 0% { transform: scale(0); } 30% { transform: scale(1.3); } 45% { transform: scale(1); } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.4); opacity: 0; } }
-/* listy sa jemne hýbu vo vetre: každý trochu inak, aby to nebolo strojové */
-.os-tr { transform-box: fill-box; transform-origin: 0% 50%; animation: osTrepot 3.6s ease-in-out calc(var(--d) + 1s) infinite; }
-.os-tr.tr2 { animation-duration: 4.6s; animation-direction: reverse; }
-@keyframes osTrepot { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(4deg); } 70% { transform: rotate(-3deg); } }
 .os-stopka { transform-box: fill-box; transform-origin: 50% 0; animation: osRast .35s ease-out var(--d) both; }
 .os-pnovy { transform-box: fill-box; transform-origin: 50% 0; animation: osPnovy 1.1s cubic-bezier(.3, 1.5, .5, 1) var(--d) both; }
 @keyframes osPnovy { 0% { transform: scale(0); } 30% { transform: scale(.35); } 60% { transform: scale(1.18, .9); } 80% { transform: scale(.95, 1.05); } 100% { transform: none; } }
@@ -4760,10 +4756,8 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ds-strom .os-kon, .ds-strom .os-lf, .ds-strom .os-puk, .ds-strom .os-tr, .ds-strom .os-trava, .ds-strom .os-stopka, .ds-strom .os-pnovy,
 .strom-mini .os-strom *, .tsm .os-strom *, .os-pred-po .os-strom *, .akt-strom .os-strom *, .premena .os-strom *, .nov-obr .os-strom * { animation: none; }
 
-/* Domov: strom vyrastá z kopca a je jemne živý. Koruna sa kýve, listy trepocú, raz za čas zafúka vietor.
+/* Domov: strom stojí, sám sa nehýbe.
    Keď od poslednej návštevy pribudol list, na Domove sa rozvinie pred očami (trieda rastie). */
-.kr-strom .os-koruna { transform-origin: 50% 100%; animation: krVietor 7s ease-in-out infinite; }
-@keyframes krVietor { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(1.4deg); } 26% { transform: rotate(-.4deg); } 32% { transform: rotate(.9deg); } 60% { transform: rotate(-1deg); } }
 .kr-strom.rastie .os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) 1.5s both; }
 .kr-strom.rastie .os-puk { animation: osPuk 1.1s ease-out 1.05s both; }
 .kr-strom.rastie .os-strom { animation: krRastie 1.6s ease-out 1.2s; }
@@ -4771,8 +4765,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 /* Domov: strom stojí na kopci, mierne zapustený, aby rástol zo zeme */
 .kr-strom .os-trava { animation: none; }
 
-/* okno Môj strom: strom vyrastie vždy, keď sa okno otvorí (kmeň, konáre, listy, plody), potom sa jemne kýve */
-.ms-sc .so-strom .os-koruna { animation: msVietor 6s ease-in-out 2.4s infinite; }
+/* okno Môj strom: strom vyrastie vždy, keď sa okno otvorí (kmeň, konáre, koruna, listy, plody), potom stojí */
 
 @media (prefers-reduced-motion: reduce) {
   .os-kon, .os-lf, .os-puk, .os-tr, .os-stopka, .os-pnovy, .os-trava, .kr-strom .os-koruna, .kr-strom.rastie .os-strom { animation: none !important; }
@@ -4791,8 +4784,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .ms-rast-st { align-items: center; }
 .ms-rast-st i { width: 13px; height: 13px; border-radius: 0 100% 0 100%; rotate: -10deg; }
 .ms-rast-st i.hot { background: linear-gradient(150deg, var(--dz-list-l, #8FDB8F), var(--dz-zel, #5BC56B) 65%); }
-.ms-rast-st i.tu { width: 19px; height: 19px; border-radius: 0 100% 0 100%; border-color: var(--dz-zel-d, #2F9A49); background: linear-gradient(150deg, #C8F2B0, var(--dz-zel, #5BC56B)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun, #FFC533) 45%, transparent); animation: msListSt 3s ease-in-out infinite; }
-@keyframes msListSt { 0%, 100% { rotate: -10deg; } 50% { rotate: 4deg; } }
+.ms-rast-st i.tu { width: 19px; height: 19px; border-radius: 0 100% 0 100%; border-color: var(--dz-zel-d, #2F9A49); background: linear-gradient(150deg, #C8F2B0, var(--dz-zel, #5BC56B)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun, #FFC533) 45%, transparent); }
 .ms-stupen::before { content: ""; align-self: center; width: 11px; height: 11px; margin-right: 5px; border: 1.8px solid var(--dz-zel-d, #2F9A49); border-radius: 0 100% 0 100%; background: var(--dz-zel, #5BC56B); rotate: -10deg; }
 @media (prefers-reduced-motion: reduce) { .ms-rast-st i.tu { animation: none; } }
 
@@ -9500,7 +9492,7 @@ const Oslava = {
     el.className = 'oslava os-velka' + (W ? ' ozil' : ''); el.style.setProperty('--w', W + 's'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', vyrastol ? 'Strom múdrosti vyrástol' : 'Séria rastie');
     const nadpis = ozil ? 'Strom ožil!' : vyrastol ? 'Strom vyrástol!' : s === 1 ? 'Prvý list' : 'Séria rastie!';
     const strom = W ? `<div class="os-dvojstrom">${stromSvg({ stupen: i, plody: Math.min(naStrome, 4), kos: 0, novy: -1, hn: ozil, sova: true, zem: false, t: { kmen: .1, koruna: .2, krok: .03, plody: .5, sova: .8 } }).replace('class="os-strom', 'class="vyschnuty os-strom')}</div>` : stromSvg(cerstvy);
-    el.innerHTML = `<div class="os-listy">${stromListy(9, i)}</div><div class="os-obsah">
+    el.innerHTML = `<div class="os-listy">${stromListy(9, i, true)}</div><div class="os-obsah">
       ${stromScena(strom, { luce: true })}
       <section class="karta so-karta"><span class="zal">Stupeň ${i + 1} zo ${STROM_STUPNE.length}</span>
         <h2 class="os-nadpis">${nadpisPismena(nadpis)}</h2>
@@ -9593,7 +9585,7 @@ const Strom = {
     const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, listy: stromListov(i, pocet), hn, zem: false, t: { kmen: .1, vetva: .35, koruna: .62, listy: 1.25, plody: 1.5 } });
     return `<div class="ms-hl"><button class="btn kruh dve ms-spat" data-strom-zavri aria-label="Späť">${ikn('spat')}</button><h2 class="n1">Môj strom</h2><span class="ms-stupen">${i + 1}<small>/${STROM_STUPNE.length}</small></span></div>
       <div class="ms-sc${hn ? ' hn' : ''}">${stromScena(`<span class="ms-str" role="img" aria-label="${esc(hn ? HN_TEXT[hn].n : S0.n)}, ${naStrome} ${slovoPlody(naStrome)}">${strom}</span>`, { hn })}
-        <div class="os-listy">${stromListy(3, i)}</div><p class="ms-bub">${bub}</p>
+        <div class="os-listy"></div><p class="ms-bub">${bub}</p>
         <button class="ms-sova" aria-label="Sovička Múdra">${mudra(hn ? 'povzbudenie' : hot ? 'radost' : 'ahoj')}</button></div>
       ${hn ? `<p class="ms-veta">Nič sa nestratilo. Po téme strom hneď ožije${bodyUbudlo() ? ' a hviezdičky sa zobudia' : ''}.</p>` : ''}
       ${hot ? '<p class="ms-hotovo">Dnes je poliaty. Zajtra pribudne ďalšia kvapka.</p>' : `<button class="btn wide ms-tl" data-strom-tema>${ikn('kvapka')}Polej strom: téma dňa</button>`}

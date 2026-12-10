@@ -4,15 +4,15 @@
 @keyframes osZem { from { transform: scaleY(0); } }
 .os-kmen { transform-box: fill-box; transform-origin: 50% 100%; animation: osRast .6s cubic-bezier(.3, 1.4, .5, 1) var(--d, .15s) both; }
 .os-k { transform-box: fill-box; transform-origin: 50% 80%; animation: osPop .5s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
-.os-koruna, .os-klicok { transform-box: fill-box; transform-origin: 50% 100%; animation: osKyv 5s ease-in-out 2.5s infinite; }
+.os-koruna, .os-klicok { transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes osKyv { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(1.2deg); } 70% { transform: rotate(-1deg); } }
 .os-koruna.tras, .os-klicok.tras { animation: osTras .7s ease-out; }
 @keyframes osTras { 15% { transform: rotate(-4.5deg); } 40% { transform: rotate(4deg); } 65% { transform: rotate(-2.5deg); } 85% { transform: rotate(1deg); } }
 .os-plod { transform-box: fill-box; transform-origin: center; animation: osPlod .5s cubic-bezier(.3, 1.8, .5, 1) var(--d) both; }
-.os-hoj { transform-box: fill-box; transform-origin: 50% 0; animation: osHoj 2.8s ease-in-out var(--d) infinite; }
+.os-hoj { transform-box: fill-box; transform-origin: 50% 0; animation: none; /* 10. 12.: strom stojí, plody sa samy nehojdajú */ }
 @keyframes osHoj { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 .os-kvet, .os-iskra { transform-box: fill-box; transform-origin: center; animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
-.os-iskra { animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both, osTrblie 2.4s ease-in-out calc(var(--d) + .5s) infinite; }
+.os-iskra { animation: osPop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d) both; }
 @keyframes osTrblie { 50% { transform: scale(1.25) rotate(12deg); } }
 .os-novy { transform-box: fill-box; transform-origin: center; animation: osNovy .85s cubic-bezier(.3, 1.3, .5, 1) var(--d) both; }
 @keyframes osNovy { 0% { transform: translateY(-260px) scale(.5) rotate(-60deg); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateY(6px) scale(1.2, .85); } 100% { transform: none; } }

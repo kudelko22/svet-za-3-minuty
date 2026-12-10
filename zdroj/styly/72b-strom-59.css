@@ -1,18 +1,14 @@
 /* ===== 5.9: strom rastie naozaj =====
    Kmeň sa vytiahne, konáre sa natiahnu od miesta, kde rastú (os-kon), na konci konárikov sa rozvinú listy (os-lf),
-   nový list dňa najprv vyrazí ako púčik (os-puk), nový plod sa nafúkne na stopke (os-stopka, os-pnovy). Potom listy jemne trepocú. */
+   nový list dňa najprv vyrazí ako púčik (os-puk), nový plod sa nafúkne na stopke (os-stopka, os-pnovy). Potom strom stojí (vlastník 10. 12.: strom sa sám nehýbe, pohyb len po udalosti alebo ťuknutí). */
 .os-kon { animation: osKon var(--dl, .42s) cubic-bezier(.4, .1, .4, 1) var(--d) both; }
 @keyframes osKon { 0% { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
-.os-lf { transform-box: fill-box; transform-origin: 0% 50%; animation: osList .75s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
-@keyframes osList { 0% { transform: scale(.15, .04) rotate(-40deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(.75, .4) rotate(-8deg); } 80% { transform: scale(1.08, 1.12) rotate(3deg); } 100% { transform: none; } }
+.os-lf { transform-box: fill-box; transform-origin: 0% 50%; animation: osListRoz .75s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
+@keyframes osListRoz { 0% { transform: scale(.15, .04) rotate(-40deg); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(.75, .4) rotate(-8deg); } 80% { transform: scale(1.08, 1.12) rotate(3deg); } 100% { transform: none; } }
 .os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) calc(var(--d) + .45s) both; }
 @keyframes osListNovy { 0% { transform: scale(.1, .03) rotate(-55deg); opacity: 0; } 15% { opacity: 1; } 45% { transform: scale(.55, .2) rotate(-25deg); } 75% { transform: scale(1.18, 1.2) rotate(6deg); } 100% { transform: none; } }
 .os-puk { transform-box: fill-box; transform-origin: 0% 50%; animation: osPuk 1.1s ease-out var(--d) both; }
 @keyframes osPuk { 0% { transform: scale(0); } 30% { transform: scale(1.3); } 45% { transform: scale(1); } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.4); opacity: 0; } }
-/* listy sa jemne hýbu vo vetre: každý trochu inak, aby to nebolo strojové */
-.os-tr { transform-box: fill-box; transform-origin: 0% 50%; animation: osTrepot 3.6s ease-in-out calc(var(--d) + 1s) infinite; }
-.os-tr.tr2 { animation-duration: 4.6s; animation-direction: reverse; }
-@keyframes osTrepot { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(4deg); } 70% { transform: rotate(-3deg); } }
 .os-stopka { transform-box: fill-box; transform-origin: 50% 0; animation: osRast .35s ease-out var(--d) both; }
 .os-pnovy { transform-box: fill-box; transform-origin: 50% 0; animation: osPnovy 1.1s cubic-bezier(.3, 1.5, .5, 1) var(--d) both; }
 @keyframes osPnovy { 0% { transform: scale(0); } 30% { transform: scale(.35); } 60% { transform: scale(1.18, .9); } 80% { transform: scale(.95, 1.05); } 100% { transform: none; } }
@@ -24,10 +20,8 @@
 .ds-strom .os-kon, .ds-strom .os-lf, .ds-strom .os-puk, .ds-strom .os-tr, .ds-strom .os-trava, .ds-strom .os-stopka, .ds-strom .os-pnovy,
 .strom-mini .os-strom *, .tsm .os-strom *, .os-pred-po .os-strom *, .akt-strom .os-strom *, .premena .os-strom *, .nov-obr .os-strom * { animation: none; }
 
-/* Domov: strom vyrastá z kopca a je jemne živý. Koruna sa kýve, listy trepocú, raz za čas zafúka vietor.
+/* Domov: strom stojí, sám sa nehýbe.
    Keď od poslednej návštevy pribudol list, na Domove sa rozvinie pred očami (trieda rastie). */
-.kr-strom .os-koruna { transform-origin: 50% 100%; animation: krVietor 7s ease-in-out infinite; }
-@keyframes krVietor { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(1.4deg); } 26% { transform: rotate(-.4deg); } 32% { transform: rotate(.9deg); } 60% { transform: rotate(-1deg); } }
 .kr-strom.rastie .os-lf.novy { animation: osListNovy 1.3s cubic-bezier(.3, 1.3, .5, 1) 1.5s both; }
 .kr-strom.rastie .os-puk { animation: osPuk 1.1s ease-out 1.05s both; }
 .kr-strom.rastie .os-strom { animation: krRastie 1.6s ease-out 1.2s; }
@@ -35,8 +29,7 @@
 /* Domov: strom stojí na kopci, mierne zapustený, aby rástol zo zeme */
 .kr-strom .os-trava { animation: none; }
 
-/* okno Môj strom: strom vyrastie vždy, keď sa okno otvorí (kmeň, konáre, listy, plody), potom sa jemne kýve */
-.ms-sc .so-strom .os-koruna { animation: msVietor 6s ease-in-out 2.4s infinite; }
+/* okno Môj strom: strom vyrastie vždy, keď sa okno otvorí (kmeň, konáre, koruna, listy, plody), potom stojí */
 
 @media (prefers-reduced-motion: reduce) {
   .os-kon, .os-lf, .os-puk, .os-tr, .os-stopka, .os-pnovy, .os-trava, .kr-strom .os-koruna, .kr-strom.rastie .os-strom { animation: none !important; }
@@ -55,8 +48,7 @@
 .ms-rast-st { align-items: center; }
 .ms-rast-st i { width: 13px; height: 13px; border-radius: 0 100% 0 100%; rotate: -10deg; }
 .ms-rast-st i.hot { background: linear-gradient(150deg, var(--dz-list-l, #8FDB8F), var(--dz-zel, #5BC56B) 65%); }
-.ms-rast-st i.tu { width: 19px; height: 19px; border-radius: 0 100% 0 100%; border-color: var(--dz-zel-d, #2F9A49); background: linear-gradient(150deg, #C8F2B0, var(--dz-zel, #5BC56B)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun, #FFC533) 45%, transparent); animation: msListSt 3s ease-in-out infinite; }
-@keyframes msListSt { 0%, 100% { rotate: -10deg; } 50% { rotate: 4deg; } }
+.ms-rast-st i.tu { width: 19px; height: 19px; border-radius: 0 100% 0 100%; border-color: var(--dz-zel-d, #2F9A49); background: linear-gradient(150deg, #C8F2B0, var(--dz-zel, #5BC56B)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun, #FFC533) 45%, transparent); }
 .ms-stupen::before { content: ""; align-self: center; width: 11px; height: 11px; margin-right: 5px; border: 1.8px solid var(--dz-zel-d, #2F9A49); border-radius: 0 100% 0 100%; background: var(--dz-zel, #5BC56B); rotate: -10deg; }
 @media (prefers-reduced-motion: reduce) { .ms-rast-st i.tu { animation: none; } }
 
