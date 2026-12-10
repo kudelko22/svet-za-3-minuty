@@ -1,0 +1,71 @@
+/* v59 Živá dedinka (26b-dedinka-zivot.js): dedinčania na chodníkoch, vtáky, vietor v tráve a stromoch, ryba v jazierku, reakcie na ťuknutie.
+   Všetko je jemné a pomalé; pri obmedzení pohybu sa nič nehýbe (ľudia stoja), reakcie na ťuk ostanú len so zvukom. */
+:root { --ds-koza: #FFD3B0; --ds-vlasy-b: #F1EEF8; }
+:root[data-rezim="mesacny"] { --ds-koza: #C99C8E; --ds-vlasy-b: #B9B4D6; }
+.ds-cl, .ds-ziv, .ds-jazero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ds-cl .ds-n1, .ds-cl .ds-n2 { transform-box: fill-box; transform-origin: 50% 0; }
+.ds-ef { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* chôdza: nohy sa striedajú, telo sa jemne hojdá, balónik sa kýve, psík vrtí chvostom */
+  .ds-cl .ds-n1 { animation: dsNoha var(--tk, .5s) ease-in-out infinite alternate; }
+  .ds-cl .ds-n2 { animation: dsNoha var(--tk, .5s) ease-in-out calc(var(--tk, .5s) * -1) infinite alternate; }
+  .ds-cl .ds-cl-telo { animation: dsClHoj var(--tk, .5s) ease-in-out infinite alternate; }
+  .ds-cl-bal { transform-box: fill-box; transform-origin: 30% 100%; animation: dsClBal 3.2s ease-in-out infinite alternate; }
+  .ds-pes-o { transform-box: fill-box; transform-origin: 100% 100%; animation: dsOcas .32s ease-in-out infinite alternate; }
+  /* vietor: trsy trávy a stromy dieťaťa sa pomaly kývu, každý inak posunutý */
+  .ds-tr { transform-box: fill-box; transform-origin: 50% 100%; animation: dsTrava 3.8s ease-in-out var(--d, 0s) infinite alternate; }
+  .ds-kyv { transform-box: fill-box; transform-origin: 50% 100%; animation: dsKyv 6.5s ease-in-out var(--d, 0s) infinite alternate; }
+  /* vtáky preletia oblohou a mávajú krídlami */
+  .ds-kdl { animation: dsKdl var(--t, 60s) linear var(--d, 0s) infinite; }
+  .ds-kdl2 { animation-name: dsKdl2; }
+  .ds-vt-k { transform-box: fill-box; transform-origin: 50% 100%; animation: dsVtMav .4s ease-in-out var(--d, 0s) infinite alternate; }
+  /* jazierko: vlnky a ryba, ktorá raz za čas vyskočí */
+  .ds-vlna { transform-box: fill-box; transform-origin: center; animation: dsVlna 6.5s ease-out var(--d, 0s) infinite; }
+  .ds-ryba { animation: dsRyba 13s ease-in-out -4s infinite; }
+  .ds-crr { transform-box: fill-box; transform-origin: center; animation: dsCrr 13s ease-out -4s infinite; }
+}
+.ds-ryba, .ds-crr { opacity: 0; }
+@keyframes dsNoha { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes dsClHoj { from { transform: translateY(0); } to { transform: translateY(-.8px); } }
+@keyframes dsClBal { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
+@keyframes dsOcas { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
+@keyframes dsTrava { from { rotate: -5deg; } to { rotate: 6deg; } }
+@keyframes dsKyv { from { rotate: -.9deg; } to { rotate: 1.1deg; } }
+@keyframes dsKdl { 0% { transform: translate(-160px, 0); } 30% { transform: translate(260px, -10px); } 60% { transform: translate(680px, 6px); } 100% { transform: translate(1160px, -4px); } }
+@keyframes dsKdl2 { 0% { transform: translate(1160px, 0); } 40% { transform: translate(620px, 8px); } 70% { transform: translate(240px, -6px); } 100% { transform: translate(-160px, 2px); } }
+@keyframes dsVtMav { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+@keyframes dsVlna { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: .85; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes dsRyba { 0%, 80% { opacity: 0; transform: translate(-9px, 3px) rotate(-55deg); } 81% { opacity: 1; } 85% { transform: translate(0, -13px) rotate(0); } 89% { opacity: 1; transform: translate(9px, 1px) rotate(55deg); } 90%, 100% { opacity: 0; transform: translate(9px, 3px) rotate(60deg); } }
+@keyframes dsCrr { 0%, 79%, 84%, 88%, 100% { opacity: 0; transform: scale(.3); } 80.5% { opacity: .9; transform: translateX(-9px) scale(.6); } 83.5% { opacity: 0; transform: translateX(-9px) scale(1.6); }
+  89.5% { opacity: .9; transform: translateX(9px) scale(.6); } 93% { opacity: 0; transform: translateX(9px) scale(1.7); } }
+
+/* ťuknutie: domček sa natiahne a sadne (klop-klop), zvieratko poskočí, strom sa zatrasie, kvety sa zakývu, ostatné sa pohne */
+.ds-ziv.ds-r-dom, .ds-ziv.ds-r-skok, .ds-ziv.ds-r-strom, .ds-ziv.ds-r-kvet, .ds-ziv.ds-r-kyv { transform-box: fill-box; transform-origin: 50% 100%; }
+.ds-ziv.ds-r-dom { animation: dsRDom .62s ease-out; }
+.ds-ziv.ds-r-skok { animation: dsRSkok .66s ease-out; }
+.ds-ziv.ds-r-strom { animation: dsRStrom .8s ease-out; }
+.ds-ziv.ds-r-kvet { animation: dsRKvet .7s ease-out; }
+.ds-ziv.ds-r-kyv { animation: dsRKyv .5s ease-out; }
+.ds-cl-skok.ds-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: dsRSkok .6s ease-out; }
+@keyframes dsRDom { 18% { transform: scale(1.05, .93); } 42% { transform: translateY(-2px) scale(.97, 1.05); } 66% { transform: scale(1.02, .98); } }
+@keyframes dsRSkok { 18% { transform: scale(1.08, .9); } 45% { transform: translateY(-12px) scale(.95, 1.06); } 72% { transform: translateY(0) scale(1.07, .93); } }
+@keyframes dsRStrom { 15% { transform: rotate(-3deg); } 35% { transform: rotate(3deg); } 55% { transform: rotate(-2deg); } 75% { transform: rotate(1deg); } }
+@keyframes dsRKvet { 20% { transform: rotate(-6deg) scale(1.04); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-2deg); } }
+@keyframes dsRKyv { 25% { transform: rotate(-2.5deg); } 60% { transform: rotate(2deg); } }
+/* efekty po ťuknutí: obláčik z komína, srdiečko, padajúce listy, motýlik, kruhy na vode, bublina Ahoj! */
+.ds-ef-dym { transform-box: fill-box; transform-origin: center; animation: dsEfDym 1.5s ease-out var(--d, 0s) both; }
+.ds-ef-srdce { transform-box: fill-box; transform-origin: 50% 100%; animation: dsEfSrdce 1.5s ease-out both; }
+.ds-ef-list { transform-box: fill-box; transform-origin: center; animation: dsEfList 1.9s ease-in var(--d, 0s) both; }
+.ds-ef-mot { animation: dsEfMot 1.9s ease-out both; }
+.ds-ef-kruh { transform-box: fill-box; transform-origin: center; animation: dsVlna 1.3s ease-out var(--d, 0s) both; }
+.ds-ryba.ds-skace { animation: dsRybaT 1.3s ease-in-out both; }
+.ds-crr.ds-skace { animation: dsCrrT 1.3s ease-out both; }
+.ds-bub { transform-box: fill-box; transform-origin: 50% 100%; animation: dsBub 1.9s ease-out both; }
+@keyframes dsEfDym { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -28px) scale(1.5); } }
+@keyframes dsEfSrdce { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: translateY(-6px) scale(1.1); } 100% { opacity: 0; transform: translateY(-30px) scale(.9); } }
+@keyframes dsEfList { 0% { opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(calc(var(--x, 0px) * -.6), 18px) rotate(90deg); } 100% { opacity: 0; transform: translate(var(--x, 0px), 42px) rotate(230deg); } }
+@keyframes dsEfMot { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: 1; transform: translate(-4px, -10px) scale(.8); } 60% { transform: translate(16px, -30px) scale(.8); } 100% { opacity: 0; transform: translate(34px, -58px) scale(.8); } }
+@keyframes dsRybaT { 0% { opacity: 0; transform: translate(-9px, 3px) rotate(-55deg); } 10% { opacity: 1; } 45% { transform: translate(0, -14px) rotate(0); } 85% { opacity: 1; transform: translate(9px, 1px) rotate(55deg); } 100% { opacity: 0; transform: translate(9px, 3px) rotate(60deg); } }
+@keyframes dsCrrT { 0% { opacity: .9; transform: translateX(-9px) scale(.5); } 30% { opacity: 0; transform: translateX(-9px) scale(1.6); } 80% { opacity: 0; transform: translateX(9px) scale(.5); } 85% { opacity: .9; } 100% { opacity: 0; transform: translateX(9px) scale(1.7); } }
+@keyframes dsBub { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(1.06); } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-ziv[class*="ds-r-"], .ds-cl-skok.ds-hop, .ds-ef > * { animation-duration: .01s; } .ds-bub { animation: none; } }

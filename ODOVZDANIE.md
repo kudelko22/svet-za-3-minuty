@@ -2927,3 +2927,26 @@ Stav 9. 12. 2026: hotové a commitnuté vo vetve, verzia nezvýšená, nenasaden
 - **Overené:** testy, build, snímky na emulátore (375, 800×1280, 1280×800, 1440×900, noc). Skripty a snímky v zdieľaných
   poznámkach `strom59\`. Neoverené: skutočný telefón a zvuk naživo.
 - Pri zlúčení: v `zdroj/appka.html` pribudol riadok `72b-strom-59.css` za `72-strom-57.css`.
+## Živšia Dedinka a nové chodníky (vetva `claude/fervent-joliot-2fc9af` z 5.8.3 `2261e8b`, pre 5.9, NENASADENÉ, verzia NEZVÝŠENÁ)
+
+**Chodníky (prečo sa doteraz „neopravili“):** staré chodníky boli krivky od dverí rovno k ceste alebo k susedným dverám. Nevedeli o veciach v ceste, preto
+truhlička, lampa, zástavky, stánok aj smerovník stáli priamo na chodníku. Ďalej išli za korunou stromu, kvety lúky rástli na chodníku a dlhé rovné pásy
+s ostrými zákrutami vyzerali ako káble. Teraz (`26-dedinka-scena.js`, `chodniky()`, `prekazky()`):
+- Chodník sa hľadá po mriežke (Dijkstra): od dverí kúsok dopredu, potom k ceste, k prednej polovici námestia alebo k už hotovému chodníku (vetvia sa ako strom).
+  Päty vecí sú zakázané, za vecou, na poliach a tesne pri veciach je drahšie. Jazierko, okraj mapy a cesta za korunou stromu sú zakázané alebo nie sú cieľom.
+- Krivka sa zjednoduší, vyhladí a na dlhom úseku sa jemne vlní. Chodník je pás, ktorý je vpredu širší (perspektíva), má okrúhle konce, svetlý stred a kamienky po krajoch.
+- Kvety a kytice lúky sa chodníkom vyhnú (maska). `DS_POLIA` a `DS_LUKA` sú spoločné konštanty. Výpočet trvá asi 20 ms.
+
+**Život (`26b-dedinka-zivot.js`, `61b-dedinka-zivot.css`):**
+- Dedinčania (chlapec so psíkom, dievčatko s balónikom, babka s košíkom, druhé dievčatko): po hlavnej ceste chodia tam a späť. Po chodníkoch vyjdú z dverí,
+  prejdú sa a vrátia sa domov. Pohyb ide cez SMIL `animateMotion` a so zmenou hĺbky sa zmenšujú. V noci chodí len dedko s lampášom.
+  Pri obmedzení pohybu stoja, pri stavaní nie sú.
+- Vtáky na oblohe, kývanie trávy a stromov dieťaťa, vlnky a ryba v jazierku.
+- Ťuknutie: domček klop-klop a obláčik, zvieratko poskočí so srdiečkom, strom sa zatrasie a spadnú listy, z kvetov vyletí motýlik, jazierko (kruhy a ryba),
+  dedinčan poskočí a povie „Ahoj!“. Na veciach dieťaťa je obal `.ds-ziv[data-ziv]` (len mimo stavania, nie v úvode, `veci(true)`).
+- Prispôsobenie: tablet na výšku má väčšiu dedinku (strop mierky 2 namiesto 1,7, menej prázdnej oblohy). Balóny sú bližšie k stredu, nezakrývajú tlačidlá.
+
+Overené snímkami (bezhlavý Chrome, statický server bez cloudu): 375 × 812, 402 × 874 (deň, noc, nová), 800 × 1280, 1280 × 800, 2400 široké, stavanie.
+Pohyb ľudí bol overený dvoma snímkami po sebe, ťuknutia snímkou počas reakcie. `test` a `build` prešli. Na skutočnom zariadení to nikto nevidel
+(plynulosť na starom telefóne, SMIL v Safari, zvuk klop-klop). Treba ešte zvýšiť verziu a doplniť NOVINKY, napríklad: „Dedinka ožila: po chodníkoch
+chodia ľudia, chodníky obchádzajú domčeky a všetko sa dá poťukať.“
