@@ -177,7 +177,7 @@ function socNovaSprava(f) {
 }
 function socAkcia(sl, ok, zle) { sl.then(x => { if (ok) ok(x); }, e => { Zvuk.play('bad'); toast(typeof e === 'string' ? e : 'Nepodarilo sa. Skúste to, keď bude internet.'); if (zle) zle(e); }); }
 
-const TEMY_OTV = new Set([SKUPINY[0].id]);
+const TEMY_OTV = new Set(); // 5.8.4: predvolene nič nie je rozbalené
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.matches || !d.matches('details.dz-akord')) return;

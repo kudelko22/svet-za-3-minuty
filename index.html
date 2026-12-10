@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-C6emmnvy7PZ9Oeik70ZxCbgcobHPqShSYJXcqy+QuUI=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-84FOYXKR9HcA+Ae8/tuCYZu8DytQryO5aVAlL3o/gxo=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -4240,7 +4240,7 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .domov-v .dom-krajina, .domov-v .dom-smer { display: none; }
 :root:root body.domov-v::before { background: var(--fon); }
 :root { --dom-h: 128px; }
-.dom-rec { left: 104px; top: 2px; max-width: min(232px, 62%); box-shadow: var(--dz-t1); }
+.dom-rec { left: 98px; top: 2px; max-width: min(232px, 62%); box-shadow: var(--dz-t1); }
 .dom-mud { left: 6px; bottom: -14px; width: 96px; }
 .kr-strom { bottom: -2px; }
 .dom-listok .perf { display: none; }
@@ -4272,7 +4272,8 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 
 /* ===== Jedna Múdra pre celú appku (20b-dizajn.js, DzSova): miesta na obrazovkách, let, iskričky, prach ===== */
 .dz-miesto { display: block; aspect-ratio: 184 / 222; pointer-events: none; }
-.dom-mud.dz-miesto { left: 8px; bottom: -14px; width: 92px; }
+:root { --sova-w: 80px; } /* 5.8.4: jedna šírka Múdrej na všetkých miestach, let nemení veľkosť */
+.dom-mud.dz-miesto { left: 8px; bottom: -14px; width: var(--sova-w); }
 .dz-sova { will-change: transform; position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
 .dz-sova:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 16px; }
 .dz-sova.prec { visibility: hidden; }
@@ -4318,7 +4319,7 @@ body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animat
 :root[data-rezim="mesacny"] .dz-noc { display: inline; }
 /* Témy: Múdra stojí vpravo pri nadpise na hornom okraji hľadania, ďaleko od hviezd v hlavičke */
 .tm-hl { position: relative; }
-.dz-m-temy { position: absolute; right: 18px; bottom: -26px; width: 60px; }
+.dz-m-temy { position: absolute; right: 140px; bottom: -22px; width: var(--sova-w); }
 .ds-n { position: relative; overflow: visible; }
 .dz-m-ded { position: absolute; left: calc(100% - 22px); bottom: 62%; width: 46px; }
 .pr-m.dz-miesto { width: 100%; }
@@ -4911,8 +4912,9 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 /* Domov na šírku: v pravom stĺpci väčšia Múdra s odkazom a stromček, pod nimi domček na konári a nálepky */
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   body.domov-v .dom-hore { height: 190px; }
-  body.domov-v .dom-mud { left: 4px; bottom: -6px; width: 128px; }
-  body.domov-v .dom-rec { left: 146px; top: 18px; max-width: min(260px, 52%); font-size: 1.04rem; }
+  :root { --sova-w: 108px; }
+  body.domov-v .dom-mud { left: 4px; bottom: -6px; width: var(--sova-w); }
+  body.domov-v .dom-rec { left: 126px; top: 18px; max-width: min(260px, 52%); font-size: 1.04rem; }
   body.domov-v .kr-strom { scale: 1.3; transform-origin: 100% 100%; }
   body.domov-v #main > .dz-bydlo { margin-top: 10px; }
 }
@@ -8829,7 +8831,7 @@ function socNovaSprava(f) {
 }
 function socAkcia(sl, ok, zle) { sl.then(x => { if (ok) ok(x); }, e => { Zvuk.play('bad'); toast(typeof e === 'string' ? e : 'Nepodarilo sa. Skúste to, keď bude internet.'); if (zle) zle(e); }); }
 
-const TEMY_OTV = new Set([SKUPINY[0].id]);
+const TEMY_OTV = new Set(); // 5.8.4: predvolene nič nie je rozbalené
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.matches || !d.matches('details.dz-akord')) return;
@@ -10957,8 +10959,11 @@ const DzSova = {
       e = p;
     }
     for (let p = x.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (p.scrollLeft || p.scrollTop) { l -= p.scrollLeft; t -= p.scrollTop; }
+    // 5.8.4: offset* sú v jednotkách bez CSS zoomu (tablet, počítač): prepočet na skutočné pixle, inak Múdra sedí vedľa a je menšia
+    const z = x.currentCSSZoom || parseFloat(getComputedStyle(document.getElementById('main') || document.body).zoom) || 1;
+    l *= z; t *= z;
     if (fix) { l += scrollX; t += scrollY; }
-    return { x: l, y: t, w: x.offsetWidth, fix };
+    return { x: l, y: t, w: x.offsetWidth * z, fix };
   },
   // spodná hranica letu v okne: horný okraj spodnej lišty (cez lištu Múdra neletí), bez lišty spodok okna
   spodok() {
@@ -11484,7 +11489,7 @@ function render(tichy) {
 }
 
 Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú sa cez brany, fázy rodic*)
-function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; st.view = v; render(); window.scrollTo(0, 0); }
+function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; if (v === 'temy' && st.view !== 'temy' && typeof TEMY_OTV !== 'undefined') TEMY_OTV.clear(); /* 5.8.4: pri vstupe do Tém je všetko zbalené */ st.view = v; render(); window.scrollTo(0, 0); }
 
 // Lietajúca sova: ťuknutie kdekoľvek na oblohu (aj medzerník na počítači)
 document.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'sova-cv' && st.hra && st.hra.id === 'sova') { e.preventDefault(); Hra.mav(); } });

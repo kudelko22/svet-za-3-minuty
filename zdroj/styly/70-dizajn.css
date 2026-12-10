@@ -148,7 +148,7 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .domov-v .dom-krajina, .domov-v .dom-smer { display: none; }
 :root:root body.domov-v::before { background: var(--fon); }
 :root { --dom-h: 128px; }
-.dom-rec { left: 104px; top: 2px; max-width: min(232px, 62%); box-shadow: var(--dz-t1); }
+.dom-rec { left: 98px; top: 2px; max-width: min(232px, 62%); box-shadow: var(--dz-t1); }
 .dom-mud { left: 6px; bottom: -14px; width: 96px; }
 .kr-strom { bottom: -2px; }
 .dom-listok .perf { display: none; }
@@ -180,7 +180,8 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 
 /* ===== Jedna Múdra pre celú appku (20b-dizajn.js, DzSova): miesta na obrazovkách, let, iskričky, prach ===== */
 .dz-miesto { display: block; aspect-ratio: 184 / 222; pointer-events: none; }
-.dom-mud.dz-miesto { left: 8px; bottom: -14px; width: 92px; }
+:root { --sova-w: 80px; } /* 5.8.4: jedna šírka Múdrej na všetkých miestach, let nemení veľkosť */
+.dom-mud.dz-miesto { left: 8px; bottom: -14px; width: var(--sova-w); }
 .dz-sova { will-change: transform; position: absolute; left: 0; top: 0; z-index: 4; display: block; width: 80px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 90%; }
 .dz-sova:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 16px; }
 .dz-sova.prec { visibility: hidden; }
@@ -226,7 +227,7 @@ body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animat
 :root[data-rezim="mesacny"] .dz-noc { display: inline; }
 /* Témy: Múdra stojí vpravo pri nadpise na hornom okraji hľadania, ďaleko od hviezd v hlavičke */
 .tm-hl { position: relative; }
-.dz-m-temy { position: absolute; right: 18px; bottom: -26px; width: 60px; }
+.dz-m-temy { position: absolute; right: 140px; bottom: -22px; width: var(--sova-w); }
 .ds-n { position: relative; overflow: visible; }
 .dz-m-ded { position: absolute; left: calc(100% - 22px); bottom: 62%; width: 46px; }
 .pr-m.dz-miesto { width: 100%; }

@@ -104,8 +104,11 @@ const DzSova = {
       e = p;
     }
     for (let p = x.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (p.scrollLeft || p.scrollTop) { l -= p.scrollLeft; t -= p.scrollTop; }
+    // 5.8.4: offset* sú v jednotkách bez CSS zoomu (tablet, počítač): prepočet na skutočné pixle, inak Múdra sedí vedľa a je menšia
+    const z = x.currentCSSZoom || parseFloat(getComputedStyle(document.getElementById('main') || document.body).zoom) || 1;
+    l *= z; t *= z;
     if (fix) { l += scrollX; t += scrollY; }
-    return { x: l, y: t, w: x.offsetWidth, fix };
+    return { x: l, y: t, w: x.offsetWidth * z, fix };
   },
   // spodná hranica letu v okne: horný okraj spodnej lišty (cez lištu Múdra neletí), bez lišty spodok okna
   spodok() {

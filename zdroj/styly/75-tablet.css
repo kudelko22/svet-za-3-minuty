@@ -125,8 +125,9 @@
 /* Domov na šírku: v pravom stĺpci väčšia Múdra s odkazom a stromček, pod nimi domček na konári a nálepky */
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   body.domov-v .dom-hore { height: 190px; }
-  body.domov-v .dom-mud { left: 4px; bottom: -6px; width: 128px; }
-  body.domov-v .dom-rec { left: 146px; top: 18px; max-width: min(260px, 52%); font-size: 1.04rem; }
+  :root { --sova-w: 108px; }
+  body.domov-v .dom-mud { left: 4px; bottom: -6px; width: var(--sova-w); }
+  body.domov-v .dom-rec { left: 126px; top: 18px; max-width: min(260px, 52%); font-size: 1.04rem; }
   body.domov-v .kr-strom { scale: 1.3; transform-origin: 100% 100%; }
   body.domov-v #main > .dz-bydlo { margin-top: 10px; }
 }
