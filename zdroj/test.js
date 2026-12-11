@@ -1067,6 +1067,11 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
       const r = Dedinka.cestaVezmi(2, "2026-12"); if (!r.ok) ch("vziat po mesiaci"); DedCesta.mes = null; } }
   Dedinka.id = null; Dedinka.d = null; window.Cloud = stare.Cloud; Object.assign(st, { dietaId: stare.id, body: stare.body, view: stare.view, dni: stare.dni }); render(); }
 render();
+/* JEDNA MUDRA: sova v nadpise brany a na logu je miesto lietajucej Mudrej, nakreslena je len nahrada (.dz-nahr) */
+{ const h = vstupNadpis('', 'Kto sa dnes uci?', '', 'radost'), poc = (x, r) => (x.match(r) || []).length;
+  if (!h.includes('data-miesto="nadpis"') || !h.includes('data-vyraz="radost"')) chyby.push('jedna Mudra: nadpis brany nema miesto pre Mudru');
+  if (poc(h, /class="owl mudra"/g) !== poc(h, /class="dz-nahr"/g)) chyby.push('jedna Mudra: nadpis brany kresli vlastnu sovu mimo nahrady');
+  if (typeof DzSova.inaSova !== 'function' || typeof DzSova.zmizni !== 'function') chyby.push('jedna Mudra: chyba poistka inaSova/zmizni'); }
 /* PRAVNE: suhlas rodica, panel, zmazanie uctu, rodicovska brana */
 { const ch = x => chyby.push("pravne: " + x), zal = { C: window.Cloud, faza: st.faza, krok: st.uvodKrok, toast: window.toast };
   const volane = [];

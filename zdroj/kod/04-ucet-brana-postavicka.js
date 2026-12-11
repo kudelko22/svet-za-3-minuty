@@ -54,7 +54,7 @@ const Rodic = {
 // pod tým Múdra v žiare vedľa nadpisu a jej slová v bubline. k = aktuálny krok od 0 (-1 bez krokov), n = počet krokov.
 const vstupHlava = (k, n, spat) => `<div class="vs-sc dz-vs-hl">${spat ? `<button type="button" class="btn kruh dve vs-spat" ${spat} aria-label="Späť">${ikn('spat')}</button>` : '<i></i>'}
   <span class="dz-vs-znak" aria-hidden="true">Svetom</span>${n ? `<span class="dz-vs-kroky" role="img" aria-label="Krok ${k + 1} z ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'h' : i === k ? 'ter' : ''}"></i>`).join('')}</span>` : '<i></i>'}</div>`;
-const vstupNadpis = (dop, h, p, vyraz = 'ahoj') => `<div class="vs-nadp dz-nadp"><div class="dz-nadp-hl"><span class="dz-nadp-sova" aria-hidden="true">${mudra(vyraz, { tien: false })}</span>
+const vstupNadpis = (dop, h, p, vyraz = 'ahoj') => `<div class="vs-nadp dz-nadp"><div class="dz-nadp-hl"><span class="dz-nadp-sova" aria-hidden="true"><span class="dz-miesto dz-m-nadp" data-miesto="nadpis" data-vyraz="${vyraz}"></span><span class="dz-nahr">${mudra(vyraz, { tien: false })}</span></span>
   <div class="dz-nadp-t">${dop ? `<span class="dop">${dop}</span>` : ''}<h1 class="n0">${h}</h1></div></div>${p ? `<p class="tx dz-nadp-bub">${p}</p>` : ''}</div>`;
 const sipkaTl = text => `${text}${ikn('sipka', 'ikn-po')}`;
 
@@ -101,7 +101,7 @@ const brany = {
       ${vseobecna}</div></div>`;
     // 5.2 dizajn od dizajnérov: bez krajiny, veľký ručne písaný nápis Svetom a Múdra sedí na písmene S
     return `<div class="brana vstup vs-vitaj dz-vitaj">
-      <div class="vs-telo vs-stred"><div class="dz-logo"><span class="dz-logo-sova">${mudra('ahoj', { tien: false })}</span><h1 class="dz-nazov">Svetom</h1></div><p class="podtitul">${PODTITUL}</p>
+      <div class="vs-telo vs-stred"><div class="dz-logo"><span class="dz-logo-sova"><span class="dz-miesto" data-miesto="logo" data-vyraz="ahoj"></span><span class="dz-nahr">${mudra('ahoj', { tien: false })}</span></span><h1 class="dz-nazov">Svetom</h1></div><p class="podtitul">${PODTITUL}</p>
       <p class="tx vs-muted">Krátke témy o svete na rozhovor s deťmi.</p>
       <button type="button" class="btn wide" data-uvod="novy">${sipkaTl('Som tu nový')}</button>
       <button type="button" class="btn dve wide" data-uvod="mam">Mám účet</button>

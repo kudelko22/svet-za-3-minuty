@@ -88,7 +88,8 @@ const DzSova = {
     const b = document.createElement('button');
     b.id = 'dz-sova'; b.className = 'dz-sova prec'; b.type = 'button'; b.setAttribute('data-sova', ''); b.setAttribute('aria-label', 'Sovička Múdra');
     b.innerHTML = `<span class="dz-sv-let"><span class="dz-sv-in">${mudra('ahoj')}</span><span class="dz-sv-snimky"></span></span>`;
-    document.body.appendChild(b); this.el = b; this.vyraz = 'ahoj';
+    document.querySelectorAll('.dz-sova, #dz-sova').forEach(x => x.remove()); // poistka: nikdy nie dve lietajúce Múdre
+    document.body.appendChild(b); this.el = b; this.vyraz = 'ahoj'; document.body.classList.add('dz-jedna');
     this.pripravSnimky('ahoj');
     return b;
   },
@@ -160,7 +161,7 @@ const DzSova = {
     try {
       this.priprav();
       const c = this.ciel();
-      if (!c) { this.odlet(); return; }
+      if (!c) { if (this.inaSova()) this.zmizni(); else this.odlet(); return; }
       const v = c.dataset.vyraz || 'ahoj';
       // to isté miesto: let nech dobehne, inak sa len dorovná
       if (c === this.miesto) { if (!this.beh) { this.poloz(c); this.nastavVyraz(v); } return; }
@@ -178,6 +179,18 @@ const DzSova = {
       this.zUvodu = null;
       this.let(prec ? zu : this.vidno(), c, v);
     } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
+  },
+  // poistka jednej Múdrej: nová obrazovka má vlastnú nakreslenú Múdru (napríklad v kvíze či oslave), ktorú vidno v okne
+  inaSova() {
+    return [...document.querySelectorAll('svg.mudra')].some(s => {
+      if (s.closest('#dz-sova, .dz-nahr, .uvod')) return false;
+      const r = s.getBoundingClientRect(); return r.width > 20 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(s).visibility !== 'hidden';
+    });
+  },
+  // vtedy lietajúca Múdra neodlieta popri nej, ale hneď sa stratí (nesmú byť naraz dve)
+  zmizni() {
+    const el = this.el; this.miesto = null; if (!el || el.classList.contains('prec')) return;
+    this.zastav(); this.upokoj(); el.classList.add('prec');
   },
   vOkne(b) {
     const h = b.w * 222 / 184, vw = document.documentElement.clientWidth || innerWidth;

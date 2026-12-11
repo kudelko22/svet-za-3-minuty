@@ -3018,3 +3018,20 @@ Plné meranie a zoznam: poznámka `optimalizacia.md` v zložke hlavnej session.
 
 ## Vydanie 5.9.2 (10. 12.)
 Zlúčené štyri vetvy (pôvodný strom s novým rastom, Dedinka bez ľudí a vetra s chodníkmi, Múdra bez konára na počítači, optimalizácia s `80-pokoj-bez-pohybu.css` ako posledným štýlom) na 5.9.1. `VERZIA_APPKY` 85, `VERZIA_NAZOV` 5.9.2, cache `svet3-v49`. Testy, `test:rules` (188/188) a build prešli, nasadené, živý web hlási 5.9.2. Skúšané na emulátore: Domov, strom, Dedinka na 375×812 a 800×1280, Domov na 1440×900. Neoverené: veľký strom (vyšší stupeň), Dedinka na 1440×900, skutočný iPhone/iPad. Tip: emulátor drží starú verziu v service workeri, pri skúške odregistrovať SW a zmazať cache.
+
+## 5.9.3 pripravená: vždy len jedna Múdra (vetva `claude/mudra-kridla`, zlúčený `origin/main` 5.9.2 `48669d3`, 11. 12. 2026, NENASADENÉ, čaká na slovo vlastníka)
+
+Vlastník: pri výbere profilu sova odletí a v nadpise je druhá, sú dve.
+
+Príčina: obrazovky brány (výber dieťaťa, prihlásenie, vytvorenie účtu, postavička, súhlas rodiča) a úvodné logo Svetom mali v nadpise vlastnú nakreslenú sovu. Lietajúca Múdra (`#dz-sova`) tam nemala miesto, preto asi sekundu odlietala za horný okraj. Medzitým už bola vidno aj nakreslená sova v nadpise.
+
+Oprava:
+- `vstupNadpis` a logo (`04-ucet-brana-postavicka.js`): v kruhu nadpisu je miesto `data-miesto="nadpis"` a na logu `data-miesto="logo"`. Múdra tam priletí, aj z úvodnej obrazovky.
+- Nakreslená sova je len náhrada `.dz-nahr`. Je skrytá, keď beží lietajúca Múdra (`body.dz-jedna`).
+- Poistka v `20b-dizajn.js`:
+  - `priprav()` zmaže každý iný `.dz-sova` prvok.
+  - Keď nová obrazovka nemá miesto, ale má vlastnú viditeľnú nakreslenú Múdru (`inaSova()`), lietajúca hneď zmizne (`zmizni()`) a neodlieta popri nej.
+- Test v `zdroj/test.js` (JEDNA MUDRA): nadpis brány má miesto, nakreslená sova je len v náhrade, poistka existuje.
+- Verzia 86 / 5.9.3, cache `svet3-v50`, novinka „Len jedna Múdra“.
+
+Overené bezhlavým Chrome so skúšobným stavom (počíta viditeľné sovy na obrazovke v každej snímke): výber profilu, rýchle prepínanie profilov (výber, dieťa, výber, dieťa, výber), úvod s logom, prihlásenie, Domov → Témy, odchod do témy, návrat domov, Dedinka, kvíz. Na 375 × 812, 800 × 1280 a 1440 × 900 bola vždy najviac jedna. `test` a `build` prešli.
