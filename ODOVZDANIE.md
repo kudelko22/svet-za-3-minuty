@@ -3018,3 +3018,9 @@ Plné meranie a zoznam: poznámka `optimalizacia.md` v zložke hlavnej session.
 
 ## Vydanie 5.9.2 (10. 12.)
 Zlúčené štyri vetvy (pôvodný strom s novým rastom, Dedinka bez ľudí a vetra s chodníkmi, Múdra bez konára na počítači, optimalizácia s `80-pokoj-bez-pohybu.css` ako posledným štýlom) na 5.9.1. `VERZIA_APPKY` 85, `VERZIA_NAZOV` 5.9.2, cache `svet3-v49`. Testy, `test:rules` (188/188) a build prešli, nasadené, živý web hlási 5.9.2. Skúšané na emulátore: Domov, strom, Dedinka na 375×812 a 800×1280, Domov na 1440×900. Neoverené: veľký strom (vyšší stupeň), Dedinka na 1440×900, skutočný iPhone/iPad. Tip: emulátor drží starú verziu v service workeri, pri skúške odregistrovať SW a zmazať cache.
+- Doplnok 11. 12. (5.9.3, vlastník: „ešte tam, že ten strom rastú konáre“): konáre sú vidno. Z vrchu kmeňa sa vystrú cez korunu von
+  (stred zakryje koruna, nižšie časti a konce trčia von), z konca vyrazí vetvička, až potom listy na konári aj vetvičke.
+  Počet konárov podľa dní učenia (`ST_KONARE`, `stromKonarov`), dĺžka podľa pokroku v stupni (`stPokrok`); `stromSvg` berie `o.dni`
+  (náhrada za `o.listy`). Najnovší konár (`novyList`) vyrastie posledný s púčikom. Domov: po novom dni učenia vyrastie najnovší konár,
+  vetvička a list (`.kr-strom.rastie .os-kon.novy`), kľúč `strom-videl-<dieťa>` je teraz stupeň × 1000 + dni. Potom strom stojí.
+  Kresba koruny je stále z 5.8.3. Overené snímkami 375 × 812, 800 × 1280, 1440 × 900 pri 3 až 40 dňoch.
