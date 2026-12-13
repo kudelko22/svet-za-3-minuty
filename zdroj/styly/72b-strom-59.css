@@ -69,3 +69,10 @@
 /* 5.9.3: na Domove po novom dni učenia vyrastie najnovší konár (z kmeňa von), potom jeho vetvička a list; potom strom stojí */
 .kr-strom.rastie .os-kon.novy { animation: osKon .6s cubic-bezier(.4, .1, .4, 1) .45s both; }
 .kr-strom.rastie .os-kon.novy.vv { animation: osKon .4s cubic-bezier(.4, .1, .4, 1) 1s both; }
+
+/* 5.9.4: pri otvorení (okno Môj strom, veľká oslava) vyrastie celý strom zo zeme naraz, hotový aj s konármi, korunou a listami;
+   samostatné naťahovanie konárov a rozvíjanie koruny pôsobilo čudne (vlastník 13. 12.). Nový konár a list dňa (.novy) vyrastú ďalej. */
+.so-strom .os-kon:not(.novy), .so-strom .os-lf:not(.novy), .so-strom .os-korrast, .so-strom .os-kmen, .so-strom .os-kvet { animation: none; }
+.so-strom .os-rast:not(.vyrast) { transform-box: fill-box; transform-origin: 50% 100%; animation: osStromIn .8s cubic-bezier(.25, .9, .35, 1.15) .15s both; }
+@keyframes osStromIn { from { transform: scale(.6); opacity: 0; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .so-strom .os-rast { animation: none !important; } }

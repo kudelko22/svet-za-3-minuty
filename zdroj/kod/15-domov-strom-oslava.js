@@ -314,7 +314,7 @@ const Strom = {
     const naStrome = Math.min(s, S0.plody), kos = Math.max(0, s - S0.plody), Ty = TY(), vyb = Ty.okruhy().find(o => o.id === Ty.vybrany()), zaj = Ty.odZajtra(), oz = zaj && Ty.okruhy().find(o => o.id === zaj);
     const bub = !pocet ? 'Tu vyrastie tvoj strom. Prvá téma ho zasadí!' : hn ? 'Strom je smädný. Jedna téma ho poleje!' : hot ? 'Dnes je strom poliaty. Príď zajtra!' : 'Polej strom: preber tému dňa!';
     // 5.9: pri otvorení strom vyrastie: kmeň, konáre, listy, nakoniec plody
-    const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, dni: pocet, hn, zem: false, t: { kmen: .1, vetva: .35, koruna: .8, vetvicky: 1.15, listy: 1.4, plody: 1.65 } });
+    const strom = stromSvg({ stupen: i, plody: naStrome, kos, novy: -1, dni: pocet, hn, zem: false, t: { plody: .85 } });
     return `<div class="ms-hl"><button class="btn kruh dve ms-spat" data-strom-zavri aria-label="Späť">${ikn('spat')}</button><h2 class="n1">Môj strom</h2><span class="ms-stupen">${i + 1}<small>/${STROM_STUPNE.length}</small></span></div>
       <div class="ms-sc${hn ? ' hn' : ''}">${stromScena(`<span class="ms-str" role="img" aria-label="${esc(hn ? HN_TEXT[hn].n : S0.n)}, ${naStrome} ${slovoPlody(naStrome)}">${strom}</span>`, { hn })}
         <div class="os-listy"></div><p class="ms-bub">${bub}</p>
