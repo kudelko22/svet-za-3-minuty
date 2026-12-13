@@ -3041,3 +3041,6 @@ Overené bezhlavým Chrome so skúšobným stavom (počíta viditeľné sovy na 
   (náhrada za `o.listy`). Najnovší konár (`novyList`) vyrastie posledný s púčikom. Domov: po novom dni učenia vyrastie najnovší konár,
   vetvička a list (`.kr-strom.rastie .os-kon.novy`), kľúč `strom-videl-<dieťa>` je teraz stupeň × 1000 + dni. Potom strom stojí.
   Kresba koruny je stále z 5.8.3. Overené snímkami 375 × 812, 800 × 1280, 1440 × 900 pri 3 až 40 dňoch.
+
+## 5.9.3 (13. 12.): pripravené, čaká na nasadenie
+Zlúčené vetvy `mudra-kridla` (vždy len jedna Múdra) a `wonderful-carson` (stromu rastú konáre) na 5.9.2. `VERZIA_APPKY` 86, cache `svet3-v50`, NOVINKY doplnené, `80-pokoj-bez-pohybu.css` ostal posledný štýl. Testy, `test:rules` (188/188) a build prešli; na emulátore skúšané prihlásenie, výber profilu, Domov, Môj strom (všetky stupne stoja) a Dedinka. Nasadenie zamietol systém v tejto session, treba priame potvrdenie vlastníka, potom `zdroj\spusti.cmd deploy` a `git push origin HEAD:main`.
