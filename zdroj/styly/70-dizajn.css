@@ -114,6 +114,10 @@ button.nalepka:active { transform: translateY(2px); box-shadow: var(--dz-t1); }
 .dz-nadp-sova { flex: none; position: relative; display: grid; place-items: center; width: 86px; height: 86px; }
 .dz-nadp-sova::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--sun-l); box-shadow: 0 0 0 7px color-mix(in srgb, var(--sun-l) 45%, transparent); }
 .dz-nadp-sova svg { position: relative; display: block; width: 76px; height: auto; margin-top: -8px; }
+/* jedna Múdra: v nadpise a na logu sedí lietajúca Múdra (miesto); nakreslená sova (.dz-nahr) je len náhrada, keď lietajúca nebeží */
+.dz-m-nadp { position: absolute; left: 5px; top: -11px; width: 76px; }
+.dz-logo-sova > .dz-miesto { width: 100%; }
+body.dz-jedna .dz-nahr { display: none; }
 .dz-nadp-sova .ow-wl, .dz-nadp-sova .ow-wr { animation-iteration-count: 2; }
 .anim .dz-nadp-sova svg { animation: dzSova .6s var(--spring) .1s both; }
 .dz-nadp-t { display: grid; gap: 4px; min-width: 0; }
