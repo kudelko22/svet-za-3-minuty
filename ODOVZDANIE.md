@@ -3035,3 +3035,9 @@ Oprava:
 - Verzia 86 / 5.9.3, cache `svet3-v50`, novinka „Len jedna Múdra“.
 
 Overené bezhlavým Chrome so skúšobným stavom (počíta viditeľné sovy na obrazovke v každej snímke): výber profilu, rýchle prepínanie profilov (výber, dieťa, výber, dieťa, výber), úvod s logom, prihlásenie, Domov → Témy, odchod do témy, návrat domov, Dedinka, kvíz. Na 375 × 812, 800 × 1280 a 1440 × 900 bola vždy najviac jedna. `test` a `build` prešli.
+- Doplnok 11. 12. (5.9.3, vlastník: „ešte tam, že ten strom rastú konáre“): konáre sú vidno. Z vrchu kmeňa sa vystrú cez korunu von
+  (stred zakryje koruna, nižšie časti a konce trčia von), z konca vyrazí vetvička, až potom listy na konári aj vetvičke.
+  Počet konárov podľa dní učenia (`ST_KONARE`, `stromKonarov`), dĺžka podľa pokroku v stupni (`stPokrok`); `stromSvg` berie `o.dni`
+  (náhrada za `o.listy`). Najnovší konár (`novyList`) vyrastie posledný s púčikom. Domov: po novom dni učenia vyrastie najnovší konár,
+  vetvička a list (`.kr-strom.rastie .os-kon.novy`), kľúč `strom-videl-<dieťa>` je teraz stupeň × 1000 + dni. Potom strom stojí.
+  Kresba koruny je stále z 5.8.3. Overené snímkami 375 × 812, 800 × 1280, 1440 × 900 pri 3 až 40 dňoch.

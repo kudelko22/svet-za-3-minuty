@@ -3,6 +3,7 @@
 const NOVINKY = [
   // 5.9.3: vždy len jedna Múdra (11. 12.)
   { v: 86, obr: () => mudra('ahoj'), n: 'Len jedna Múdra', p: 'Pri výbere profilu a pri prihlásení Múdra priletí do nadpisu. Už nikde nie sú dve sovy naraz.' },
+  { v: 86, obr: () => mudra('oslava'), n: 'Stromu rastú konáre', p: 'Keď sa učíš, z kmeňa vyrastajú nové konáre, sú dlhšie a potom na nich pribudnú vetvičky a listy.' },
   // 5.9.2: pôvodný strom s krajším rastom, Dedinka s chodníkmi k domčekom, plynulejší chod (10. 12.)
   { v: 85, obr: () => mudra('radost'), n: 'Strom ako predtým', p: 'Vrátil sa tvoj pôvodný strom a rastie krajšie. Keď sa ti podarí nová téma, pekne sa rozrastie.' },
   { v: 85, obr: () => mudra('zvedava'), n: 'Chodníky k domčekom', p: 'V Dedinke vedie chodník ku každým dverám a ku vchodu do hier. Na počítači už Múdra nesedí na konári.' },
