@@ -1,6 +1,9 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.10: veci navyše v hrách (13. 12.)
+  { v: 88, obr: () => bonusSvg('raketa'), n: 'Veci v lete', p: 'Lietajúca sovička môže zobrať štít, slimáka, raketu, život navyše a veľkú hviezdu. Hore vidíš, čo práve platí a dokedy.' },
+  { v: 88, obr: () => bonusSvg('lupa'), n: 'Prekvapenia v hrách', p: 'Pri hviezdičkách, krtkoch a bublinách chytaj hodiny a ďalšie veci. V Pexese získaš lupu a v hre Opakuj po mne druhú šancu.' },
   // 5.9.4: pokojnejšie otvorenie stromu (13. 12.)
   { v: 87, obr: () => mudra('radost'), n: 'Strom sa otvára krajšie', p: 'Keď otvoríš svoj strom, vyrastie celý zo zeme a potom sa na ňom objavia plody.' },
   // 5.9.3: vždy len jedna Múdra (11. 12.)

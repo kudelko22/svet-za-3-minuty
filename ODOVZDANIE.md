@@ -3044,3 +3044,11 @@ Overené bezhlavým Chrome so skúšobným stavom (počíta viditeľné sovy na 
 
 ## Vydanie 5.9.3 (13. 12.)
 Zlúčené vetvy `mudra-kridla` (vždy len jedna Múdra) a `wonderful-carson` (stromu rastú konáre) na 5.9.2. `VERZIA_APPKY` 86, cache `svet3-v50`, NOVINKY doplnené, `80-pokoj-bez-pohybu.css` ostal posledný štýl. Testy, `test:rules` (188/188) a build prešli; na emulátore skúšané prihlásenie, výber profilu, Domov, Môj strom (všetky stupne stoja) a Dedinka. Nasadené po priamom potvrdení vlastníka, živý web hlási 5.9.3.
+
+## 5.10 pripravená: veci navyše v hrách (vetva `claude/laughing-goldwasser-ba91b7`, 13. 12., NENASADENÉ, čaká na slovo vlastníka)
+Obsahuje aj 5.9.4 (animácia stromu, vetva `claude/gifted-curie-55fa90`) nad `origin/main` 5.9.3. Verzia 88, cache `svet3-v52`.
+- Nový `zdroj/kod/09c-hry-bonusy.js` (kresby a pravidlá) a `zdroj/styly/76-hry-bonusy.css`.
+- Lietajúca sova: štít (12 s, jeden náraz), slimák (6 s), raketa (3,5 s, letí sama a nič jej neublíži), život navyše (najviac o jeden nad začiatok), veľká hviezda (+5). Vec príde každú 3. až 5. medzeru; štítok s časom je na plátne.
+- Chytaj hviezdičky: hodiny (+5 s), štít, dvakrát, slimák. Krtkovia: hodiny, dvakrát, slimák. Bubliny: hodiny (+8 s), dvakrát, štít.
+- Pexeso: lupa po dvoch dvojiciach (raz za hru). Opakuj po mne: druhá šanca po 3., 6., 9. rade. Kvízy, skladačka a hry s úrovňami bez zmeny.
+- Legenda pred štartom ukazuje, čo sa dá zobrať. Testy (blok BONUSY_510) a build prešli; na emulátore skúšané na telefóne, sova aj na šírku. Zvuk a skutočné hranie prstom neskúšané.
