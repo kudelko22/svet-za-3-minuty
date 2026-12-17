@@ -96,13 +96,24 @@ const CERUZKY = ['--coral', '--sky', '--leaf', '--sun', '--violet', '--teal'];
 const CERUZKY_Z = ['#FF6A4D', '#52B6FF', '#5BC56B', '#FFC533', '#7A5AF8', '#14B8A6'];
 const SIRKA_CERUZKY = 56, HROT = 46, SOVA_R = 15;
 function sovaSvet(W, H, mal) {
-  return { W, H, x: Math.round(W * .28), y: H * .42, vy: 0, cas: 0, posun: 0, mava: 0, neznic: 0, prekazky: [], hviezdy: [], iskry: [], dalsia: W * .55,
+  return { W, H, x: Math.round(W * .28), y: H * .42, vy: 0, cas: 0, posun: 0, mava: 0, neznic: 0, prekazky: [], hviezdy: [], iskry: [], bonusy: [], ef: { stit: 0, slimak: 0, raketa: 0 }, doBonusu: 3, posledny: '', hlaska: null, dalsia: W * .55,
     rychlost: mal ? 125 : 155, medzera: H * (mal ? .37 : .31), rozostup: mal ? 250 : 215, g: mal ? 1350 : 1650, skok: mal ? -430 : -480 };
 }
 function sovaKrok(h, dt) {
-  const u = [], zem = h.H - 26, v = h.rychlost + Math.min(70, h.skore * 2);
-  h.cas += dt; h.neznic = Math.max(0, h.neznic - dt); h.mava = Math.max(0, h.mava - dt); h.posun += v * dt;
-  h.vy = Math.min(h.vy + h.g * dt, 720); h.y += h.vy * dt;
+  const u = [], zem = h.H - 26;
+  h.cas += dt; h.neznic = Math.max(0, h.neznic - dt); h.mava = Math.max(0, h.mava - dt);
+  for (const k of ['stit', 'slimak', 'raketa']) if (h.ef[k] > 0) {
+    h.ef[k] = Math.max(0, h.ef[k] - dt);
+    if (!h.ef[k] && k === 'raketa') { h.neznic = 1.4; h.vy = h.skok * .5; } // po rakete chvíľa na spamätanie
+  }
+  if (h.hlaska && (h.hlaska.ziv -= dt) <= 0) h.hlaska = null;
+  const v = (h.rychlost + Math.min(70, h.skore * 2)) * (h.ef.raketa ? 2.3 : h.ef.slimak ? .62 : 1);
+  h.posun += v * dt;
+  if (h.ef.raketa) { // raketa letí sama stredom najbližšej medzery
+    const p = h.prekazky.find(q => q.x + SIRKA_CERUZKY > h.x - SOVA_R), ciel = p ? p.stred : h.H * .45;
+    h.vy = 0; h.y += (ciel - h.y) * Math.min(1, dt * 8);
+    h.iskry.push({ x: h.x - 26, y: h.y + 8 + (Math.random() - .5) * 8, vx: -220, vy: (Math.random() - .5) * 60, ziv: .4, c: Math.random() < .5 ? 'sun' : 'biela' });
+  } else { h.vy = Math.min(h.vy + h.g * dt, 720); h.y += h.vy * dt; }
   if (h.y < SOVA_R + 4) { h.y = SOVA_R + 4; h.vy = Math.max(0, h.vy); }
   // nové ceruzky (a hviezda v medzere alebo medzi nimi)
   h.dalsia -= v * dt;
@@ -110,8 +121,13 @@ function sovaKrok(h, dt) {
     h.dalsia += h.rozostup;
     const min = 40 + h.medzera / 2, max = zem - 30 - h.medzera / 2, stred = min + Math.random() * Math.max(0, max - min);
     h.prekazky.push({ x: h.W + 20, stred, f: Math.floor(Math.random() * CERUZKY.length), f2: Math.floor(Math.random() * CERUZKY.length), presla: false });
+    const vec = --h.doBonusu <= 0; // každá 3. až 5. medzera medzi ceruzkami nesie vec navyše
+    if (vec) {
+      const id = sovaVyberBonus(h); h.posledny = id; h.doBonusu = 3 + Math.floor(Math.random() * 3);
+      h.bonusy.push({ id, x: h.W + 20 + SIRKA_CERUZKY + (h.rozostup - SIRKA_CERUZKY) / 2, y: Math.max(60, Math.min(zem - 50, stred + (Math.random() - .5) * 60)) });
+    }
     if (Math.random() < .6) h.hviezdy.push({ x: h.W + 20 + SIRKA_CERUZKY / 2, y: stred + (Math.random() - .5) * h.medzera * .35 });
-    else if (Math.random() < .6) h.hviezdy.push({ x: h.W + 20 + SIRKA_CERUZKY + (h.rozostup - SIRKA_CERUZKY) / 2, y: 60 + Math.random() * (zem - 120) });
+    else if (!vec && Math.random() < .6) h.hviezdy.push({ x: h.W + 20 + SIRKA_CERUZKY + (h.rozostup - SIRKA_CERUZKY) / 2, y: 60 + Math.random() * (zem - 120) });
   }
   for (const p of h.prekazky) { p.x -= v * dt; if (!p.presla && p.x + SIRKA_CERUZKY < h.x - SOVA_R) { p.presla = true; h.skore++; u.push('bod'); } }
   while (h.prekazky.length && h.prekazky[0].x <= -SIRKA_CERUZKY - 10) h.prekazky.shift();
@@ -123,6 +139,14 @@ function sovaKrok(h, dt) {
     }
   }
   if (h.hviezdy.some(z => z.vzata || z.x <= -30)) h.hviezdy = h.hviezdy.filter(z => !z.vzata && z.x > -30);
+  for (const b of h.bonusy) {
+    b.x -= v * dt;
+    if (!b.vzata && Math.hypot(b.x - h.x, b.y - h.y) < SOVA_R + 22) {
+      b.vzata = true; sovaZober(h, b.id); u.push('bonus:' + b.id);
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; h.iskry.push({ x: b.x, y: b.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, ziv: .6, c: i % 2 ? 'sun' : 'biela' }); }
+    }
+  }
+  if (h.bonusy.some(b => b.vzata || b.x <= -40)) h.bonusy = h.bonusy.filter(b => !b.vzata && b.x > -40);
   if (h.iskry.length) { h.iskry.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.ziv -= dt; }); h.iskry = h.iskry.filter(q => q.ziv > 0); }
   // náraz: hrot ceruzky je užší, aby to bolo spravodlivé
   const naZemi = h.y + SOVA_R > zem;
@@ -131,9 +155,12 @@ function sovaKrok(h, dt) {
     const telo = h.x + SOVA_R > p.x + 3 && h.x - SOVA_R < p.x + SIRKA_CERUZKY - 3, hrot = Math.abs(h.x - sx) < SOVA_R + 9;
     return (telo && (h.y - SOVA_R < hore - HROT * .55 || h.y + SOVA_R > dole + HROT * .55)) || (hrot && (h.y - SOVA_R < hore - 3 || h.y + SOVA_R > dole + 3));
   });
-  if ((naZemi || vCeruzke) && !h.neznic && h.zivoty > 0) {
-    h.zivoty--;
-    if (h.zivoty > 0) { h.neznic = 1.6; h.vy = h.skok; u.push('naraz'); } else u.push('koniec');
+  if ((naZemi || vCeruzke) && !h.neznic && !h.ef.raketa && h.zivoty > 0) {
+    if (h.ef.stit) { h.ef.stit = 0; h.neznic = 1.4; h.vy = h.skok; u.push('stit'); } // štít zachytí jeden náraz
+    else {
+      h.zivoty--;
+      if (h.zivoty > 0) { h.neznic = 1.6; h.vy = h.skok; u.push('naraz'); } else u.push('koniec');
+    }
   }
   if (naZemi) { h.y = zem - SOVA_R; if (h.zivoty > 0) h.vy = h.skok * .85; else h.vy = 0; }
   return u;
@@ -147,6 +174,30 @@ function sovaCeruzka(g, x, spicka, smer, kraj, f) {
   g.fillStyle = 'rgb(0 0 0 / .1)'; g.fillRect(x + w * .68, y0, w * .16, dl);
   g.fillStyle = hFarba('--h-drevo', '#FFE7C7'); g.beginPath(); g.moveTo(x, koniec); g.lineTo(x + w, koniec); g.lineTo(x + w / 2, spicka); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = fc; g.beginPath(); g.moveTo(x + w * .37, spicka + smer * HROT * .26); g.lineTo(x + w * .63, spicka + smer * HROT * .26); g.lineTo(x + w / 2, spicka); g.closePath(); g.fill(); g.stroke();
+}
+// čo práve platí a dokedy (štítky pod srdiečkami: kresba, meno, sekundy, ubúdajúci pásik) a krátka hláška pri sovičke
+function sovaKresliStav(g, h, x, y, W, dpr) {
+  const pismo = '800 %s Grandstander, "Baloo 2", Nunito, sans-serif', ef = h.ef || {};
+  let hore = 48;
+  for (const id of ['stit', 'slimak', 'raketa']) {
+    const t = ef[id]; if (!(t > 0)) continue;
+    const w = 132, v = 36;
+    g.fillStyle = hFarba('--h-biela', '#FFFDF8'); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath();
+    if (g.roundRect) g.roundRect(12, hore, w, v, 14); else g.rect(12, hore, w, v);
+    g.fill(); g.stroke();
+    const img = BONUS_IMG[id], s = img && sovaSprite('pas-' + id, 28, 28, dpr, c => { if (!img.complete || !img.naturalWidth) return false; c.drawImage(img, 0, 0, 28, 28); });
+    if (s) g.drawImage(s, 17, hore + 4, 28, 28);
+    g.fillStyle = hFarba('--dk', INK); g.textAlign = 'left'; g.font = pismo.replace('%s', '15px'); g.fillText(BONUS[id].n, 50, hore + 20);
+    g.textAlign = 'right'; g.fillText(Math.ceil(t) + ' s', 12 + w - 10, hore + 20);
+    g.fillStyle = 'rgb(42 35 86 / .15)'; g.fillRect(50, hore + 25, w - 48, 6);
+    g.fillStyle = BONUS[id].c; g.fillRect(50, hore + 25, (w - 48) * Math.min(1, t / SOVA_CAS[id]), 6);
+    hore += v + 6;
+  }
+  if (h.hlaska) {
+    const a = Math.min(1, h.hlaska.ziv * 2), hy = Math.max(40, y - 40 - (1.2 - h.hlaska.ziv) * 26), hx = Math.max(64, x);
+    g.globalAlpha = a; g.textAlign = 'center'; g.font = pismo.replace('%s', '24px'); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = INK;
+    g.strokeText(h.hlaska.t, hx, hy); g.fillStyle = hFarba('--sun', '#FFC533'); g.fillText(h.hlaska.t, hx, hy); g.globalAlpha = 1;
+  }
 }
 const Hra = {
   // b: ťuknutá dlaždica na ihrisku. Zamknutá sa zatrasie a zámok cinkne, odomknutá sa narovná, zväčší a až potom sa otvorí hra.
@@ -217,6 +268,7 @@ const Hra = {
     if (!h || h.id !== 'sova' || h.beh || h.hotovo || h.zivoty <= 0) return;
     const cv = document.getElementById('sova-cv'); if (!cv) return;
     const b = main.querySelector('.sova-hra .hv-start'); if (b) b.remove();
+    bonusLegendaPrec();
     Object.assign(h, sovaSvet(cv.clientWidth || 360, cv.clientHeight || 480, h.mal), { beh: true });
     Zvuk.play('start'); this.mav();
     let pred = performance.now();
@@ -225,7 +277,7 @@ const Hra = {
       const dt = Math.min(.05, Math.max(0, (t - pred) / 1000)); pred = t;
       const cw = cv.clientWidth, ch = cv.clientHeight;
       if (cw && ch && (Math.abs(cw - h.W) > 2 || Math.abs(ch - h.H) > 2)) { // otočený displej: prepočítať ihrisko
-        const k = ch / h.H; h.y *= k; h.prekazky.forEach(p => { p.stred *= k; }); h.hviezdy.forEach(s => { s.y *= k; });
+        const k = ch / h.H; h.y *= k; h.prekazky.forEach(p => { p.stred *= k; }); h.hviezdy.forEach(s => { s.y *= k; }); h.bonusy.forEach(s => { s.y *= k; });
         h.W = cw; h.H = ch; h.x = Math.round(cw * .28); h.medzera = ch * (h.mal ? .37 : .31);
       }
       sovaKrok(h, dt).forEach(u => this.sovaUdalost(h, u));
@@ -238,11 +290,14 @@ const Hra = {
     const h = st.hra;
     if (!h || h.id !== 'sova' || h.hotovo || h.zivoty <= 0) return;
     if (!h.beh) { this.sovaStart(); return; }
+    if (h.ef && h.ef.raketa) return;
     h.vy = h.skok; h.mava = .2; Zvuk.play('krid');
   },
   sovaUdalost(h, u) {
     if (u === 'bod') { Zvuk.play(h.skore % 10 === 0 ? 'star' : 'pop'); obnovStavHry(); }
     else if (u === 'hviezda') { Zvuk.play('coin'); obnovStavHry(); }
+    else if (u.startsWith('bonus:')) { Zvuk.play(u === 'bonus:raketa' ? 'whoosh' : u === 'bonus:srdce' ? 'heart' : 'star'); vibruj(30); obnovStavHry(); if (u === 'bonus:hviezda' || u === 'bonus:srdce') mudraHra('oslava', 1000); else mudraHra('radost', 1000); }
+    else if (u === 'stit') { Zvuk.play('whoosh'); vibruj(50); mudraHra('radost', 900); }
     else if (u === 'naraz') { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie'); }
     else if (u === 'koniec') {
       h.beh = false; Zvuk.play('bum'); vibruj([60, 40, 60]); this.sovaKresli(h);
@@ -301,6 +356,20 @@ const Hra = {
     if (hv) (h.hviezdy || []).forEach(z => {
       g.save(); g.translate(z.x, z.y + Math.sin(cas * 4 + z.x / 40) * 3); g.rotate(Math.sin(cas * 3 + z.x) * .25); g.drawImage(hv, -19, -19, 38, 38); g.restore();
     });
+    // veci navyše: biely medailón s farebným okrajom a kresbou
+    (h.bonusy || []).forEach(z => {
+      const s = sovaSprite('bonus-' + z.id, 56, 56, dpr, c => {
+        const img = BONUS_IMG[z.id]; if (!img || !img.complete || !img.naturalWidth) return false;
+        c.fillStyle = hFarba('--h-biela', '#FFFDF8'); c.beginPath(); c.arc(28, 28, 23, 0, 7); c.fill();
+        c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); c.lineWidth = 3; c.strokeStyle = BONUS[z.id].c; c.stroke();
+        c.drawImage(img, 10, 10, 36, 36);
+      });
+      const zy = z.y + Math.sin(cas * 3 + z.x / 50) * 5;
+      g.globalAlpha = .35 + .2 * Math.sin(cas * 6); g.strokeStyle = BONUS[z.id].c; g.lineWidth = 4; g.beginPath(); g.arc(z.x, zy, 31 + Math.sin(cas * 6) * 2, 0, 7); g.stroke(); g.globalAlpha = 1;
+      if (s) g.drawImage(s, z.x - 28, zy - 28, 56, 56);
+      else { g.fillStyle = BONUS[z.id].c; g.beginPath(); g.arc(z.x, zy, 22, 0, 7); g.fill(); }
+      g.strokeStyle = INK;
+    });
     // iskry po chytenej hviezde
     const isk = { sun: hFarba('--sun', '#FFC533'), biela: hFarba('--h-biela', '#FFFDF8') };
     (h.iskry || []).forEach(q => { g.globalAlpha = Math.max(0, q.ziv / .6); g.fillStyle = isk[q.c] || q.c; g.beginPath(); g.arc(q.x, q.y, 4, 0, 7); g.fill(); });
@@ -313,15 +382,27 @@ const Hra = {
     if (zemObr) g.drawImage(zemObr, -((pos % 30) + 30) % 30, zem - 2, W + 30, H - zem + 2);
     // sovička
     const y = h.y != null ? h.y : H * .42, x = h.x != null ? h.x : W * .28, uhol = Math.max(-.45, Math.min(.8, (h.vy || 0) / 700));
+    const ef = h.ef || {};
     g.save(); g.translate(x, y + (h.beh || h.hotovo || h.zivoty < (h.mal ? 3 : 2) ? 0 : Math.sin(performance.now() / 300) * 4)); g.rotate(uhol);
+    if (ef.raketa > 0) { // sovička letí na rakete, za ňou plameň
+      const pl = 20 + Math.sin(cas * 40) * 6;
+      g.fillStyle = hFarba('--sun', '#FFC533'); g.lineWidth = 3; g.beginPath(); g.moveTo(-24, 10); g.quadraticCurveTo(-30 - pl, 18, -24, 27); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hFarba('--h-biela', '#FFFDF8'); g.beginPath(); g.moveTo(-24, 8); g.lineTo(16, 8); g.quadraticCurveTo(40, 18, 16, 29); g.lineTo(-24, 29); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hFarba('--violet', '#7A5AF8'); g.beginPath(); g.moveTo(-24, 12); g.lineTo(-34, 1); g.lineTo(-10, 8); g.closePath(); g.moveTo(-24, 25); g.lineTo(-34, 36); g.lineTo(-10, 29); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hFarba('--sky', '#52B6FF'); g.beginPath(); g.arc(10, 18.5, 5, 0, 7); g.fill(); g.stroke();
+    }
     if (h.neznic && Math.floor(cas * 10) % 2) g.globalAlpha = .35;
     const kk = h.mava > 0 || !h.beh ? 'hore' : 'dole';
     const sova = sovaSprite('sova-' + kk, 48, 53, dpr, c => { const img = SOVA_IMG[kk]; if (!img || !img.complete || !img.naturalWidth) return false; c.drawImage(img, 0, 0, 48, 53); });
     if (sova) g.drawImage(sova, -24, -27, 48, 53);
     else { g.fillStyle = hFarba('--violet', '#7A5AF8'); g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill(); g.stroke(); }
     g.restore(); g.globalAlpha = 1;
+    if (ef.stit > 0 && !(ef.stit < 2.5 && Math.floor(cas * 8) % 2)) { // bublina štítu, pred koncom bliká
+      g.fillStyle = 'rgb(82 182 255 / .28)'; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.lineWidth = 3.5; g.strokeStyle = hFarba('--teal', '#14B8A6'); g.stroke();
+      g.strokeStyle = 'rgb(255 255 255 / .9)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 28, 3.6, 4.6); g.stroke(); g.strokeStyle = INK;
+    }
     // srdiečka a body
-    for (let i = 0; i < (h.mal ? 3 : 2); i++) {
+    for (let i = 0; i < Math.max(h.mal ? 3 : 2, h.zivoty); i++) {
       const plne = i < h.zivoty, s = sovaSprite('srdce' + (plne ? 1 : 0), 27, 27, dpr, c => {
         c.scale(.55, .55); c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.fillStyle = plne ? hFarba('--coral', '#FF6A4D') : hFarba('--h-biela', '#FFFDF8');
         c.beginPath(); c.moveTo(24, 42); c.bezierCurveTo(10, 33, 5, 25, 5, 17); c.bezierCurveTo(5, 11, 10, 7, 15, 7); c.bezierCurveTo(19, 7, 22, 9, 24, 13);
@@ -339,6 +420,7 @@ const Hra = {
       }
       if (h.skoreObr.c) g.drawImage(h.skoreObr.c, W / 2 - 70, 8, 140, 64);
     }
+    sovaKresliStav(g, h, x, y, W, dpr);
   },
   // Pexeso: dve otočené karty, rovnaké ostanú hore
   pex(i, b) {
@@ -350,6 +432,7 @@ const Hra = {
     const [a, c] = h.otocene, karty = [...main.querySelectorAll('.pex')];
     if (h.karty[a] === h.karty[c]) {
       h.najdene.push(h.karty[a]); h.otocene = [];
+      if (!h.lupa && h.najdene.length === 2) { h.lupa = 'mam'; pexLupa(h); Zvuk.play('star'); }
       [a, c].forEach(j => karty[j] && karty[j].classList.add('najdena'));
       Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
       if (h.najdene.length * 2 === h.karty.length) h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(true, h.tahy); }, 600);
@@ -362,19 +445,28 @@ const Hra = {
       }, 1000);
     }
   },
+  // lupa: raz za hru, po dvoch nájdených dvojiciach na chvíľu ukáže zvyšné karty (ťahy sa nerátajú)
+  lupa() {
+    const h = st.hra;
+    if (!h || h.id !== 'pexeso' || h.lupa !== 'mam' || h.zamok || h.hotovo) return;
+    h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('whoosh'); mudraHra('radost', 1200);
+    const karty = [...main.querySelectorAll('.pex')].filter((k, i) => !h.otocene.includes(i) && !h.najdene.includes(h.karty[i]));
+    karty.forEach(k => k.classList.add('otocena', 'lupou'));
+    h.dalsia = setTimeout(() => { if (st.hra !== h) return; karty.forEach(k => k.classList.remove('otocena', 'lupou')); h.zamok = false; }, 1800);
+  },
   // Chytaj hviezdičky: 30 sekúnd, hviezdy +1, veľké +3, búrka −2
   hviezdyStart() {
     const h = st.hra;
     if (!h || h.id !== 'hviezdy' || h.beh || h.hotovo) return;
-    h.beh = true; Zvuk.play('start');
+    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec();
     const nebo = document.getElementById('nebo'); if (nebo) nebo.innerHTML = '';
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
       if (document.hidden) return; // skrytá karta: čas stojí
-      h.zostava--; obnovStavHry();
+      h.zostava--; obnovStavHry(); Bonus.tik(h);
       if (h.zostava > 0 && h.zostava <= 3) Zvuk.play('tick');
       if (h.zostava <= 0) {
-        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false;
+        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false; Bonus.koniec(h);
         const n = document.getElementById('nebo'); if (n) n.querySelectorAll('.hv').forEach(x => x.remove());
         this.koniec(false, h.skore);
       }
@@ -382,7 +474,7 @@ const Hra = {
     const dalsia = () => {
       if (st.hra !== h || !h.beh) return;
       this.pridajHviezdu(h);
-      const uplynulo = 30 - h.zostava;
+      const uplynulo = Math.max(0, 30 - h.zostava);
       h.dalsia = setTimeout(dalsia, Math.max(h.mal ? 480 : 340, (h.mal ? 800 : 650) - uplynulo * (h.mal ? 11 : 12)));
     };
     dalsia();
@@ -396,16 +488,18 @@ const Hra = {
     el.style.left = (2 + Math.random() * 74) + '%'; el.style.top = (2 + Math.random() * 74) + '%';
     el.innerHTML = typ === 'burka' ? OBLAK : STAR(typ === 'velka' ? 'var(--coral)' : 'var(--sun)');
     nebo.appendChild(el);
-    const zivot = Math.max(900, (h.mal ? 2000 : 1500) - (30 - h.zostava) * 16);
+    const zivot = Math.max(900, (h.mal ? 2000 : 1500) - Math.max(0, 30 - h.zostava) * 16) * (Bonus.ma(h, 'slimak') ? 1.8 : 1);
     setTimeout(() => { el.classList.add('prec'); setTimeout(() => el.remove(), 260); }, zivot);
   },
   chyt(b) {
     const h = st.hra;
     if (!h || !h.beh || b.classList.contains('prec')) return;
-    const typ = b.dataset.hv, body = typ === 'velka' ? 3 : typ === 'burka' ? -2 : 1;
+    const typ = b.dataset.hv;
+    if (typ === 'burka' && Bonus.ma(h, 'stit')) { Zvuk.play('whoosh'); b.classList.add('prec'); setTimeout(() => b.remove(), 260); return; } // štít: búrka neuberie
+    const body = Bonus.body(h, typ === 'velka' ? 3 : typ === 'burka' ? -2 : 1);
     h.skore = Math.max(0, h.skore + body); obnovStavHry();
     const [x, y] = stred(b);
-    if (body > 0) { Zvuk.play(body > 1 ? 'star' : 'coin'); FX.burst(x, y, body > 1 ? 18 : 8, ['star', 'dot'], 5); if (body > 1) mudraHra('oslava', 1200); }
+    if (body > 0) { const v = typ === 'velka'; Zvuk.play(v ? 'star' : 'coin'); FX.burst(x, y, v ? 18 : 8, ['star', 'dot'], 5); if (v) mudraHra('oslava', 1200); }
     else { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie', 1100); }
     const s = document.createElement('span');
     s.className = 'hv-plus' + (body < 0 ? ' minus' : ''); s.textContent = (body > 0 ? '+' : '−') + Math.abs(body);
@@ -416,15 +510,15 @@ const Hra = {
   krtkoStart() {
     const h = st.hra;
     if (!h || h.id !== 'krtko' || h.beh || h.hotovo) return;
-    h.beh = true; h.hore = {}; Zvuk.play('start'); Haptika.hraj('tuk');
+    h.beh = true; h.hore = {}; Zvuk.play('start'); Haptika.hraj('tuk'); Bonus.novy(h); bonusLegendaPrec();
     const sb = main.querySelector('.luka .hv-start'); if (sb) sb.remove();
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
       if (document.hidden) return; // skrytá karta: čas stojí
-      h.zostava--; obnovStavHry();
+      h.zostava--; obnovStavHry(); Bonus.tik(h);
       if (h.zostava > 0 && h.zostava <= 3) Zvuk.play('tick');
       if (h.zostava <= 0) {
-        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false;
+        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false; Bonus.koniec(h);
         Object.values(h.hore).forEach(k => clearTimeout(k.to)); h.hore = {};
         main.querySelectorAll('.diera.hore').forEach(x => x.classList.remove('hore', 'zlaty'));
         this.koniec(false, h.skore);
@@ -434,7 +528,7 @@ const Hra = {
       if (st.hra !== h || !h.beh) return;
       this.krtkoVysun(h);
       if (!h.mal) { if (Math.random() < .6) this.krtkoVysun(h); if (h.zostava < 20 && Math.random() < .5) this.krtkoVysun(h); } // starší: dvaja, neskôr aj traja naraz
-      h.dalsia = setTimeout(dalsia, Math.max(h.mal ? 520 : 300, (h.mal ? 950 : 640) - (30 - h.zostava) * (h.mal ? 12 : 13)));
+      h.dalsia = setTimeout(dalsia, Math.max(h.mal ? 520 : 300, (h.mal ? 950 : 640) - Math.max(0, 30 - h.zostava) * (h.mal ? 12 : 13)));
     };
     dalsia();
   },
@@ -443,7 +537,7 @@ const Hra = {
     if (!volne.length) return;
     const i = volne[nahodne(volne.length)], zlaty = Math.random() < (h.mal ? .12 : .08), el = diery[i], k = { zlaty };
     h.hore[i] = k; el.classList.toggle('zlaty', zlaty); el.classList.add('hore');
-    k.to = setTimeout(() => { if (h.hore[i] === k) { delete h.hore[i]; el.classList.remove('hore', 'zlaty'); } }, Math.max(h.mal ? 850 : 520, (h.mal ? 1800 : 1000) - (30 - h.zostava) * (h.mal ? 14 : 16)));
+    k.to = setTimeout(() => { if (h.hore[i] === k) { delete h.hore[i]; el.classList.remove('hore', 'zlaty'); } }, Math.max(h.mal ? 850 : 520, (h.mal ? 1800 : 1000) - Math.max(0, 30 - h.zostava) * (h.mal ? 14 : 16)) * (Bonus.ma(h, 'slimak') ? 1.8 : 1));
   },
   krt(i, b) {
     const h = st.hra;
@@ -451,7 +545,7 @@ const Hra = {
     const k = h.hore[i];
     if (!k) { Zvuk.play('tap'); return; } // prázdna diera, nič sa nestane
     clearTimeout(k.to); delete h.hore[i];
-    const body = k.zlaty ? 3 : 1; h.skore += body; obnovStavHry();
+    const body = Bonus.body(h, k.zlaty ? 3 : 1); h.skore += body; obnovStavHry();
     b.classList.remove('hore', 'zlaty', 'buch'); void b.offsetWidth; b.classList.add('buch'); setTimeout(() => b.classList.remove('buch'), 450);
     Zvuk.play(k.zlaty ? 'star' : 'coin'); Haptika.hraj(k.zlaty ? 'hviezdicka' : 'tuk'); if (k.zlaty) mudraHra('oslava', 1200);
     const [x, y] = stred(b); FX.burst(x, y, k.zlaty ? 16 : 8, ['star', 'dot'], 5);
@@ -519,14 +613,14 @@ const Hra = {
   bublinyStart() {
     const h = st.hra;
     if (!h || h.id !== 'bubliny' || h.beh || h.hotovo) return;
-    h.beh = true; Zvuk.play('start'); this.novyPriklad(h);
+    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec(); this.novyPriklad(h);
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
       if (document.hidden) return; // skrytá karta: čas stojí
-      h.zostava--; obnovStavHry();
+      h.zostava--; obnovStavHry(); Bonus.tik(h);
       if (h.zostava > 0 && h.zostava <= 3) Zvuk.play('tick');
       if (h.zostava <= 0) {
-        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false;
+        clearInterval(h.casovac); clearTimeout(h.dalsia); h.beh = false; Bonus.koniec(h);
         const el = document.getElementById('bubliny'), p = document.getElementById('priklad');
         if (el) el.innerHTML = '';
         if (p) p.textContent = 'Čas vypršal!';
@@ -547,12 +641,15 @@ const Hra = {
     if (!h || !h.beh || b.classList.contains('praskla')) return;
     const [x, y] = stred(b);
     if (Number(b.dataset.bub) === h.vysl) {
-      h.skore++; obnovStavHry(); b.classList.add('praskla');
+      h.skore += Bonus.body(h, 1); obnovStavHry(); b.classList.add('praskla');
       Zvuk.play('pop'); setTimeout(() => Zvuk.play('coin'), 120); FX.burst(x, y, 14, ['dot', 'star'], 6);
       clearTimeout(h.dalsia); h.dalsia = setTimeout(() => { if (st.hra === h && h.beh) this.novyPriklad(h); }, 380);
     } else {
-      h.skore = Math.max(0, h.skore - 1); obnovStavHry(); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1000);
+      const stit = Bonus.ma(h, 'stit'); // štít: chyba neuberie
+      if (!stit) h.skore = Math.max(0, h.skore - 1);
+      obnovStavHry(); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1000);
       b.classList.remove('zle'); void b.offsetWidth; b.classList.add('zle');
+      if (stit) return;
       const m = document.createElement('span'); m.className = 'hv-plus minus'; m.textContent = '−1';
       m.style.left = b.style.left; m.style.top = b.style.top; b.parentNode.appendChild(m); setTimeout(() => m.remove(), 700);
     }
@@ -561,7 +658,7 @@ const Hra = {
   simonStart() {
     const h = st.hra;
     if (!h || h.id !== 'opakuj' || h.beh || h.hotovo) return;
-    h.beh = true; Zvuk.play('start');
+    h.beh = true; h.sanca = false; Zvuk.play('start');
     const s = document.querySelector('.simon .hv-start'); if (s) s.remove();
     h.seq = [Math.floor(Math.random() * 4)];
     h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 700);
@@ -582,6 +679,11 @@ const Hra = {
     if (!h || h.id !== 'opakuj' || h.faza !== 'hra') return;
     zasviet(n, 260);
     if (n !== h.seq[h.krok]) {
+      if (h.sanca) { // srdiečko z hry: tú istú radu ukáž ešte raz
+        h.sanca = false; h.faza = 'cakaj'; Zvuk.play('whoosh'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
+        h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 1300);
+        return;
+      }
       h.faza = 'koniec'; Zvuk.play('bad'); vibruj(120); simonStav('Ups, to nebola tá farba.'); mudraHra('povzbudenie');
       h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(false, h.seq.length - 1); }, 800);
       return;
@@ -589,6 +691,7 @@ const Hra = {
     h.krok++;
     if (h.krok === h.seq.length) {
       h.faza = 'cakaj'; simonStav('Sedí!'); mudraHra('radost', 900);
+      if (!h.sanca && h.seq.length % 3 === 0) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); Zvuk.play('heart'); mudraHra('oslava', 900); } // po 3., 6., 9. rade
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
@@ -733,6 +836,8 @@ function kvHtml(h) {
     <div class="kv-moz kv-${k.moz.length}${k.tm ? ' ' + k.tm : ''}">${k.moz.map((m, j) => `<button class="btn dve kv-btn${h.vzate.includes(j) ? (k.sloty ? ' vzata' : ' ok') : ''}${h.zle.includes(j) ? ' zle' : ''}" data-kv="${j}"${h.zle.includes(j) || (k.sloty && h.vzate.includes(j)) ? ' disabled' : ''} aria-label="${esc(m.nap || 'Možnosť ' + (j + 1))}">${m.html}</button>`).join('')}</div>${k.x ? `<p class="kv-vysv${h.odp ? ' vid' : ''}">${h.odp ? esc(k.x) : '&nbsp;'}</p>` : ''}`;
 }
 const obnovKv = () => { if (st.hra) obnovKolo(document.getElementById('kv'), st.hra, kvHtml(st.hra)); };
+const simonSancaHtml = h => h.sanca ? `${bonusSvg('srdce')}<span><b>Druhá šanca</b><small>ak sa pomýliš, ukážem to znova</small></span>` : `${bonusSvg('srdce')}<span><small>Zvládni 3 farby a získaš druhú šancu</small></span>`;
+const simonSanca = h => { const el = document.getElementById('simon-sanca'); if (!el) return; el.innerHTML = simonSancaHtml(h); el.classList.toggle('ma', !!h.sanca); };
 const simonStav = text => { const el = document.getElementById('simon-stav'); if (el) el.textContent = text; };
 function zasviet(n, ms) {
   Zvuk.play('ton' + n);
@@ -760,6 +865,9 @@ function obnovSklad(flip) {
       e.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.3, .1, .2, 1)' }).onfinish = () => { e.style.zIndex = ''; }; });
   }
 }
+const pexLupaHtml = h => h.lupa === 'mam' ? `<button class="bonus-lupa" data-bonus="lupa">${bonusSvg('lupa')}<span><b>Lupa</b><small>ťukni a ukáže karty</small></span></button>`
+  : `<p>${bonusSvg('lupa')}<span>${h.lupa ? 'Lupa je už použitá' : 'Nájdi 2 dvojice a získaš lupu'}</span></p>`;
+const pexLupa = h => { const el = document.getElementById('pex-lupa'); if (el) el.innerHTML = pexLupaHtml(h); };
 // Pexeso: mriežka podľa voľnej plochy (šírka a výška), karty vyplnia celé okno; stĺpce a rady sa vyberú tak, aby boli karty čo najväčšie a nie príliš pretiahnuté
 function pexMriezka() {
   const h = st.hra, el = typeof document !== 'undefined' && document.querySelector('.pexeso');
@@ -803,14 +911,15 @@ function renderHra() {
   if (h.n51) {
     telo = Hra51.html(h);
   } else if (h.id === 'pexeso') {
-    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>`;
+    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>
+      <div class="pex-lupa" id="pex-lupa">${pexLupaHtml(h)}</div>`;
   } else if (h.id === 'hviezdy') {
-    telo = `<div class="nebo" id="nebo">${startTl(h)}</div>
+    telo = `${bonusObal(`<div class="nebo" id="nebo">${startTl(h)}</div>`, h)}
       <p class="hra-pomoc"><span>${STAR('var(--sun)')}+1</span><span>${STAR('var(--coral)')}+3</span><span>${OBLAK}−2</span></p>`;
   } else if (h.id === 'sova') {
-    telo = `<div class="sova-hra"><canvas id="sova-cv" class="sova-cv" aria-label="Obloha: ťukni a sovička mávne krídlami"></canvas>${startTl(h)}</div>`;
+    telo = `<div class="sova-hra"><canvas id="sova-cv" class="sova-cv" aria-label="Obloha: ťukni a sovička mávne krídlami"></canvas>${startTl(h)}${h.beh || h.hotovo ? '' : bonusLegenda(['stit', 'slimak', 'raketa', 'srdce', 'hviezda'])}</div>`;
   } else if (h.id === 'krtko') {
-    telo = `<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${KRT_OBR}${KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>`;
+    telo = bonusObal(`<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${KRT_OBR}${KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>`, h);
   } else if (h.id === 'pocitaj') {
     telo = `<div id="pocitaj" class="pocitaj" data-kolo="${h.i}">${pocitajHtml(h)}</div>`;
   } else if (h.kv) {
@@ -819,11 +928,12 @@ function renderHra() {
     telo = `<div id="hadaj" class="hadaj" data-kolo="${h.i}">${hadajHtml(h)}</div>`;
   } else if (h.id === 'bubliny') {
     telo = `<div class="card priklad" id="priklad">${h.beh ? h.priklad + ' = ?' : h.hotovo ? 'Čas vypršal!' : 'Koľko je…?'}</div>
-      <div class="bub-pole${h.mal ? '' : ' styri'}" id="bubliny">${startTl(h)}</div>`;
+      ${bonusObal(`<div class="bub-pole${h.mal ? '' : ' styri'}" id="bubliny">${startTl(h)}</div>`, h)}`;
   } else if (h.id === 'opakuj') {
     telo = `<p class="simon-stav" id="simon-stav">${h.beh ? '' : 'Pozeraj a opakuj'}</p>
       <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g stroke="${INK}">${face(0, 0, 1.1)}</g></svg></button>`).join('')}
-      ${startTl(h)}</div>`;
+      ${startTl(h)}</div>
+      <p class="simon-sanca" id="simon-sanca">${simonSancaHtml(h)}</p>`;
   } else {
     telo = `<div class="sklad-ob"><div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div></div><div class="sklad-info" id="sklad-info">${skladInfo(h)}</div>`;
   }

@@ -29,7 +29,7 @@
 .hra-pexeso .pex-lic svg { padding: 4%; }
 
 /* Skladačka: tabuľa vyplní okno (štvorcová na telefóne, širšia na tablete); dielik na mieste je jasný: plná farba, zelený rám, značka, bez tieňa */
-.hra-skladacka { grid-template-rows: auto minmax(0, 1fr) auto; }
+.hra-pexeso, .hra-skladacka { grid-template-rows: auto minmax(0, 1fr) auto; }
 .sklad-ob { container-type: size; display: grid; place-items: center; min-height: 0; }
 .sklad-ob .sklad { --arn: 1; width: min(100cqw, 100cqh * var(--arn)); height: auto; aspect-ratio: var(--arn); gap: 7px; padding: 7px; border-radius: 22px 24px 22px 25px; }
 @container (max-aspect-ratio: 78/100) { .sklad-ob .sklad { --arn: .8; } }

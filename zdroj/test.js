@@ -515,6 +515,33 @@ const zalohaV22 = { body: st.body, odznaky: [...st.odznaky], vek: st.vek }; st.v
   for (let i = 0; i < 600; i++) { if (h.y > 240) h.vy = h.skok; sovaKrok(h, 1 / 60); }
   if (!h.prekazky.length) chyby.push("sova bez ceruziek"); Hra.sovaKresli(h); Hra.koniec(false, 31);
   if (!st.odznaky.includes("sova30") || !st.odznaky.includes("sova10")) chyby.push("odznaky sova"); Hra.zrus(); }
+/* BONUSY_510: veci v hrách */
+{ st.vek = 'mladsi'; st.dietaId = 'd1'; st.body = 9999; Hra.start('sova'); const h = st.hra;
+  if (!main.innerHTML.includes('bonus-legenda')) chyby.push('bonus: legenda pred startom');
+  Object.assign(h, sovaSvet(360, 480, true), { beh: true, zivoty: 3, skore: 0 });
+  const daj = id => { h.bonusy.push({ id, x: h.x + 1, y: h.y }); return sovaKrok(h, 1 / 60); };
+  if (!daj('stit').includes('bonus:stit') || !(h.ef.stit > 11)) chyby.push('bonus: stit sa nezobral');
+  h.y = h.H; const u = sovaKrok(h, 1 / 60); if (!u.includes('stit') || h.zivoty !== 3 || h.ef.stit) chyby.push('bonus: stit nezachytil naraz ' + u);
+  h.y = 200; h.neznic = 0; daj('srdce'); h.y = 200; daj('srdce'); if (h.zivoty !== 4) chyby.push('bonus: zivot navyse najviac o jeden ' + h.zivoty);
+  for (let i = 0; i < 300; i++) { h.posledny = ''; if (sovaVyberBonus(h) === 'srdce') chyby.push('bonus: srdce pri plnych zivotoch'); }
+  h.y = 200; daj('hviezda'); if (h.skore !== 5) chyby.push('bonus: velka hviezda');
+  h.y = 200; daj('slimak'); if (!h.ef.slimak) chyby.push('bonus: slimak');
+  h.y = 200; daj('raketa'); if (!h.ef.raketa || h.ef.slimak) chyby.push('bonus: raketa');
+  h.prekazky = [{ x: h.x - 20, stred: 120, f: 0, f2: 1 }]; h.dalsia = 1e9; h.y = 400; h.neznic = 0; const pred = h.zivoty; for (let i = 0; i < 20; i++) sovaKrok(h, 1 / 60); if (h.zivoty !== pred) chyby.push('bonus: raketa nema narazit');
+  Hra.sovaKresli(h); for (let i = 0; i < 300; i++) sovaKrok(h, 1 / 60); if (h.ef.raketa) chyby.push('bonus: raketa neskoncila');
+  Object.assign(h, sovaSvet(360, 480, true), { beh: true, zivoty: 9 }); let prisli = 0; for (let i = 0; i < 3000; i++) { h.y = 200; h.neznic = 1; sovaKrok(h, 1 / 60); prisli = Math.max(prisli, h.bonusy.length); } if (!prisli) chyby.push('bonus: v lete neprichadzaju');
+  Hra.zrus();
+  for (const id of ['hviezdy', 'krtko', 'bubliny']) { Hra.start(id); render(); const g = st.hra; if (!main.innerHTML.includes('bonus-vrstva')) chyby.push('bonus: vrstva ' + id);
+    Bonus.novy(g); g.beh = true; const C = BONUS_HRY[id];
+    for (const v of C.veci) { const z = g.zostava; Bonus.zober({ dataset: { bonus: v }, classList: { contains: () => false, add() {} }, style: {}, remove() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1, height: 1 }) });
+      if (v === 'cas' ? g.zostava !== z + C.cas : g.ef[v] !== C.trva[v]) chyby.push('bonus: ' + id + ' ' + v); }
+    if (Bonus.body(g, 3) !== 6 || Bonus.body(g, -2) !== -2) chyby.push('bonus: dvakrat ' + id);
+    for (let i = 0; i < 20; i++) Bonus.tik(g); if (Bonus.ma(g, 'dvakrat')) chyby.push('bonus: neskoncil ' + id);
+    Hra.zrus(); }
+  Hra.start('opakuj'); { const g = st.hra; g.sanca = true; g.seq = [1, 2]; g.faza = 'hra'; g.krok = 0; Hra.pad(0); if (g.faza !== 'cakaj' || g.sanca) chyby.push('bonus: druha sanca'); clearTimeout(g.dalsia); g.faza = 'hra'; Hra.pad(0); if (g.faza !== 'koniec') chyby.push('bonus: po sanci koniec'); Hra.zrus(); }
+  Hra.start('pexeso'); { const g = st.hra; render(); if (!main.innerHTML.includes('pex-lupa')) chyby.push('bonus: lupa riadok'); g.lupa = 'mam'; Hra.lupa(); if (g.lupa !== 'bola' || !g.zamok || g.tahy) chyby.push('bonus: lupa'); Hra.zrus(); }
+  for (const k of Object.keys(BONUS)) if (!BONUS_KRESBY[k] || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(bonusSvg(k))) chyby.push('bonus: kresba ' + k);
+}
 /* STROM_44: animacia stromu len ako zaver dnesnej temy dna, raz za den, nikdy pri kvize, inej teme ani precvicovani */
 { const f = { typ: "tema", id: temaDna().id, odp: { 3: { ok: true } } }, dniPred = st.dni; st.dni = []; S.set(Oslava.kluc(), "");
   if (!Oslava.treba(f)) chyby.push("oslava tema dna");
