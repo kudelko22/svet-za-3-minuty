@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.4: Domov s väčším vzduchom (17. 12.)
+  { v: 93, obr: () => mudra('radost'), n: 'Domov s vzduchom', p: 'Na Domove je viac miesta: vyšší kopec pre Múdru a strom, menej štítkov na karte a väčšie medzery medzi dlaždicami a lištou.' },
   // 5.11.3: peknejší kopec, menšia Múdra, Domov podľa veľkosti okna (17. 12.)
   { v: 92, obr: () => mudra('ahoj'), n: 'Krajší Domov', p: 'Múdra a strom stoja na jemných zelených kopcoch. Domov sa prispôsobí každému telefónu aj tabletu, dlaždice sú väčšie na ťukanie.' },
   // 5.11.2: strom na zemi, menší obrázok témy (17. 12.)
