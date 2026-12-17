@@ -2,30 +2,26 @@ const views = {
   domov() {
     // 5.0: krajina s cestou k cieľu dnešnej témy, Múdra s odkazom, téma dňa ako lístok na výpravu (pomocník Domov je v 11-domov-tyzden.js)
     const t = tD(), k = KAT[t.k], dnes = key(new Date()), hot = st.kedy[t.id] === dnes;
-    const datum = new Date().toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
+    // 5.11: Domov na jednu obrazovku bez posúvania. Jedno hlavné tlačidlo: téma; po téme misia (kým nie je splnená); potom zopakovanie témy.
+    const hlavne = hot && !Misie.splnenaDnes()
+      ? `<button class="btn wide dom-hlavne" data-go="misia">Ideme na misiu${ikn('sipka', 'za')}</button>`
+      : `<button class="btn wide dom-hlavne${hot ? ' dve' : ''}" data-start="${t.id}">${hot ? ikn('znova') + 'Zopakovať tému' : 'Prejsť si tému' + ikn('sipka', 'za')}</button>`;
     return `${Domov.krajina(t, hot)}
       <section class="dom-start" aria-label="Dnes">
         <div class="dom-hore"><p class="odkaz dom-rec">${Domov.odkaz(t, hot)}</p>
           <span class="dom-mud dz-miesto" data-miesto="domov" data-vyraz="${Domov.vyraz(hot)}" data-sova aria-hidden="true"></span>${Domov.smerovnik()}${StromKrajina.html()}</div>
         <article class="listok dom-listok hero${hot ? ' hotovy' : ''}">
           <div class="dl-hore">
-            <div class="dl-rad"><span class="pec">Téma dňa</span><span class="dop">${datum}</span></div>
+            <div class="dl-rad"><span class="pec">Téma dňa</span><span class="st dl-kat" style="--k:${k.c}"><span class="dl-kik">${ikKat(t.k)}</span>${k.nazov}</span></div>
             <div class="dl-obr">${scene(t, 'sm')}${hot ? '<span class="pec dl-hotovo">Splnené</span>' : ''}</div>
-            <span class="st dl-kat" style="--k:${k.c}"><span class="dl-kik">${ikKat(t.k)}</span>${k.nazov}</span>
             <h2 class="n1">${t.t}</h2>
-            <p class="tx dl-tx">${teaser(t)}</p>
           </div>
-          <div class="perf"></div>
-          <div class="dl-dole">
-            <div class="dz-dve"><button class="btn${hot ? ' dve' : ''}" data-start="${t.id}">${hot ? ikn('znova') + 'Zopakovať' : 'Prejsť si tému'}</button><button class="btn zel" data-tema-kviz="${t.id}">Spustiť kvíz</button></div>
-            ${kartaMisie(hot, t)}
-          </div>
+          <div class="dl-dole">${hlavne}</div>
         </article>
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dz-bydlo" aria-hidden="true">${DzKresby.domcek()}<span class="dz-miesto dz-m-dom" data-miesto="dom" data-vyraz="radost"></span><span class="odkaz dz-dom-bub">Tu bývam!</span></div>
-      <div class="dom-nal">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b><small>Kvízy, iná téma a všetky oblasti</small></button></div>
+      <div class="dom-nal dom-tri"><button class="nalepka kviz-karta" data-tema-kviz="${t.id}" style="--c:var(--leaf-l)"><span class="ikb">${ikn('terc')}</span><b>Kvíz</b></button>${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
 `;
   },
   objavuj() {
