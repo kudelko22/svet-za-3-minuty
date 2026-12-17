@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11: Domov na jednu obrazovku (17. 12.)
+  { v: 89, obr: () => mudra('ahoj'), n: 'Domov bez posúvania', p: 'Všetko dôležité je na jednej obrazovke: téma dňa, jedno veľké tlačidlo a tri dlaždice Kvíz, Angličtina a Objavuj.' },
   // 5.9.3: vždy len jedna Múdra (11. 12.)
   { v: 86, obr: () => mudra('ahoj'), n: 'Len jedna Múdra', p: 'Pri výbere profilu a pri prihlásení Múdra priletí do nadpisu. Už nikde nie sú dve sovy naraz.' },
   { v: 86, obr: () => mudra('oslava'), n: 'Stromu rastú konáre', p: 'Keď sa učíš, z kmeňa vyrastajú nové konáre, sú dlhšie a potom na nich pribudnú vetvičky a listy.' },
