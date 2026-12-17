@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.2: strom na zemi, menší obrázok témy (17. 12.)
+  { v: 91, obr: () => mudra('radost'), n: 'Strom stojí na zemi', p: 'Strom a Múdra stoja na trávnatom kopčeku a strom má pod sebou tieň. Obrázok témy dňa je menší a vidno ho celý.' },
   // 5.11.1: vyváženejší Domov (17. 12.)
   { v: 90, obr: () => mudra('radost'), n: 'Domov vyváženejší', p: 'Kvíz je teraz vedľa témy dňa a dole sú dve dlaždice, Angličtina a Objavuj. Na veľkej obrazovke stojí Múdra s dlaždicami uprostred.' },
   { v: 90, obr: () => bonusSvg('lupa'), n: 'Férovejšie hry', p: 'Lupa v Pexese ukáže len jednu dvojicu a druhú šancu v hre Opakuj po mne dostaneš raz za hru.' },

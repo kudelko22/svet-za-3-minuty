@@ -69,3 +69,48 @@ body.domov-v #main > .dom-tri { margin-top: auto; }
   body.domov-v #main > .dom-tri { align-self: start; margin-top: 0; }
   body.domov-v .dom-tri .nalepka { min-height: 170px; }
 }
+
+/* ===== 5.11.2 doladenie (vlastník 17. 12.): menší obrázok témy bez orezania, prirodzenejšia karta, strom stojí na zemi ===== */
+/* zem: trávnatý kopček pod Múdrou a stromom (na všetkých veľkostiach), strom a Múdra naň stoja, strom má tieň */
+body.domov-v .dom-hore { height: auto; flex: 1 1 var(--dom-h); min-height: var(--dom-h); max-height: 190px; }
+body.domov-v .dom-hore::before { content: ''; position: absolute; z-index: 0; left: -6px; right: -6px; bottom: 0; height: 34px; border: var(--obrys-m, 2.5px solid var(--ink)); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(var(--leaf-l, #8FDB8F), var(--leaf, #5BC56B)); }
+body.domov-v .dom-mud { bottom: 6px; }
+body.domov-v .kr-strom { bottom: 14px; right: 14px; }
+body.domov-v .kr-strom::after { content: ''; position: absolute; z-index: -1; left: 14%; right: 14%; bottom: -3px; height: 9px; border-radius: 50%; background: rgba(42, 35, 86, .22); }
+body.domov-v .dom-hore .dz-miesto { z-index: 2; }
+/* karta: štítok, obrázok na stred (celý, bez orezania), nadpis na stred, tlačidlá */
+body.domov-v .dom-listok { flex: 0 1 auto; }
+body.domov-v .dom-start { flex: 1 1 auto; justify-content: flex-start; }
+body.domov-v .dom-listok .dl-hore { align-items: center; gap: 8px; padding: 12px 12px 0; }
+body.domov-v .dom-listok .dl-rad { align-self: stretch; }
+body.domov-v .dom-listok .dl-obr { flex: none; min-height: 0; max-height: none; aspect-ratio: 16 / 9; width: clamp(150px, calc((var(--vh, 100dvh) - 510px) * 1.78), 80cqw); }
+body.domov-v .dom-listok h2.n1 { text-align: center; }
+body.domov-v .dom-tri .nalepka { min-height: 80px; }
+body.domov-v #main > .dom-tri { margin-top: auto; }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v .dom-hore { height: 210px; max-height: none; flex: none; }
+  body.domov-v .dom-listok { flex: 1 1 auto; }
+  body.domov-v .dom-listok .dl-hore { justify-content: center; gap: 14px; padding-bottom: 6px; }
+  body.domov-v .dom-rec { max-width: max(130px, calc(100% - 126px - 215px)); }
+  body.domov-v .dom-listok .dl-obr { width: clamp(200px, calc((var(--vh, 100dvh) - 290px) * 1.78), 80cqw); }
+  body.domov-v .dom-tri .nalepka { min-height: 150px; }
+}
+body.domov-v .dom-hlavne { white-space: nowrap; font-size: clamp(1.05rem, 4.8vw, 1.3rem); }
+/* nízke telefóny: menší strom, nižšie dlaždice, nižšia karta */
+@media (max-height: 700px) {
+  body.domov-v .kr-strom { scale: .64; transform-origin: 100% 100%; right: 6px; }
+  body.domov-v .dom-rec { max-width: calc(100% - 98px - 90px); font-size: .86rem; }
+  body.domov-v .dom-tri .nalepka { min-height: 66px; gap: 2px; padding-block: 6px; }
+  body.domov-v .dom-tri .ikb { height: 30px; }
+  body.domov-v .dom-tri .ikb svg, body.domov-v .dom-tri .ikb .ikn { height: 30px; }
+  body.domov-v .dom-tri .ikb .ikn { width: 30px; }
+  body.domov-v .dom-listok .dl-hore { padding-top: 10px; gap: 6px; }
+  body.domov-v .dom-listok h2.n1 { font-size: 1.3rem; }
+  body.domov-v .dom-listok .dl-dole { padding: 6px 12px 10px; }
+  body.domov-v .dom-hlavne, body.domov-v .dom-rad .dom-kviz { min-height: 50px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  body.domov-v .dom-hore { max-height: 215px; }
+  body.domov-v .dom-listok .dl-obr { width: clamp(150px, calc((var(--vh, 100dvh) - 510px) * 1.78), 66cqw); }
+}

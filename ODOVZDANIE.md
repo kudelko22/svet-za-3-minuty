@@ -3065,3 +3065,11 @@ Zlúčené: oprava otvorenia stromu (5.9.4), bonusy v hrách (5.10, vetva `laugh
 
 ## 5.11.1 (gifted-curie, 17. 12.) – nasadené
 Domov vyváženejší (Kvíz vedľa témy, dve dlaždice Angličtina a Objavuj, na šírku Múdra a dlaždice uprostred). Pexeso: lupa po polovici dvojíc, ukáže jednu dvojicu. Opakuj po mne: druhá šanca raz za hru po 5. rade.
+
+## Domov doladenie, 5.11.2 (17. 12., vetva `claude/domov-dolad`, nenasadené)
+Vlastník po 5.11.1: obrázky nie sú pekné, hlavná karta divne usporiadaná, obrázok mal byť menší, strom levituje. Začaté z `origin/main` (5.11.1). `VERZIA_APPKY` 91, cache `svet3-v55`, NOVINKY doplnené.
+- Všetko v `zdroj/styly/76-domov-jedna.css` (blok „5.11.2“ na konci), `12-pohlady.js` sa nemenil.
+- **Strom**: trávnatý kopček (`.dom-hore::before`, predtým len na tablete na šírku) je teraz pod Múdrou a stromom na všetkých veľkostiach, strom naň stojí (`bottom: 14px`) a má tieň (`.kr-strom::after`). Na nízkych telefónoch (max-height 700 px) je strom zmenšený na .64 a bublina užšia, aby ho neprekrývala.
+- **Karta**: obrázok témy sa už neorezáva (bol `slice` v natiahnutom rámčeku, rezalo slnko, strom aj bicykel), je 16:9, vycentrovaný, šírka podľa výšky okna (max 80 % karty, na tablete na výšku 66 %), nadpis na stred, nezalamuje sa tlačidlo „Prejsť si tému“. Voľné miesto berie horná scéna (Múdra, kopček, strom; max 190 px), dlaždice sú pri lište.
+- Kvíz-ikona, Angličtina a Objavuj sa nemenili (kresby DzKresby a ikn('terc') v dlaždiciach sú v poriadku); obrázky tém (`scene()`) sa neprekresľovali (233 tém), len sa ukazujú celé.
+- Overené v emulátore (scrollHeight = výška okna, strom v stupni semienko aj plne vyrastený): 360×640, 390×780, 768×1024, 1024×768, 1280×800. Nevyskúšané: skutočný telefón/Tab A8, Mesačný režim, dlhý názov témy po tejto úprave.
