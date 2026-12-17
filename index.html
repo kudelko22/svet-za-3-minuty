@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-0yetIy7/amJqu9KMzsfpvgGc079zjYQhgIvvq8yzzc4=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-08fLewFiHlBxOPw93yfMB0/XrPYzKUxvR9s+4sOWMaY=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5125,6 +5125,53 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .bonus-vec, .bonus-stav, .bonus-lupa, .simon-sanca.ma .bonus-kr { animation: none !important; }
 }
+/* ===== 5.11 Domov na jednu obrazovku, bez posúvania =====
+   Rozloženie: hore Múdra s bublinou a stromom, v strede lístok s témou dňa (obrázok sa podľa výšky okna zmenšuje a zväčšuje),
+   jedno veľké tlačidlo, pod ním tri veľké ťukacie dlaždice (Kvíz, Angličtina, Objavuj), dole spodná lišta.
+   Výška okamihu: --vh (v zoome tabletu výška okna delená zväčšením, na telefóne 100dvh). Dizajn, farby a písmo sa nemenia. */
+:root { --dom-h: 112px; }
+@media (max-height: 700px) { :root { --dom-h: 96px; } }
+
+/* spodná lišta: popisky aspoň 14 px */
+.nav button { font: 600 .875rem/1.1 var(--fb); }
+.nav button[aria-current="page"] { font-weight: 700; }
+
+body.domov-v #main { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body.domov-v #main > .presun { flex: none; margin: 0; }
+body.domov-v #main { justify-content: space-between; }
+body.domov-v .dom-start { display: flex; flex-direction: column; gap: 8px; flex: 0 1 auto; min-height: 0; }
+body.domov-v .dom-hore { flex: none; }
+body.domov-v .dom-listok { flex: 0 1 auto; min-height: 0; container-type: inline-size; display: flex; flex-direction: column; margin: 0; }
+body.domov-v .dom-listok .dl-hore { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px 0; }
+body.domov-v .dom-listok .dl-rad { flex: none; order: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body.domov-v .dom-listok .dl-obr { flex: 0 1 62cqw; order: 1; min-height: 120px; }
+body.domov-v .dom-listok .dl-obr svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
+body.domov-v .dom-listok h2.n1 { flex: none; order: 2; margin: 0; font-size: 1.45rem; line-height: 1.15; }
+body.domov-v .dom-listok .dl-dole { flex: none; display: block; padding: 8px 12px 12px; }
+body.domov-v .dom-hlavne { min-height: 56px; font-size: 1.3rem; }
+
+/* tri veľké dlaždice: ikona nad popiskom, žiadne podtexty */
+body.domov-v .dom-tri { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+body.domov-v .dom-tri .nalepka { min-height: 84px; padding: 8px 6px 9px; justify-items: center; align-content: center; text-align: center; gap: 4px; }
+body.domov-v .dom-tri .ikb { position: static; display: grid; place-items: center; width: auto; height: 38px; margin: 0; border: 0; background: none; rotate: 0deg; }
+body.domov-v .dom-tri .ikb svg { display: block; width: auto; height: 38px; max-width: 60px; }
+body.domov-v .dom-tri .nalepka > b { display: block; min-height: 0; padding: 0; font-size: 1rem; line-height: 1.1; }
+body.domov-v .dom-tri .ikb .ikn { width: 38px; height: 38px; }
+body.domov-v .dom-tri .nal-ok { right: 5px; top: 5px; width: 22px; height: 22px; }
+body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
+.kviz-karta { --nb: color-mix(in srgb, var(--leaf) 70%, var(--card)); }
+
+/* tablet na šírku: lístok vľavo cez celú výšku, vpravo Múdra a dlaždice */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v #main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; row-gap: 14px; align-items: stretch; }
+  body.domov-v #main > .dom-start { display: contents; }
+  body.domov-v .dom-listok { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
+  body.domov-v .dom-hore { grid-column: 2; grid-row: 1; height: 210px; }
+  body.domov-v #main > .dom-tri { grid-column: 2; grid-row: 2; align-self: center; }
+  body.domov-v .dom-tri .nalepka { min-height: 140px; }
+  body.domov-v .dom-listok .dl-obr { flex: 1 1 56cqw; max-height: 68cqw; }
+  body.domov-v .dom-listok { flex-grow: 1; }
+}
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -5210,16 +5257,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=88"></script>
-<script src="obrazky.js?v=88"></script>
-<script src="misie.js?v=88"></script>
-<script src="kvizy.js?v=88"></script>
-<script src="tyzden.js?v=88"></script>
-<script src="anglictina.js?v=88"></script>
-<script src="rodic-brana.js?v=88"></script>
-<script src="rodic-panel.js?v=88"></script>
+<script src="temy.js?v=89"></script>
+<script src="obrazky.js?v=89"></script>
+<script src="misie.js?v=89"></script>
+<script src="kvizy.js?v=89"></script>
+<script src="tyzden.js?v=89"></script>
+<script src="anglictina.js?v=89"></script>
+<script src="rodic-brana.js?v=89"></script>
+<script src="rodic-panel.js?v=89"></script>
 <script>
-const VERZIA_APPKY = 88; const VERZIA_NAZOV = '5.10'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 89; const VERZIA_NAZOV = '5.11'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -9041,30 +9088,26 @@ const views = {
   domov() {
     // 5.0: krajina s cestou k cieľu dnešnej témy, Múdra s odkazom, téma dňa ako lístok na výpravu (pomocník Domov je v 11-domov-tyzden.js)
     const t = tD(), k = KAT[t.k], dnes = key(new Date()), hot = st.kedy[t.id] === dnes;
-    const datum = new Date().toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
+    // 5.11: Domov na jednu obrazovku bez posúvania. Jedno hlavné tlačidlo: téma; po téme misia (kým nie je splnená); potom zopakovanie témy.
+    const hlavne = hot && !Misie.splnenaDnes()
+      ? `<button class="btn wide dom-hlavne" data-go="misia">Ideme na misiu${ikn('sipka', 'za')}</button>`
+      : `<button class="btn wide dom-hlavne${hot ? ' dve' : ''}" data-start="${t.id}">${hot ? ikn('znova') + 'Zopakovať tému' : 'Prejsť si tému' + ikn('sipka', 'za')}</button>`;
     return `${Domov.krajina(t, hot)}
       <section class="dom-start" aria-label="Dnes">
         <div class="dom-hore"><p class="odkaz dom-rec">${Domov.odkaz(t, hot)}</p>
           <span class="dom-mud dz-miesto" data-miesto="domov" data-vyraz="${Domov.vyraz(hot)}" data-sova aria-hidden="true"></span>${Domov.smerovnik()}${StromKrajina.html()}</div>
         <article class="listok dom-listok hero${hot ? ' hotovy' : ''}">
           <div class="dl-hore">
-            <div class="dl-rad"><span class="pec">Téma dňa</span><span class="dop">${datum}</span></div>
+            <div class="dl-rad"><span class="pec">Téma dňa</span><span class="st dl-kat" style="--k:${k.c}"><span class="dl-kik">${ikKat(t.k)}</span>${k.nazov}</span></div>
             <div class="dl-obr">${scene(t, 'sm')}${hot ? '<span class="pec dl-hotovo">Splnené</span>' : ''}</div>
-            <span class="st dl-kat" style="--k:${k.c}"><span class="dl-kik">${ikKat(t.k)}</span>${k.nazov}</span>
             <h2 class="n1">${t.t}</h2>
-            <p class="tx dl-tx">${teaser(t)}</p>
           </div>
-          <div class="perf"></div>
-          <div class="dl-dole">
-            <div class="dz-dve"><button class="btn${hot ? ' dve' : ''}" data-start="${t.id}">${hot ? ikn('znova') + 'Zopakovať' : 'Prejsť si tému'}</button><button class="btn zel" data-tema-kviz="${t.id}">Spustiť kvíz</button></div>
-            ${kartaMisie(hot, t)}
-          </div>
+          <div class="dl-dole">${hlavne}</div>
         </article>
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dz-bydlo" aria-hidden="true">${DzKresby.domcek()}<span class="dz-miesto dz-m-dom" data-miesto="dom" data-vyraz="radost"></span><span class="odkaz dz-dom-bub">Tu bývam!</span></div>
-      <div class="dom-nal">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b><small>Kvízy, iná téma a všetky oblasti</small></button></div>
+      <div class="dom-nal dom-tri"><button class="nalepka kviz-karta" data-tema-kviz="${t.id}" style="--c:var(--leaf-l)"><span class="ikb">${ikn('terc')}</span><b>Kvíz</b></button>${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
 `;
   },
   objavuj() {
@@ -10282,7 +10325,7 @@ const Ang = {
   karta() {
     const ok = this.splnenaDnes();
     // 5.0: nálepka na Domove vedľa Objavuj (trieda ang-karta ostáva, ukazuje na ňu sprievodca)
-    return `<button class="nalepka ang-karta${ok ? ' hotova' : ''}" data-go="anglictina" style="--c:var(--sky-l)"><span class="ikb">${DzKresby.ang()}</span><b>Angličtina</b><small>${ok ? 'Dnes hotovo, môžeš znova' : 'Dnešné slovíčka, 2 až 3 minúty'}</small>${ok ? `<span class="nal-ok" aria-label="Hotovo">${ikn('check')}</span>` : ''}</button>`;
+    return `<button class="nalepka ang-karta${ok ? ' hotova' : ''}" data-go="anglictina" style="--c:var(--sky-l)"><span class="ikb">${DzKresby.ang()}</span><b>Angličtina</b>${ok ? `<span class="nal-ok" aria-label="Hotovo">${ikn('check')}</span>` : ''}</button>`;
   },
   kvizKarta(ik, nazov, pocet, hotovo, atr, i, farba) {
     return `<button class="ang-kv${hotovo ? ' hotova' : ''}" ${atr} style="--i:${i};--c:${farba}"><span class="ang-ik">${ik}</span>
@@ -10373,6 +10416,8 @@ const NOVINKY = [
   { v: 88, obr: () => bonusSvg('lupa'), n: 'Prekvapenia v hrách', p: 'Pri hviezdičkách, krtkoch a bublinách chytaj hodiny a ďalšie veci. V Pexese získaš lupu a v hre Opakuj po mne druhú šancu.' },
   // 5.9.4: pokojnejšie otvorenie stromu (13. 12.)
   { v: 87, obr: () => mudra('radost'), n: 'Strom sa otvára krajšie', p: 'Keď otvoríš svoj strom, vyrastie celý zo zeme a potom sa na ňom objavia plody.' },
+  // 5.11: Domov na jednu obrazovku (17. 12.)
+  { v: 89, obr: () => mudra('ahoj'), n: 'Domov bez posúvania', p: 'Všetko dôležité je na jednej obrazovke: téma dňa, jedno veľké tlačidlo a tri dlaždice Kvíz, Angličtina a Objavuj.' },
   // 5.9.3: vždy len jedna Múdra (11. 12.)
   { v: 86, obr: () => mudra('ahoj'), n: 'Len jedna Múdra', p: 'Pri výbere profilu a pri prihlásení Múdra priletí do nadpisu. Už nikde nie sú dve sovy naraz.' },
   { v: 86, obr: () => mudra('oslava'), n: 'Stromu rastú konáre', p: 'Keď sa učíš, z kmeňa vyrastajú nové konáre, sú dlhšie a potom na nich pribudnú vetvičky a listy.' },
