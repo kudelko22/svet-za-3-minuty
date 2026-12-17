@@ -3,6 +3,7 @@
 const NOVINKY = [
   // 5.11.1: vyváženejší Domov (17. 12.)
   { v: 90, obr: () => mudra('radost'), n: 'Domov vyváženejší', p: 'Kvíz je teraz vedľa témy dňa a dole sú dve dlaždice, Angličtina a Objavuj. Na veľkej obrazovke stojí Múdra s dlaždicami uprostred.' },
+  { v: 90, obr: () => bonusSvg('lupa'), n: 'Férovejšie hry', p: 'Lupa v Pexese ukáže len jednu dvojicu a druhú šancu v hre Opakuj po mne dostaneš raz za hru.' },
   // 5.10: veci navyše v hrách (13. 12.)
   { v: 88, obr: () => bonusSvg('raketa'), n: 'Veci v lete', p: 'Lietajúca sovička môže zobrať štít, slimáka, raketu, život navyše a veľkú hviezdu. Hore vidíš, čo práve platí a dokedy.' },
   { v: 88, obr: () => bonusSvg('lupa'), n: 'Prekvapenia v hrách', p: 'Pri hviezdičkách, krtkoch a bublinách chytaj hodiny a ďalšie veci. V Pexese získaš lupu a v hre Opakuj po mne druhú šancu.' },

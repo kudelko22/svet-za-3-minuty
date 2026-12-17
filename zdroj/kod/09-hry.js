@@ -432,7 +432,7 @@ const Hra = {
     const [a, c] = h.otocene, karty = [...main.querySelectorAll('.pex')];
     if (h.karty[a] === h.karty[c]) {
       h.najdene.push(h.karty[a]); h.otocene = [];
-      if (!h.lupa && h.najdene.length === 2) { h.lupa = 'mam'; pexLupa(h); Zvuk.play('star'); }
+      if (!h.lupa && h.najdene.length === pexLupaOd(h)) { h.lupa = 'mam'; pexLupa(h); Zvuk.play('star'); }
       [a, c].forEach(j => karty[j] && karty[j].classList.add('najdena'));
       Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
       if (h.najdene.length * 2 === h.karty.length) h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(true, h.tahy); }, 600);
@@ -445,14 +445,16 @@ const Hra = {
       }, 1000);
     }
   },
-  // lupa: raz za hru, po dvoch nájdených dvojiciach na chvíľu ukáže zvyšné karty (ťahy sa nerátajú)
+  // lupa: raz za hru, po nájdení polovice dvojíc na chvíľu ukáže jednu skrytú dvojicu (ťahy sa nerátajú); 5.11.2: predtým ukázala všetky karty, to bolo príliš silné
   lupa() {
     const h = st.hra;
     if (!h || h.id !== 'pexeso' || h.lupa !== 'mam' || h.zamok || h.hotovo) return;
     h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('whoosh'); mudraHra('radost', 1200);
-    const karty = [...main.querySelectorAll('.pex')].filter((k, i) => !h.otocene.includes(i) && !h.najdene.includes(h.karty[i]));
+    const vsetky = [...main.querySelectorAll('.pex')], skryte = vsetky.map((k, i) => i).filter(i => !h.otocene.includes(i) && !h.najdene.includes(h.karty[i])), zn = skryte.map(i => h.karty[i]);
+    const dvojice = [...new Set(zn)].filter(z => zn.filter(x => x === z).length === 2), vyber = dvojice.length ? dvojice[Math.floor(Math.random() * dvojice.length)] : null;
+    const karty = vyber === null ? [] : skryte.filter(i => h.karty[i] === vyber).map(i => vsetky[i]);
     karty.forEach(k => k.classList.add('otocena', 'lupou'));
-    h.dalsia = setTimeout(() => { if (st.hra !== h) return; karty.forEach(k => k.classList.remove('otocena', 'lupou')); h.zamok = false; }, 1800);
+    h.dalsia = setTimeout(() => { if (st.hra !== h) return; karty.forEach(k => k.classList.remove('otocena', 'lupou')); h.zamok = false; }, 1200);
   },
   // Chytaj hviezdičky: 30 sekúnd, hviezdy +1, veľké +3, búrka −2
   hviezdyStart() {
@@ -680,7 +682,7 @@ const Hra = {
     zasviet(n, 260);
     if (n !== h.seq[h.krok]) {
       if (h.sanca) { // srdiečko z hry: tú istú radu ukáž ešte raz
-        h.sanca = false; h.faza = 'cakaj'; Zvuk.play('whoosh'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
+        h.sanca = false; h.sancaBola = true; h.faza = 'cakaj'; Zvuk.play('whoosh'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
         h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 1300);
         return;
       }
@@ -691,7 +693,7 @@ const Hra = {
     h.krok++;
     if (h.krok === h.seq.length) {
       h.faza = 'cakaj'; simonStav('Sedí!'); mudraHra('radost', 900);
-      if (!h.sanca && h.seq.length % 3 === 0) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); Zvuk.play('heart'); mudraHra('oslava', 900); } // po 3., 6., 9. rade
+      if (!h.sanca && !h.sancaBola && h.seq.length === 5) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); Zvuk.play('heart'); mudraHra('oslava', 900); } // raz za hru, po 5. rade (5.11.2: predtým po každých troch, to bolo príliš silné)
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
@@ -836,7 +838,7 @@ function kvHtml(h) {
     <div class="kv-moz kv-${k.moz.length}${k.tm ? ' ' + k.tm : ''}">${k.moz.map((m, j) => `<button class="btn dve kv-btn${h.vzate.includes(j) ? (k.sloty ? ' vzata' : ' ok') : ''}${h.zle.includes(j) ? ' zle' : ''}" data-kv="${j}"${h.zle.includes(j) || (k.sloty && h.vzate.includes(j)) ? ' disabled' : ''} aria-label="${esc(m.nap || 'Možnosť ' + (j + 1))}">${m.html}</button>`).join('')}</div>${k.x ? `<p class="kv-vysv${h.odp ? ' vid' : ''}">${h.odp ? esc(k.x) : '&nbsp;'}</p>` : ''}`;
 }
 const obnovKv = () => { if (st.hra) obnovKolo(document.getElementById('kv'), st.hra, kvHtml(st.hra)); };
-const simonSancaHtml = h => h.sanca ? `${bonusSvg('srdce')}<span><b>Druhá šanca</b><small>ak sa pomýliš, ukážem to znova</small></span>` : `${bonusSvg('srdce')}<span><small>Zvládni 3 farby a získaš druhú šancu</small></span>`;
+const simonSancaHtml = h => h.sanca ? `${bonusSvg('srdce')}<span><b>Druhá šanca</b><small>ak sa pomýliš, ukážem to znova</small></span>` : `${bonusSvg('srdce')}<span><small>Zvládni 5 farieb a získaš druhú šancu</small></span>`;
 const simonSanca = h => { const el = document.getElementById('simon-sanca'); if (!el) return; el.innerHTML = simonSancaHtml(h); el.classList.toggle('ma', !!h.sanca); };
 const simonStav = text => { const el = document.getElementById('simon-stav'); if (el) el.textContent = text; };
 function zasviet(n, ms) {
@@ -865,8 +867,9 @@ function obnovSklad(flip) {
       e.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.3, .1, .2, 1)' }).onfinish = () => { e.style.zIndex = ''; }; });
   }
 }
-const pexLupaHtml = h => h.lupa === 'mam' ? `<button class="bonus-lupa" data-bonus="lupa">${bonusSvg('lupa')}<span><b>Lupa</b><small>ťukni a ukáže karty</small></span></button>`
-  : `<p>${bonusSvg('lupa')}<span>${h.lupa ? 'Lupa je už použitá' : 'Nájdi 2 dvojice a získaš lupu'}</span></p>`;
+const pexLupaOd = h => Math.max(2, Math.ceil(h.karty.length / 4)); // lupa až po polovici dvojíc
+const pexLupaHtml = h => h.lupa === 'mam' ? `<button class="bonus-lupa" data-bonus="lupa">${bonusSvg('lupa')}<span><b>Lupa</b><small>ťukni a ukáže jednu dvojicu</small></span></button>`
+  : `<p>${bonusSvg('lupa')}<span>${h.lupa ? 'Lupa je už použitá' : `Nájdi ${pexLupaOd(h)} ${pexLupaOd(h) > 4 ? 'dvojíc' : 'dvojice'} a získaš lupu`}</span></p>`;
 const pexLupa = h => { const el = document.getElementById('pex-lupa'); if (el) el.innerHTML = pexLupaHtml(h); };
 // Pexeso: mriežka podľa voľnej plochy (šírka a výška), karty vyplnia celé okno; stĺpce a rady sa vyberú tak, aby boli karty čo najväčšie a nie príliš pretiahnuté
 function pexMriezka() {
