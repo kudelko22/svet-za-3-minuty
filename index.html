@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-KHgWwErZXSamaEizUcRN0ZXrzIhGi0UA/5gmdjPedjs=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-v6dGVIMOI3NCGZUoSV8H79iTy/5h8vo+3CoDYk9DoqU=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5168,7 +5168,6 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-listok { grid-column: 1; grid-row: 1 / span 2; margin-top: 0; }
   body.domov-v .dom-hore { grid-column: 2; grid-row: 1; height: 210px; }
   body.domov-v #main > .dom-tri { grid-column: 2; grid-row: 2; align-self: center; }
-  body.domov-v .dom-tri .nalepka { min-height: 140px; }
   body.domov-v .dom-listok .dl-obr { flex: 1 1 56cqw; max-height: 68cqw; }
   body.domov-v .dom-listok { flex-grow: 1; }
 }
@@ -5187,14 +5186,12 @@ body.domov-v .dom-listok .dl-obr { flex: 1 1 62cqw; max-height: 86cqw; }
 body.domov-v #main > .dom-tri { margin-top: auto; }
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   body.domov-v .dom-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.domov-v .dom-tri .nalepka { min-height: 150px; }
 }
 /* počítač a tablet na šírku: Múdra a dlaždice tvoria jeden celok uprostred výšky lístka (nie Múdra hore a dlaždice dole) */
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   body.domov-v #main { grid-template-rows: 1fr 1fr; row-gap: 14px; }
   body.domov-v .dom-hore { align-self: end; }
   body.domov-v #main > .dom-tri { align-self: start; margin-top: 0; }
-  body.domov-v .dom-tri .nalepka { min-height: 170px; }
 }
 
 /* ===== 5.11.2 doladenie (vlastník 17. 12.): menší obrázok témy bez orezania, prirodzenejšia karta, strom stojí na zemi ===== */
@@ -5216,31 +5213,50 @@ body.domov-v .dom-listok h2.n1 { text-align: center; }
 body.domov-v .dom-tri .nalepka { min-height: 80px; }
 body.domov-v #main > .dom-tri { margin-top: auto; }
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
-  body.domov-v .dom-hore { height: 210px; max-height: none; flex: none; }
   body.domov-v .dom-listok { flex: 1 1 auto; }
   body.domov-v .dom-listok .dl-hore { justify-content: center; gap: 14px; padding-bottom: 6px; }
   body.domov-v .dom-rec { max-width: max(130px, calc(100% - 126px - 215px)); }
   body.domov-v .dom-listok .dl-obr { width: clamp(200px, calc((var(--vh, 100dvh) - 290px) * 1.78), 80cqw); }
-  body.domov-v .dom-tri .nalepka { min-height: 150px; }
 }
 body.domov-v .dom-hlavne { white-space: nowrap; font-size: clamp(1.05rem, 4.8vw, 1.3rem); }
-/* nízke telefóny: menší strom, nižšie dlaždice, nižšia karta */
-@media (max-height: 700px) {
-  body.domov-v .kr-strom { scale: .64; transform-origin: 100% 100%; right: 6px; }
-  body.domov-v .dom-rec { max-width: calc(100% - 98px - 90px); font-size: .86rem; }
-  body.domov-v .dom-tri .nalepka { min-height: 66px; gap: 2px; padding-block: 6px; }
-  body.domov-v .dom-tri .ikb { height: 30px; }
-  body.domov-v .dom-tri .ikb svg, body.domov-v .dom-tri .ikb .ikn { height: 30px; }
-  body.domov-v .dom-tri .ikb .ikn { width: 30px; }
-  body.domov-v .dom-listok .dl-hore { padding-top: 10px; gap: 6px; }
-  body.domov-v .dom-listok h2.n1 { font-size: 1.3rem; }
-  body.domov-v .dom-listok .dl-dole { padding: 6px 12px 10px; }
-  body.domov-v .dom-hlavne, body.domov-v .dom-rad .dom-kviz { min-height: 50px; }
+
+/* ===== 5.11.3 (vlastník 17. 12.): jemné vlnité kopce, menšia Múdra, tablet bez obrovských štvorcov, všetko podľa výšky okna ===== */
+/* --dk (0,62 až 1) počíta kód z výšky okna (vyskaHlavicky); všetky rozmery hornej scény a dlaždíc sa ňou plynulo menia */
+:root { --dk: 1; }
+body.domov-v .dom-hore { flex: 1 1 calc(104px * var(--dk)); min-height: calc(88px * var(--dk)); max-height: calc(170px * var(--dk)); height: auto; }
+body.domov-v .dom-hore::before { left: -6px; right: -6px; bottom: 0; height: calc(46px * var(--dk)); border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2028%20C50%2010%20110%206%20180%2022%20S330%206%20400%2018%20V60%20H0Z%22%20fill%3D%22%23D3F0BC%22%2F%3E%3Cpath%20d%3D%22M0%2038%20C70%2020%20150%2024%20220%2036%20S350%2024%20400%2034%20V60%20H0Z%22%20fill%3D%22%23A9DE8F%22%2F%3E%3Cpath%20d%3D%22M0%2047%20C80%2035%20160%2037%20240%2045%20S360%2039%20400%2043%20V60%20H0Z%22%20fill%3D%22%236FCB6A%22%2F%3E%3Cpath%20d%3D%22M0%2047%20C80%2035%20160%2037%20240%2045%20S360%2039%20400%2043%22%20fill%3D%22none%22%20stroke%3D%22%232A2356%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M28%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3Cpath%20d%3D%22M92%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3Cpath%20d%3D%22M150%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3Cpath%20d%3D%22M232%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3Cpath%20d%3D%22M300%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3Cpath%20d%3D%22M366%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%234BB058%22%2F%3E%3C%2Fsvg%3E") center bottom / 100% 100% no-repeat; }
+:root[data-rezim="mesacny"] body.domov-v .dom-hore::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2028%20C50%2010%20110%206%20180%2022%20S330%206%20400%2018%20V60%20H0Z%22%20fill%3D%22%2333408A%22%2F%3E%3Cpath%20d%3D%22M0%2038%20C70%2020%20150%2024%20220%2036%20S350%2024%20400%2034%20V60%20H0Z%22%20fill%3D%22%2326665F%22%2F%3E%3Cpath%20d%3D%22M0%2047%20C80%2035%20160%2037%20240%2045%20S360%2039%20400%2043%20V60%20H0Z%22%20fill%3D%22%231F7A64%22%2F%3E%3Cpath%20d%3D%22M0%2047%20C80%2035%20160%2037%20240%2045%20S360%2039%20400%2043%22%20fill%3D%22none%22%20stroke%3D%22%230E0B30%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M28%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3Cpath%20d%3D%22M92%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3Cpath%20d%3D%22M150%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3Cpath%20d%3D%22M232%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3Cpath%20d%3D%22M300%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3Cpath%20d%3D%22M366%2042%20l-2%20-7%20l3.5%204.5%20l1%20-7.5%20l2%207.5%20l3.5%20-4.5%20l-1.5%207z%22%20fill%3D%22%23175A4C%22%2F%3E%3C%2Fsvg%3E"); }
+body.domov-v .dom-mud.dz-miesto { width: calc(76px * var(--dk)); left: 8px; bottom: calc(8px * var(--dk)); }
+body.domov-v .dom-rec { left: calc(86px * var(--dk) + 10px); top: 2px; max-width: max(118px, calc(100% - (var(--krs-w, 124px) + 96px) * var(--dk) - 16px)); font-size: clamp(.84rem, calc(.7rem + 1.1vmin), 1rem); }
+body.domov-v .kr-strom { scale: var(--dk); transform-origin: 100% 100%; bottom: calc(15px * var(--dk)); right: 10px; }
+body.domov-v .dom-tri .nalepka { min-height: max(72px, calc(94px * var(--dk))); padding: 6px 8px; gap: 3px; }
+body.domov-v .dom-tri .ikb { height: max(34px, calc(48px * var(--dk))); }
+body.domov-v .dom-tri .ikb svg { height: max(34px, calc(48px * var(--dk))); max-width: 72px; }
+body.domov-v .dom-tri .ikb .ikn { width: max(34px, calc(48px * var(--dk))); height: max(34px, calc(48px * var(--dk))); }
+body.domov-v .dom-tri .nalepka > b { font-size: clamp(1rem, calc(.82rem + 1.2vmin), 1.2rem); }
+body.domov-v .dom-listok .dl-obr { width: clamp(150px, calc((var(--vh, 100dvh) - 510px) * 1.78), min(80cqw, 380px)); }
+body.domov-v .dom-hlavne, body.domov-v .dom-rad .dom-kviz { min-height: 56px; }
+body.domov-v .dom-rad .dom-kviz { font-size: 1.1rem; }
+/* doladenie 5.11.3 */
+body.domov-v .kr-strom { scale: calc(var(--dk) * .84); }
+body.domov-v .dom-hore { max-height: calc(220px * var(--dk)); }
+body.domov-v .dom-rec { max-width: max(118px, calc(100% - (var(--krs-w, 124px) + 120px) * var(--dk) - 16px)); }
+body.domov-v .dom-listok { margin-block: auto; }
+body.domov-v .dom-listok .dl-obr { width: clamp(150px, calc((var(--vh, 100dvh) - 510px) * 1.78), min(80cqw, 440px)); }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v .dom-listok { flex-grow: 0; align-self: center; margin-block: 0; }
+  body.domov-v .dom-listok .dl-obr { width: clamp(200px, calc((var(--vh, 100dvh) - 290px) * 1.78), min(90cqw, 480px)); }
+  body.domov-v .dom-listok .dl-hore { justify-content: flex-start; gap: 12px; padding-top: 14px; }
 }
-@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
-  body.domov-v .dom-hore { max-height: 215px; }
-  body.domov-v .dom-listok .dl-obr { width: clamp(150px, calc((var(--vh, 100dvh) - 510px) * 1.78), 66cqw); }
+body.domov-v .kr-strom { scale: calc(var(--dk) * .74); }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v #main { grid-template-rows: auto auto; align-content: center; row-gap: 16px; }
+  body.domov-v .dom-listok { grid-row: 1 / span 2; }
+  body.domov-v .dom-hore { height: calc(190px * var(--dk)); flex: none; }
+  body.domov-v .kr-strom { scale: calc(var(--dk) * .9); }
 }
+body.domov-v .dom-hore { max-height: calc(150px * var(--dk)); }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) { body.domov-v .dom-hore { max-height: none; } }
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -5326,16 +5342,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=91"></script>
-<script src="obrazky.js?v=91"></script>
-<script src="misie.js?v=91"></script>
-<script src="kvizy.js?v=91"></script>
-<script src="tyzden.js?v=91"></script>
-<script src="anglictina.js?v=91"></script>
-<script src="rodic-brana.js?v=91"></script>
-<script src="rodic-panel.js?v=91"></script>
+<script src="temy.js?v=92"></script>
+<script src="obrazky.js?v=92"></script>
+<script src="misie.js?v=92"></script>
+<script src="kvizy.js?v=92"></script>
+<script src="tyzden.js?v=92"></script>
+<script src="anglictina.js?v=92"></script>
+<script src="rodic-brana.js?v=92"></script>
+<script src="rodic-panel.js?v=92"></script>
 <script>
-const VERZIA_APPKY = 91; const VERZIA_NAZOV = '5.11.2'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 92; const VERZIA_NAZOV = '5.11.3'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -10483,6 +10499,8 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.3: peknejší kopec, menšia Múdra, Domov podľa veľkosti okna (17. 12.)
+  { v: 92, obr: () => mudra('ahoj'), n: 'Krajší Domov', p: 'Múdra a strom stoja na jemných zelených kopcoch. Domov sa prispôsobí každému telefónu aj tabletu, dlaždice sú väčšie na ťukanie.' },
   // 5.11.2: strom na zemi, menší obrázok témy (17. 12.)
   { v: 91, obr: () => mudra('radost'), n: 'Strom stojí na zemi', p: 'Strom a Múdra stoja na trávnatom kopčeku a strom má pod sebou tieň. Obrázok témy dňa je menší a vidno ho celý.' },
   // 5.11.1: vyváženejší Domov (17. 12.)
@@ -12092,6 +12110,7 @@ function paintHead() {
 }
 // 5.0: kde končí hlavička (--top-v); krajina Domova siaha od vrchu stránky pod hlavičku až k lístku témy dňa
 function vyskaHlavicky() {
+  mierkaOkna();
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
 // koniec rozbehnutej hry, auta, angličtiny či misie predošlého dieťaťa (zmena dieťaťa, odhlásenie, zmena účtu)
@@ -12189,6 +12208,10 @@ function render(tichy) {
 Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú sa cez brany, fázy rodic*)
 function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; if (v === 'temy' && st.view !== 'temy' && typeof TEMY_OTV !== 'undefined') TEMY_OTV.clear(); /* 5.8.4: pri vstupe do Tém je všetko zbalené */ st.view = v; render(); window.scrollTo(0, 0); }
 
+// 5.11.3: číslo 0,62 až 1 podľa výšky okna (v zoome tabletu vydelenej zväčšením); Domov podľa neho plynulo mení Múdru, strom a dlaždice
+function mierkaOkna() {
+  try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--dk', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
+}
 // Lietajúca sova: ťuknutie kdekoľvek na oblohu (aj medzerník na počítači)
 document.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'sova-cv' && st.hra && st.hra.id === 'sova') { e.preventDefault(); Hra.mav(); } });
 document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'ArrowUp') && st.hra && st.hra.id === 'sova' && st.hra.beh) { e.preventDefault(); Hra.mav(); } });

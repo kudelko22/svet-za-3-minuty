@@ -101,6 +101,7 @@ function paintHead() {
 }
 // 5.0: kde končí hlavička (--top-v); krajina Domova siaha od vrchu stránky pod hlavičku až k lístku témy dňa
 function vyskaHlavicky() {
+  mierkaOkna();
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
 // koniec rozbehnutej hry, auta, angličtiny či misie predošlého dieťaťa (zmena dieťaťa, odhlásenie, zmena účtu)
@@ -198,3 +199,7 @@ function render(tichy) {
 Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú sa cez brany, fázy rodic*)
 function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; if (v === 'temy' && st.view !== 'temy' && typeof TEMY_OTV !== 'undefined') TEMY_OTV.clear(); /* 5.8.4: pri vstupe do Tém je všetko zbalené */ st.view = v; render(); window.scrollTo(0, 0); }
 
+// 5.11.3: číslo 0,62 až 1 podľa výšky okna (v zoome tabletu vydelenej zväčšením); Domov podľa neho plynulo mení Múdru, strom a dlaždice
+function mierkaOkna() {
+  try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--dk', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
+}
