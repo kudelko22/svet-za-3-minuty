@@ -45,3 +45,27 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-listok .dl-obr { flex: 1 1 56cqw; max-height: 68cqw; }
   body.domov-v .dom-listok { flex-grow: 1; }
 }
+
+/* 5.11.1: vyváženie (vlastník 17. 12.): kvíz patrí k téme dňa, preto je vedľa hlavného tlačidla; dole sú dve dlaždice (Angličtina, Objavuj).
+   Obrázok témy sa podľa voľného miesta natiahne, takže medzi lístkom a dlaždicami nie je prázdna medzera. */
+body.domov-v .dom-listok .dl-dole.dom-rad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+body.domov-v .dom-rad .dom-hlavne { min-width: 0; }
+body.domov-v .dom-rad .dom-kviz { min-height: 56px; padding-inline: 18px; font-size: 1.15rem; white-space: nowrap; }
+body.domov-v .dom-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.domov-v .dom-tri .nalepka { min-height: 96px; }
+body.domov-v #main { justify-content: flex-start; }
+body.domov-v .dom-start { flex: 1 1 auto; }
+body.domov-v .dom-listok { flex: 1 1 auto; }
+body.domov-v .dom-listok .dl-obr { flex: 1 1 62cqw; max-height: 86cqw; }
+body.domov-v #main > .dom-tri { margin-top: auto; }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v .dom-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.domov-v .dom-tri .nalepka { min-height: 150px; }
+}
+/* počítač a tablet na šírku: Múdra a dlaždice tvoria jeden celok uprostred výšky lístka (nie Múdra hore a dlaždice dole) */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v #main { grid-template-rows: 1fr 1fr; row-gap: 14px; }
+  body.domov-v .dom-hore { align-self: end; }
+  body.domov-v #main > .dom-tri { align-self: start; margin-top: 0; }
+  body.domov-v .dom-tri .nalepka { min-height: 170px; }
+}

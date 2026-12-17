@@ -16,12 +16,12 @@ const views = {
             <div class="dl-obr">${scene(t, 'sm')}${hot ? '<span class="pec dl-hotovo">Splnené</span>' : ''}</div>
             <h2 class="n1">${t.t}</h2>
           </div>
-          <div class="dl-dole">${hlavne}</div>
+          <div class="dl-dole dom-rad">${hlavne}<button class="btn zel dom-kviz" data-tema-kviz="${t.id}">Kvíz</button></div>
         </article>
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dom-nal dom-tri"><button class="nalepka kviz-karta" data-tema-kviz="${t.id}" style="--c:var(--leaf-l)"><span class="ikb">${ikn('terc')}</span><b>Kvíz</b></button>${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
+      <div class="dom-nal dom-tri">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
 `;
   },
   objavuj() {

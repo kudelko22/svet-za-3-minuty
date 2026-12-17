@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-08fLewFiHlBxOPw93yfMB0/XrPYzKUxvR9s+4sOWMaY=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-jbqJZ4zvlD8ag5JiU2rBZlOVccw3oZSJh3udvZ3fmfU=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5172,6 +5172,30 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-listok .dl-obr { flex: 1 1 56cqw; max-height: 68cqw; }
   body.domov-v .dom-listok { flex-grow: 1; }
 }
+
+/* 5.11.1: vyváženie (vlastník 17. 12.): kvíz patrí k téme dňa, preto je vedľa hlavného tlačidla; dole sú dve dlaždice (Angličtina, Objavuj).
+   Obrázok témy sa podľa voľného miesta natiahne, takže medzi lístkom a dlaždicami nie je prázdna medzera. */
+body.domov-v .dom-listok .dl-dole.dom-rad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+body.domov-v .dom-rad .dom-hlavne { min-width: 0; }
+body.domov-v .dom-rad .dom-kviz { min-height: 56px; padding-inline: 18px; font-size: 1.15rem; white-space: nowrap; }
+body.domov-v .dom-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.domov-v .dom-tri .nalepka { min-height: 96px; }
+body.domov-v #main { justify-content: flex-start; }
+body.domov-v .dom-start { flex: 1 1 auto; }
+body.domov-v .dom-listok { flex: 1 1 auto; }
+body.domov-v .dom-listok .dl-obr { flex: 1 1 62cqw; max-height: 86cqw; }
+body.domov-v #main > .dom-tri { margin-top: auto; }
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v .dom-tri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.domov-v .dom-tri .nalepka { min-height: 150px; }
+}
+/* počítač a tablet na šírku: Múdra a dlaždice tvoria jeden celok uprostred výšky lístka (nie Múdra hore a dlaždice dole) */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  body.domov-v #main { grid-template-rows: 1fr 1fr; row-gap: 14px; }
+  body.domov-v .dom-hore { align-self: end; }
+  body.domov-v #main > .dom-tri { align-self: start; margin-top: 0; }
+  body.domov-v .dom-tri .nalepka { min-height: 170px; }
+}
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -5257,16 +5281,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=89"></script>
-<script src="obrazky.js?v=89"></script>
-<script src="misie.js?v=89"></script>
-<script src="kvizy.js?v=89"></script>
-<script src="tyzden.js?v=89"></script>
-<script src="anglictina.js?v=89"></script>
-<script src="rodic-brana.js?v=89"></script>
-<script src="rodic-panel.js?v=89"></script>
+<script src="temy.js?v=90"></script>
+<script src="obrazky.js?v=90"></script>
+<script src="misie.js?v=90"></script>
+<script src="kvizy.js?v=90"></script>
+<script src="tyzden.js?v=90"></script>
+<script src="anglictina.js?v=90"></script>
+<script src="rodic-brana.js?v=90"></script>
+<script src="rodic-panel.js?v=90"></script>
 <script>
-const VERZIA_APPKY = 89; const VERZIA_NAZOV = '5.11'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 90; const VERZIA_NAZOV = '5.11.1'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -9102,12 +9126,12 @@ const views = {
             <div class="dl-obr">${scene(t, 'sm')}${hot ? '<span class="pec dl-hotovo">Splnené</span>' : ''}</div>
             <h2 class="n1">${t.t}</h2>
           </div>
-          <div class="dl-dole">${hlavne}</div>
+          <div class="dl-dole dom-rad">${hlavne}<button class="btn zel dom-kviz" data-tema-kviz="${t.id}">Kvíz</button></div>
         </article>
       </section>
       ${location.hostname.endsWith('github.io') ? `
       <a class="presun" href="https://svet-za-3-minuty.web.app/">Appka má novú adresu: <b>svet-za-3-minuty.web.app</b>. Ťuknite sem a pridajte si ju na plochu.</a>` : ''}
-      <div class="dom-nal dom-tri"><button class="nalepka kviz-karta" data-tema-kviz="${t.id}" style="--c:var(--leaf-l)"><span class="ikb">${ikn('terc')}</span><b>Kvíz</b></button>${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
+      <div class="dom-nal dom-tri">${Ang.karta()}<button class="nalepka objavuj-karta" data-go="objavuj" style="--c:var(--sun-l)"><span class="ikb">${DzKresby.objavuj()}</span><b>Objavuj</b></button></div>
 `;
   },
   objavuj() {
@@ -10411,6 +10435,8 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.1: vyváženejší Domov (17. 12.)
+  { v: 90, obr: () => mudra('radost'), n: 'Domov vyváženejší', p: 'Kvíz je teraz vedľa témy dňa a dole sú dve dlaždice, Angličtina a Objavuj. Na veľkej obrazovke stojí Múdra s dlaždicami uprostred.' },
   // 5.10: veci navyše v hrách (13. 12.)
   { v: 88, obr: () => bonusSvg('raketa'), n: 'Veci v lete', p: 'Lietajúca sovička môže zobrať štít, slimáka, raketu, život navyše a veľkú hviezdu. Hore vidíš, čo práve platí a dokedy.' },
   { v: 88, obr: () => bonusSvg('lupa'), n: 'Prekvapenia v hrách', p: 'Pri hviezdičkách, krtkoch a bublinách chytaj hodiny a ďalšie veci. V Pexese získaš lupu a v hre Opakuj po mne druhú šancu.' },
