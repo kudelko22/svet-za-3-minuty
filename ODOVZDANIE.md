@@ -3062,3 +3062,6 @@ Vlastník: „aktuálny dizajn je lepší, len zúž hlavnú obrazovku tak, že 
 
 ## Vydanie 5.11 (17. 12.): zlúčené 5.9.4 + 5.10 + 5.11
 Zlúčené: oprava otvorenia stromu (5.9.4), bonusy v hrách (5.10, vetva `laughing-goldwasser-ba91b7`) a Domov na jednu obrazovku (5.11, vetva `domov-jedna-obrazovka`). `VERZIA_APPKY` 89, `VERZIA_NAZOV` 5.11, cache `svet3-v53`. Konflikty boli vo verzii, `sw.js`, NOVINKÁCH, `appka.html` (oba štýly, `80-pokoj-bez-pohybu.css` ostal posledný) a `index.html` (nanovo zbuildovaný). `test` a `build` prešli. Na emulátore skúšané: Domov bez posúvania (375×812, 800×1280, 1440×900), Let Múdry (legenda, štart, vec sa objaví). Neoverené: ostatné hry s bonusmi, zvuk a skutočné hranie, iPhone. Nasadené po priamom potvrdení vlastníka, živý web hlási 5.11.
+
+## 5.11.1 (gifted-curie, 17. 12.) – nasadené
+Domov vyváženejší (Kvíz vedľa témy, dve dlaždice Angličtina a Objavuj, na šírku Múdra a dlaždice uprostred). Pexeso: lupa po polovici dvojíc, ukáže jednu dvojicu. Opakuj po mne: druhá šanca raz za hru po 5. rade.
