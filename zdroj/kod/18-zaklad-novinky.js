@@ -1,14 +1,16 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.6: hore bez kresby krajiny (18. 12.)
+  { v: 95, obr: () => mudra('ahoj'), n: 'Čistejší vrch', p: 'Hore na Domove už nie je zelený pás. Ostáva Múdra, strom a téma dňa.' },
   // 5.11.5: Domov na tablete na výšku (18. 12.)
-  { v: 94, obr: () => mudra('ahoj'), n: 'Domov na tablete', p: 'Na väčšom okne je Domov užší a upratanejší: obrázok témy je menší a celý, kopec s Múdrou a stromom je na svojom mieste.' },
+  { v: 94, obr: () => mudra('ahoj'), n: 'Domov na tablete', p: 'Na väčšom okne je Domov užší a upratanejší: obrázok témy je menší a celý, všetko má svoje miesto.' },
   // 5.11.4: Domov s väčším vzduchom (17. 12.)
-  { v: 93, obr: () => mudra('radost'), n: 'Domov s vzduchom', p: 'Na Domove je viac miesta: vyšší kopec pre Múdru a strom, menej štítkov na karte a väčšie medzery medzi dlaždicami a lištou.' },
+  { v: 93, obr: () => mudra('radost'), n: 'Domov s vzduchom', p: 'Na Domove je viac miesta: menej štítkov na karte a väčšie medzery medzi dlaždicami a lištou.' },
   // 5.11.3: peknejší kopec, menšia Múdra, Domov podľa veľkosti okna (17. 12.)
-  { v: 92, obr: () => mudra('ahoj'), n: 'Krajší Domov', p: 'Múdra a strom stoja na jemných zelených kopcoch. Domov sa prispôsobí každému telefónu aj tabletu, dlaždice sú väčšie na ťukanie.' },
+  { v: 92, obr: () => mudra('ahoj'), n: 'Krajší Domov', p: 'Domov sa prispôsobí každému telefónu aj tabletu, dlaždice sú väčšie na ťukanie.' },
   // 5.11.2: strom na zemi, menší obrázok témy (17. 12.)
-  { v: 91, obr: () => mudra('radost'), n: 'Strom stojí na zemi', p: 'Strom a Múdra stoja na trávnatom kopčeku a strom má pod sebou tieň. Obrázok témy dňa je menší a vidno ho celý.' },
+  { v: 91, obr: () => mudra('radost'), n: 'Menší obrázok témy', p: 'Strom má pod sebou tieň. Obrázok témy dňa je menší a vidno ho celý.' },
   // 5.11.1: vyváženejší Domov (17. 12.)
   { v: 90, obr: () => mudra('radost'), n: 'Domov vyváženejší', p: 'Kvíz je teraz vedľa témy dňa a dole sú dve dlaždice, Angličtina a Objavuj. Na veľkej obrazovke stojí Múdra s dlaždicami uprostred.' },
   { v: 90, obr: () => bonusSvg('lupa'), n: 'Férovejšie hry', p: 'Lupa v Pexese ukáže len jednu dvojicu a druhú šancu v hre Opakuj po mne dostaneš raz za hru.' },

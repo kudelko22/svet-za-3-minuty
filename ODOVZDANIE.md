@@ -3092,3 +3092,6 @@ Vlastník: „stále mi tam niečo nehrá, nejaká stiesnenosť“. `VERZIA_APPK
 Vlastník poslal snímku okna 808×1197 (starší vzhľad: orezaný obrázok, bez kopca); v 5.11.4 už obrázok je celý 16:9 a kopec je, preto sa riešilo len rozloženie na tablete na výšku. `VERZIA_APPKY` 94, cache `svet3-v58`.
 - `76-domov-jedna.css` (bloky 5.11.5 na konci): pri šírke od 700 px na výšku je obsah (aj hlavička) vycentrovaný max 440 px (v zoome ≈ 600 px na obrazovke), obrázok témy max 64 % karty / 300 px s výškou podľa okna (`vh − 620`), horná scéna max 200 px, dlaždice min 104 px.
 - Overené v emulátore (scrollHeight = výška okna, malý aj vyrasteným strom): 360×640, 390×780, 412×915, 700×1000, 768×1024, 808×1197, 800×1280, 900×1300, 1024×768, 1280×800; snímky v `side-session-notes/local_d90de033-.../domov-5-11-5/`. Nevyskúšané: skutočné zariadenia, Mesačný režim.
+
+## Domov 5.11.6 (18. 12., vetva `claude/domov-5-11-6` z `claude/domov-5-11-5`, nenasadené)
+Vlastník: „vymaž tu prírodu hore, lebo vyzerá, že tam nepatrí, je taká vyseknutá“. Kopec pod Múdrou a stromom je preč na všetkých veľkostiach (`76-domov-jedna.css` aj starý v `75-tablet.css`), pod stromom ostal len jemný tieň. Kopec už znova nepridávať bez pokynu vlastníka. Z noviniek 5.11.2 až 5.11.5 sú preč zmienky o kopci. `VERZIA_APPKY` 95, cache `svet3-v59`. Skúšané v emulátore 390×780, 808×1197, 1024×768 (bez posúvania).
