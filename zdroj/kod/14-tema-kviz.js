@@ -242,11 +242,9 @@ function oslava(f) {
     if (i >= n || !s.isConnected) return;
     Zvuk.play('star'); const [x, y] = stred(s); FX.burst(x, y, 18, ['star', 'dot'], 7);
   }, 550 + i * 300));
-  if (n) setTimeout(() => FX.rain(n * 60), 250);
-  if (n === 3) setTimeout(() => FX.ohnostroj(5), 1500);
   main.querySelectorAll('.odmena-karta').forEach((k, i) => setTimeout(() => {
     if (!k.isConnected) return;
-    Zvuk.play('star'); vibruj(30); const [x, y] = stred(k); FX.burst(x, y, 24, ['star', 'dot', 'rect'], 7);
+    Zvuk.play('star'); vibruj(30);
   }, 1900 + i * 250));
   const el = main.querySelector('.earn b');
   if (el && f.zisk) setTimeout(() => {

@@ -92,7 +92,7 @@ Object.assign(views, {
     if (!So.zapnute) return `<div class="pr"><div class="pr-vrch">${prHlava(0)}</div>
       <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'S priateľmi si budeš posielať nálepky a vety. Zapne ich rodič.')}
         <p>Priatelia si posielajú nálepky, hotové vety aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
-        <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť. Rodič priateľov aj správy vidí a môže ich vypnúť.</p>
+        <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť; deti sa nedajú vyhľadať. Rodič priateľov aj správy vidí a môže ich vypnúť.</p>
         <p><b>Priateľov zapína rodič.</b> ${maRodica() ? 'Poproste rodiča.' : 'Najprv si vytvorí účet rodiča.'}</p>${maRodica() ? '' : '<button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}</section></div>`;
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
