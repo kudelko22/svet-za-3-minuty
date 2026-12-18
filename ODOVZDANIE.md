@@ -3096,5 +3096,6 @@ Vlastník poslal snímku okna 808×1197 (starší vzhľad: orezaný obrázok, be
 ## Domov 5.11.6 (18. 12., vetva `claude/domov-5-11-6` z `claude/domov-5-11-5`, nenasadené)
 Vlastník: „vymaž tu prírodu hore, lebo vyzerá, že tam nepatrí, je taká vyseknutá“. Kopec pod Múdrou a stromom je preč na všetkých veľkostiach (`76-domov-jedna.css` aj starý v `75-tablet.css`), pod stromom ostal len jemný tieň. Kopec už znova nepridávať bez pokynu vlastníka. Z noviniek 5.11.2 až 5.11.5 sú preč zmienky o kopci. `VERZIA_APPKY` 95, cache `svet3-v59`. Skúšané v emulátore 390×780, 808×1197, 1024×768 (bez posúvania).
 
-## Domov 5.11.7 (18. 12., vetva `claude/domov-5-11-7` z `claude/domov-5-11-6`, nenasadené)
+## Domov 5.11.7 (18. 12., vetva `claude/domov-5-11-7`, nasadené 18. 12. na slovo vlastníka)
 Vlastník vybral podobu A (obrázok témy cez celý vrch karty) a vadilo mu, že sova a strom sa bez kopca vznášajú. Teraz stoja nohami na hornej hrane karty (na tablete na šírku na hornej hrane dlaždíc), obaja majú rovnaký malý tieň. Štítok „Téma dňa“ je pod obrázkom, na nízkych telefónoch na oblohe obrázka. `VERZIA_APPKY` 96, cache `svet3-v60`. V emulátore 10 veľkostí od 360×640 po 1280×800 bez posúvania. Mesačný režim a skutočné zariadenia neskúšané.
+Nasadením 5.11.7 išli na web aj zmeny 5.11.2 až 5.11.6 (predtým bola na webe 5.11.1).
