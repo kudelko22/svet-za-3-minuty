@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.7: obrázok témy cez celú kartu, Múdra a strom stoja na karte (18. 12.)
+  { v: 96, obr: () => mudra('radost'), n: 'Nová karta témy', p: 'Obrázok témy dňa je cez celú kartu a Múdra so stromom stoja na nej.' },
   // 5.11.6: hore bez kresby krajiny (18. 12.)
   { v: 95, obr: () => mudra('ahoj'), n: 'Čistejší vrch', p: 'Hore na Domove už nie je zelený pás. Ostáva Múdra, strom a téma dňa.' },
   // 5.11.5: Domov na tablete na výšku (18. 12.)
