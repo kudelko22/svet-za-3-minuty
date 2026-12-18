@@ -8,9 +8,9 @@
 .nav button { font: 600 .875rem/1.1 var(--fb); }
 .nav button[aria-current="page"] { font-weight: 700; }
 
-body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(78px + var(--g) + env(safe-area-inset-bottom, 0px)); }
+body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; min-height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(78px + var(--g) + env(safe-area-inset-bottom, 0px)); }
 body.domov-v #main > .presun { flex: none; margin: 0; }
-body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 1 auto; min-height: 0; }
+body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 0 auto; }
 
 /* horná scéna (5.11.7): bez krajiny; Múdra a strom stoja priamo na hornej hrane karty témy dňa, spolu so svojím tieňom */
 body.domov-v .dom-hore { flex: none; height: calc(130px * var(--dk)); min-height: 0; max-height: none; margin: auto 0 calc(var(--g) * -.7); z-index: 1; }
@@ -22,7 +22,7 @@ body.domov-v .dom-hore .dz-miesto { z-index: 2; }
 
 /* karta témy dňa (5.11.7): obrázok cez celý vrch karty, pod ním štítok, nadpis, jedno veľké tlačidlo a kvíz.
    Výšku obrázka riadi šírka karty, aby sa na nízkej obrazovke nič neposúvalo. */
-body.domov-v .dom-listok { flex: none; box-sizing: border-box; width: min(100%, clamp(280px, calc((var(--vh, 100dvh) - 500px) * 1.78), 440px)); margin: 0 auto auto; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; }
+body.domov-v .dom-listok { position: relative; flex: none; box-sizing: border-box; width: min(100%, clamp(280px, calc((var(--vh, 100dvh) - 500px) * 1.78), 440px)); margin: 0 auto auto; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; }
 body.domov-v .dom-listok .dl-hore { flex: none; flex-wrap: nowrap; flex-direction: column; align-items: center; gap: calc(var(--g) * .5); padding: 0; }
 body.domov-v .dom-listok .dl-rad { order: 1; flex: none; width: auto; align-self: center; display: flex; align-items: center; gap: 8px; }
 body.domov-v .dom-listok .dl-obr { order: 0; flex: none; width: 100%; max-height: none; aspect-ratio: 16 / 9; border: 0; border-radius: 0; border-bottom: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -68,11 +68,13 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-tri .nalepka { min-height: 104px; }
 }
 
-/* 5.11.7, nízke telefóny: štítok leží na oblohe obrázka (ušetrí riadok) a karta je širšia, aby sa zmestilo tlačidlo */
-@media (max-height: 700px) and (orientation: portrait) {
-  body.domov-v .dom-listok { position: relative; width: min(100%, 304px); }
-  body.domov-v .dom-listok .dl-rad { position: absolute; left: 50%; top: 8px; translate: -50% 0; z-index: 3; }
-  body.domov-v .dom-listok .dl-rad .pec { background: var(--card); }
-  body.domov-v .dom-hlavne { padding-inline: 4px; font-size: 1.05rem; }
-  body.domov-v .dom-rad .dom-kviz { padding-inline: 13px; }
-}
+/* 5.11.8: tesná obrazovka (triedu dáva dorovnajDomov v 21-zaklad-render.js): štítok leží na oblohe obrázka, dlaždice sú v jednom riadku */
+body.domov-v.domov-tesno .dom-listok .dl-rad { position: absolute; left: 50%; top: 8px; translate: -50% 0; z-index: 3; }
+body.domov-v.domov-tesno .dom-listok .dl-rad .pec { background: var(--card); }
+body.domov-v.domov-tesno .dom-hlavne { padding-inline: 4px; font-size: 1.05rem; }
+body.domov-v.domov-tesno .dom-rad .dom-kviz { padding-inline: 13px; }
+body.domov-v.domov-tesno .dom-tri .nalepka { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; min-height: 58px; }
+body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
+body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
+body.domov-v.domov-tesno { --g: 10px; }
+body.domov-v.domov-tesno .dom-rec { font-size: .82rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }

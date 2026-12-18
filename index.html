@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-D2ro9YPCl2hJ8qzmWxqYU2fz0tTZbTbrG/LT6gnH6xI=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-mQokOTVloqxV38jG0E7HWPTbbD7v3IL0LSo+1kY0EBc=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5132,9 +5132,9 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .nav button { font: 600 .875rem/1.1 var(--fb); }
 .nav button[aria-current="page"] { font-weight: 700; }
 
-body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(78px + var(--g) + env(safe-area-inset-bottom, 0px)); }
+body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; min-height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(78px + var(--g) + env(safe-area-inset-bottom, 0px)); }
 body.domov-v #main > .presun { flex: none; margin: 0; }
-body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 1 auto; min-height: 0; }
+body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 0 auto; }
 
 /* horná scéna (5.11.7): bez krajiny; Múdra a strom stoja priamo na hornej hrane karty témy dňa, spolu so svojím tieňom */
 body.domov-v .dom-hore { flex: none; height: calc(130px * var(--dk)); min-height: 0; max-height: none; margin: auto 0 calc(var(--g) * -.7); z-index: 1; }
@@ -5146,7 +5146,7 @@ body.domov-v .dom-hore .dz-miesto { z-index: 2; }
 
 /* karta témy dňa (5.11.7): obrázok cez celý vrch karty, pod ním štítok, nadpis, jedno veľké tlačidlo a kvíz.
    Výšku obrázka riadi šírka karty, aby sa na nízkej obrazovke nič neposúvalo. */
-body.domov-v .dom-listok { flex: none; box-sizing: border-box; width: min(100%, clamp(280px, calc((var(--vh, 100dvh) - 500px) * 1.78), 440px)); margin: 0 auto auto; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; }
+body.domov-v .dom-listok { position: relative; flex: none; box-sizing: border-box; width: min(100%, clamp(280px, calc((var(--vh, 100dvh) - 500px) * 1.78), 440px)); margin: 0 auto auto; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; }
 body.domov-v .dom-listok .dl-hore { flex: none; flex-wrap: nowrap; flex-direction: column; align-items: center; gap: calc(var(--g) * .5); padding: 0; }
 body.domov-v .dom-listok .dl-rad { order: 1; flex: none; width: auto; align-self: center; display: flex; align-items: center; gap: 8px; }
 body.domov-v .dom-listok .dl-obr { order: 0; flex: none; width: 100%; max-height: none; aspect-ratio: 16 / 9; border: 0; border-radius: 0; border-bottom: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -5192,14 +5192,16 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-tri .nalepka { min-height: 104px; }
 }
 
-/* 5.11.7, nízke telefóny: štítok leží na oblohe obrázka (ušetrí riadok) a karta je širšia, aby sa zmestilo tlačidlo */
-@media (max-height: 700px) and (orientation: portrait) {
-  body.domov-v .dom-listok { position: relative; width: min(100%, 304px); }
-  body.domov-v .dom-listok .dl-rad { position: absolute; left: 50%; top: 8px; translate: -50% 0; z-index: 3; }
-  body.domov-v .dom-listok .dl-rad .pec { background: var(--card); }
-  body.domov-v .dom-hlavne { padding-inline: 4px; font-size: 1.05rem; }
-  body.domov-v .dom-rad .dom-kviz { padding-inline: 13px; }
-}
+/* 5.11.8: tesná obrazovka (triedu dáva dorovnajDomov v 21-zaklad-render.js): štítok leží na oblohe obrázka, dlaždice sú v jednom riadku */
+body.domov-v.domov-tesno .dom-listok .dl-rad { position: absolute; left: 50%; top: 8px; translate: -50% 0; z-index: 3; }
+body.domov-v.domov-tesno .dom-listok .dl-rad .pec { background: var(--card); }
+body.domov-v.domov-tesno .dom-hlavne { padding-inline: 4px; font-size: 1.05rem; }
+body.domov-v.domov-tesno .dom-rad .dom-kviz { padding-inline: 13px; }
+body.domov-v.domov-tesno .dom-tri .nalepka { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; min-height: 58px; }
+body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
+body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
+body.domov-v.domov-tesno { --g: 10px; }
+body.domov-v.domov-tesno .dom-rec { font-size: .82rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -5243,6 +5245,11 @@ svg .krid2 { animation: none; }
 .tr-v-dedinke, .tr-v-dedinke .tr-zar, .tr-okno:not(.otvorena):not(.tuk):not(.prichod) .tr-skok, .tr-okno:not(.otvorena) .tr-ziara,
 .tr-okno.otvorena .tr-luce, .tr-velka .tr-lesk { animation: none; }
 .ds-cv-hv, .ct-noc .ct-stop.dost .ct-med { animation: none; }
+
+/* 5.11.8 (18. 12., vlastník: „neuveriteľne to seká“): každý stály pohyb vnútri veľkej kresby Dedinky prekresľuje celú kresbu 60-krát za sekundu
+   (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, motýle, vtáky, ryba a dym preto stoja;
+   aj stále prechádzky zvieratiek stoja; namiesto nich občas jedno zvieratko krátko poskočí (26b-dedinka-zivot.js). Múdra a pohyby po ťuknutí ostávajú. */
+.ds-hv, .ds-svet, .ds-motyl, .ds-kr, .ds-vt-k, .ds-kdl, .ds-kdl2, .ds-ryba:not(.ds-skace), .ds-crr:not(.ds-skace), .dv .dv-dym circle, .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
 </style>
 </head>
 <body>
@@ -5285,16 +5292,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=96"></script>
-<script src="obrazky.js?v=96"></script>
-<script src="misie.js?v=96"></script>
-<script src="kvizy.js?v=96"></script>
-<script src="tyzden.js?v=96"></script>
-<script src="anglictina.js?v=96"></script>
-<script src="rodic-brana.js?v=96"></script>
-<script src="rodic-panel.js?v=96"></script>
+<script src="temy.js?v=97"></script>
+<script src="obrazky.js?v=97"></script>
+<script src="misie.js?v=97"></script>
+<script src="kvizy.js?v=97"></script>
+<script src="tyzden.js?v=97"></script>
+<script src="anglictina.js?v=97"></script>
+<script src="rodic-brana.js?v=97"></script>
+<script src="rodic-panel.js?v=97"></script>
 <script>
-const VERZIA_APPKY = 96; const VERZIA_NAZOV = '5.11.7'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 97; const VERZIA_NAZOV = '5.11.8'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -10442,6 +10449,8 @@ const Ang = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.11.8: menej sekania, nič cez seba (18. 12.)
+  { v: 97, obr: () => mudra('radost'), n: 'Menej sekania', p: 'Dedinka sa posúva plynulejšie a na Domove už nič neleží cez seba. Zvieratká občas poskočia.' },
   // 5.11.7: obrázok témy cez celú kartu, Múdra a strom stoja na karte (18. 12.)
   { v: 96, obr: () => mudra('radost'), n: 'Nová karta témy', p: 'Obrázok témy dňa je cez celú kartu a Múdra so stromom stoja na nej.' },
   // 5.11.6: hore bez kresby krajiny (18. 12.)
@@ -12061,6 +12070,7 @@ function paintHead() {
 }
 // 5.0: kde končí hlavička (--top-v); krajina Domova siaha od vrchu stránky pod hlavičku až k lístku témy dňa
 function vyskaHlavicky() {
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(dorovnajDomov);
   mierkaOkna();
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
@@ -12160,9 +12170,25 @@ Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú
 function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; if (v === 'temy' && st.view !== 'temy' && typeof TEMY_OTV !== 'undefined') TEMY_OTV.clear(); /* 5.8.4: pri vstupe do Tém je všetko zbalené */ st.view = v; render(); window.scrollTo(0, 0); }
 
 // 5.11.3: číslo 0,62 až 1 podľa výšky okna (v zoome tabletu vydelenej zväčšením); Domov podľa neho plynulo mení Múdru, strom a dlaždice
+// 5.11.8: Domov sa prispôsobí skutočnej výške obsahu, nič nesmie ležať cez seba: pozdrav dostane toľko miesta, koľko má riadkov;
+// keď sa obsah nezmestí, najprv sa zhustí (body.domov-tesno), potom sa zmenší karta (najviac na 280 px); keď ani to nestačí, stránka sa posúva.
+function dorovnajDomov() {
+  try {
+    const b = document.body, k = document.querySelector('.dom-listok'), h = document.querySelector('.dom-hore'), r = document.querySelector('.dom-rec');
+    b.classList.remove('domov-tesno'); if (!b.classList.contains('domov-v') || !k || !h) return;
+    k.style.width = ''; h.style.minHeight = r ? Math.ceil(r.offsetTop + r.offsetHeight + 10) + 'px' : '';
+    const nad = () => document.documentElement.scrollHeight - innerHeight;
+    if (nad() <= 1) return;
+    b.classList.add('domov-tesno');
+    const tz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz')) || 1;
+    for (let i = 0; i < 4 && nad() > 1; i++) { const w = k.offsetWidth, novy = Math.max(280, Math.floor(w - nad() / tz * 16 / 9 - 2)); if (novy >= w) break; k.style.width = novy + 'px'; }
+  } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
+}
 function mierkaOkna() {
   try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--dk', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
 }
+
+try { document.fonts.ready.then(dorovnajDomov); } catch (e) { /* test bez prehliadača */ }
 // Lietajúca sova: ťuknutie kdekoľvek na oblohu (aj medzerník na počítači)
 document.addEventListener('pointerdown', e => { if (e.target && e.target.id === 'sova-cv' && st.hra && st.hra.id === 'sova') { e.preventDefault(); Hra.mav(); } });
 document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'ArrowUp') && st.hra && st.hra.id === 'sova' && st.hra.beh) { e.preventDefault(); Hra.mav(); } });
@@ -13526,6 +13552,17 @@ document.addEventListener('click', e => {
   if (!el || (typeof Prechod !== 'undefined' && Prechod.bezi) || st.view !== 'dedinka') return;
   if (DedZivot.tuk(el)) e.stopImmediatePropagation();
 }, true);
+
+// 5.11.8: stále pohyby zvieratiek sekali celú dedinku (80-pokoj-bez-pohybu.css). Namiesto nich občas jedno zvieratko krátko poskočí:
+// prekresľuje sa len pol sekundy raz za pár sekúnd. V noci, pri stavaní, mimo obrazovky a pri obmedzení pohybu nič.
+if (typeof document !== 'undefined' && typeof setInterval === 'function') setInterval(() => {
+  try {
+    if (st.view !== 'dedinka' || document.hidden || document.body.classList.contains('dz-tah') || document.documentElement.dataset.rezim === 'mesacny' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const z = [...document.querySelectorAll('#ds-scena .ds-zv')].map(a => a.closest('[data-ziv]') || a.querySelector('[data-ziv]')).filter(Boolean);
+    const el = z[Math.floor(Math.random() * z.length)]; if (!el || el.classList.contains('ds-r-skok')) return;
+    el.classList.add('ds-r-skok'); setTimeout(() => el.classList.remove('ds-r-skok'), 700);
+  } catch (e) { /* bez dedinky sa nič nedeje */ }
+}, 5000);
 /* 5.1 Moja dedinka: režim stavania na pevných miestach, obchod, batoh, prispôsobenie (farby a tvary) a nábytok v izbe hlavného domu.
    Dáta a pravidlá: 25-dedinka-data.js (Dedinka), scéna a izba: 26-dedinka-scena.js (volá háčiky DedStav.*), štýly: 62-dedinka-stavanie.css.
    Tok: Stavať → šuflík (dole, na šírku na boku) s jedným radom skupín (Batoh, Domčeky…) → vybrať vec (pásik ukáže cenu a koľko ostane)

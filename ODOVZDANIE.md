@@ -3099,3 +3099,11 @@ Vlastník: „vymaž tu prírodu hore, lebo vyzerá, že tam nepatrí, je taká 
 ## Domov 5.11.7 (18. 12., vetva `claude/domov-5-11-7`, nasadené 18. 12. na slovo vlastníka)
 Vlastník vybral podobu A (obrázok témy cez celý vrch karty) a vadilo mu, že sova a strom sa bez kopca vznášajú. Teraz stoja nohami na hornej hrane karty (na tablete na šírku na hornej hrane dlaždíc), obaja majú rovnaký malý tieň. Štítok „Téma dňa“ je pod obrázkom, na nízkych telefónoch na oblohe obrázka. `VERZIA_APPKY` 96, cache `svet3-v60`. V emulátore 10 veľkostí od 360×640 po 1280×800 bez posúvania. Mesačný režim a skutočné zariadenia neskúšané.
 Nasadením 5.11.7 išli na web aj zmeny 5.11.2 až 5.11.6 (predtým bola na webe 5.11.1).
+
+## 5.11.8 sekanie a prekrytia (18. 12., vetva `claude/vykon-5-11-8` z `main` e88a2d3, nenasadené)
+Vlastník po 5.11.7: seká to, obrázky cez seba, sova.
+- **Dedinka:** vyše 60 stálych animácií vnútri veľkej kresby (staršie než 5.11.x). Na emulátore so spomaleným procesorom: 390×780 v pokoji z 55 na 180 snímok za 3 s, 800×1280 z 34 na 123. Stále pohyby hviezd, svetiel, motýľov, vtákov, ryby, dymu aj prechádzky zvieratiek stoja (`80-pokoj-bez-pohybu.css`); zvieratko občas poskočí (`26b-dedinka-zivot.js`). Nevracať stále animácie do veľkých kresieb.
+- **Domov (chyba z 5.11.7):** pri nižšom okne (808×1000, 412×730, 360×560, telefón na šírku) karta prekrývala dlaždice a dlhý pozdrav sa schoval za kartu. `dorovnajDomov()` v `21-zaklad-render.js` zmeria obsah, zhustí ho (`body.domov-tesno`) a zmenší kartu; keď sa nezmestí ani tak, stránka sa posúva.
+- **Sova:** v emulátore pri prechodoch medzi záložkami vždy práve jedna a dosadne presne; chybu sa nepodarilo zopakovať.
+- **Ostáva:** vstup do Dedinky na tablete má jeden dlhý záber (~1 s pri 6-násobnom spomalení, pod obláčikmi); strom na tablete v emulátore ~40 snímok/s. Skutočné zariadenie neskúšané.
+`VERZIA_APPKY` 97, cache `svet3-v61`. Meranie a snímky: poznámky session `local_d90de033…/vykon-5-11-8`.

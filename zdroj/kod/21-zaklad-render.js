@@ -101,6 +101,7 @@ function paintHead() {
 }
 // 5.0: kde končí hlavička (--top-v); krajina Domova siaha od vrchu stránky pod hlavičku až k lístku témy dňa
 function vyskaHlavicky() {
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(dorovnajDomov);
   mierkaOkna();
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
@@ -200,6 +201,22 @@ Object.assign(views, RodicPanel.views); // pohľady panela rodiča (vykresľujú
 function go(v) { const de = document.documentElement; if (de && de.classList) de.classList.remove('ms-zamok'); Render.nova = true; main.classList.remove('ang-mizne'); Hlas.stop(); Hra.zrus(); st.flow = null; st.misia = null; st.ang = null; if (v === 'temy' && st.view !== 'temy' && typeof TEMY_OTV !== 'undefined') TEMY_OTV.clear(); /* 5.8.4: pri vstupe do Tém je všetko zbalené */ st.view = v; render(); window.scrollTo(0, 0); }
 
 // 5.11.3: číslo 0,62 až 1 podľa výšky okna (v zoome tabletu vydelenej zväčšením); Domov podľa neho plynulo mení Múdru, strom a dlaždice
+// 5.11.8: Domov sa prispôsobí skutočnej výške obsahu, nič nesmie ležať cez seba: pozdrav dostane toľko miesta, koľko má riadkov;
+// keď sa obsah nezmestí, najprv sa zhustí (body.domov-tesno), potom sa zmenší karta (najviac na 280 px); keď ani to nestačí, stránka sa posúva.
+function dorovnajDomov() {
+  try {
+    const b = document.body, k = document.querySelector('.dom-listok'), h = document.querySelector('.dom-hore'), r = document.querySelector('.dom-rec');
+    b.classList.remove('domov-tesno'); if (!b.classList.contains('domov-v') || !k || !h) return;
+    k.style.width = ''; h.style.minHeight = r ? Math.ceil(r.offsetTop + r.offsetHeight + 10) + 'px' : '';
+    const nad = () => document.documentElement.scrollHeight - innerHeight;
+    if (nad() <= 1) return;
+    b.classList.add('domov-tesno');
+    const tz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz')) || 1;
+    for (let i = 0; i < 4 && nad() > 1; i++) { const w = k.offsetWidth, novy = Math.max(280, Math.floor(w - nad() / tz * 16 / 9 - 2)); if (novy >= w) break; k.style.width = novy + 'px'; }
+  } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
+}
 function mierkaOkna() {
   try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--dk', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
 }
+
+try { document.fonts.ready.then(dorovnajDomov); } catch (e) { /* test bez prehliadača */ }

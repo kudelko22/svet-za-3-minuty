@@ -48,3 +48,14 @@ document.addEventListener('click', e => {
   if (!el || (typeof Prechod !== 'undefined' && Prechod.bezi) || st.view !== 'dedinka') return;
   if (DedZivot.tuk(el)) e.stopImmediatePropagation();
 }, true);
+
+// 5.11.8: stále pohyby zvieratiek sekali celú dedinku (80-pokoj-bez-pohybu.css). Namiesto nich občas jedno zvieratko krátko poskočí:
+// prekresľuje sa len pol sekundy raz za pár sekúnd. V noci, pri stavaní, mimo obrazovky a pri obmedzení pohybu nič.
+if (typeof document !== 'undefined' && typeof setInterval === 'function') setInterval(() => {
+  try {
+    if (st.view !== 'dedinka' || document.hidden || document.body.classList.contains('dz-tah') || document.documentElement.dataset.rezim === 'mesacny' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const z = [...document.querySelectorAll('#ds-scena .ds-zv')].map(a => a.closest('[data-ziv]') || a.querySelector('[data-ziv]')).filter(Boolean);
+    const el = z[Math.floor(Math.random() * z.length)]; if (!el || el.classList.contains('ds-r-skok')) return;
+    el.classList.add('ds-r-skok'); setTimeout(() => el.classList.remove('ds-r-skok'), 700);
+  } catch (e) { /* bez dedinky sa nič nedeje */ }
+}, 5000);

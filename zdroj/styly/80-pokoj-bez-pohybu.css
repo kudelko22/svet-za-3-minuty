@@ -41,3 +41,8 @@ svg .krid2 { animation: none; }
 .tr-v-dedinke, .tr-v-dedinke .tr-zar, .tr-okno:not(.otvorena):not(.tuk):not(.prichod) .tr-skok, .tr-okno:not(.otvorena) .tr-ziara,
 .tr-okno.otvorena .tr-luce, .tr-velka .tr-lesk { animation: none; }
 .ds-cv-hv, .ct-noc .ct-stop.dost .ct-med { animation: none; }
+
+/* 5.11.8 (18. 12., vlastník: „neuveriteľne to seká“): každý stály pohyb vnútri veľkej kresby Dedinky prekresľuje celú kresbu 60-krát za sekundu
+   (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, motýle, vtáky, ryba a dym preto stoja;
+   aj stále prechádzky zvieratiek stoja; namiesto nich občas jedno zvieratko krátko poskočí (26b-dedinka-zivot.js). Múdra a pohyby po ťuknutí ostávajú. */
+.ds-hv, .ds-svet, .ds-motyl, .ds-kr, .ds-vt-k, .ds-kdl, .ds-kdl2, .ds-ryba:not(.ds-skace), .ds-crr:not(.ds-skace), .dv .dv-dym circle, .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
