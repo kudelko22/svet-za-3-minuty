@@ -21,7 +21,7 @@ function prehladHnitia(d = st) {
   return `<section class="rd-blok"><h2 class="rd-h">Strom múdrosti</h2>
     <div class="rd-riadok">${ikn('strom')}<span class="rd-t"><b>Vädnutie stromu</b><small>${!zap ? 'Teraz je to vypnuté, strom nevädne.' : hn ? `Teraz: ${HN_TEXT[hn].n.toLowerCase()}, ${u} ${u === 1 ? 'hviezdička spí' : u >= 2 && u <= 4 ? 'hviezdičky spia' : 'hviezdičiek spí'}.` : 'Teraz je strom v poriadku.'}</small></span>
       ${rdPrep(zap, cloud ? `data-rp-hnitie="${esc(id)}"` : 'data-hnitie-prepni', 'Vädnutie stromu')}</div>
-    <p class="rd-pozn">Ak dieťa nehrá, strom múdrosti po dvoch vynechaných dňoch pomaly vädne, hviezdičky na odomykanie hier trochu ubúdajú (najviac o 40 %) a najdrahšie hry sa dočasne zamknú. Prvý vynechaný deň sa nestane nič. Nič sa nestráca natrvalo: po prvej téme strom hneď ožije a všetko sa vráti. Platí ${cloud ? 'na všetkých zariadeniach' : 'na tomto zariadení'}.</p></section>`;
+    <p class="rd-pozn">Po dvoch vynechaných dňoch strom vädne: hviezdičiek na odomykanie hier ubudne (najviac o 40 %) a najdrahšie hry sa dočasne zamknú. Po prvej téme sa všetko vráti. Platí ${cloud ? 'na všetkých zariadeniach' : 'na tomto zariadení'}.</p></section>`;
 }
 function prehladPriatelov(d = st) {
   const So = socC(), id = d.id || d.dietaId, meno = d.meno || '', cloud = !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);

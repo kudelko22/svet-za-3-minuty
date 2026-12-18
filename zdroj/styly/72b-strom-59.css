@@ -38,7 +38,7 @@
 /* okno Môj strom: strom je väčší, aby boli listy a plody dobre vidno; scéna je o kúsok vyššia */
 .strom-okno .ms-sc { height: 256px; }
 .ms-sc .so-strom { width: min(60%, 226px); translate: -28% 0; bottom: 2px; }
-.strom-okno .ms-karta { background: radial-gradient(circle at 12% 0, var(--ms-luka-d) 0 2px, transparent 3px) 0 0 / 46px 38px, radial-gradient(circle at 70% 60%, var(--ms-luka-d) 0 1.5px, transparent 2.5px) 0 0 / 58px 44px,
+.strom-okno .ms-karta { background: 
     linear-gradient(to bottom, var(--sc-sky) 0 314px, var(--sc-front) 314px, var(--ms-luka) 394px); background-attachment: local; }
 .ms-sc .so-strom { left: auto; right: max(6px, calc(50% - 250px)); translate: 0 0; }
 .strom-okno .ms-bub { top: auto; bottom: 104px; max-width: min(40%, 200px); }

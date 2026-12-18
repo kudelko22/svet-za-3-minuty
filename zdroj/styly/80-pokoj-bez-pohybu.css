@@ -46,3 +46,16 @@ svg .krid2 { animation: none; }
    (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, motýle, vtáky, ryba a dym preto stoja;
    aj stále prechádzky zvieratiek stoja; namiesto nich občas jedno zvieratko krátko poskočí (26b-dedinka-zivot.js). Múdra a pohyby po ťuknutí ostávajú. */
 .ds .ds-hv, .ds .ds-svet, .ds .ds-motyl, .ds .ds-motyl .ds-kr, .ds .ds-vt-k, .ds .ds-kdl, .ds .ds-kdl2, .ds .ds-ryba:not(.ds-skace), .ds .ds-crr:not(.ds-skace), .ds .dv .dv-dym circle, .ds .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
+
+/* 5.12 (18. 12., vlastník: „hrozná animácia, brutálne veľa textu a kamienkov“): strom v okne aj v oslave je hneď celý a nehýbe sa;
+   v oslave sa rozvinie len nový list a plod (a strom povyrastie, keď postúpil o stupeň) */
+.strom-okno .os-strom *, .os-velka .os-strom *:not(.os-pnovy):not(.os-lf.novy):not(.os-rast.vyrast), .strom-okno .sr-k { animation: none; }
+.os-velka .os-kruh { display: none; }
+.os-velka .os-nadpis span { animation: none; }
+/* po odstránení prídavkov je krajina s kartou v strede a obloha siaha až hore */
+.os-velka .os-obsah { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; }
+.os-velka .so-scena { flex: none; align-self: stretch; }
+.os-velka .so-karta, .os-velka .os-dalej { flex: none; }
+@media (max-width: 599px) { .os-velka { background: linear-gradient(var(--sc-sky) 0 45%, var(--bg) 45%); } .os-velka .so-scena, .os-velka .so-scena > svg { overflow: visible; } }
+/* bez lúčov a bodkovaných kruhov za Múdrou */
+.burst, .slnko, .vysl-slnko, .osr-luce { display: none; }

@@ -68,7 +68,7 @@ body.tinted main.gut { padding-top: 0; padding-bottom: 24px; }
 @keyframes listOtoc { from { opacity: 0; transform: translateX(44px); } }
 
 /* ---------- Javisko kvízu ---------- */
-body.tinted.javisko, :root[data-rezim="mesacny"] body.tinted.javisko { background-color: var(--jav); background-image: radial-gradient(rgb(255 255 255 / .09) 2px, transparent 2.6px); background-size: 18px 18px; background-attachment: fixed; }
+body.tinted.javisko, :root[data-rezim="mesacny"] body.tinted.javisko { background-color: var(--jav); }
 body.tinted.javisko main.gut { padding-bottom: 0; }
 .jav-top { grid-template-columns: 44px 1fr auto auto; gap: 9px; background: var(--jav); box-shadow: 0 0 0 100vmax var(--jav); color: #fff; }
 .postup { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; min-width: 0; }

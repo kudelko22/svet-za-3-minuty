@@ -10,7 +10,7 @@
 :root[data-rezim="mesacny"] { --ihr: #2B2468; --ihr-b: rgb(255 212 92 / .16); --h-nebo: #263F8A; }
 
 /* ---------- Ihrisko: pozadie (zoznam aj hra) ---------- */
-body:has(main > .ihrisko), body.hra-rezim { background-color: var(--ihr); background-image: radial-gradient(var(--ihr-b) 2.4px, transparent 3px); background-size: 22px 22px; }
+body:has(main > .ihrisko), body.hra-rezim { background-color: var(--ihr); }
 body:has(main > .ihrisko) .blobs { display: none; }
 .ihrisko { display: grid; gap: 22px; }
 .hry-titul { justify-self: start; margin: 4px 0 -8px; } /* 5.0: rovnaké písmo a stupeň ako nadpisy ostatných obrazoviek (.n0) */

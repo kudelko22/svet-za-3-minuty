@@ -2,6 +2,7 @@
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
   // 5.11.8: menej sekania, nič cez seba (18. 12.)
+  { v: 98, obr: () => mudra('radost'), n: 'Pokojnejšia appka', p: 'Menej textov, lúčov a bodiek. Strom sa oslavuje potichu.' },
   { v: 97, obr: () => mudra('radost'), n: 'Menej sekania', p: 'Dedinka sa posúva plynulejšie a na Domove už nič neleží cez seba. Zvieratká občas poskočia.' },
   // 5.11.7: obrázok témy cez celú kartu, Múdra a strom stoja na karte (18. 12.)
   { v: 96, obr: () => mudra('radost'), n: 'Nová karta témy', p: 'Obrázok témy dňa je cez celú kartu a Múdra so stromom stoja na nej.' },

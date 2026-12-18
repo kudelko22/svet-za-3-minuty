@@ -91,10 +91,9 @@ Object.assign(views, {
       <div class="pr-kostra">${'<span></span>'.repeat(3)}</div><p class="pr-mala">Načítavam priateľov…</p><p class="pr-mala pr-neskoro">Trvá to dlhšie. Možno si bez internetu, skús to neskôr.</p></div>`;
     if (!So.zapnute) return `<div class="pr"><div class="pr-vrch">${prHlava(0)}</div>
       <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'S priateľmi si budeš posielať nálepky a vety. Zapne ich rodič.')}
-        <p>Priatelia si posielajú kreslené nálepky a hotové vety. Priatelia si môžu písať aj vlastné slová. Vidia navzájom postavičku, meno, sériu, hviezdy, témy a odznaky. Nikdy e-mail, vek ani fotku.</p>
-        <p>Priateľa si dieťa pridá len jeho kódom a druhá strana musí žiadosť prijať. Deti sa nedajú vyhľadať. Priateľov aj správy uvidí rodič v paneli rodiča a dá sa to kedykoľvek vypnúť.</p>
-        <p><b>Priateľov zapína rodič.</b> ${maRodica() ? 'Poproste rodiča, nech ich zapne vo svojom paneli.' : 'Rodič si najprv vytvorí účet rodiča a v ňom ich zapne.'}</p>
-        <p class="pr-mala">Profil dieťaťa: ${esc(st.meno || 'dieťa')}</p>${maRodica() ? '' : '<button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}</section></div>`;
+        <p>Priatelia si posielajú nálepky, hotové vety aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
+        <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť. Rodič priateľov aj správy vidí a môže ich vypnúť.</p>
+        <p><b>Priateľov zapína rodič.</b> ${maRodica() ? 'Poproste rodiča.' : 'Najprv si vytvorí účet rodiča.'}</p>${maRodica() ? '' : '<button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}</section></div>`;
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
     const priatelia = Object.keys(So.priatelia).filter(f => So.profily[f]).sort((a, b) => posl(b) - posl(a) || So.profily[a].meno.localeCompare(So.profily[b].meno));

@@ -9,7 +9,7 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .strom-okno .ms-karta { display: flex; flex-direction: column; gap: 14px; width: min(100%, 520px); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
   overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
   padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 20px); border: var(--obrys); border-bottom: 0; border-radius: 26px 26px 0 0;
-  background: radial-gradient(circle at 12% 0, var(--ms-luka-d) 0 2px, transparent 3px) 0 0 / 46px 38px, radial-gradient(circle at 70% 60%, var(--ms-luka-d) 0 1.5px, transparent 2.5px) 0 0 / 58px 44px,
+  background: 
     linear-gradient(to bottom, var(--sc-sky) 0 280px, var(--sc-front) 280px, var(--ms-luka) 360px);
   background-attachment: local; box-shadow: 0 -6px 20px rgb(42 35 86 / .22); }
 .strom-okno .ms-karta * { touch-action: pan-y; }

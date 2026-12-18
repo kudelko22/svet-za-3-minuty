@@ -263,7 +263,7 @@ function pasKarta() {
   return `<button class="karta odznaky-karta pas-karta${k ? ' novinka' : ''}" data-go="odznaky"><span class="zal">Pas objaviteľa</span>
     <span class="pas-obal" aria-hidden="true"><svg viewBox="0 0 64 80"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="4" width="52" height="72" rx="7" fill="var(--violet)"/><path d="M14 4v72" stroke="var(--violet-d)" stroke-width="2"/><circle cx="34" cy="34" r="13" fill="none" stroke="var(--sun)" stroke-width="2.6"/><path d="M21 34h26M34 21c-6 8-6 18 0 26M34 21c6 8 6 18 0 26" fill="none" stroke="var(--sun)" stroke-width="2"/><path d="M24 58h20" stroke="var(--sun)" stroke-width="2.6"/></g></svg></span>
     <span class="ok-info"><b class="n1">${ma} z ${vsetky.length} pečiatok</b>
-      <span class="posledne pas-posl">${posledne.map(o => peciatka(o, 'ma')).join('') || '<small>Prvú pečiatku dostaneš za prvú tému.</small>'}</span>
+      <span class="posledne pas-posl">${posledne.map(o => peciatka(o, 'ma')).join('') }</span>
       ${k ? `<span class="cena">${ikn('hviezda')}+${k * 2} na vyzdvihnutie</span>` : ''}</span>${ikn('sipka', 'pas-sip')}</button>`;
 }
 // v profile: Pas objaviteľa a odmeny pre postavičku (Ja môže volať aj samotné pasKarta())
@@ -280,7 +280,7 @@ function oslavaOdznaku(nove) {
       <div class="osr-obsah">
         <div class="osr-list"><span class="pec osr-stitok">Nový odznak</span><span class="osr-pec">${peciatka(o, 'ma')}</span></div>
         <span class="osr-mud">${mudra('oslava')}</span>
-        <section class="karta osr-karta"><h2 class="n0">${esc(o.n)}!</h2><p class="tx">${esc(o.p)}: hotovo. Pečiatka je v tvojom pase.</p>
+        <section class="karta osr-karta"><h2 class="n0">${esc(o.n)}!</h2><p class="tx">${esc(o.p)}: hotovo.</p>
           ${ini.length ? `<p class="osr-ini">A ešte ${ini.length === 1 ? 'jedna nová pečiatka' : ini.length + (ini.length < 5 ? ' nové pečiatky' : ' nových pečiatok')}: ${ini.map(x => esc(x.n)).join(', ')}.</p>` : ''}
           <span class="cena osr-cena">${ikn('hviezda')}+${nove.length * 2} čaká v pase</span>
           ${mozno ? `<button class="btn wide" data-osr="pas">Do pasu${ikn('sipka', 'za')}</button><button class="btn wide dve" data-osr="zavri">Neskôr</button>` : '<button class="btn wide" data-osr="zavri">Zavrieť</button>'}</section></div>`;

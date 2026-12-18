@@ -1,4 +1,4 @@
-const VERZIA_APPKY = 97; const VERZIA_NAZOV = '5.11.8'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 98; const VERZIA_NAZOV = '5.12'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -52,7 +52,7 @@ const Rezim = {
   karta() {
     const on = Rezim.tmavy();
     return `<section class="card rez-karta"><span class="rez-ik ikb" style="--c:var(--violet-l)">${ikn(on ? 'mesiac' : 'slnko')}</span>
-      <div class="rez-t"><h2 class="n2">Mesačný režim</h2><p class="tx rez-p">Nočná obloha s mesiacom. Príjemná večer a v tme.</p></div>
+      <div class="rez-t"><h2 class="n2">Mesačný režim</h2></div>
       <button class="rez-sw" role="switch" aria-checked="${on}" aria-label="Mesačný režim" data-rezim="${on ? 'svetly' : 'mesacny'}"><i></i></button></section>`;
   },
 };

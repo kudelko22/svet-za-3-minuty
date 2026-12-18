@@ -68,5 +68,5 @@ function seriaCesta(s, o = {}) {
   return `<div class="sr ${o.trieda || ''}${s >= 7 ? ' plna' : ''}">
     <div class="sr-hl"><span class="sr-ohen">${ikn('plamen')}</span><span class="sr-nadpis">${nadpis}</span></div>
     ${o.bezCesty ? '' : `<ol class="sr-cesta" style="--n:${kamene.length}">${kamene.join('')}</ol>`}
-    <p class="sr-veta">${srVeta(s)}</p></div>`;
+    ${o.bezVety ? '' : `<p class="sr-veta">${srVeta(s)}</p>`}</div>`;
 }

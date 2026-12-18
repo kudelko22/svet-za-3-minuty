@@ -155,6 +155,6 @@ function kartaMisie(temaHotova) {
 function kartaMisiePoTeme(t) {
   const m = Misie.dnesna(), T = MISIA_TYPY[m.t], ok = Misie.splnenaDnes();
   return `<section class="card misia-po-teme" style="--c:${T.c}"><div class="frame">${svg(t)}<span class="sticker">${ikn(T.ikn)} Téma dňa</span></div>
-    <div><small class="lbl-mala">${ok ? 'Téma dňa splnená' : 'Časť 2 témy dňa: skús to'}</small><b class="misia-typ">${T.n}</b><span class="muted">${T.p} Potom choď von a skús to vo svete.</span></div>
+    <div><small class="lbl-mala">${ok ? 'Téma dňa splnená' : 'Časť 2 témy dňa: skús to'}</small><b class="misia-typ">${T.n}</b><span class="muted">${T.p}</span></div>
     <button class="btn wide ${ok ? 'dve' : 'cta'}" data-mi-start>${ok ? 'Zahrať si ešte raz (bez hviezd)' : 'Pokračovať misiou!'}</button></section>`;
 }
