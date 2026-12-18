@@ -62,3 +62,14 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v .dom-listok .dl-obr { width: clamp(200px, calc((var(--vh, 100dvh) - 330px) * 1.78), min(90cqw, 480px)); }
   body.domov-v .dom-listok .dl-hore { justify-content: flex-start; }
 }
+
+/* 5.11.5: tablet na výšku (okno 700 px a viac): užší vycentrovaný stĺpec, aby karta nebola široká a nízka */
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  body.domov-v #main { max-width: 440px; margin-inline: auto; }
+  body.domov-v #top > .gut { max-width: 440px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  body.domov-v .dom-listok .dl-obr { width: clamp(150px, calc((var(--vh, 100dvh) - 620px) * 1.78), min(64cqw, 300px)); }
+  body.domov-v .dom-hore { max-height: 200px; }
+  body.domov-v .dom-tri .nalepka { min-height: 104px; }
+}

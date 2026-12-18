@@ -3087,3 +3087,8 @@ Vlastník: „stále mi tam niečo nehrá, nejaká stiesnenosť“. `VERZIA_APPK
 - `12-pohlady.js`: z karty zmizol štítok kategórie (ostal len „Téma dňa“); premenná `k` preč.
 - Na nízkych telefónoch (max-height 700 px) sú dlaždice v jednom riadku (ikona vľavo, popisok vpravo) a strom je menší, aby ostal vzduch a nič sa nedotýkalo.
 - Overené bezhlavým Chrome v emulátore, scrollHeight = výška okna pri 360×640, 390×780, 412×915, 768×1024, 800×1280, 1024×768, 1280×800, s malým aj vyrasteným stromom; snímky v `side-session-notes/local_d90de033-.../domov-5-11-4/`. Nevyskúšané: skutočné zariadenia, Mesačný režim, dlhý názov témy.
+
+## Domov 5.11.5 (18. 12., vetva `claude/domov-5-11-5` z `claude/domov-5-11-4`, nenasadené)
+Vlastník poslal snímku okna 808×1197 (starší vzhľad: orezaný obrázok, bez kopca); v 5.11.4 už obrázok je celý 16:9 a kopec je, preto sa riešilo len rozloženie na tablete na výšku. `VERZIA_APPKY` 94, cache `svet3-v58`.
+- `76-domov-jedna.css` (bloky 5.11.5 na konci): pri šírke od 700 px na výšku je obsah (aj hlavička) vycentrovaný max 440 px (v zoome ≈ 600 px na obrazovke), obrázok témy max 64 % karty / 300 px s výškou podľa okna (`vh − 620`), horná scéna max 200 px, dlaždice min 104 px.
+- Overené v emulátore (scrollHeight = výška okna, malý aj vyrasteným strom): 360×640, 390×780, 412×915, 700×1000, 768×1024, 808×1197, 800×1280, 900×1300, 1024×768, 1280×800; snímky v `side-session-notes/local_d90de033-.../domov-5-11-5/`. Nevyskúšané: skutočné zariadenia, Mesačný režim.
