@@ -77,4 +77,4 @@ body.domov-v.domov-tesno .dom-tri .nalepka { display: flex; flex-direction: row;
 body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
 body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
 body.domov-v.domov-tesno { --g: 10px; }
-body.domov-v.domov-tesno .dom-rec { font-size: .82rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
+body.domov-v.domov-tesno .dom-rec { font-size: .875rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }

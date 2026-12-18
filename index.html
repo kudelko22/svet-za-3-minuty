@@ -5201,7 +5201,7 @@ body.domov-v.domov-tesno .dom-tri .nalepka { display: flex; flex-direction: row;
 body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
 body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
 body.domov-v.domov-tesno { --g: 10px; }
-body.domov-v.domov-tesno .dom-rec { font-size: .82rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
+body.domov-v.domov-tesno .dom-rec { font-size: .875rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -5249,7 +5249,7 @@ svg .krid2 { animation: none; }
 /* 5.11.8 (18. 12., vlastník: „neuveriteľne to seká“): každý stály pohyb vnútri veľkej kresby Dedinky prekresľuje celú kresbu 60-krát za sekundu
    (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, motýle, vtáky, ryba a dym preto stoja;
    aj stále prechádzky zvieratiek stoja; namiesto nich občas jedno zvieratko krátko poskočí (26b-dedinka-zivot.js). Múdra a pohyby po ťuknutí ostávajú. */
-.ds-hv, .ds-svet, .ds-motyl, .ds-kr, .ds-vt-k, .ds-kdl, .ds-kdl2, .ds-ryba:not(.ds-skace), .ds-crr:not(.ds-skace), .dv .dv-dym circle, .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
+.ds .ds-hv, .ds .ds-svet, .ds .ds-motyl, .ds .ds-motyl .ds-kr, .ds .ds-vt-k, .ds .ds-kdl, .ds .ds-kdl2, .ds .ds-ryba:not(.ds-skace), .ds .ds-crr:not(.ds-skace), .ds .dv .dv-dym circle, .ds .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
 </style>
 </head>
 <body>
