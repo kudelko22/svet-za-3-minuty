@@ -3,6 +3,10 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
 html { overflow-x: hidden; }
 body { overscroll-behavior: none; overflow-x: clip; min-height: 100vh; min-height: 100dvh; }
+/* 5.11.8: html má odsadenie o výrez iPhonu hore aj dole (01-zaklad), preto ho treba z výšky odpočítať; inak je každá obrazovka o 96 px vyššia než displej a všetko sa posúva */
+html { box-sizing: border-box; }
+body { min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+body.ded-v { min-height: 100vh; min-height: 100dvh; }
 * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* polia na písanie aspoň 16 px, aby iOS pri ťuknutí nepribližoval */

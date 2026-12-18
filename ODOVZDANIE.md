@@ -3107,3 +3107,6 @@ Vlastník po 5.11.7: seká to, obrázky cez seba, sova.
 - **Sova:** v emulátore pri prechodoch medzi záložkami vždy práve jedna a dosadne presne; chybu sa nepodarilo zopakovať.
 - **Ostáva:** vstup do Dedinky na tablete má jeden dlhý záber (~1 s pri 6-násobnom spomalení, pod obláčikmi); strom na tablete v emulátore ~40 snímok/s. Skutočné zariadenie neskúšané.
 `VERZIA_APPKY` 97, cache `svet3-v61`. Meranie a snímky: poznámky session `local_d90de033…/vykon-5-11-8`.
+
+### 5.11.8, iPhone s výrezom (18. 12.)
+Vlastník: na iPhone 17 Pro „zabugované, poposúvané“. Každá obrazovka bola o 96 bodov vyššia než displej: `html` má odsadenie o výrez hore aj dole (01-zaklad) a `body` k tomu `min-height: 100dvh`. Domov sa preto posúval a zmenšoval. Oprava v `71-nativne.css` (výšku `body` znížiť o výrez) a v `76-domov-jedna.css`; `dorovnajDomov` pri pár chýbajúcich bodoch najprv len zmenší medzery (`body.domov-uzsie`). Skúšané v Chrome s emulovaným výrezom 402×874 (62/34), nie na skutočnom iPhone ani v Safari.

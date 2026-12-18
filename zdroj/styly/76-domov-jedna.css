@@ -8,7 +8,7 @@
 .nav button { font: 600 .875rem/1.1 var(--fb); }
 .nav button[aria-current="page"] { font-weight: 700; }
 
-body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; min-height: calc(var(--vh, 100dvh) - var(--top-v, 68px) / var(--tz, 1)); padding-bottom: calc(78px + var(--g) + env(safe-area-inset-bottom, 0px)); }
+body.domov-v #main { display: flex; flex-direction: column; gap: var(--g); box-sizing: border-box; min-height: calc(var(--vh, 100dvh) - (var(--top-v, 68px) + env(safe-area-inset-bottom, 0px)) / var(--tz, 1)); padding-bottom: calc(78px + var(--g)); }
 body.domov-v #main > .presun { flex: none; margin: 0; }
 body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 0 auto; }
 
@@ -78,3 +78,6 @@ body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
 body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
 body.domov-v.domov-tesno { --g: 10px; }
 body.domov-v.domov-tesno .dom-rec { font-size: .875rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
+/* 5.11.8: chýba len pár bodov (napr. iPhone s výrezom): najprv len menšie medzery */
+body.domov-v.domov-uzsie:not(.domov-tesno) { --g: 12px; }
+body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(72px, calc(84px * var(--dk))); }

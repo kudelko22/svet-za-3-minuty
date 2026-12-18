@@ -206,10 +206,11 @@ function go(v) { const de = document.documentElement; if (de && de.classList) de
 function dorovnajDomov() {
   try {
     const b = document.body, k = document.querySelector('.dom-listok'), h = document.querySelector('.dom-hore'), r = document.querySelector('.dom-rec');
-    b.classList.remove('domov-tesno'); if (!b.classList.contains('domov-v') || !k || !h) return;
+    b.classList.remove('domov-tesno', 'domov-uzsie'); if (!b.classList.contains('domov-v') || !k || !h) return;
     k.style.width = ''; h.style.minHeight = r ? Math.ceil(r.offsetTop + r.offsetHeight + 10) + 'px' : '';
     const nad = () => document.documentElement.scrollHeight - innerHeight;
     if (nad() <= 1) return;
+    b.classList.add('domov-uzsie'); if (nad() <= 1) return; // pár bodov navyše: stačia menšie medzery, veľké dlaždice ostanú
     b.classList.add('domov-tesno');
     const tz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tz')) || 1;
     for (let i = 0; i < 4 && nad() > 1; i++) { const w = k.offsetWidth, novy = Math.max(280, Math.floor(w - nad() / tz * 16 / 9 - 2)); if (novy >= w) break; k.style.width = novy + 'px'; }
