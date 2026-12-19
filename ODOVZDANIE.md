@@ -3127,3 +3127,9 @@ Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Mera
 - **Kresby tém:** zlúčená vetva `claude/priceless-bell-6abe4c` (60 opravených kresieb v `obrazky.js`). Na kartách tém (pomer asi 1,38 : 1) sa rezal text v `volby`, `hlad`, `cudzi`, `pismo` a `cesta` bola na hrane: posunuté dovnútra. Pri novej kresbe držať text medzi x 44 a 276. `obrazky.js?v=` netreba zvyšovať, v=99 ešte nikde nebola nasadená.
 - **Angličtina:** opravené orezané kresby `en-ovocie`, `en-povolania`, `en-cas`.
 - **Neurobené, na rozhodnutie:** dve meny hviezd (míňanie vs. učenie); sprievodca nového dieťaťa (strom ako malé semienko je v zvýraznení sotva vidno, kroky 7/8 z hlásenia neoverené); text okna PIN po registrácii; skladačka bez vzoru a s rovnakými prázdnymi dielikmi; pexeso 2×8; krtkove štítky cez horný rad; kvíz s červeným priebehom pri prehre; počítadlo 6 vs. 5; drobné písmo; prepínače 32 px; nejasné texty; bublina s ponukou prehliadky; 404 `a/zoznam.json`.
+
+## 5.13 NASADENÉ (19. 12. 2026)
+
+Nasadené na pokyn hlavnej session, main = f783b9d (hosting a pravidlá), cache `svet3-v63`, VERZIA_APPKY 99.
+Záloha `Desktop\svet-za-3-minuty-5.13.zip`. Na webe overené: VERZIA_NAZOV, `index.html`, `obrazky.js`, `anglictina.js`.
+Neoverené na skutočnom telefóne. `cookies.html` má na webe stále nedoplnené údaje „DOPLŇ“ (bolo tak už pred 5.13).
