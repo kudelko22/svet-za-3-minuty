@@ -45,7 +45,8 @@
 .btn.kv-btn.ok { background: var(--leaf-l); border-color: var(--leaf-d); animation: okPop .5s; opacity: 1; }
 .btn.kv-btn.zle { background: var(--coral-l); border-color: var(--coral); animation: shake .4s; }
 .btn.kv-btn.vzata { opacity: .25; transform: scale(.9); }
-.kv-sloty { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.kv-sloty { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: center; }
+.kv-sloty .kv-slot { flex: 0 1 48px; min-width: 0; } /* dlhé slovo sa zmestí do jedného riadku */
 .kv-slot { min-width: 48px; height: 58px; padding: 0 6px; border: 3px dashed var(--ink); border-radius: 12px; display: grid; place-items: center; font: 800 1.6rem/1 var(--fd); background: var(--card); }
 .kv-slot.plny { border-style: solid; background: var(--leaf-l); animation: pop .3s var(--spring); }
 /* bubliny s počtami */

@@ -1222,7 +1222,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   if (zle.length) { console.log('CHYBY pohyb: nekonečná animácia mimo Múdry a Dedinky (vypnúť v 80-pokoj-bez-pohybu.css)', zle); process.exit(1); } }
 // 5.13: v pokoji nesmie vnútri kresby Múdrej bežať nekonečná animácia (prekresľovala stránku 60-krát za sekundu, appka sekala)
 { const css = fs.readFileSync(path.join(__dirname, 'styly', '59-mudra.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const zle = [...css.matchAll(/(\.mz-zije[^{}]*)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim());
+  const zle = [...css.matchAll(/(\.mz-(?:zije|spi)[^{}]*)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim());
   if (zle.length) { console.log('CHYBY pohyb: stála animácia vnútri Múdrej', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

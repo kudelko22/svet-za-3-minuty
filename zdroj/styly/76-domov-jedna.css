@@ -1,8 +1,8 @@
 /* ===== Domov na jednu obrazovku, bez posúvania (5.11, 5.11.1 až 5.11.4) =====
-   Škála medzier: --g (14 až 22 px) medzi blokmi, v karte väčšia výplň. Kód (mierkaOkna v 21-zaklad-render.js) nastaví --dk (0,62 až 1) podľa
+   Škála medzier: --g (14 až 22 px) medzi blokmi, v karte väčšia výplň. Kód (mierkaOkna v 21-zaklad-render.js) nastaví --mierka-domov (0,62 až 1) podľa
    výšky okna (v zoome tabletu vydelenej --tz); horná scéna, Múdra, strom a dlaždice sa ním plynulo menia. --vh je výška okna v zoome.
    Dizajn, farby a písma sa nemenia. */
-:root { --dk: 1; --g: max(14px, calc(22px * var(--dk))); }
+:root { --mierka-domov: 1; --g: max(14px, calc(22px * var(--mierka-domov))); }
 
 /* spodná lišta: popisky aspoň 14 px */
 .nav button { font: 600 .875rem/1.1 var(--fb); }
@@ -13,10 +13,10 @@ body.domov-v #main > .presun { flex: none; margin: 0; }
 body.domov-v .dom-start { display: flex; flex-direction: column; gap: calc(var(--g) * .7); flex: 1 0 auto; }
 
 /* horná scéna (5.11.7): bez krajiny; Múdra a strom stoja priamo na hornej hrane karty témy dňa, spolu so svojím tieňom */
-body.domov-v .dom-hore { flex: none; height: calc(130px * var(--dk)); min-height: 0; max-height: none; margin: auto 0 calc(var(--g) * -.7); z-index: 1; }
-body.domov-v .dom-mud.dz-miesto { width: calc(76px * var(--dk)); left: 16px; bottom: -3px; }
-body.domov-v .dom-rec { left: calc(86px * var(--dk) + 20px); top: 4px; max-width: max(118px, calc(100% - (var(--krs-w, 124px) + 120px) * var(--dk) - 28px)); font-size: clamp(.84rem, calc(.7rem + 1.1vmin), 1rem); }
-body.domov-v .kr-strom { scale: calc(var(--dk) * .74); transform-origin: 100% 100%; bottom: -3px; right: 16px; }
+body.domov-v .dom-hore { flex: none; height: calc(130px * var(--mierka-domov)); min-height: 0; max-height: none; margin: auto 0 calc(var(--g) * -.7); z-index: 1; }
+body.domov-v .dom-mud.dz-miesto { width: calc(76px * var(--mierka-domov)); left: 16px; bottom: -3px; }
+body.domov-v .dom-rec { left: calc(86px * var(--mierka-domov) + 20px); top: 4px; max-width: max(118px, calc(100% - (var(--krs-w, 124px) + 120px) * var(--mierka-domov) - 28px)); font-size: clamp(.84rem, calc(.7rem + 1.1vmin), 1rem); }
+body.domov-v .kr-strom { scale: calc(var(--mierka-domov) * .74); transform-origin: 100% 100%; bottom: -3px; right: 16px; }
 body.domov-v .kr-strom::after, body.domov-v .dom-mud::after { content: ''; position: absolute; z-index: -1; left: 14%; right: 14%; bottom: -1px; height: 8px; border-radius: 50%; background: rgba(42, 35, 86, .2); }
 body.domov-v .dom-hore .dz-miesto { z-index: 2; }
 
@@ -34,17 +34,17 @@ body.domov-v .dom-rad .dom-kviz { min-height: 56px; padding-inline: 18px; font-s
 
 /* dve dlaždice */
 body.domov-v .dom-tri { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-body.domov-v .dom-tri .nalepka { min-height: max(72px, calc(94px * var(--dk))); padding: 6px 8px; justify-items: center; align-content: center; text-align: center; gap: 3px; }
-body.domov-v .dom-tri .ikb { position: static; display: grid; place-items: center; width: auto; height: max(34px, calc(48px * var(--dk))); margin: 0; border: 0; background: none; rotate: 0deg; }
+body.domov-v .dom-tri .nalepka { min-height: max(72px, calc(94px * var(--mierka-domov))); padding: 6px 8px; justify-items: center; align-content: center; text-align: center; gap: 3px; }
+body.domov-v .dom-tri .ikb { position: static; display: grid; place-items: center; width: auto; height: max(34px, calc(48px * var(--mierka-domov))); margin: 0; border: 0; background: none; rotate: 0deg; }
 body.domov-v .dom-tri .ikb svg { display: block; width: auto; height: 100%; max-width: 72px; }
-body.domov-v .dom-tri .ikb .ikn { width: max(34px, calc(48px * var(--dk))); height: max(34px, calc(48px * var(--dk))); }
+body.domov-v .dom-tri .ikb .ikn { width: max(34px, calc(48px * var(--mierka-domov))); height: max(34px, calc(48px * var(--mierka-domov))); }
 body.domov-v .dom-tri .nalepka > b { display: block; min-height: 0; padding: 0; font-size: clamp(1rem, calc(.82rem + 1.2vmin), 1.2rem); line-height: 1.1; }
 body.domov-v .dom-tri .nal-ok { right: 6px; top: 6px; width: 22px; height: 22px; }
 body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
 
 /* nízke telefóny: dlaždice v jednom riadku (ikona vľavo, popisok vpravo), aby ostal vzduch inde */
 @media (max-height: 700px) {
-  body.domov-v .kr-strom { scale: calc(var(--dk) * .64); }
+  body.domov-v .kr-strom { scale: calc(var(--mierka-domov) * .64); }
   body.domov-v .dom-tri .nalepka { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 8px; min-height: 58px; }
   body.domov-v .dom-tri .ikb { height: 36px; flex: none; }
   body.domov-v .dom-tri .ikb svg, body.domov-v .dom-tri .ikb .ikn { height: 36px; width: 36px; }
@@ -55,16 +55,16 @@ body.domov-v .dom-tri .nal-ok .ikn { width: 13px; height: 13px; }
   body.domov-v #main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 32px; row-gap: var(--g); align-items: stretch; }
   body.domov-v #main > .dom-start { display: contents; }
   body.domov-v .dom-listok { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0 auto; width: min(100%, clamp(300px, calc((var(--vh, 100dvh) - 330px) * 1.78), 480px)); }
-  body.domov-v .dom-hore { grid-column: 2; grid-row: 1; height: calc(190px * var(--dk)); align-self: end; margin: 0 0 calc(var(--g) * -1); }
+  body.domov-v .dom-hore { grid-column: 2; grid-row: 1; height: calc(190px * var(--mierka-domov)); align-self: end; margin: 0 0 calc(var(--g) * -1); }
   body.domov-v #main > .dom-tri { grid-column: 2; grid-row: 2; align-self: start; }
-  body.domov-v .kr-strom { scale: calc(var(--dk) * .9); }
+  body.domov-v .kr-strom { scale: calc(var(--mierka-domov) * .9); }
 }
 
 /* tablet na výšku (okno 700 px a viac): užší vycentrovaný stĺpec */
 @media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
   body.domov-v #main { max-width: 440px; margin-inline: auto; }
   body.domov-v #top > .gut { max-width: 440px; }
-  body.domov-v .dom-hore { height: calc(160px * var(--dk)); }
+  body.domov-v .dom-hore { height: calc(160px * var(--mierka-domov)); }
   body.domov-v .dom-tri .nalepka { min-height: 104px; }
 }
 
@@ -77,7 +77,7 @@ body.domov-v.domov-tesno .dom-tri .nalepka { display: flex; flex-direction: row;
 body.domov-v.domov-tesno .dom-tri .ikb { height: 36px; flex: none; }
 body.domov-v.domov-tesno .dom-tri .ikb svg, body.domov-v.domov-tesno .dom-tri .ikb .ikn { height: 36px; width: 36px; }
 body.domov-v.domov-tesno { --g: 10px; }
-body.domov-v.domov-tesno .dom-rec { font-size: .875rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--dk) - 20px)); }
+body.domov-v.domov-tesno .dom-rec { font-size: .875rem; line-height: 1.25; max-width: max(140px, calc(100% - (var(--krs-w, 124px) + 100px) * var(--mierka-domov) - 20px)); }
 /* 5.11.8: chýba len pár bodov (napr. iPhone s výrezom): najprv len menšie medzery */
 body.domov-v.domov-uzsie:not(.domov-tesno) { --g: 12px; }
-body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(72px, calc(84px * var(--dk))); }
+body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(72px, calc(84px * var(--mierka-domov))); }

@@ -1332,15 +1332,15 @@ Object.assign(ART, (() => {
   const hrozno = (x, y, s = 1) => at(x, y, s, `<path d="M0 -22 Q4 -30 10 -30" fill="none" stroke-width="3"/><ellipse cx="9" cy="-28" rx="8" ry="4" fill="#4CD07D" transform="rotate(-15 9 -28)"/>${[[-10, -12], [2, -14], [12, -10], [-14, 0], [-2, -2], [10, 2], [-8, 12], [4, 12], [-1, 22]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="8" fill="#8E5BD6"/>`).join('')}<circle cx="-12" cy="-14" r="2" fill="#fff" stroke="none" opacity=".7"/>`);
   const kukurica = (x, y, s = 1) => at(x, y, s, `<path d="M-10 -22 Q0 -30 10 -22 L12 12 Q0 22 -12 12Z" fill="#FFD23F"/>${[-6, 0, 6].map(a => `<path d="M${a} -22 V14" stroke="#E5A800" stroke-width="1.5"/>`).join('')}<path d="M-12 12 Q-24 -6 -10 -26 Q-12 -4 0 10Z M12 12 Q24 -6 10 -26 Q12 -4 0 10Z" fill="#4CD07D"/>`);
   const cerešňa = (x, y, s = 1) => at(x, y, s, '<path d="M-10 6 Q-6 -16 6 -24 M10 8 Q8 -14 6 -24" fill="none" stroke-width="3"/><circle cx="-10" cy="10" r="10" fill="#D81E5B"/><circle cx="11" cy="12" r="10" fill="#D81E5B"/><ellipse cx="14" cy="-24" rx="9" ry="4" fill="#4CD07D"/>');
-  const citron = (x, y, s = 1) => at(x, y, s, '<path d="M-24 0 Q-24 -16 0 -16 Q24 -16 24 0 Q24 16 0 16 Q-24 16 -24 0Z" fill="#FFE94D"/><path d="M-26 0 L-32 0 M26 0 L32 0" stroke-width="4"/><path d="M-12 -8 Q-8 -12 0 -12" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>');
+  const citron = (x, y, s = 1) => at(x, y, s, '<path d="M-30 1 Q-27 -3 -23 -4 C-18 -17 -8 -20 1 -20 C13 -20 21 -13 24 -5 Q29 -4 31 0 Q28 4 24 5 C20 16 10 20 0 20 C-12 20 -20 13 -23 6 Q-28 5 -30 1Z" fill="#FFE11F"/><ellipse cx="8" cy="-23" rx="9" ry="4.5" fill="#4CD07D" transform="rotate(-20 8 -23)"/><path d="M-12 -8 Q-8 -12 0 -12" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>');
   /* tvár pre pocity: farba, oči, ústa */
   const tvar = (x, y, c, oci, usta, extra = '') => `<g transform="translate(${x} ${y})"><circle r="32" fill="${c}"/>${oci}${usta}${extra}</g>`;
   const hodiny = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r + 7}" fill="#FF5A5F"/><circle r="${r}" fill="#fff"/>${[...Array(12).keys()].map(i => `<path d="M0 ${-r + 5} V${-r + (i % 3 === 0 ? 14 : 10)}" transform="rotate(${i * 30})" stroke-width="${i % 3 === 0 ? 4 : 2.5}"/>`).join('')}<path d="M0 0 V${-r + 24}" transform="rotate(-60)" stroke-width="6"/><g class="spin"><path d="M0 0 V${-r + 12}" stroke="#2F7FE0" stroke-width="4"/></g><circle r="5" fill="${INK}"/></g>`;
   const lopta = (x, y, r = 11) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#FF8A3D"/><path d="M${-r} 0 H${r} M0 ${-r} V${r}" stroke-width="2"/></g>`;
   return {
-    'en-ovocie': () => `${bg('#FFF1DC')}<rect y="118" width="320" height="62" fill="#C98A4B" stroke-opacity=".3"/><path d="M0 118 H320 M0 146 H320" stroke-width="3" stroke-opacity=".3"/>${sun(282, 30, 14)}
-      ${jablko(48, 100, 1.05)}${banan(106, 100, 1)}${mrkva(160, 94, 1)}${jahoda(210, 102, 1.05)}${hrozno(268, 94, .95)}
-      ${cerešňa(70, 156, .75)}${kukurica(134, 160, .7)}${citron(210, 160, .75)}${jablko(280, 160, .6)}`,
+    'en-ovocie': () => `${bg('#FFF1DC')}<rect y="100" width="320" height="80" fill="#C98A4B" stroke-opacity=".3"/><path d="M0 100 H320 M0 126 H320" stroke-width="3" stroke-opacity=".3"/>${sun(282, 30, 14)}
+      ${jablko(48, 80, 1.05)}${banan(106, 80, 1)}${mrkva(160, 76, 1)}${jahoda(210, 82, 1.05)}${hrozno(268, 76, .95)}
+      ${cerešňa(66, 136, .8)}${kukurica(130, 138, .75)}${citron(202, 137, .95)}${jablko(270, 136, .7)}`,
     'en-telo': () => { const SK = '#FFD2B0', prsty = [[-10.5, -40], [-3.5, -45], [3.5, -44], [10.5, -38]], tah = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
       const ruka = `${prsty.map(([x, t]) => tah(`M${x} -16 V${t}`, 10.5, INK)).join('')}${tah('M-11 -9 L-24 -24', 10.5, INK)}${prsty.map(([x, t]) => tah(`M${x} -16 V${t}`, 5.5, SK)).join('')}${tah('M-11 -9 L-24 -24', 5.5, SK)}
         <rect x="-15" y="-27" width="30" height="29" rx="8" fill="${SK}"/><rect x="-13" y="-30" width="26" height="10" fill="${SK}" stroke="none"/><circle cx="-13" cy="-11" r="4.5" fill="${SK}" stroke="none"/><path d="M-6 -8 q6 3 12 0" fill="none" stroke="#E8A983" stroke-width="2"/>`;
@@ -1389,12 +1389,12 @@ Object.assign(ART, (() => {
       ${kid(70, 158, '#FFFFFF', { s: 1.2, extra: '<circle cx="0" cy="-62" r="6" fill="#C9CED8"/><path d="M-9 -58 H9" stroke-width="3"/><path d="M0 -30 V-14 M-8 -22 H8" stroke="#FF5A5F" stroke-width="4"/>' })}
       ${kid(160, 158, '#FFFFFF', { s: 1.2, hair: '#2A2356', d: .3, extra: '<path d="M-13 -60 Q-22 -72 -9 -75 Q0 -84 10 -75 Q22 -72 13 -60Z" fill="#fff"/>' })}
       ${kid(250, 158, '#FF5A5F', { s: 1.2, d: .6, extra: '<path d="M-16 -58 Q-16 -77 0 -77 Q16 -77 16 -58Z" fill="#FF5A5F"/><rect x="-19" y="-61" width="38" height="6" rx="3" fill="#FF5A5F"/><circle cx="0" cy="-70" r="3" fill="#FFD23F" stroke-width="2"/>' })}
-      <text x="70" y="24" font-size="18" ${TXT} fill="${INK}">doctor</text><text x="160" y="24" font-size="18" ${TXT} fill="${INK}">chef</text><text x="250" y="24" font-size="18" ${TXT} fill="${INK}">firefighter</text>`,
+      <text x="70" y="45" font-size="18" ${TXT} fill="${INK}">doctor</text><text x="160" y="45" font-size="18" ${TXT} fill="${INK}">chef</text><text x="250" y="45" font-size="18" ${TXT} fill="${INK}">firefighter</text>`,
     'en-cas': () => `${bg('#FFF4DE')}${hodiny(160, 92, 62)}
       <g transform="translate(46 50)"><g class="spin"><circle r="16" fill="#FFD23F"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -22 V-30" transform="rotate(${a})" stroke="#FFB300" stroke-width="4"/>`).join('')}</g></g>
       <g transform="translate(274 50)"><path d="M6 -22 A22 22 0 1 0 22 10 A18 18 0 0 1 6 -22Z" fill="#FFE27A"/></g>${hviezdicka(236, 28, .8, '#FFD23F', 0)}${hviezdicka(298, 100, .7, '#FFD23F', .5)}
-      <rect x="22" y="128" width="76" height="40" rx="6" fill="#fff"/><path d="M22 134 A6 6 0 0 1 28 128 H92 A6 6 0 0 1 98 134 V142 H22Z" fill="#FF5A5F"/><text x="60" y="162" font-size="14" ${TXT} fill="${INK}">Monday</text>
-      <text x="262" y="156" font-size="16" ${TXT} fill="${INK}">now</text>`,
+      <rect x="22" y="108" width="76" height="40" rx="6" fill="#fff"/><path d="M22 114 A6 6 0 0 1 28 108 H92 A6 6 0 0 1 98 114 V122 H22Z" fill="#FF5A5F"/><text x="60" y="142" font-size="14" ${TXT} fill="${INK}">Monday</text>
+      <text x="262" y="138" font-size="16" ${TXT} fill="${INK}">now</text>`,
     'en-otazky': () => `${bg('#FFF1DC')}${trava(140, '#8EE07A')}
       ${kid(64, 160, '#FF6FA8', { s: 1.2, arm: -50 })}${kid(256, 160, '#4C7DFF', { s: 1.2, flip: true, hair: '#2A2356', d: .5 })}
       <rect x="22" y="14" width="124" height="50" rx="14" fill="#fff"/><path d="M50 64 L56 82 L72 64Z" fill="#fff" stroke="none"/><path d="M50 64 L56 82 L72 64" fill="none"/><text x="84" y="46" font-size="22" ${TXT} fill="${INK}">Hello!</text>

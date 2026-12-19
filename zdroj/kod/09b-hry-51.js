@@ -80,7 +80,8 @@ const Hra51 = {
     if (h.spravne >= Math.ceil(h.kola.length * H51_DOBRE) && h.uroven === mam && mam < vs.length) { S.set(h51Kluc(h.id), mam + 1); h.noveUr = mam + 1; }
     Hra.koniec(false, h.spravne);
   },
-  telo(h) { return h.faza === 'vyber' ? this.vyberHtml(h) : HRY51[h.id].html(h); },
+  // po dohratej úrovni je h.i za posledným kolom: prekreslenie (napríklad po uložení z cloudu) nesmie spadnúť, ostane posledné kolo
+  telo(h) { return h.faza === 'vyber' ? this.vyberHtml(h) : HRY51[h.id].html(h.kola && h.i >= h.kola.length ? { ...h, i: h.kola.length - 1 } : h); },
   html(h) { return `<div id="h51" class="h51 h51-${h.id}" data-kolo="${h.i}">${this.telo(h)}</div>`; },
   obnov() { const h = st.hra; if (!h || !h.n51) return; const el = document.getElementById('h51'), g = HRY51[h.id];
     // 5.8: hra môže nové kolo ukázať plynulo (hodiny) namiesto prekreslenia
@@ -525,7 +526,7 @@ function cesChod(h, k) {
     if (h.ideI >= h.plan.length) {
       h.ide = false;
       if (cesDoma(h, k) && (!k.min || h.plan.length <= k.opt)) { Hra51.dobre(h, 1100); return; }
-      Hra51.zle(h); toast(cesDoma(h, k) ? `Domček je, ale dá sa to kratšie: ${k.opt} ${slovoTahy(k.opt).replace('ťah', 'krok')}.` : k.hv && !h.hv && cesDoma({ hv: true, poz: h.poz }, k) ? 'Zabudla si na hviezdičku!' : 'Múdra nie je pri domčeku. Skús plán opraviť.');
+      Hra51.zle(h); toast(cesDoma(h, k) ? `Domček je, ale dá sa to kratšie: ${k.opt} ${slovoTahy(k.opt).replace('ťah', 'krok')}.` : k.hv && !h.hv && cesDoma({ hv: true, poz: h.poz }, k) ? 'Ešte chýba hviezdička!' : 'Múdra nie je pri domčeku. Skús plán opraviť.');
       h.dalsia = setTimeout(() => { if (st.hra === h) { h.poz = k.s.slice(); h.hv = !k.hv; Hra51.obnov(); } }, 700); Hra51.obnov(); return;
     }
     const n = cesKrok(k, h.poz, h.plan[h.ideI]);

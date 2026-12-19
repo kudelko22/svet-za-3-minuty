@@ -216,7 +216,7 @@ Object.assign(DedCesta, {
           const r = Dedinka.truhlaOtvor(t, vyber); if (!r.ok) { toast('Nepodarilo sa. Skús znova.'); return; }
           stav = 'hotovo'; Zvuk.play('dopad1'); vibruj(20); trieda('hotovo'); tx.textContent = 'Dobrý výber!';
           if (!tiche) { const [x, y] = stred(el.querySelector('.tr-karta.vybrana')); FX.burst(x, y, 16, ['star', 'dot'], 6); po(() => Zvuk.play('cink'), 120); }
-          $('#tr-vysl').textContent = `${DED_VEC[vyber].n} ide do batohu${hv ? ', hviezdy do mešca' : ''}.`;
+          $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`;
           const v = $('[data-tr="vyber"]'); v.disabled = false; v.innerHTML = 'Super!' + ikn('check'); v.setAttribute('data-tr', 'super'); v.focus({ preventScroll: true });
           if (Dedinka.cakajuTruhly().length) { const x = $('.tr-hv'); if (x) x.insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); else $('#tr-vysl').insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); }
         }

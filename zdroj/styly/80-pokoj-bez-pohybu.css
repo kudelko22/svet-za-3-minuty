@@ -67,3 +67,7 @@ svg .krid2 { animation: none; }
 
 /* 5.13: iskry stromu v Dedinke nevyskakujú: každá snímka prekreslila celú veľkú kresbu dedinky (sekanie pri vstupe) */
 .ds .os-iskra { animation: none; }
+
+/* 5.13: malé odkazy a tlačidlá majú väčšiu plochu na ťuknutie (vzhľad sa nemení; :where, aby nič neprebilo) */
+:where(button.link, button.chip, .btn.maly, button.read) { position: relative; }
+:where(button.link, button.chip, .btn.maly, button.read)::after { content: ''; position: absolute; inset: -6px -2px; }

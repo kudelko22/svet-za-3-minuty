@@ -53,7 +53,7 @@ const slovoPriklady = n => n === 1 ? 'príklad' : n >= 2 && n <= 4 ? 'príklady'
 const slovoTony = n => n === 1 ? 'farba' : n >= 2 && n <= 4 ? 'farby' : 'farieb';
 const slovoKrtky = n => n === 1 ? 'krtko' : n >= 2 && n <= 4 ? 'krtky' : 'krtkov';
 const slovoBody = n => n === 1 ? 'bod' : n >= 2 && n <= 4 ? 'body' : 'bodov';
-const rekordText = (id, r) => typeof HRY51 !== 'undefined' && HRY51[id] ? `${r} hneď správne` : id === 'sova' ? `${r} ${slovoBody(r)}` : id === 'opakuj' ? `${r} ${slovoTony(r)}` : id === 'hviezdy' ? `${r} ${slovoHviezdy(r)}` : id === 'krtko' ? `${r} ${slovoKrtky(r)}` : id === 'bubliny' ? `${r} ${slovoPriklady(r)}` : id === 'pocitaj' ? `${r} z 5 hneď správne` : KV_HRY[id] ? `${r} z ${KV_KOL} hneď správne` : id === 'hadaj' ? `${r} z 8 správne` : `${r} ${slovoTahy(r)}`;
+const rekordText = (id, r) => typeof HRY51 !== 'undefined' && HRY51[id] ? `${r} hneď správne` : id === 'sova' || id === 'bubliny' ? `${r} ${slovoBody(r)}` : id === 'opakuj' ? `${r} ${slovoTony(r)}` : id === 'hviezdy' ? `${r} ${slovoHviezdy(r)}` : id === 'krtko' ? `${r} ${slovoKrtky(r)}` : id === 'bubliny' ? `${r} ${slovoPriklady(r)}` : id === 'pocitaj' ? `${r} z 5 hneď správne` : KV_HRY[id] ? `${r} z ${KV_KOL} hneď správne` : id === 'hadaj' ? `${r} z 8 správne` : `${r} ${slovoTahy(r)}`;
 // obrázky do hier: najprv z prebratých tém, tie dieťa pozná
 const temyDoHry = n => { const v = TV(), d = mix(v.length).map(i => v[i]); return [...d.filter(t => st.done.includes(t.id)), ...d.filter(t => !st.done.includes(t.id))].slice(0, n); };
 // stav hry v lište: ikona a číslo (Grandstander), pri časovaných hrách aj zostávajúci čas
@@ -205,7 +205,7 @@ const Hra = {
     const info = HRY.find(x => x.id === id);
     if (!info) return;
     if (bodyHry() < info.cena) {
-      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. Chýba ešte ${info.cena - st.body} hviezd.`); Zvuk.play('zamok');
+      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. Chýba ešte ${info.cena - st.body} hviezd z učenia.`); Zvuk.play('zamok');
       if (b && b.classList) { b.classList.remove('trasie'); void b.offsetWidth; b.classList.add('trasie'); }
       return;
     }
@@ -838,7 +838,7 @@ function kvHtml(h) {
     <div class="kv-moz kv-${k.moz.length}${k.tm ? ' ' + k.tm : ''}">${k.moz.map((m, j) => `<button class="btn dve kv-btn${h.vzate.includes(j) ? (k.sloty ? ' vzata' : ' ok') : ''}${h.zle.includes(j) ? ' zle' : ''}" data-kv="${j}"${h.zle.includes(j) || (k.sloty && h.vzate.includes(j)) ? ' disabled' : ''} aria-label="${esc(m.nap || 'Možnosť ' + (j + 1))}">${m.html}</button>`).join('')}</div>${k.x ? `<p class="kv-vysv${h.odp ? ' vid' : ''}">${h.odp ? esc(k.x) : '&nbsp;'}</p>` : ''}`;
 }
 const obnovKv = () => { if (st.hra) obnovKolo(document.getElementById('kv'), st.hra, kvHtml(st.hra)); };
-const simonSancaHtml = h => h.sanca ? `${bonusSvg('srdce')}<span><b>Druhá šanca</b><small>ak sa pomýliš, ukážem to znova</small></span>` : `${bonusSvg('srdce')}<span><small>Zvládni 5 farieb a získaš druhú šancu</small></span>`;
+const simonSancaHtml = h => h.sanca ? `${bonusSvg('srdce')}<span><b>Druhá šanca</b><small>ak sa pomýliš, ukážem to znova</small></span>` : `${bonusSvg('srdce')}<span><small>${h.sancaBola ? 'Druhá šanca už bola' : 'Zvládni 5 farieb a získaš druhú šancu'}</small></span>`;
 const simonSanca = h => { const el = document.getElementById('simon-sanca'); if (!el) return; el.innerHTML = simonSancaHtml(h); el.classList.toggle('ma', !!h.sanca); };
 const simonStav = text => { const el = document.getElementById('simon-stav'); if (el) el.textContent = text; };
 function zasviet(n, ms) {
@@ -977,7 +977,7 @@ function hryZoznam() {
     ${ok.length > 1 ? `<div class="dlazdice">${ok.filter(h => h !== hore).map(dlazdica).join('')}</div>` : ''}
     ${dalsia ? `<button class="karta dalsia-hra" data-hra="${dalsia.id}" aria-label="Ďalšia hra ${esc(dalsia.n)}, chýba ${dalsia.cena - st.body}"><span class="zal">Ďalšia hra</span>
       <span class="hr-obr">${OBR_HRY[dalsia.id]}</span>
-      <span class="inf"><b>${dalsia.n}</b><span class="pruh"><i style="width:${Math.max(6, Math.min(100, Math.round(st.body / dalsia.cena * 100)))}%"></i></span><small>Chýba ${dalsia.cena - st.body} ${slovoHviezdy(dalsia.cena - st.body)}</small></span>
+      <span class="inf"><b>${dalsia.n}</b><span class="pruh"><i style="width:${Math.max(6, Math.min(100, Math.round(st.body / dalsia.cena * 100)))}%"></i></span><small>Chýba ${dalsia.cena - st.body} ${slovoHviezdy(dalsia.cena - st.body)} z učenia</small></span>
       <span class="cena">${ikn('hviezda')}${dalsia.cena}</span></button>` : !zamk.length ? `<p class="odkaz vsetko">${ikn('koruna')}<span>Máš odomknuté všetky hry. Si majster ihriska!</span></p>` : ''}
     ${ostatne.length ? `<h2 class="n2 zamk-n">Ešte zamknuté</h2><div class="dlazdice zamk">${ostatne.map(zamknuta).join('')}</div>` : ''}
   </div>`;

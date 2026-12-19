@@ -29,7 +29,8 @@
 .kosy { gap: 12px; }
 .vagon { min-width: 62px; height: 56px; }
 .kosy-4 .vagon, .vlacik:has(.vagon:nth-child(4)) .vagon { min-width: 52px; }
-.ces-pole { width: min(100%, 420px); }
+.ces-pole { width: min(100%, 420px, max(210px, calc(100vh - 460px))); } /* na nízkom telefóne sa mapa zmenší, aby šípky neboli pod okrajom */
+@media (max-height: 700px) { .ces-kriz { grid-template-rows: repeat(3, 50px); gap: 4px; } .ces-sip { height: 50px; } }
 .ces-kriz { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 62px); gap: 6px; }
 .ces-sip { width: 72px; height: 62px; }
 .ces-sip .ikn { width: 34px; height: 34px; }

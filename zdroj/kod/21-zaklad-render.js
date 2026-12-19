@@ -217,7 +217,7 @@ function dorovnajDomov() {
   } catch (e) { /* bez skutočnej stránky (testy) sa nič nedeje */ }
 }
 function mierkaOkna() {
-  try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--dk', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
+  try { const r = document.documentElement, tz = parseFloat(getComputedStyle(r).getPropertyValue('--tz')) || 1; r.style.setProperty('--mierka-domov', Math.min(1, Math.max(.62, innerHeight / tz / 800)).toFixed(3)); } catch (e) { /* ostane 1 */ }
 }
 
 try { document.fonts.ready.then(dorovnajDomov); } catch (e) { /* test bez prehliadača */ }
