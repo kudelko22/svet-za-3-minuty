@@ -22,13 +22,32 @@ const Mudra = (() => {
   const svgZ = el => !el ? null : el.matches && el.matches('svg.mudra') ? el : el.querySelector ? el.querySelector('svg.mudra') : null;
   const vyrazy = () => (typeof VYRAZY === 'object' ? VYRAZY : {});
 
+  // pokoj: medzi pohybmi nebeží žiadna animácia, každá Múdra si občas pustí jeden krátky [pohyb, dĺžka ms, váha]
+  const POKOJ = [['zmurk', 260, 40], ['zmurk2', 500, 10], ['pozri', 3600, 12], ['hlava', 4500, 14], ['satka', 3400, 12], ['pierko', 1900, 7], ['vyraz', 3600, 9]];
+  const VAHY = POKOJ.reduce((a, p) => a + p[2], 0);
+  function pokoj(s, po = 0) {
+    clearTimeout(s._mzi);
+    s._mzi = setTimeout(() => {
+      if (!s.isConnected) return;
+      const c = s.getAttribute('class') || '';
+      let dlzka = 0;
+      if (!document.hidden && /mz-zije/.test(c) && !/mz-mimo|mz-spi|mz-p-|mz-i-/.test(c)) {
+        let n = Math.random() * VAHY;
+        const p = POKOJ.find(x => (n -= x[2]) < 0) || POKOJ[0];
+        dlzka = p[1]; s.classList.add('mz-i-' + p[0]);
+        setTimeout(() => s.classList.remove('mz-i-' + p[0]), dlzka);
+      }
+      pokoj(s, dlzka);
+    }, po + 2200 + Math.random() * 3600);
+  }
+
   // zapne pokoj a sledovanie, či je Múdra na obrazovke
   function priprav(s, nastup) {
     if (s.dataset.mz) return;
     s.dataset.mz = '1';
     if (!s.style.getPropertyValue('--mzd')) s.style.setProperty('--mzd', (-Math.random() * 9).toFixed(2) + 's');
     if (ticho()) return;
-    s.classList.add('mz-zije');
+    s.classList.add('mz-zije'); pokoj(s);
     if (io) { io.observe(s); sledovane.add(s); }
     if (spi) uspi(s);
     else if (nastup) {
@@ -56,12 +75,13 @@ const Mudra = (() => {
     t.innerHTML = mudra(v, { extra: s.dataset.x === '1', tien: s.dataset.t === '1' });
     const n = t.firstElementChild; if (!n) return s;
     for (const a of ['x', 'y', 'width', 'height', 'style']) if (s.hasAttribute(a)) n.setAttribute(a, s.getAttribute(a));
-    for (const c of s.classList) if (!/^(owl|mudra|jump|mz-p-.*|mz-huk)$/.test(c)) n.classList.add(c);
+    for (const c of s.classList) if (!/^(owl|mudra|jump|mz-p-.*|mz-i-.*|mz-huk)$/.test(c)) n.classList.add(c);
     if (s.dataset.mzPred) n.dataset.mzPred = s.dataset.mzPred;
     n.dataset.mz = '1'; n.dataset.mzr = '1';
     const stary = V[s.dataset.v] || V.ahoj, novy = V[v];
-    clearTimeout(s._mzt);
+    clearTimeout(s._mzt); clearTimeout(s._mzi);
     s.replaceWith(n);
+    if (n.classList.contains('mz-zije')) pokoj(n);
     if (io) { io.unobserve(s); sledovane.delete(s); if (n.classList.contains('mz-zije')) { io.observe(n); sledovane.add(n); } }
     if (ticho() || typeof n.animate !== 'function') return n;
     // oči sa otvoria už do nového výrazu (výmena je schovaná v žmurknutí), krídla a zrenice idú z pôvodnej polohy

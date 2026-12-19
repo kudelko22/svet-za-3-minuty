@@ -64,3 +64,6 @@ svg .krid2 { animation: none; }
 .vysl-slnko circle[stroke-dasharray] { display: none; }
 .vysl-slnko svg > circle:last-child { fill: var(--sun-l); }
 @media (min-width: 600px) { .os-velka .so-scena { border-radius: 24px 24px 0 0; } }
+
+/* 5.13: iskry stromu v Dedinke nevyskakujú: každá snímka prekreslila celú veľkú kresbu dedinky (sekanie pri vstupe) */
+.ds .os-iskra { animation: none; }

@@ -230,8 +230,8 @@ const Sprievodca = {
   zavri(hotovo) {
     const el = this.el; if (!el) return;
     this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT);
-    if (document.body.classList) document.body.classList.remove('spr-on');
-    el.classList.add('pryc'); setTimeout(() => el.remove(), 350);
+    el.classList.add('pryc'); // lietajúca Múdra sa ukáže, až keď sprievodcova zmizne (nikdy nie dve)
+    setTimeout(() => { el.remove(); if (!this.el && document.body.classList) document.body.classList.remove('spr-on'); }, 350);
     if (!hotovo) toast(this.o.zavriet || (this.ty() ? 'Sprievodcu spustíš znova v karte Ja.' : 'Sprievodcu pre dieťa nájdete v karte Ja.'));
   },
 };

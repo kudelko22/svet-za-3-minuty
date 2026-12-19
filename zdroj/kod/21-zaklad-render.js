@@ -135,7 +135,7 @@ function chipKontrast(root = document) {
     if (1.05 / (.2126 * c[0] + .7152 * c[1] + .0722 * c[2] + .05) < 3.6) el.classList.add('tmavy');
   });
 }
-try { if (typeof MutationObserver === 'function' && document.body && document.body.nodeType) { let pl = 0; new MutationObserver(z => { if (pl || z.every(m => m.target.closest && m.target.closest('#dz-sova'))) return; pl = requestAnimationFrame(() => { pl = 0; chipKontrast(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* bez kontrastu štítkov */ }
+try { if (typeof MutationObserver === 'function' && document.body && document.body.nodeType) { let pl = 0; new MutationObserver(z => { if (pl || z.every(m => m.target.closest && m.target.closest('#dz-sova, svg.mudra'))) return; pl = requestAnimationFrame(() => { pl = 0; chipKontrast(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* bez kontrastu štítkov */ }
 const Render = { nova: false, pocet: 0 }; // pocet: počítadlo prekreslení (na meranie v konzole)
 function render(tichy) {
   Uvod.skontroluj();

@@ -40,7 +40,8 @@
 .ms-sc .so-strom { width: min(60%, 226px); translate: -28% 0; bottom: 2px; }
 .strom-okno .ms-karta { background: 
     linear-gradient(to bottom, var(--sc-sky) 0 314px, var(--sc-front) 314px, var(--ms-luka) 394px); background-attachment: local; }
-.ms-sc .so-strom { left: auto; right: max(6px, calc(50% - 250px)); translate: 0 0; }
+/* scéna presahuje okno o 16 px na každej strane, preto aspoň 22 px (inak sa na telefóne orezal košík s hviezdami) */
+.ms-sc .so-strom { left: auto; right: max(22px, calc(50% - 250px)); translate: 0 0; }
 .strom-okno .ms-bub { top: auto; bottom: 104px; max-width: min(40%, 200px); }
 
 /* jemne upravené menu okna: stupne stromu na tabuľke sú lístky (prejdené zelené, terajší väčší a svieti, ďalšie len obrys),

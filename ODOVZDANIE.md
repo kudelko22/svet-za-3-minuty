@@ -3113,3 +3113,11 @@ Vlastník: na iPhone 17 Pro „zabugované, poposúvané“. Každá obrazovka b
 
 ## 5.12 menej textu a ozdôb (18. 12., vetva `claude/menej-textu-5-12` z 5.11.8, nasadené 18. 12. na slovo vlastníka)
 Na žiadosť vlastníka ("zbytočne textové veci, hrozná animácia, kamienky"). Oslava po téme dňa: len strom, nadpis, séria, prípadný odznak a Pokračovať; bez lístia, lúčov, ohňostroja, pred/po a chodníčka. Okno „Môj strom“ bez prebytočných viet a chodníčka. Bez bodkovaných pozadí a bez lúčov/krúžkov za Múdrou (kvíz, výsledky, odznak). Kratšie texty: Ja, Priatelia, Objavuj, odznak, misia. Pravidlá sú v `80-pokoj-bez-pohybu.css`. Po recenzii aj bez iskier na konci témy. Skontrolované na emulátore (402×874, 375×667, 800×1280); neskúšané na skutočnom zariadení ani v Mesačnom režime.
+
+## 5.13 plynulosť a jedna Múdra (19. 12., vetva `claude/zen-bhabha-9d75ef` z 5.12, NENASADENÉ)
+Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Merané bezhlavým Chrome, 4× spomalený procesor, 390×780, 800×1280, 808×1197.
+- **Príčina sekania:** Múdra mala v pokoji stále animácie vnútri SVG (šatka, hlava, oči, pierko), stránka sa prepočítavala a prekresľovala 60× za sekundu na každej obrazovke. Teraz `24-mudra.js` púšťa jednorazové pohyby (`.mz-i-*`, `59-mudra.css`), stále sa hýbe len dýchanie na HTML obale lietajúcej. Domov v pokoji 704 → 101 ms za 3 s, tablet Môj strom 1626 → 636 ms, Témy rozbalené (skrol) 2272 → 1471 ms. Nevracať nekonečné animácie dovnútra `svg.mudra` (stráži `test.js`).
+- **Vstup do Dedinky:** iskry stromu prekresľovali celú kresbu; vypnuté v `80-pokoj-bez-pohybu.css`. Kreslenie pri vstupe (390×780) 712 → 166 ms.
+- **Dve sovy:** pod oknom noviniek a pri zatváraní sprievodcu sa lietajúca skryje.
+- **Prekrytie:** Môj strom na telefóne orezával košík s hviezdami (`72b-strom-59.css`). Iné prekrytia sa na meraných veľkostiach nenašli.
+- **Ostáva:** vstup do Dedinky má stále dlhé úlohy (až ~0,4 s pri 4× spomalení, prepočet ~4000 prvkov kresby); prechod medzi záložkami 0,05 až 0,26 s. Neskúšané na skutočnom telefóne/tablete ani v Safari, ani v Mesačnom režime.
