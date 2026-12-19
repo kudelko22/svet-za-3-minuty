@@ -2,7 +2,7 @@
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
   // 5.13: menej sekania (19. 12.)
-  { v: 99, obr: () => ikn('blesk'), n: 'Plynulejšia appka', p: 'Telefón a tablet sa menej namáhajú, preto appka menej seká. Vždy vidno len jednu Múdru. Opravili sme aj chybičky v hrách.' },
+  { v: 99, obr: () => ikn('blesk'), n: 'Plynulejšia appka', p: 'Telefón a tablet sa menej namáhajú, preto appka menej seká. Vždy vidno len jednu Múdru. Opravili sme aj chybičky v hrách a veľa obrázkov pri témach.' },
   // 5.12: menej textu a ozdôb (18. 12.)
   { v: 98, obr: () => mudra('radost'), n: 'Pokojnejšia appka', p: 'Menej textov, lúčov a bodiek. Strom sa oslavuje pokojne.' },
   // 5.11.8: menej sekania, nič cez seba (18. 12.)
