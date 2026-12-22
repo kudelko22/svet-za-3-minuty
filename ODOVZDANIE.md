@@ -3172,3 +3172,9 @@ Opravy ovládania mimo Dedinky, obrázkov tém a Priateľov. Nový štýl `77-ui
 
 ## 5.14 zlúčenie (22. 12.)
 Zlúčených päť vetiev (obrázky, výkon, dedinka, ui, priatelia) do `claude/v514-zlucenie-0fc899`; verzia 5.14 (VERZIA_APPKY 100), cache svet3-v64, NOVINKY doplnené. Test a build prešli, 233 tém, index.html zhodný so zdrojom. Nenasadené.
+
+## 5.15 kresby (vetva `claude/v515-kresby-0402b0`, verzia NEZMENENÁ, nenasadené)
+Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna aj plná). Domčeky, hry, voda a truhla sú konzistentné a bez chýb kresby; slabá bola obloha a diaľka: jednofarebné nebo, ploché hory s malými „dáždnikovými“ čiapkami, nevýrazný mesiac.
+- `26-dedinka-scena.js` `nebo()`: farebný prechod neba (zohriaty obzor cez deň, fialový v noci; premenné `--ds-nebo-h/-t`, `--ds-hora-d/-t` v `61-dedinka-scena.css`), druhý vzdialenejší rad hôr, tieň na pravých svahoch, snehové čiapky orezané podľa štítu (už nelevitujú), mesiac svetlý polmesiac s mäkkým žiarom (radiálny prechod, bez filtrov), slnko/mesiac o niečo vyššie.
+- Bez nových animácií, počet prvkov takmer rovnaký (výkon nezhoršený).
+- Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
