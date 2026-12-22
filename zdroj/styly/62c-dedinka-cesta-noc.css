@@ -28,6 +28,9 @@ body.ct-noc-on::before { content: ''; position: fixed; inset: 0; z-index: -1; po
 .ct-scena { position: relative; z-index: 1; width: 100vw; margin: -30px calc(50% - 50vw) 0; overflow: hidden; }
 .ct-noc .ct-cesta { position: relative; width: min(100vw, 520px); height: auto; margin-inline: auto; }
 .ct-scena-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+/* 5.14: na tablete je #main zoomnutý (--tz); animácie v SVG pod zoomom prepočítavali rozloženie každý snímok (Cesta mesiaca: 100 % výkonu pomalého tabletu).
+   Protizoom na kresbe dá rovnakú veľkosť aj vzhľad (overené snímkou), ale bez prepočtu rozloženia. */
+body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 
 /* zastávky: kamenné medailóny osvetlené mesiacom zhora, tieň padá nadol na cestu */
 .ct-noc .ct-stop { width: 136px; gap: 4px; transform: translate(-50%, -33px) scale(var(--m, 1)); transform-origin: 50% 33px; z-index: 2; }

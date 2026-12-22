@@ -25,6 +25,10 @@ const Mudra = (() => {
   // pokoj: medzi pohybmi nebeží žiadna animácia, každá Múdra si občas pustí jeden krátky [pohyb, dĺžka ms, váha]
   const POKOJ = [['zmurk', 260, 40], ['zmurk2', 500, 10], ['pozri', 3600, 12], ['hlava', 4500, 14], ['satka', 3400, 12], ['pierko', 1900, 7], ['vyraz', 3600, 9]];
   const VAHY = POKOJ.reduce((a, p) => a + p[2], 0);
+  // 5.14: v oblasti s CSS zoomom (tablet, okno Môj strom) otáčanie častí kresby (hlava, šatka, pierko) prepočítava rozloženie každý snímok:
+  // na pomalom tablete asi polovica výkonu. Tam sa Múdra v pokoji len žmurká a pozerá; lietajúca Múdra (mimo zoomu) hýbe všetkým.
+  const POKOJ_ZOOM = POKOJ.filter(p => /^(zmurk2?|pozri)$/.test(p[0])), VAHY_ZOOM = POKOJ_ZOOM.reduce((a, p) => a + p[2], 0);
+  const vZoome = s => { try { return (s.currentCSSZoom || 1) !== 1; } catch (e) { return false; } };
   function pokoj(s, po = 0) {
     clearTimeout(s._mzi);
     s._mzi = setTimeout(() => {
@@ -32,8 +36,9 @@ const Mudra = (() => {
       const c = s.getAttribute('class') || '';
       let dlzka = 0;
       if (!document.hidden && /mz-zije/.test(c) && !/mz-mimo|mz-spi|mz-p-|mz-i-/.test(c)) {
-        let n = Math.random() * VAHY;
-        const p = POKOJ.find(x => (n -= x[2]) < 0) || POKOJ[0];
+        const zm = vZoome(s), sez = zm ? POKOJ_ZOOM : POKOJ;
+        let n = Math.random() * (zm ? VAHY_ZOOM : VAHY);
+        const p = sez.find(x => (n -= x[2]) < 0) || sez[0];
         dlzka = p[1]; s.classList.add('mz-i-' + p[0]);
         setTimeout(() => s.classList.remove('mz-i-' + p[0]), dlzka);
       }

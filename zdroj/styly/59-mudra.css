@@ -49,6 +49,7 @@ svg.mudra { overflow: visible; }
 @keyframes mziIskri { 50% { transform: scale(1.06); opacity: .8; } }
 @keyframes mziPlava { 0%, 100% { transform: none; } 30% { transform: translateY(-5px); } 70% { transform: translateY(2px); } }
 
+body.dz-tah .dz-sova .dz-sv-in { animation-play-state: paused !important; } /* 5.14: pri posúvaní stránky dýchanie stojí (trieda dz-tah z 20b-dizajn.js) */
 @keyframes mzDych { 50% { transform: scale(1.016, .984); } }
 @keyframes mzHlavaZv { 0%, 30%, 85%, 100% { transform: none; } 38%, 70% { transform: rotate(-6deg) translateY(-2px); } 76% { transform: rotate(-2deg); } }
 @keyframes mzPoskok { 0%, 70%, 100% { transform: none; } 74% { transform: scale(1.06, .93); } 80% { transform: translateY(-12px) scale(.97, 1.04); } 86% { transform: scale(1.04, .95); } 90% { transform: none; } }
