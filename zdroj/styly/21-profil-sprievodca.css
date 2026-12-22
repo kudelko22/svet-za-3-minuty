@@ -10,7 +10,7 @@ body.spr-on .dz-sova { visibility: hidden; }
 
 /* svetlo na veci: tma okolo, modrý obrys a jemná pulzujúca vlna */
 .spr-diera { position: fixed; left: 50%; top: 45%; width: 0; height: 0; border-radius: 22px; pointer-events: none;
-  box-shadow: 0 0 0 3px var(--spr-svetlo), 0 0 0 9px rgb(82 182 255 / .25), 0 0 0 200vmax var(--spr-tma);
+  box-shadow: 0 0 0 4px var(--spr-svetlo), 0 0 0 11px rgb(82 182 255 / .4), 0 0 0 200vmax var(--spr-tma);
   transition: left .55s var(--spring), top .55s var(--spring), width .55s var(--spring), height .55s var(--spring), border-radius .5s; }
 .spr.velka .spr-diera { box-shadow: 0 0 0 200vmax var(--spr-tma); }
 .spr-diera::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 3px dashed var(--spr-svetlo); animation: sprPuls 1.8s ease-out infinite; }

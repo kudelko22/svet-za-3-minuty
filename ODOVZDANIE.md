@@ -3152,3 +3152,15 @@ Kontrola kresieb a animácií Dedinky (mobil 390×780, tablet 800×1280, desktop
 - **Vstup do Dedinky:** `26-dedinka-scena.js` má `krajinaTrv()`: krajina s chodníkmi (hľadanie ciest po mriežke) sa počíta len pri zmene vecí, hier a radov, inak sa použije hotový text (kľúč z `miesta`, radov, hier, truhly). Overené: výsledok sa rovná čerstvému výpočtu; vstup ~60–90 → ~50 ms (bez spomalenia procesora). Zostávajú ~5000 prvkov kresby (prepočet štýlu a rozloženia); ďalšie zrýchlenie by znamenalo ubrať detail alebo kresliť po častiach (riziko pre návrat na hru, sprievodcu a stavanie).
 - **Nálezy bez zásahu:** na tablete 800×1280 sa druhý balón dostane pod tlačidlo Stavať (posúva sa s mapou); šuflík stavania na telefóne má pod kartami prázdne miesto, keď je kariet málo.
 - Snímky: `side-session-notes/local_d90de033-.../dedinka-514/` (`pred-*`, `s-*` stavanie, `c-*` Cesta mesiaca).
+## 5.14 UI (v514-ui, vetva `claude/v514-ui-f89281`, 22. 12., NENASADENÉ, verzia nezmenená)
+Opravy ovládania mimo Dedinky, obrázkov tém a Priateľov. Nový štýl `77-ui-514.css` (pred `80-pokoj-bez-pohybu.css`, ten ostáva posledný).
+- Skladačka: vzorový obrázok s číslami a číslo na každom dieliku (prázdne dieliky sa dajú rozoznať).
+- Krtko: štítky bonusov v jednom riadku v pruhu nad lúkou, nezakrývajú horný rad dier.
+- Opakuj po mne: počítadlo ukazuje dokončené kolá (zhodné s výsledkom, nie 6 vs 5).
+- Sprievodca: zvýraznenie má najmenej 92 px a hrubší rám (semienko stromu je vidieť).
+- Okno „Vytvorte účet rodiča“: kratší text, jedno vykanie, bez „Zavolaj rodiča“ v tele.
+- Kvíz: zlá odpoveď v priebehu nie je červená; srdcia pri prehre tlmené.
+- Cestička 360x640: šípky vyššie nad spodným okrajom (nízke obrazovky).
+- Tlačidlá `.btn.maly` a `.link` aspoň 44 px, prepínač 68x40, drobné písmo bonusov a `.ces-min` väčšie.
+- Neurobené: bublina „Po uložení profilu vám ukážem celú appku“ po „Teraz nie“, pexeso 2×8, texty „Tento kvízik sa počíta bez hviezd“ a zamknutí Priatelia (Priatelia robí iná session), celková revízia Domova/Nastavení na tablete, krok 3 sprievodcu (Múdra pri „Preskočiť“) nepreskúšaný. Dve meny hviezd ostali nezmenené.
+- Snímky: priečinok `v514-ui/` v poznámkach hlavnej session.

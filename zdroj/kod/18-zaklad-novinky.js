@@ -241,8 +241,8 @@ const RodicVyzva = {
     this.bolo = true;
     const el = document.createElement('div');
     el.className = 'novinky rodic-okno'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Vytvor si účet rodiča');
-    el.innerHTML = `<div class="nov-karta"><div class="nov-hlava">${owl('hi')}<div><small>Pre rodiča</small><h2>Vytvor si účet rodiča</h2></div></div>
-      <p class="muted" style="margin:6px 4px 14px"><b>Zavolaj rodiča.</b> Bez účtu rodiča sa appka ďalej nedá používať. Za vlastným PIN-om (4 číslice) nájdete prehľad všetkých detí a nastavenia a PIN chráni aj prepínanie medzi deťmi. Deti ostanú pri učení a nič sa im nezmení.</p>
+    el.innerHTML = `<div class="nov-karta"><div class="nov-hlava">${owl('hi')}<div><small>Zavolaj rodiča</small><h2>Vytvorte účet rodiča</h2></div></div>
+      <p class="muted" style="margin:6px 4px 14px">Vyberte si PIN zo 4 číslic. Za ním je prehľad detí a nastavenia. PIN chráni aj prepínanie medzi deťmi. Deťom sa nič nezmení.</p>
       <button class="btn wide cta" data-rv="ano">Vytvoriť účet rodiča</button></div>`;
     document.body.appendChild(el);
     Zvuk.play('pop');
