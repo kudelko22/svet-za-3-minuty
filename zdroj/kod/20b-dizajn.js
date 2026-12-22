@@ -443,9 +443,16 @@ if (typeof addEventListener === 'function' && typeof requestAnimationFrame === '
 }
 
 // pri posúvaní Cesty mesiaca a Dedinky na chvíľu zastanú animácie vnútri veľkých kresieb (prehliadač ich nemusí prekresľovať, nesekajú sa)
-let dzTahT = 0;
+// 5.14: zastavujú sa len bežiace animácie (Web Animations), nie pravidlo "body.dz-tah * { animation-play-state }": to pri každom posune
+// prepočítalo štýly všetkých ~4000 prvkov kresby dvakrát (vstup a koniec posunu), na pomalom mobile 150 až 280 ms.
+let dzTahT = 0, dzStoji = [];
 addEventListener('scroll', () => {
-  const b = document.body; if (!b.classList.contains('ct-noc-on') && !b.classList.contains('ded-v')) return;
-  if (!b.classList.contains('dz-tah')) b.classList.add('dz-tah');
-  clearTimeout(dzTahT); dzTahT = setTimeout(() => b.classList.remove('dz-tah'), 220);
+  const b = document.body, scena = b.classList.contains('ct-noc-on') || b.classList.contains('ded-v');
+  if (!b.classList.contains('dz-tah')) {
+    b.classList.add('dz-tah'); // pri posune stojí aj dýchanie Múdrej (59-mudra.css): na pomalom mobile ušetrí asi štvrtinu práce pri posúvaní tém
+    if (scena) try {
+      document.querySelectorAll('.ct-scena-svg, .ds-svg, .ct-scena').forEach(r => r.getAnimations({ subtree: true }).forEach(a => { if (a.playState === 'running' && a.effect && a.effect.target !== r) { a.pause(); dzStoji.push(a); } }));
+    } catch (e) { /* bez Web Animations sa nič nezastaví */ }
+  }
+  clearTimeout(dzTahT); dzTahT = setTimeout(() => { b.classList.remove('dz-tah'); const z = dzStoji; dzStoji = []; z.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e) { /* animácia už zanikla */ } }); }, 220);
 }, { passive: true, capture: true });

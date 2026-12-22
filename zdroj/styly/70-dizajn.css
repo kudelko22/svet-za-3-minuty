@@ -334,4 +334,4 @@ body.ded-v .ds-n, body.ded-v .ds-panel .btn { box-shadow: var(--dz-t2); }
 .ct-noc .ct-stop::before { filter: none; background: radial-gradient(closest-side, rgb(9 7 32 / .5), transparent); }
 body.ct-noc-on #top { position: relative; z-index: 9; }
 .ct-spat { border-width: 2px; box-shadow: var(--dz-t2); }
-body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: paused !important; }
+/* 5.14: stop animácií pri posune rieši 20b-dizajn.js (Web Animations), pravidlo tu prepočítavalo štýly celej kresby */

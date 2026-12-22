@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-VR9/ugxRU9jAszgh2iy1zUpyMxEC3qgWUBz3/j4945M=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-p8fHtTnvujI/+Agq1XIAX6FNzLwPnG1C0KWHea8mE9A=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -2936,6 +2936,7 @@ svg.mudra { overflow: visible; }
 @keyframes mziIskri { 50% { transform: scale(1.06); opacity: .8; } }
 @keyframes mziPlava { 0%, 100% { transform: none; } 30% { transform: translateY(-5px); } 70% { transform: translateY(2px); } }
 
+body.dz-tah .dz-sova .dz-sv-in { animation-play-state: paused !important; } /* 5.14: pri posúvaní stránky dýchanie stojí (trieda dz-tah z 20b-dizajn.js) */
 @keyframes mzDych { 50% { transform: scale(1.016, .984); } }
 @keyframes mzHlavaZv { 0%, 30%, 85%, 100% { transform: none; } 38%, 70% { transform: rotate(-6deg) translateY(-2px); } 76% { transform: rotate(-2deg); } }
 @keyframes mzPoskok { 0%, 70%, 100% { transform: none; } 74% { transform: scale(1.06, .93); } 80% { transform: translateY(-12px) scale(.97, 1.04); } 86% { transform: scale(1.04, .95); } 90% { transform: none; } }
@@ -4485,7 +4486,7 @@ body.ded-v .ds-n, body.ded-v .ds-panel .btn { box-shadow: var(--dz-t2); }
 .ct-noc .ct-stop::before { filter: none; background: radial-gradient(closest-side, rgb(9 7 32 / .5), transparent); }
 body.ct-noc-on #top { position: relative; z-index: 9; }
 .ct-spat { border-width: 2px; box-shadow: var(--dz-t2); }
-body.dz-tah :is(.ct-scena-svg, .ds-svg, .ct-scena) * { animation-play-state: paused !important; }
+/* 5.14: stop animácií pri posune rieši 20b-dizajn.js (Web Animations), pravidlo tu prepočítavalo štýly celej kresby */
 /* 5.5: hry väčšie a plynulejšie. Len veľkosti a prechody (transform, opacity); farby a pozadie ostávajú v 52-hry.css a 70-dizajn.css. */
 
 /* výber úrovne: len kresba hry, bez popisu */
@@ -11953,11 +11954,18 @@ if (typeof addEventListener === 'function' && typeof requestAnimationFrame === '
 }
 
 // pri posúvaní Cesty mesiaca a Dedinky na chvíľu zastanú animácie vnútri veľkých kresieb (prehliadač ich nemusí prekresľovať, nesekajú sa)
-let dzTahT = 0;
+// 5.14: zastavujú sa len bežiace animácie (Web Animations), nie pravidlo "body.dz-tah * { animation-play-state }": to pri každom posune
+// prepočítalo štýly všetkých ~4000 prvkov kresby dvakrát (vstup a koniec posunu), na pomalom mobile 150 až 280 ms.
+let dzTahT = 0, dzStoji = [];
 addEventListener('scroll', () => {
-  const b = document.body; if (!b.classList.contains('ct-noc-on') && !b.classList.contains('ded-v')) return;
-  if (!b.classList.contains('dz-tah')) b.classList.add('dz-tah');
-  clearTimeout(dzTahT); dzTahT = setTimeout(() => b.classList.remove('dz-tah'), 220);
+  const b = document.body, scena = b.classList.contains('ct-noc-on') || b.classList.contains('ded-v');
+  if (!b.classList.contains('dz-tah')) {
+    b.classList.add('dz-tah'); // pri posune stojí aj dýchanie Múdrej (59-mudra.css): na pomalom mobile ušetrí asi štvrtinu práce pri posúvaní tém
+    if (scena) try {
+      document.querySelectorAll('.ct-scena-svg, .ds-svg, .ct-scena').forEach(r => r.getAnimations({ subtree: true }).forEach(a => { if (a.playState === 'running' && a.effect && a.effect.target !== r) { a.pause(); dzStoji.push(a); } }));
+    } catch (e) { /* bez Web Animations sa nič nezastaví */ }
+  }
+  clearTimeout(dzTahT); dzTahT = setTimeout(() => { b.classList.remove('dz-tah'); const z = dzStoji; dzStoji = []; z.forEach(a => { try { if (a.playState === 'paused') a.play(); } catch (e) { /* animácia už zanikla */ } }); }, 220);
 }, { passive: true, capture: true });
 // úvodná obrazovka: zmizne najskôr 1,1 s po otvorení, keď je appka pripravená (najneskôr po 3,5 s)
 const Uvod = {
@@ -12430,6 +12438,10 @@ const Mudra = (() => {
   // pokoj: medzi pohybmi nebeží žiadna animácia, každá Múdra si občas pustí jeden krátky [pohyb, dĺžka ms, váha]
   const POKOJ = [['zmurk', 260, 40], ['zmurk2', 500, 10], ['pozri', 3600, 12], ['hlava', 4500, 14], ['satka', 3400, 12], ['pierko', 1900, 7], ['vyraz', 3600, 9]];
   const VAHY = POKOJ.reduce((a, p) => a + p[2], 0);
+  // 5.14: v oblasti s CSS zoomom (tablet, okno Môj strom) otáčanie častí kresby (hlava, šatka, pierko) prepočítava rozloženie každý snímok:
+  // na pomalom tablete asi polovica výkonu. Tam sa Múdra v pokoji len žmurká a pozerá; lietajúca Múdra (mimo zoomu) hýbe všetkým.
+  const POKOJ_ZOOM = POKOJ.filter(p => /^(zmurk2?|pozri)$/.test(p[0])), VAHY_ZOOM = POKOJ_ZOOM.reduce((a, p) => a + p[2], 0);
+  const vZoome = s => { try { return (s.currentCSSZoom || 1) !== 1; } catch (e) { return false; } };
   function pokoj(s, po = 0) {
     clearTimeout(s._mzi);
     s._mzi = setTimeout(() => {
@@ -12437,8 +12449,9 @@ const Mudra = (() => {
       const c = s.getAttribute('class') || '';
       let dlzka = 0;
       if (!document.hidden && /mz-zije/.test(c) && !/mz-mimo|mz-spi|mz-p-|mz-i-/.test(c)) {
-        let n = Math.random() * VAHY;
-        const p = POKOJ.find(x => (n -= x[2]) < 0) || POKOJ[0];
+        const zm = vZoome(s), sez = zm ? POKOJ_ZOOM : POKOJ;
+        let n = Math.random() * (zm ? VAHY_ZOOM : VAHY);
+        const p = sez.find(x => (n -= x[2]) < 0) || sez[0];
         dlzka = p[1]; s.classList.add('mz-i-' + p[0]);
         setTimeout(() => s.classList.remove('mz-i-' + p[0]), dlzka);
       }
