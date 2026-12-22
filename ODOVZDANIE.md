@@ -3133,3 +3133,12 @@ Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Mera
 Nasadené na pokyn hlavnej session, main = f783b9d (hosting a pravidlá), cache `svet3-v63`, VERZIA_APPKY 99.
 Záloha `Desktop\svet-za-3-minuty-5.13.zip`. Na webe overené: VERZIA_NAZOV, `index.html`, `obrazky.js`, `anglictina.js`.
 Neoverené na skutočnom telefóne. `cookies.html` má na webe stále nedoplnené údaje „DOPLŇ“ (bolo tak už pred 5.13).
+
+## 5.14 obrázky tém (22. 12. 2026, vetva `claude/v514-obrazky-20b562` z 5.13, NENASADENÉ, verzia nezmenená)
+
+Zmenené len `obrazky.js` a `anglictina.js` (kresby `en-cas`, `en-ovocie`, `en-hudba`). Tém s obrázkom je 233 (nie 131). Pred/po obrázky a zoznam: `side-session-notes\local_269d6fc2…\v514-obrazky\`.
+- **Spoločné časti (zdvihnú ~70 scén naraz):** `kid()` má teraz krk, trup, obe ruky, nohy a topánky (pôvodne len „kolík“ bez rúk a nôh; podpis, kotva, výška a hlava rovnaké, `ludko`/`arm`/`flip`/`extra` fungujú ďalej). `sun()` sa pri okraji zmenší a posunie, aby lúče neboli odrezané v karte 2:1; `cloud()` sa posunie dole, aby sa nerezal hore. `P.telo` bez čiary EKG (srdce má vlastnú), `P.papier` bez kompasu a prerušovanej cesty.
+- **Prekreslené:** bochník chleba (`K.chlieb`, bez tváre, zárezy a odlesk; v `peniaze`, `jedlo`, `chlieb` aj krajec), `zrak` (oko vidí strom), `travenie` (jablko, zub, telo so žalúdkom a črevami), `mapa` (ostrov s horami, jazerom, lesom, cestou a X), `papirvyn` (papyrus pri vode, zvitok, pero), `komety` (chvost mieri preč od Slnka), `kontinenty` (guľa namiesto ovála), `zvierata` a `vtaky` (poriadny vtáčik), `zvierazima` (ježko namiesto kuriatka v snehu), `cislo112` (telefón nad autami), `iss` (stanica namiesto satelitu), `telefon` (kotúčový telefón), `odtlacky` (atrament a prst), `mozog` (dieťa), `pismo` a `en-hudba` (nič nevychádza von).
+- **Tváre odstránené** z košov na odpad, batohu, urny, tašky, ľadu a puzzle (ostali na zvieratách, slnku, mesiaci, ovocí, srdci, zube a hlavnom hrdinovi témy).
+- **Test** (`zdroj\test.js`) prešiel, `zostav.js` nezmenil `index.html`. NOVINKY ani verziu som nemenil. Návrh textu: „Krajšie a úplnejšie obrázky tém: postavičky majú ruky a nohy, nič sa neorezáva.“ Pri nasadení treba zvýšiť cache v `sw.js` (obrazky.js a anglictina.js sa menili).
+- **Nechané tak (slabšie, ale logicky v poriadku):** samuraji, imunita, restauracia (čašník), morava, ciernadiera, en-ovocie (mrkva medzi ovocím), prales, hranice. Nebolo na ne zadanie ani čas, stoja za ďalšiu kontrolu zblízka.
