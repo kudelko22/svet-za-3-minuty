@@ -3169,3 +3169,6 @@ Opravy ovládania mimo Dedinky, obrázkov tém a Priateľov. Nový štýl `77-ui
 - **Ja (posledná karta):** z ~3000 na ~1970 px na 360 px. Zmizol duplikát „Ďalšia odmena“; „Do auta“ a „Sprievodca“ sú dve veľké dlaždice; Pre rodiča, Podľa kategórií, Uložené témy a Rodina a účet sú zvinuté riadky s veľkou ikonou (otvorené si pamätá `JA_OTV`). Dizajny dizajnérov pre poslednú kartu som v zdieľanej zložke nenašiel, rozloženie je vo štýle appky.
 - Štýly: `zdroj/styly/77-priatelia-ja.css` (pred `80-pokoj-bez-pohybu.css`, zapísaný v `appka.html`). Kód: `12-pohlady.js` (`jaSkup`), `13-priatelia.js` (záložky).
 - Skúšané v headless Chrome so skúšobnými dátami (nie na emulátore s cloudom) na 360×640, 412×915, 800×1280, 1280×800; testy prešli. `firestore.rules` nemenené. Snímky pred/po: `priatelia-514/` v zdieľanej zložke. Neskúšané: Mesačný režim, skutočné zariadenie, rozbalené riadky na tablete (dva stĺpce môžu preskupiť obsah).
+
+## 5.14 zlúčenie (22. 12.)
+Zlúčených päť vetiev (obrázky, výkon, dedinka, ui, priatelia) do `claude/v514-zlucenie-0fc899`; verzia 5.14 (VERZIA_APPKY 100), cache svet3-v64, NOVINKY doplnené. Test a build prešli, 233 tém, index.html zhodný so zdrojom. Nenasadené.
