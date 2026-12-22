@@ -1338,7 +1338,7 @@ Object.assign(ART, (() => {
   const hodiny = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r + 7}" fill="#FF5A5F"/><circle r="${r}" fill="#fff"/>${[...Array(12).keys()].map(i => `<path d="M0 ${-r + 5} V${-r + (i % 3 === 0 ? 14 : 10)}" transform="rotate(${i * 30})" stroke-width="${i % 3 === 0 ? 4 : 2.5}"/>`).join('')}<path d="M0 0 V${-r + 24}" transform="rotate(-60)" stroke-width="6"/><g class="spin"><path d="M0 0 V${-r + 12}" stroke="#2F7FE0" stroke-width="4"/></g><circle r="5" fill="${INK}"/></g>`;
   const lopta = (x, y, r = 11) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#FF8A3D"/><path d="M${-r} 0 H${r} M0 ${-r} V${r}" stroke-width="2"/></g>`;
   return {
-    'en-ovocie': () => `${bg('#FFF1DC')}<rect y="100" width="320" height="80" fill="#C98A4B" stroke-opacity=".3"/><path d="M0 100 H320 M0 126 H320" stroke-width="3" stroke-opacity=".3"/>${sun(282, 30, 14)}
+    'en-ovocie': () => `${bg('#FFF1DC')}<rect y="100" width="320" height="80" fill="#C98A4B" stroke-opacity=".3"/><path d="M0 100 H320 M0 126 H320" stroke-width="3" stroke-opacity=".3"/>
       ${jablko(48, 80, 1.05)}${banan(106, 80, 1)}${mrkva(160, 76, 1)}${jahoda(210, 82, 1.05)}${hrozno(268, 76, .95)}
       ${cerešňa(66, 136, .8)}${kukurica(130, 138, .75)}${citron(202, 137, .95)}${jablko(270, 136, .7)}`,
     'en-telo': () => { const SK = '#FFD2B0', prsty = [[-10.5, -40], [-3.5, -45], [3.5, -44], [10.5, -38]], tah = (d, w, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
@@ -1393,7 +1393,7 @@ Object.assign(ART, (() => {
     'en-cas': () => `${bg('#FFF4DE')}${hodiny(160, 92, 62)}
       <g transform="translate(46 50)"><g class="spin"><circle r="16" fill="#FFD23F"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -22 V-30" transform="rotate(${a})" stroke="#FFB300" stroke-width="4"/>`).join('')}</g></g>
       <g transform="translate(274 50)"><path d="M6 -22 A22 22 0 1 0 22 10 A18 18 0 0 1 6 -22Z" fill="#FFE27A"/></g>${hviezdicka(236, 28, .8, '#FFD23F', 0)}${hviezdicka(298, 100, .7, '#FFD23F', .5)}
-      <rect x="22" y="108" width="76" height="40" rx="6" fill="#fff"/><path d="M22 114 A6 6 0 0 1 28 108 H92 A6 6 0 0 1 98 114 V122 H22Z" fill="#FF5A5F"/><text x="60" y="142" font-size="14" ${TXT} fill="${INK}">Monday</text>
+      <g transform="translate(-16 4)"><rect x="22" y="108" width="76" height="40" rx="6" fill="#fff"/><path d="M22 114 A6 6 0 0 1 28 108 H92 A6 6 0 0 1 98 114 V122 H22Z" fill="#FF5A5F"/><text x="60" y="142" font-size="14" ${TXT} fill="${INK}">Monday</text></g>
       <text x="262" y="138" font-size="16" ${TXT} fill="${INK}">now</text>`,
     'en-otazky': () => `${bg('#FFF1DC')}${trava(140, '#8EE07A')}
       ${kid(64, 160, '#FF6FA8', { s: 1.2, arm: -50 })}${kid(256, 160, '#4C7DFF', { s: 1.2, flip: true, hair: '#2A2356', d: .5 })}
@@ -1406,7 +1406,7 @@ Object.assign(ART, (() => {
       <g transform="translate(224 0)"><path d="M-46 96 L-62 80 L-36 84Z M46 96 L62 80 L36 84Z" fill="#D9A066"/><path d="M-46 96 L-36 84 H36 L46 96Z" fill="#7A4A22"/>${lopta(0, 94, 12)}<rect x="-46" y="96" width="92" height="44" rx="4" fill="#C98A4B"/><path d="M-30 110 H30" stroke="#A86F38" stroke-width="3"/></g>
       <text x="224" y="38" font-size="22" ${TXT} fill="${INK}">in</text><text x="224" y="164" font-size="14" ${TXT} fill="${INK}">box</text>`,
     'en-hudba': () => `${bg('#F3E8FF')}<rect y="140" width="320" height="40" fill="#D9C8FF" stroke-opacity=".3"/><path d="M0 140 H320" stroke-opacity=".3"/>
-      <g transform="translate(70 136) rotate(-14)"><rect x="-6" y="-120" width="12" height="62" fill="#8B5A2B"/><path d="M-8 -126 H8 V-110 H-8Z" fill="#6B3A22"/><path d="M0 -62 C-34 -64 -30 -30 -40 -16 C-48 4 -30 14 0 14 C30 14 48 4 40 -16 C30 -30 34 -64 0 -62Z" fill="#E0873A"/><circle cx="0" cy="-26" r="10" fill="${INK}"/><path d="M-12 8 H12" stroke-width="3"/></g>
+      <g transform="translate(76 142) rotate(-12) scale(.8)"><rect x="-6" y="-120" width="12" height="62" fill="#8B5A2B"/><path d="M-8 -126 H8 V-110 H-8Z" fill="#6B3A22"/><path d="M0 -62 C-34 -64 -30 -30 -40 -16 C-48 4 -30 14 0 14 C30 14 48 4 40 -16 C30 -30 34 -64 0 -62Z" fill="#E0873A"/><circle cx="0" cy="-26" r="10" fill="${INK}"/><path d="M-12 8 H12" stroke-width="3"/></g>
       <g transform="translate(176 136)"><g class="bob"><path d="M-36 -44 H36 V-2 Q0 8 -36 -2Z" fill="#FF5A5F"/><ellipse cx="0" cy="-44" rx="36" ry="9" fill="#fff"/><path d="M-36 -34 L-20 -4 M-12 -34 L-4 4 M12 -34 L4 4 M36 -34 L20 -4" stroke-width="2"/>
         <path d="M-28 -46 L16 -70 M28 -46 L-16 -70" stroke-width="7"/><path d="M-28 -46 L16 -70 M28 -46 L-16 -70" stroke="#D9963B" stroke-width="3.5"/><circle cx="16" cy="-70" r="3.6" fill="#F3D9B1" stroke-width="2"/><circle cx="-16" cy="-70" r="3.6" fill="#F3D9B1" stroke-width="2"/></g></g>
       <g transform="translate(264 128)"><g class="bob">${[0, 1, 2, 3, 4].map(i => `<rect x="${-26 + i * 11}" y="-30" width="11" height="40" rx="2" fill="#fff"/>`).join('')}${[0, 1, 3, 4].map(i => `<rect x="${-26 + i * 11 + 7}" y="-30" width="8" height="24" rx="1.5" fill="${INK}"/>`).join('')}</g></g>
