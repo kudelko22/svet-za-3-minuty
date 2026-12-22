@@ -297,7 +297,7 @@ const DedScena = {
       <g class="dv-noc"><path transform="translate(${sx} ${sy}) scale(.72)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="var(--sun-l)" stroke="var(--ink)" stroke-width="2.5"/></g>
       <path d="${hd} V320 H-500Z" fill="var(--ds-hora)"/>${sneh}
       <g class="ds-mrak" style="--t:46s">${dedinkaVec('oblak1', { x: 150, y: 196, s: .7 })}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${dedinkaVec('oblak3', { x: 790, y: 150, s: .62 })}</g><g class="ds-mrak" style="--t:64s">${dedinkaVec('oblak2', { x: 600, y: 246, s: .42 })}</g>
-      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(396, 166, .78, 0)}${this.balon(612, 178, .56, 1)}</g></svg></div>`;
+      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(396, 166, .78, 0)}${this.balon(548, 184, .56, 1)}</g></svg></div>`;
   },
   // 5.4 farby. Spoločné svetlo zľava zhora: svetlý odlesk vľavo, tieň vpravo dole; obrys ako všetky kresby; noc dostane vlastné svetlá.
   // teplovzdušný balón: pruhy (gule), pás, odlesk, tieň, košík s lanami; v noci svieti horák
@@ -466,7 +466,8 @@ const DedScena = {
     // Spodná lišta sa ráta vždy, keď je vidieť (na šírku je scéna nízka a predtým zaliezla pod lištu); výška z innerHeight, nie z 100vh (lišta prehliadača).
     let suf = document.getElementById('dst-suflik'); const sr = suf && suf.getBoundingClientRect(); if (sr && sr.top < innerHeight * .35) suf = null; // bočný panel
     const nr = nav && !nav.hidden && nav.offsetHeight ? nav.getBoundingClientRect() : null;
-    const dole = suf ? sr.top + 18 : nr && nr.top > top + 40 ? nr.top : innerHeight, h = Math.max(150, Math.round(dole - top) + 2);
+    // 5.15: šuflík dole je taký vysoký, ako jeho obsah; scéna sa počíta podľa jeho stropu (max-height), aby sa pri výbere veci nepribližovala ani neodďaľovala
+    const strop = suf ? parseFloat(getComputedStyle(suf).maxHeight) : NaN, dole = suf ? (strop > 0 ? innerHeight - strop : sr.top) + 18 : nr && nr.top > top + 40 ? nr.top : innerHeight, h = Math.max(150, Math.round(dole - top) + 2);
     const pod = Math.max(0, Math.round(innerHeight - dole)); // pod šuflíkom aj pod plávajúcou lištou (5.4) pokračuje zem, scéna ide až po spodok
     // mierka: podľa výšky, najviac 0,95 (na telefóne vidieť viac dedinky, hore pokračuje obloha); široký displej vyplní šírku. Izba má vlastný rozmer 800 × 480.
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;

@@ -266,7 +266,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       : DED_VECI.filter(v => skup.find(g => g.id === sk).sk.includes(v.sk) && !v.nekupne && sedi(v)).sort((a, c) => a.cena - c.cena).map(v => this.kartaVeci(v, 'obchod')).join('');
     if (tu) return `<div class="dst-suflik s-tu" id="dst-suflik" role="region" aria-label="Čo tu postavíme"><div class="dst-tu"><span class="dst-tu-ik">${ikn('stavat')}</span><div><b>Čo tu postavíme?</b><small>Ťukni na vec a hneď tu bude stáť.</small></div>
       <button class="btn maly dst-zrus" data-dst="zrus">${ikn('zavriet')}Zrušiť</button></div>${chips}<div class="dst-pas" id="dst-pas">${obsah || `<p class="dst-prazdny">Sem sa z tejto skupiny nič nezmestí. Skús inú.</p>`}</div></div>`;
-    const rada = this.vyber ? 'Ťukni na žlté miesto v dedinke, alebo vec potiahni prstom.' : sk === 'batoh' ? 'Vec z batohu je zadarmo. Vyber ju alebo ju potiahni do dedinky.' : 'Ťukni na biele miesto v dedinke, alebo vyber vec tu dole.';
+    const kde = izba ? 'v izbe' : 'v dedinke', rada = this.vyber ? `Ťukni na žlté miesto ${kde}, alebo vec potiahni prstom.` : sk === 'batoh' ? `Vec z batohu je zadarmo. Vyber ju alebo ju potiahni ${izba ? 'do izby' : 'do dedinky'}.` : `Ťukni na biele miesto ${kde}, alebo vyber vec tu dole.`;
     return `<div class="dst-suflik${this.vyber ? ' s-vyb' : ''}" id="dst-suflik" role="region" aria-label="Stavanie">${chips}${this.vyber ? this.pasikVyberu() : ''}<p class="dst-rada">${rada}</p><div class="dst-pas" id="dst-pas">${obsah}</div></div>`;
   },
   // pásik vybranej veci: cena a koľko ostane (pred kúpou), z batohu zadarmo, veľké Zrušiť

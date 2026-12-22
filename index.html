@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-+akIR5ErVLDMCjvDdib+Ht/OiWrBA6UJ+9iwlq6QO6Q=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Jdy+0opkXKs+5sBSSlgClQv2qcpUB3byDhEaT4jr/hA=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3353,7 +3353,7 @@ body.ded-stav #top, body.ded-stav #nav { display: none; }
 @keyframes dstOtoc { 0% { transform: scaleX(1); } 50% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
 
 /* šuflík dole */
-.dst-suflik { position: fixed; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 620px); height: min(330px, 48vh); height: min(330px, 48dvh); display: flex; flex-direction: column; gap: 8px;
+.dst-suflik { position: fixed; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 620px); max-height: min(330px, 48vh); max-height: min(330px, 48dvh); display: flex; flex-direction: column; gap: 8px;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 24px 24px 0 0;
   box-shadow: 0 -4px 0 color-mix(in srgb, var(--ink) 12%, transparent); overflow-y: auto; overscroll-behavior: contain; color: var(--text); }
 .dst-suflik::before { content: ''; flex: none; align-self: center; width: 42px; height: 5px; margin: -2px 0 0; border-radius: 9px; background: var(--line, var(--sand)); }
@@ -3454,7 +3454,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 /* na šírku (telefón aj tablet) je šuflík panel vpravo: scéna ostane na celú výšku a vidno ju celú */
 @media (orientation: landscape) and (min-width: 560px) {
   .dst-zap { --dst-pw: min(46vw, 360px); }
-  .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
+  .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; max-height: none; min-height: 0; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
     padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 12px; box-shadow: -4px 0 0 color-mix(in srgb, var(--ink) 12%, transparent); }
   .dst-suflik::before { display: none; }
   .dst-zap .ds-scena { width: calc(100vw - var(--dst-pw) + 22px); background: var(--dv-nebo); }
@@ -3491,6 +3491,32 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 @media (prefers-reduced-motion: no-preference) { .dst-tu { animation: dstVyb .32s cubic-bezier(.3, 1.4, .5, 1) both; } }
 /* karty pri výbere pre miesto sú o kúsok väčšie (menej vecí, väčší cieľ) */
 .s-tu .dst-k { width: 108px; height: 128px; }
+
+/* 5.15 stavanie: šuflík je len taký vysoký, ako treba (strop je rezerva, podľa ktorej sa počíta scéna, aby sa pri výbere nič nepribližovalo a neodďaľovalo);
+   bez nápisu hore (len Späť, hviezdy a Hotovo); bez balónov, ktoré by sa schovávali pod tlačidlami; nápoveda v pásiku vybranej veci sa na telefóne nezmestí, nahrádza ju žlté svietenie miest */
+.dst-suflik { min-height: min(270px, 40vh); min-height: min(270px, 40dvh); } /* aby pod nízkym obsahom nevznikla veľká prázdna plocha ani veľká medzera nad šuflíkom */
+.dst-n { display: none; }
+.dst-hore { justify-content: space-between; }
+.dst-zap .ds-balon { display: none; }
+@media (max-width: 560px) and (orientation: portrait) { .s-vyb .dst-rada { display: none; } }
+/* karty v bočnom paneli: mriežka podľa šírky (na počítači 3 stĺpce, na telefóne na šírku 3), nie dva úzke stĺpce a dlhé posúvanie */
+@media (orientation: landscape) and (min-width: 560px) {
+  .dst-pas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .dst-k, .s-tu .dst-k { width: auto; max-width: none; }
+  .dst-zap { --dst-pw: min(46vw, 400px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .dst-sk { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding-inline: 12px; }
+  .dst-suflik { gap: 6px; }
+  .s-vyb .dst-rada { display: none; }
+  .dst-k { height: 108px; } .s-tu .dst-k { height: 112px; }
+}
+/* nízky telefón na výšku (360×640): všetko v šuflíku sa zmestí bez posúvania, aj cena na kartách */
+@media (max-height: 700px) and (orientation: portrait) {
+  .dst-suflik { gap: 6px; padding-top: 8px; }
+  .dst-k { height: 102px; } .s-tu .dst-k { height: 108px; } .dst-obr .dv-svg { max-height: 48px; }
+  .dst-sk button { min-height: 44px; } .dst-vyb { padding-block: 5px; }
+}
 /* 5.1 Cesta mesiaca, úlohy týždňa, truhličky (27-dedinka-cesta.js). Farby z --dv-* (cez deň aj v noci), pohyb len transform a opacity, pokojný. */
 .ct { position: relative; display: grid; gap: 14px; width: 100%; max-width: 440px; margin-inline: auto; padding-bottom: 24px; }
 .ct-x { position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; }
@@ -13322,7 +13348,7 @@ const DedScena = {
       <g class="dv-noc"><path transform="translate(${sx} ${sy}) scale(.72)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="var(--sun-l)" stroke="var(--ink)" stroke-width="2.5"/></g>
       <path d="${hd} V320 H-500Z" fill="var(--ds-hora)"/>${sneh}
       <g class="ds-mrak" style="--t:46s">${dedinkaVec('oblak1', { x: 150, y: 196, s: .7 })}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${dedinkaVec('oblak3', { x: 790, y: 150, s: .62 })}</g><g class="ds-mrak" style="--t:64s">${dedinkaVec('oblak2', { x: 600, y: 246, s: .42 })}</g>
-      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(396, 166, .78, 0)}${this.balon(612, 178, .56, 1)}</g></svg></div>`;
+      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(396, 166, .78, 0)}${this.balon(548, 184, .56, 1)}</g></svg></div>`;
   },
   // 5.4 farby. Spoločné svetlo zľava zhora: svetlý odlesk vľavo, tieň vpravo dole; obrys ako všetky kresby; noc dostane vlastné svetlá.
   // teplovzdušný balón: pruhy (gule), pás, odlesk, tieň, košík s lanami; v noci svieti horák
@@ -13491,7 +13517,8 @@ const DedScena = {
     // Spodná lišta sa ráta vždy, keď je vidieť (na šírku je scéna nízka a predtým zaliezla pod lištu); výška z innerHeight, nie z 100vh (lišta prehliadača).
     let suf = document.getElementById('dst-suflik'); const sr = suf && suf.getBoundingClientRect(); if (sr && sr.top < innerHeight * .35) suf = null; // bočný panel
     const nr = nav && !nav.hidden && nav.offsetHeight ? nav.getBoundingClientRect() : null;
-    const dole = suf ? sr.top + 18 : nr && nr.top > top + 40 ? nr.top : innerHeight, h = Math.max(150, Math.round(dole - top) + 2);
+    // 5.15: šuflík dole je taký vysoký, ako jeho obsah; scéna sa počíta podľa jeho stropu (max-height), aby sa pri výbere veci nepribližovala ani neodďaľovala
+    const strop = suf ? parseFloat(getComputedStyle(suf).maxHeight) : NaN, dole = suf ? (strop > 0 ? innerHeight - strop : sr.top) + 18 : nr && nr.top > top + 40 ? nr.top : innerHeight, h = Math.max(150, Math.round(dole - top) + 2);
     const pod = Math.max(0, Math.round(innerHeight - dole)); // pod šuflíkom aj pod plávajúcou lištou (5.4) pokračuje zem, scéna ide až po spodok
     // mierka: podľa výšky, najviac 0,95 (na telefóne vidieť viac dedinky, hore pokračuje obloha); široký displej vyplní šírku. Izba má vlastný rozmer 800 × 480.
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;
@@ -13951,7 +13978,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       : DED_VECI.filter(v => skup.find(g => g.id === sk).sk.includes(v.sk) && !v.nekupne && sedi(v)).sort((a, c) => a.cena - c.cena).map(v => this.kartaVeci(v, 'obchod')).join('');
     if (tu) return `<div class="dst-suflik s-tu" id="dst-suflik" role="region" aria-label="Čo tu postavíme"><div class="dst-tu"><span class="dst-tu-ik">${ikn('stavat')}</span><div><b>Čo tu postavíme?</b><small>Ťukni na vec a hneď tu bude stáť.</small></div>
       <button class="btn maly dst-zrus" data-dst="zrus">${ikn('zavriet')}Zrušiť</button></div>${chips}<div class="dst-pas" id="dst-pas">${obsah || `<p class="dst-prazdny">Sem sa z tejto skupiny nič nezmestí. Skús inú.</p>`}</div></div>`;
-    const rada = this.vyber ? 'Ťukni na žlté miesto v dedinke, alebo vec potiahni prstom.' : sk === 'batoh' ? 'Vec z batohu je zadarmo. Vyber ju alebo ju potiahni do dedinky.' : 'Ťukni na biele miesto v dedinke, alebo vyber vec tu dole.';
+    const kde = izba ? 'v izbe' : 'v dedinke', rada = this.vyber ? `Ťukni na žlté miesto ${kde}, alebo vec potiahni prstom.` : sk === 'batoh' ? `Vec z batohu je zadarmo. Vyber ju alebo ju potiahni ${izba ? 'do izby' : 'do dedinky'}.` : `Ťukni na biele miesto ${kde}, alebo vyber vec tu dole.`;
     return `<div class="dst-suflik${this.vyber ? ' s-vyb' : ''}" id="dst-suflik" role="region" aria-label="Stavanie">${chips}${this.vyber ? this.pasikVyberu() : ''}<p class="dst-rada">${rada}</p><div class="dst-pas" id="dst-pas">${obsah}</div></div>`;
   },
   // pásik vybranej veci: cena a koľko ostane (pred kúpou), z batohu zadarmo, veľké Zrušiť

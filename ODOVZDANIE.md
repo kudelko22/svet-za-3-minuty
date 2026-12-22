@@ -3172,3 +3172,14 @@ Opravy ovládania mimo Dedinky, obrázkov tém a Priateľov. Nový štýl `77-ui
 
 ## 5.14 zlúčenie (22. 12.)
 Zlúčených päť vetiev (obrázky, výkon, dedinka, ui, priatelia) do `claude/v514-zlucenie-0fc899`; verzia 5.14 (VERZIA_APPKY 100), cache svet3-v64, NOVINKY doplnené. Test a build prešli, 233 tém, index.html zhodný so zdrojom. Nenasadené.
+
+## 5.15 stavanie (v515-stavanie, vetva `claude/v515-stavanie-3acc87`, NENASADENÉ, verzia nezmenená)
+Skúšané skutočnými klikmi a ťahaním v bezhlavom Chrome (390×780, 360×640, 800×1280, 1440×900, 844×390 na šírku), plná dedinka a izba. Snímky pred/po a skripty (`snimky.js`, `tok.js`, `tah.js`): poznámky hlavnej session `dedinka-515/stavanie/`.
+- **Balón pod Stavať (tablet):** druhý balón bol pri x 612 v pevnej oblohe presne pod tlačidlom; posunutý na x 548 (`26-dedinka-scena.js`). Pri stavaní sa balóny skryjú (nezavadzajú pod Hotovo).
+- **Prázdne miesto v šuflíku (telefón):** šuflík mal pevnú výšku. Teraz je `max-height` 330 px/48 dvh a `min-height` 270 px/40 dvh, výška podľa obsahu. Scéna sa počíta podľa stropu (`rozmer()` číta `max-height`), takže pri výbere veci sa dedinka nepribližuje ani neodďaľuje.
+- **Orezané karty (360×640):** cena na kartách bola pod okrajom (šuflík sa posúval o 28 px); nízky telefón má nižšie karty a medzery, nápoveda pod pásikom vybranej veci sa na telefóne skrýva (miesta svietia).
+- **Bez nápisu „Stavanie“/„Môj domček“ hore** (len Späť, hviezdy, Hotovo).
+- **Panel na šírku/počítači:** karty v mriežke (3 stĺpce namiesto dvoch úzkych), panel až 400 px; na nízkom telefóne na šírku jeden rad záložiek a viac kariet naraz.
+- **Izba:** nápoveda hovorí „v izbe“, nie „v dedinke“.
+- Overené klikmi: Stavať → skupina → karta → žlté miesto → Presunúť → Uschovať → Späť → Hotovo; ťahanie z karty na miesto (aj bokom na šírku). Všetko prešlo.
+- **Neurobené / nálezy:** sprievodca „Vyber si“ prekrýva scénu (dá sa Preskočiť, nezasekne sa); izba na tablete na výšku má veľkú prázdnu stenu nad oknom (kresba izby je dole); záložky skupín na počítači zaberajú 3 riadky; neskúšané na skutočnom dotykovom zariadení.
