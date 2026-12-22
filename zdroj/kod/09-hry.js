@@ -58,7 +58,7 @@ const rekordText = (id, r) => typeof HRY51 !== 'undefined' && HRY51[id] ? `${r} 
 const temyDoHry = n => { const v = TV(), d = mix(v.length).map(i => v[i]); return [...d.filter(t => st.done.includes(t.id)), ...d.filter(t => !st.done.includes(t.id))].slice(0, n); };
 // stav hry v lište: ikona a číslo (Grandstander), pri časovaných hrách aj zostávajúci čas
 const stavCas = h => h.zostava != null ? `<span class="hs-cas${h.beh && h.zostava <= 5 ? ' malo' : ''}">${h.zostava} s</span>` : '';
-const stavHry = h => { const [ik, t] = h.n51 ? Hra51.stav(h) : h.id === 'sova' || h.id === 'krtko' ? ['hviezda', h.skore] : h.id === 'opakuj' ? ['hraj', h.seq.length] : h.id === 'hviezdy' ? ['hviezda', h.skore] : h.id === 'bubliny' ? ['check', h.skore] : h.id === 'pocitaj' ? ['check', h.spravne + ' z 5'] : h.kv || h.id === 'hadaj' ? ['check', h.spravne + ' z ' + h.kola.length] : ['znova', h.tahy + ' ' + slovoTahy(h.tahy)]; return `${ikn(ik)}<b>${t}</b>${stavCas(h)}`; };
+const stavHry = h => { const [ik, t] = h.n51 ? Hra51.stav(h) : h.id === 'sova' || h.id === 'krtko' ? ['hviezda', h.skore] : h.id === 'opakuj' ? ['hraj', Math.max(0, h.seq.length - 1)] : h.id === 'hviezdy' ? ['hviezda', h.skore] : h.id === 'bubliny' ? ['check', h.skore] : h.id === 'pocitaj' ? ['check', h.spravne + ' z 5'] : h.kv || h.id === 'hadaj' ? ['check', h.spravne + ' z ' + h.kola.length] : ['znova', h.tahy + ' ' + slovoTahy(h.tahy)]; return `${ikn(ik)}<b>${t}</b>${stavCas(h)}`; };
 const obnovStavHry = () => { const el = document.getElementById('hra-stav'); if (!el || !st.hra) return; const n = stavHry(st.hra); if (el.innerHTML === n) return; el.innerHTML = n; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
 // Múdra v lište hry reaguje: radosť, povzbudenie, oslava; po chvíli sa vráti k zvedavému pohľadu
 function mudraHra(v, ms = 1500) {
@@ -849,11 +849,12 @@ function zasviet(n, ms) {
 }
 function skladHtml(h) {
   const obr = svg(byId(h.t));
-  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}${kus === poz && (h.nove || []).includes(poz) ? ' zapadol' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}${kus === poz ? ', je na mieste' : ''}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span>${kus === poz ? `<span class="diel-ok" aria-hidden="true">${ikn('check')}</span>` : ''}</button>`).join('');
+  return h.p.map((kus, poz) => `<button class="diel${h.vyber === poz ? ' vybraty' : ''}${kus === poz ? ' sedi' : ''}${kus === poz && (h.nove || []).includes(poz) ? ' zapadol' : ''}" data-diel="${poz}" aria-label="Dielik ${poz + 1}${kus === poz ? ', je na mieste' : ''}"><span class="diel-obr" style="--x:${kus % h.sl};--y:${Math.floor(kus / h.sl)}">${obr}</span><span class="diel-c" aria-hidden="true">${kus + 1}</span>${kus === poz ? `<span class="diel-ok" aria-hidden="true">${ikn('check')}</span>` : ''}</button>`).join('');
 }
 function skladInfo(h) {
   const n = h.p.length, ok = h.p.filter((k, i) => k === i).length;
-  return `<span class="st cis">${ikn('check')}Na mieste <b>${ok}</b> z ${n}</span><span class="pruh" aria-hidden="true"><i style="width:${Math.round(ok / n * 100)}%"></i></span>`;
+  const vzor = `<span class="sklad-vzor" style="--sl:${h.sl};--ri:${h.ri}" role="img" aria-label="Takto má vyzerať obrázok">${svg(byId(h.t))}<span class="sv-mriezka">${h.p.map((k, i) => `<i>${i + 1}</i>`).join('')}</span></span>`;
+  return `${vzor}<span class="sv-pravo"><span class="st cis">${ikn('check')}Na mieste <b>${ok}</b> z ${n}</span><span class="pruh" aria-hidden="true"><i style="width:${Math.round(ok / n * 100)}%"></i></span></span>`;
 }
 function obnovSklad(flip) {
   const h = st.hra, el = document.getElementById('sklad');

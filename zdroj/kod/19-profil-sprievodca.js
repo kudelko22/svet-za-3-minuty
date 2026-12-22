@@ -148,7 +148,7 @@ const Sprievodca = {
       const by = Math.max(mh + 8, (H - bh) / 2); B.style.top = by + 'px';
       this.sova(W / 2 - mw / 2, by - mh + 18, false); return;
     }
-    const x = r.left - 8, y = r.top - 8, w = r.width + 16, h = r.height + 16;
+    const w = Math.max(r.width + 16, 92), h = Math.max(r.height + 16, 92), x = r.left + r.width / 2 - w / 2, y = r.top + r.height / 2 - h / 2; // malá vec (semienko) sa zvýrazní dosť veľkým kruhom
     Object.assign(D.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: Math.min(h / 2, 22) + 'px' });
     const by = this.kroky[this.i].dole ? H - bh - 14 : y + h + 16 + bh < H - 8 ? y + h + 16 : y - 16 - bh > 8 ? y - 16 - bh : H - bh - 12;
     B.style.top = by + 'px';

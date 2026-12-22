@@ -55,3 +55,16 @@
 .sklad.hotova .diel { transform: none; filter: none; }
 .sklad.hotova .diel-ok, .sklad.hotova .diel::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .diel.zapadol, .diel.zapadol .diel-ok { animation: none !important; } }
+
+/* 5.14: skladačka má vzor (malý obrázok s číslami) a číslo na každom dieliku, aby sa prázdne dieliky dali rozoznať */
+.diel-c { position: absolute; z-index: 3; left: 6px; top: 6px; min-width: 24px; height: 24px; padding: 0 5px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 9px; background: var(--card); color: var(--ink); font: 700 14px/1 var(--fd); pointer-events: none; }
+.sklad.hotova .diel-c { display: none; }
+.sklad-info { flex-wrap: wrap; }
+.sklad-vzor { position: relative; flex: 0 0 auto; width: 96px; aspect-ratio: 1.38; overflow: hidden; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--card); }
+.sklad-vzor > svg { display: block; width: 100%; height: 100%; }
+.sv-mriezka { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--sl), 1fr); grid-template-rows: repeat(var(--ri), 1fr); }
+.sv-mriezka i { display: grid; place-items: center; border: 1px solid rgb(42 35 86 / .45); color: var(--ink); font: 700 12px/1 var(--fd); font-style: normal; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.sklad-vzor { width: 120px; }
+.sv-pravo { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.sv-pravo .pruh { width: 130px; }
+.sv-mriezka i { font-size: 13px; }

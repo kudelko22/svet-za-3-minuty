@@ -1,0 +1,20 @@
+/* 5.14: opravy ovládania. Väčšie plochy na ťuknutie (aspoň 44 bodov na ťahanie prstom), čitateľnejšie písmo, pokojný priebeh kvízu. */
+.btn.maly { min-height: 44px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; }
+.up-spodok .link { font-size: .92rem; }
+.au-prepinac input { width: 68px; height: 40px; }
+.au-prepinac input::after { width: 29px; height: 29px; }
+.au-prepinac input:checked::after { left: 31px; }
+/* kvíz: zlá odpoveď nie je poplach, priebeh ostáva pokojný (sivofialová), farbu má len správna */
+.postup i.z { background: var(--off2); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--off2) 70%, var(--ink)); }
+.zivoty .strata { opacity: .45; filter: grayscale(.6); }
+/* drobné písmo */
+.ces-min { font-size: .9rem; }
+.bonus-stav small, .bonus-legenda small { font-size: .82rem; }
+/* Cestička na nízkom telefóne (360x640): šípky sa zmestia nad spodný okraj */
+@media (max-height: 700px) {
+  .ces-kriz { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 42px); gap: 3px; }
+  .ces-sip { width: 56px; height: 42px; }
+  .ces-chod { min-height: 48px; }
+  .ces-zmaz { min-height: 42px; }
+}
