@@ -51,7 +51,7 @@ body.ded-stav #top, body.ded-stav #nav { display: none; }
 @keyframes dstOtoc { 0% { transform: scaleX(1); } 50% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
 
 /* šuflík dole */
-.dst-suflik { position: fixed; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 620px); height: min(330px, 48vh); height: min(330px, 48dvh); display: flex; flex-direction: column; gap: 8px;
+.dst-suflik { position: fixed; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 620px); max-height: min(330px, 48vh); max-height: min(330px, 48dvh); display: flex; flex-direction: column; gap: 8px;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 24px 24px 0 0;
   box-shadow: 0 -4px 0 color-mix(in srgb, var(--ink) 12%, transparent); overflow-y: auto; overscroll-behavior: contain; color: var(--text); }
 .dst-suflik::before { content: ''; flex: none; align-self: center; width: 42px; height: 5px; margin: -2px 0 0; border-radius: 9px; background: var(--line, var(--sand)); }
@@ -152,7 +152,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 /* na šírku (telefón aj tablet) je šuflík panel vpravo: scéna ostane na celú výšku a vidno ju celú */
 @media (orientation: landscape) and (min-width: 560px) {
   .dst-zap { --dst-pw: min(46vw, 360px); }
-  .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
+  .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; max-height: none; min-height: 0; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
     padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 12px; box-shadow: -4px 0 0 color-mix(in srgb, var(--ink) 12%, transparent); }
   .dst-suflik::before { display: none; }
   .dst-zap .ds-scena { width: calc(100vw - var(--dst-pw) + 22px); background: var(--dv-nebo); }
@@ -189,3 +189,29 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 @media (prefers-reduced-motion: no-preference) { .dst-tu { animation: dstVyb .32s cubic-bezier(.3, 1.4, .5, 1) both; } }
 /* karty pri výbere pre miesto sú o kúsok väčšie (menej vecí, väčší cieľ) */
 .s-tu .dst-k { width: 108px; height: 128px; }
+
+/* 5.15 stavanie: šuflík je len taký vysoký, ako treba (strop je rezerva, podľa ktorej sa počíta scéna, aby sa pri výbere nič nepribližovalo a neodďaľovalo);
+   bez nápisu hore (len Späť, hviezdy a Hotovo); bez balónov, ktoré by sa schovávali pod tlačidlami; nápoveda v pásiku vybranej veci sa na telefóne nezmestí, nahrádza ju žlté svietenie miest */
+.dst-suflik { min-height: min(270px, 40vh); min-height: min(270px, 40dvh); } /* aby pod nízkym obsahom nevznikla veľká prázdna plocha ani veľká medzera nad šuflíkom */
+.dst-n { display: none; }
+.dst-hore { justify-content: space-between; }
+.dst-zap .ds-balon { display: none; }
+@media (max-width: 560px) and (orientation: portrait) { .s-vyb .dst-rada { display: none; } }
+/* karty v bočnom paneli: mriežka podľa šírky (na počítači 3 stĺpce, na telefóne na šírku 3), nie dva úzke stĺpce a dlhé posúvanie */
+@media (orientation: landscape) and (min-width: 560px) {
+  .dst-pas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .dst-k, .s-tu .dst-k { width: auto; max-width: none; }
+  .dst-zap { --dst-pw: min(46vw, 400px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .dst-sk { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding-inline: 12px; }
+  .dst-suflik { gap: 6px; }
+  .s-vyb .dst-rada { display: none; }
+  .dst-k { height: 108px; } .s-tu .dst-k { height: 112px; }
+}
+/* nízky telefón na výšku (360×640): všetko v šuflíku sa zmestí bez posúvania, aj cena na kartách */
+@media (max-height: 700px) and (orientation: portrait) {
+  .dst-suflik { gap: 6px; padding-top: 8px; }
+  .dst-k { height: 102px; } .s-tu .dst-k { height: 108px; } .dst-obr .dv-svg { max-height: 48px; }
+  .dst-sk button { min-height: 44px; } .dst-vyb { padding-block: 5px; }
+}
