@@ -3133,3 +3133,9 @@ Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Mera
 Nasadené na pokyn hlavnej session, main = f783b9d (hosting a pravidlá), cache `svet3-v63`, VERZIA_APPKY 99.
 Záloha `Desktop\svet-za-3-minuty-5.13.zip`. Na webe overené: VERZIA_NAZOV, `index.html`, `obrazky.js`, `anglictina.js`.
 Neoverené na skutočnom telefóne. `cookies.html` má na webe stále nedoplnené údaje „DOPLŇ“ (bolo tak už pred 5.13).
+
+## 5.14 Priatelia a posledná karta Ja (vetva `claude/v514-priatelia-170d45`, NENASADENÉ, verzia nezmenená)
+- **Priatelia:** záložky Správy/Rebríček/Pridať majú veľké ikony (bublina, pohár, plus) a odznak počtu v rohu; Múdra už neprekrýva nadpis (je vedľa neho v riadku); pole s kódom a „Pridať“ pod sebou na úzkom telefóne, veľké tlačidlá (min. 54 px); užšie riadky rebríčka do 380 px.
+- **Ja (posledná karta):** z ~3000 na ~1970 px na 360 px. Zmizol duplikát „Ďalšia odmena“; „Do auta“ a „Sprievodca“ sú dve veľké dlaždice; Pre rodiča, Podľa kategórií, Uložené témy a Rodina a účet sú zvinuté riadky s veľkou ikonou (otvorené si pamätá `JA_OTV`). Dizajny dizajnérov pre poslednú kartu som v zdieľanej zložke nenašiel, rozloženie je vo štýle appky.
+- Štýly: `zdroj/styly/77-priatelia-ja.css` (pred `80-pokoj-bez-pohybu.css`, zapísaný v `appka.html`). Kód: `12-pohlady.js` (`jaSkup`), `13-priatelia.js` (záložky).
+- Skúšané v headless Chrome so skúšobnými dátami (nie na emulátore s cloudom) na 360×640, 412×915, 800×1280, 1280×800; testy prešli. `firestore.rules` nemenené. Snímky pred/po: `priatelia-514/` v zdieľanej zložke. Neskúšané: Mesačný režim, skutočné zariadenie, rozbalené riadky na tablete (dva stĺpce môžu preskupiť obsah).

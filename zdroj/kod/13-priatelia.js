@@ -97,7 +97,7 @@ Object.assign(views, {
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
     const priatelia = Object.keys(So.priatelia).filter(f => So.profily[f]).sort((a, b) => posl(b) - posl(a) || So.profily[a].meno.localeCompare(So.profily[b].meno));
-    const taby = [['spravy', 'Správy', socNove()], ['rebricek', 'Rebríček', 0], ['pridat', 'Pridať', 0]];
+    const taby = [['spravy', 'Správy', socNove(), 'bublina'], ['rebricek', 'Rebríček', 0, 'pohar'], ['pridat', 'Pridať', 0, 'plus']];
     const hori = f => (So.profily[f].seria || 0) > 0;
     const pribehy = tab === 'spravy' && priatelia.length ? `<div class="pribehy"><button class="pribeh pribeh-plus" data-soc-tab="pridat"><span class="pr-av">${ikn('plus')}</span><small>Pridať</small></button>${priatelia.map((f, i) => `<button class="pribeh${hori(f) ? ' hori' : ''}" data-soc-otvor="${f}" style="--i:${i}">${prAv(So.profily[f].avatar, f)}<small>${esc(So.profily[f].meno)}</small>${hori(f) ? `<i class="pr-ohn" aria-label="Má sériu">${ikn('plamen')}</i>` : ''}</button>`).join('')}</div>` : '';
     let telo = '';
@@ -115,7 +115,7 @@ Object.assign(views, {
         ${caka.length ? `<div class="pr-caka"><span class="pr-mala">Čaká sa, kým prijme:</span>${caka.map(x => `<span class="st">${ikn('kalendar')}${esc(x.meno)}</span>`).join('')}</div>` : ''}</section>
       <p class="pr-mala pr-bezp">${ikn('stit')}Kód dávaj len kamarátom, ktorých naozaj poznáš.</p>`;
     return `<div class="pr pr-${tab}"><div class="pr-vrch">${prHlava(priatelia.length)}${pribehy}
-      <div class="pr-taby">${taby.map(([id, n, poc]) => `<button data-soc-tab="${id}" aria-pressed="${tab === id}">${n}${poc ? `<i class="pr-poc" aria-label="Nové: ${poc}">${poc}</i>` : ''}</button>`).join('')}</div></div>${telo}</div>`;
+      <div class="pr-taby">${taby.map(([id, n, poc, ik]) => `<button data-soc-tab="${id}" aria-pressed="${tab === id}">${ikn(ik)}<span>${n}</span>${poc ? `<i class="pr-poc" aria-label="Nové: ${poc}">${poc}</i>` : ''}</button>`).join('')}</div></div>${telo}</div>`;
   },
   priatel() {
     const So = socC(), f = st.priatel, p = So && So.profily[f];
