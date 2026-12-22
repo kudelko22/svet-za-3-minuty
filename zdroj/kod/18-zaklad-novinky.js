@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.15: Dedinka (22. 12.)
+  { v: 101, obr: () => mudra('radost'), n: 'Krajšia Dedinka', p: 'Chodníky v Dedinke sú krajšie, stavanie je jednoduchšie a obloha, hory aj mesiac vyzerajú lepšie.' },
   // 5.14: krajšie obrázky a plynulejšie (22. 12.)
   { v: 100, obr: () => mudra('radost'), n: 'Krajšie a plynulejšie', p: 'Obrázky tém sú krajšie, Dedinka a strom sa hýbu plynulejšie, hry sú opravené a Priatelia aj karta Ja majú nový vzhľad.' },
   // 5.13: menej sekania (19. 12.)
