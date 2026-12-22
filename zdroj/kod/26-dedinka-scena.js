@@ -425,10 +425,17 @@ const DedScena = {
       <rect x="-22" y="-52" width="44" height="26" rx="6" fill="var(--dv-drevo)"/><path d="M0 -31v-9M0 -38c-5 0-7-3-7-7 4 0 7 2 7 7zM0 -40c4 0 7-2 7-6-4 0-7 2-7 6z" fill="var(--leaf)"/>
       <path d="M-17 -31h34" stroke-dasharray="1 4" opacity=".5"/></g>`;
   },
+  // 5.14: krajina s chodníkmi (hľadanie ciest po mriežke, asi štvrtina práce pri vstupe) sa mení len pri zmene vecí, hier alebo radov; inak sa použije hotový text
+  krajinaTrv() {
+    let kl = null;
+    try { const D = typeof Dedinka !== 'undefined' ? Dedinka : null, d = D && D.ziskaj(); kl = JSON.stringify([d && d.miesta, D ? D.rady() : 2, this.miestaHier().map(m => [m.h.id, m.stav, m.x, m.y, m.s]), D && D.cakajuTruhly ? D.cakajuTruhly().length > 0 : 0]); } catch (e) { kl = null; }
+    if (kl && this._krKl === kl && this._krHtml) return this._krHtml;
+    const h = this.krajina(this.chodniky()); this._krKl = kl; this._krHtml = h; return h;
+  },
   html() {
     return `<section class="ds${DedStav.zap ? ' dst-zap' : ''}" aria-label="Moja dedinka">${this.nebo()}
       <div class="ds-scena" id="ds-scena"><svg class="ds-svg" viewBox="0 ${DS_Y0} ${DS_W} ${DS_H - DS_Y0}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Dedinka"><g stroke-linejoin="round" stroke-linecap="round">
-        ${this.krajina(this.chodniky())}<g stroke="var(--ink)" stroke-width="2.2">${this.veci(true)}</g></g></svg></div>
+        ${this.krajinaTrv()}<g stroke="var(--ink)" stroke-width="2.2">${this.veci(true)}</g></g></svg></div>
       ${DedStav.zap ? DedStav.hore('Stavanie') + DedStav.suflik() : `<h1 class="ds-vh">Moja dedinka</h1><div class="ds-hore ds-panel">${this.roh()}<div class="ds-prava">${DedCesta.vstup()}${DedStav.tlacidlo()}</div></div>`}
     </section>`;
   },

@@ -3133,3 +3133,9 @@ Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Mera
 Nasadené na pokyn hlavnej session, main = f783b9d (hosting a pravidlá), cache `svet3-v63`, VERZIA_APPKY 99.
 Záloha `Desktop\svet-za-3-minuty-5.13.zip`. Na webe overené: VERZIA_NAZOV, `index.html`, `obrazky.js`, `anglictina.js`.
 Neoverené na skutočnom telefóne. `cookies.html` má na webe stále nedoplnené údaje „DOPLŇ“ (bolo tak už pred 5.13).
+
+## 5.14 Dedinka (vetva `claude/v514-dedinka-33f2fa` z 5.13, verzia NEZVÝŠENÁ, nenasadené)
+Kontrola kresieb a animácií Dedinky (mobil 390×780, tablet 800×1280, desktop 1440×900, deň aj noc, prázdna aj plná dedinka, stavanie, Cesta mesiaca): kresby domčekov, ciest, prírody, mesiaca a truhly sú v poriadku, nenašli sa chyby ani prekrytia, ktoré by stálo za zásah bez rozhodnutia vlastníka. Stavanie overené klikaním (karta Stan + voľné miesto: 36 → 37 vecí). Animácie sa nepridávali (pokoj z `80-pokoj-bez-pohybu.css` ostáva).
+- **Vstup do Dedinky:** `26-dedinka-scena.js` má `krajinaTrv()`: krajina s chodníkmi (hľadanie ciest po mriežke) sa počíta len pri zmene vecí, hier a radov, inak sa použije hotový text (kľúč z `miesta`, radov, hier, truhly). Overené: výsledok sa rovná čerstvému výpočtu; vstup ~60–90 → ~50 ms (bez spomalenia procesora). Zostávajú ~5000 prvkov kresby (prepočet štýlu a rozloženia); ďalšie zrýchlenie by znamenalo ubrať detail alebo kresliť po častiach (riziko pre návrat na hru, sprievodcu a stavanie).
+- **Nálezy bez zásahu:** na tablete 800×1280 sa druhý balón dostane pod tlačidlo Stavať (posúva sa s mapou); šuflík stavania na telefóne má pod kartami prázdne miesto, keď je kariet málo.
+- Snímky: `side-session-notes/local_d90de033-.../dedinka-514/` (`pred-*`, `s-*` stavanie, `c-*` Cesta mesiaca).
