@@ -1,0 +1,45 @@
+/* 5.14: Priatelia (záložky s ikonami, Múdra vedľa nadpisu, pole s kódom) a Ja (dlaždice a zvinuté riadky namiesto naskladaných kariet).
+   Súbor je pred 80-pokoj-bez-pohybu.css, ktorý ostáva posledný. */
+
+/* ===== Priatelia ===== */
+.pr-hl .n0 { margin-right: 0; }
+.pr-hl .dz-m-pr { position: static; flex: none; width: 52px; margin: -10px 0 -6px -2px; }
+.pr-hl .st.cis { margin-left: auto; }
+.pr-taby button { flex-direction: column; gap: 3px; position: relative; min-height: 64px; padding: 8px 4px 11px; font-size: .98rem; }
+.pr-taby button > .ikn { width: 28px; height: 28px; }
+.pr-taby button > .pr-poc { position: absolute; right: 8px; top: 5px; }
+.pr-taby button[aria-pressed="false"] > .ikn { opacity: .7; }
+.pr-povz { grid-template-columns: 74px 1fr; }
+.soc-riadok { flex-wrap: wrap; }
+.soc-riadok .kod-vstup { flex: 1 1 100%; min-height: 56px; }
+.soc-riadok .btn { flex: 1 1 100%; padding-block: 15px 19px; font-size: 1.2rem; }
+.soc-kod .pr-kod-d .btn, .pr-prazdne > .btn, .pr-ziadost .btn { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pr-tl .btn { min-height: 54px; }
+.pr-bezp { text-align: left; }
+@media (min-width: 420px) { .soc-riadok .kod-vstup { flex: 1 1 0; } .soc-riadok .btn { flex: none; } }
+/* užšie telefóny: riadok rebríčka bez titulku stĺpcov a s menšími medzerami, nič sa neorezáva */
+@media (max-width: 380px) { .pr-r { grid-template-columns: 20px 36px minmax(0, 1fr) 42px 48px; gap: 6px; padding-inline: 8px; } .pr-r .pr-av { --s: 36px; } }
+
+/* ===== Ja ===== */
+.ja-dlazdice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ja-dl { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 108px; padding: 12px 8px 16px; border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--c, var(--sky-l)); box-shadow: 0 4px 0 var(--ink); font: 800 1.1rem/1.1 var(--fd); color: var(--text); }
+.ja-dl-ik { display: grid; place-items: center; width: 56px; height: 56px; border: var(--obrys-m); border-radius: 50%; background: var(--card); }
+.ja-dl-ik .ikn { width: 34px; height: 34px; }
+.ja-dl:active { translate: 0 2px; box-shadow: 0 2px 0 var(--ink); }
+.ja-skup { border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.ja-skup > summary { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px; list-style: none; cursor: pointer; }
+.ja-skup > summary::-webkit-details-marker { display: none; }
+.ja-skup > summary .ikb { flex: none; width: 48px; height: 48px; margin: 0; background: var(--sun-l); }
+.ja-skup > summary .ikb .ikn { width: 30px; height: 30px; }
+.ja-skup > summary b { flex: 1; min-width: 0; font: 800 1.15rem/1.15 var(--fd); }
+.ja-skup > summary small { font: 800 .9rem/1 var(--fd); color: var(--muted); }
+.ja-skup > summary > .ja-sip { flex: none; width: 26px; height: 26px; transition: rotate .2s; }
+.ja-skup[open] > summary > .ja-sip { rotate: 180deg; }
+.ja-skup-t { display: grid; gap: 12px; padding: 4px 14px 16px; }
+.ja-skup-t .rd-prehlad > .h2 { display: none; }
+.ja-skup-t .ja-rad .btn { flex: 1 1 auto; min-height: 48px; }
+.ja-skup-t .btn.wide { min-height: 48px; }
+.ja-skup-t .ja-viac { margin-top: 2px; }
+.ja-uprav { min-height: 48px; }
+.ja-dl.spr-karta { display: grid; width: auto; gap: 8px; padding: 12px 8px 16px; text-align: center; background: var(--c); }
+.ja-dl.spr-karta b { display: block; font: 800 1.1rem/1.1 var(--fd); }

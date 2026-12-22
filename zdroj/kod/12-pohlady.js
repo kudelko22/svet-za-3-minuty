@@ -1,3 +1,7 @@
+/* Ja: vedľajšie časti sú zvinuté riadky s veľkou ikonou namiesto naskladaných kariet; otvorené si pamätá JA_OTV */
+const JA_OTV = new Set();
+const jaSkup = (id, ik, nazov, pocet, telo) => `<details class="ja-skup" data-ja-skup="${id}"${JA_OTV.has(id) ? ' open' : ''}><summary><span class="ikb">${ikn(ik)}</span><b>${nazov}</b>${pocet !== '' ? `<small class="cis">${pocet}</small>` : ''}${ikn('dole', 'ja-sip')}</summary><div class="ja-skup-t">${telo}</div></details>`;
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.ja-skup')) { if (d.open) JA_OTV.add(d.dataset.jaSkup); else JA_OTV.delete(d.dataset.jaSkup); } }, true);
 const views = {
   domov() {
     // 5.0: krajina s cestou k cieľu dnešnej témy, Múdra s odkazom, téma dňa ako lístok na výpravu (pomocník Domov je v 11-domov-tyzden.js)
@@ -58,6 +62,10 @@ const views = {
     const vsetky = TV().length, h = TV().filter(t => st.done.includes(t.id)).length, s = seria(), obvod = 263.9;
     const f = st.fav.map(byId).filter(Boolean), C = window.Cloud, k = kats().sort((a, b) => b.hotovo / b.n - a.hotovo / a.n);
     const katRiadok = x => `<div class="ja-kat-r" style="--pc:${x.c}"><span>${x.nazov}</span><b class="cis">${x.hotovo}/${x.n}</b><div class="pruh"><i style="width:${Math.round(x.hotovo / x.n * 100)}%"></i></div></div>`;
+    const rodina = `${maRodica() ? `<div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>` : `<p class="tx">Účet rodiča: ${esc(C && C.pouzivatel ? C.pouzivatel.email || '' : '')}<br><span id="cloud-stav">${esc(C ? C.stavUlozenia : '')}</span></p>
+        <div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>
+        <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>
+        ${Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`}`}`;
     return `<section class="ja-preukaz prof-top"><span class="dz-miesto dz-m-ja" data-miesto="ja" data-vyraz="ahoj"></span><div class="ja-preukaz-hl"><span>Preukaz objaviteľa</span>${logo()}</div>
         <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${st.avatar.pozadie}">${postavicka(st.avatar)}</button>
         <div class="ja-udaje"><h1 class="n0">${esc(st.meno)}</h1><span class="st">${vekText(st.vek)}</span>
@@ -68,19 +76,13 @@ const views = {
         <div><h2 class="n2">Prebraté témy</h2><p class="tx">${h === vsetky ? 'Všetky. Žiadna nechýba.' : `${h} z ${vsetky}`}</p></div>
       </section>
       ${kartaOdznakov()}
-      ${Domov.odmena()}
-      <div class="dom-mini ja-mini"><button class="btn maly dve auto-mala" data-auto-start="${tD().id}">${ikn('auto')}Režim do auta</button></div>
-      ${Plocha.karta()}
+      <div class="ja-dlazdice"><button class="ja-dl auto-mala" data-auto-start="${tD().id}" style="--c:var(--sky-l)"><span class="ja-dl-ik">${ikn('auto')}</span><b>Do auta</b></button>
+        <button class="ja-dl spr-karta" data-sprievodca style="--c:var(--sun-l)"><span class="ja-dl-ik">${ikn('kompas')}</span><b>Sprievodca</b></button></div>
       <div class="ja-vzhlad">${Rezim.karta()}${Pozadie.karta()}</div>
-      <button class="ja-spr spr-karta" data-sprievodca><span class="ja-spr-sova ja-spr-ik">${ikn('kompas')}</span><span class="odkaz"><b>Sprievodca appkou</b></span><span class="btn kruh mud" aria-hidden="true">${ikn('hraj')}</span></button>
-      ${maRodica() ? '' : prehladRodica()}
-      <section class="karta ja-kat"><span class="zal" style="--c:var(--sky-l)">Podľa kategórií</span>
-        ${k.slice(0, 4).map(katRiadok).join('')}
-        ${k.length > 4 ? `<details class="ja-viac"><summary>Všetkých ${k.length} kategórií${ikn('dole')}</summary>${k.slice(4).map(katRiadok).join('')}</details>` : ''}
-      </section>
-      <section class="sec"><div class="ja-nh"><h2 class="n1">Uložené témy</h2><small class="cis">${f.length || ''}</small></div>
-        ${f.length ? `<div class="list">${f.map(row).join('')}</div>` : `<div class="empty">${owl('hi')}<span>Zatiaľ nič. V téme ťukni na ${ikn('srdce')} a nájdeš ju tu.</span></div>`}
-      </section>
+      ${Plocha.karta()}
+      ${maRodica() ? '' : jaSkup('rodic', 'stit', 'Pre rodiča', '', prehladRodica())}
+      ${jaSkup('kat', 'kompas', 'Podľa kategórií', `${k.length}`, `${k.slice(0, 4).map(katRiadok).join('')}${k.length > 4 ? `<details class="ja-viac"><summary>Všetkých ${k.length} kategórií${ikn('dole')}</summary>${k.slice(4).map(katRiadok).join('')}</details>` : ''}`)}
+      ${jaSkup('ulozene', 'srdce', 'Uložené témy', f.length || '', f.length ? `<div class="list">${f.map(row).join('')}</div>` : `<div class="empty">${owl('hi')}<span>Zatiaľ nič. V téme ťukni na ${ikn('srdce')} a nájdeš ju tu.</span></div>`)}
       ${Zvuk.ios ? `<section class="card prof">
         <span class="lbl">Zvuky</span>
         <div class="tests"><button class="btn mud" data-test-zvuk="web">${ikn('zvuk')}Test 1</button><button class="btn" data-test-zvuk="subor">${ikn('zvuk')}Test 2</button></div>
@@ -88,12 +90,7 @@ const views = {
         <div class="seg2"><button data-sposob="web" aria-pressed="${Zvuk.sposob === 'web'}">Počujem Test 1</button><button data-sposob="subor" aria-pressed="${Zvuk.sposob === 'subor'}">Počujem Test 2</button></div>
         <p class="diag" id="diag">${esc(Zvuk.diag())}</p>
       </section>` : ''}
-      <section class="ja-rodina"><span class="dop">Rodina</span>
-        ${maRodica() ? `<div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>` : `<p class="tx">Účet rodiča: ${esc(C && C.pouzivatel ? C.pouzivatel.email || '' : '')}<br><span id="cloud-stav">${esc(C ? C.stavUlozenia : '')}</span></p>
-        <div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>
-        <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>
-        ${Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`}`}
-      </section>
+      ${jaSkup('rodina', 'priatelia', 'Rodina a účet', '', rodina)}
       <p class="ja-pata">${maRodica() ? '' : `Verzia appky ${VERZIA_NAZOV} · ${vsetky} tém. Pokrok každého dieťaťa sa ukladá do cloudu k účtu rodiča.<br>`}Obrázky emoji: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licencia CC BY-SA 4.0). <button type="button" class="link" data-pr-text="licencie">O appke a licencie</button></p>`;
   },
 };
