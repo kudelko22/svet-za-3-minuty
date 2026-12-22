@@ -3133,3 +3133,9 @@ Vlastník: „neuveriteľne to seká, sova nefunguje, obrázky cez seba“. Mera
 Nasadené na pokyn hlavnej session, main = f783b9d (hosting a pravidlá), cache `svet3-v63`, VERZIA_APPKY 99.
 Záloha `Desktop\svet-za-3-minuty-5.13.zip`. Na webe overené: VERZIA_NAZOV, `index.html`, `obrazky.js`, `anglictina.js`.
 Neoverené na skutočnom telefóne. `cookies.html` má na webe stále nedoplnené údaje „DOPLŇ“ (bolo tak už pred 5.13).
+
+## 5.14 výkon (22. 12. 2026, vetva `claude/v514-vykon-aa4794`, NENASADENÉ, verzia nezmenená)
+Merané bezhlavým Chrome, procesor 4x pomalší, striedavo stará/nová verzia. Zápis a skripty: poznámky session `local_d90de033…/vykon-5-14/ZAPIS.md`.
+- **Posun v Dedinke a Ceste mesiaca:** `body.dz-tah * {animation-play-state}` prepočítavalo štýly celej kresby (~4000 prvkov) dvakrát pri každom posune; nahradené Web Animations (`20b-dizajn.js`), pravidlo z `70-dizajn.css` preč. Posun v Dedinke 1480 → 780 ms, vstup do Dedinky prepočet štýlov 563 → 271 ms. Pri posune stojí aj dýchanie Múdrej (`59-mudra.css`).
+- **CSS zoom na tablete je past:** každá animácia otáčania v SVG pod zoomom prepočíta rozloženie každý snímok. Cesta mesiaca na tablete 3035 → ~870 ms za 3 s (protizoom na `.ct-scena-svg`, `62c-dedinka-cesta-noc.css`); Môj strom: pokojové pohyby Múdrej v zoomovaných oblastiach len žmurk a pozeranie (`24-mudra.js`), pokoj stromu bez skokov (staré až 1546 ms, nové 73–129 ms). Nová SVG animácia v zoomovanej oblasti = použiť protizoom alebo ju nedávať.
+- **Ostáva:** vstup do Dedinky jedna úloha ~580 ms (3800 prvkov kresby), prechod medzi kartami ~1 s práce za 2,5 s rozložených; posun tém je hlavne kreslenie. Na skutočnom tablete neskúšané.
