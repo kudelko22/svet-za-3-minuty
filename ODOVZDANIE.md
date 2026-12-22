@@ -3172,3 +3172,11 @@ Opravy ovládania mimo Dedinky, obrázkov tém a Priateľov. Nový štýl `77-ui
 
 ## 5.14 zlúčenie (22. 12.)
 Zlúčených päť vetiev (obrázky, výkon, dedinka, ui, priatelia) do `claude/v514-zlucenie-0fc899`; verzia 5.14 (VERZIA_APPKY 100), cache svet3-v64, NOVINKY doplnené. Test a build prešli, 233 tém, index.html zhodný so zdrojom. Nenasadené.
+
+## 5.15 cestičky (vetva `claude/v515-cesticky-3c0127`, NENASADENÉ, verzia nezmenená)
+Skúšané na plných a náhodne zostavených dedinkách (mobil 390×780, 360×640, tablet 800×1280, počítač 1440×900, deň aj noc), snímky pred/po v `side-session-notes/…/dedinka-515/cesticky/`. Spojenie domčekov a hier s cestou fungovalo už predtým (30 náhodných zostáv: každé dvere mali chodník); zle bolo toto:
+- **Hroty a zárezy pri zákrutách a spojoch:** chodník sa kreslil ako obrys pásu (ľavý a pravý okraj posunutý o pol šírky), ktorý sa v ostrejšej zákrute preložil. Teraz sa kreslí ťahmi so zaoblenými koncami a spojmi (`26-dedinka-scena.js`, `krajina()`: `kusy`, `tah`), šírka sa mení po stupňoch 1,5 s prekryvom v jednom bode, počet prvkov rovnaký.
+- **Chodník cez dom, stodolu, jazierko:** po vyhladení (Chaikin a vlnenie) krivka zasiahla zakázané miesto. `chodniky()` teraz krivku skontroluje proti mriežke a skúša: s vlnením, bez vlnenia, menej zjednodušenú, surovú. Test 30 zostáv: jazierko 1 → 0, ostré zalomenia (okrem začiatku pri dverách) 34 → 4, cesty cez dom/hru 13 → 10 (zvyšok je len cesta cez vlastný kamienok, a jedna stodola položená na námestí, čo je vec umiestňovania).
+- **Tmavá čiara cez celú lúku** (obrys predného kopca, `kopec(552…)`) vyzerala ako druhá cesta/koľajnica; je jemná zelená.
+- Nedotknuté: kresba schodíka pred dverami je súčasť kresby domčeka (obrazky.js, session kresieb). Stodola v zostave môže stáť na námestí (`r3c4`): to patrí k umiestňovaniu (`v515-stavanie`).
+- Neoverené: skutočné zariadenie; pri veľmi plnej dedinke (60 vecí) sa chodníky dlho vlnia po okraji mapy.

@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-+akIR5ErVLDMCjvDdib+Ht/OiWrBA6UJ+9iwlq6QO6Q=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Z4ZPECXFO6AzfpoxvUSpEoy5QMJ4AWTLC4jKbLYV0zQ=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -13186,7 +13186,11 @@ const DedScena = {
     uzly.forEach(v => {
       const st0 = v.kamen ? [v.x, v.y] : [v.x, Math.min(DS_H + 6, v.y + 9 * v.s)], cesta = hladaj(st0[0], st0[1]); if (!cesta) return;
       let b = cesta.map(k => { const i = k % C; return [i * GX, Y0 + (k - i) / C * GY]; }); b[0] = st0;
-      b = vlna(hlad(rdp(b, 6))); if (!v.kamen) b.unshift([v.x, v.y - 1]);
+      // 5.15: vyhladená krivka nesmie zasiahnuť zakázané miesto (dom, hra, jazierko); ak áno, skúsi sa menej zjednodušená a bez vlnenia, nakoniec surová cesta po mriežke
+      const cista = c => { for (let i = 0; i < c.length - 1; i++) { const [p, q] = [c[i], c[i + 1]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2);
+        for (let t = i ? 0 : 1; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n; if (cena[bj(y) * C + bi(x)] === Infinity) return false; } } return true; };
+      const rov = hlad(rdp(b, 6)), mozne = [vlna(rov), rov, hlad(rdp(b, 3)), hlad(b)], ok = mozne.find(cista);
+      b = ok || b; if (!v.kamen) b.unshift([v.x, v.y - 1]);
       if (b.length > 1 || v.kamen) out.push({ b, dvere: !v.kamen }); oznac(b);
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
@@ -13246,15 +13250,20 @@ const DedScena = {
     // chodníčky (od dverí, medzi kamienkami): najprv ich obrys, potom hlavná cesta, potom ich výplň cez okraj cesty, takže sa napoja bez švu a bez tvrdého konca
     // v59: chodník je pás, ktorý sa smerom dopredu rozširuje (perspektíva), s okrúhlymi koncami; najprv obrysy všetkých, potom hlavná cesta, potom ich výplň,
     // takže sa medzi sebou aj s cestou spoja bez švu. Svetlý stred a pár kamienkov po krajoch ako pri ceste.
-    const chW = (y, k = 1) => (12 * dsMier(y) + 3) * k, stuha = (b, k) => { const L = [], P = []; b.forEach((p, i) => { const a = b[Math.max(0, i - 1)], c = b[Math.min(b.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], n = Math.hypot(dx, dy) || 1, w = chW(p[1], k) / 2;
-      L.push(f1(p[0] - dy / n * w) + ' ' + f1(p[1] + dx / n * w)); P.push(f1(p[0] + dy / n * w) + ' ' + f1(p[1] - dx / n * w)); }); return `M${L.join('L')}L${P.reverse().join('L')}Z`; };
-    const konce = (b, k, st) => [b[0], b[b.length - 1]].map(p => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(chW(p[1], k) / 2)}"${st}/>`).join('');
+    // 5.15: chodník sa kreslí ťahmi so zaoblenými koncami a spojmi (nie obrysom pásu, ktorý sa v zákrutách preložil a robil hroty a zárezy). Šírka sa mení s hĺbkou
+    // po stupňoch 1,5: chodník sa rozdelí na kúsky s rovnakou šírkou, ktoré sa prekrývajú v jednom bode, takže spoj nie je vidieť.
+    const chW = (y, k = 1) => (12 * dsMier(y) + 3) * k;
+    const kusy = (b, k) => { const o = [], q = y => Math.round(chW(y, k) / 1.5) * 1.5; let c = [b[0]], w = q(b[0][1]);
+      for (let i = 1; i < b.length; i++) { const w2 = q(b[i][1]); if (w2 !== w && c.length > 1) { c.push(b[i]); o.push({ b: c, w }); c = [b[i]]; w = w2; } else { if (w2 !== w) w = w2; c.push(b[i]); } }
+      if (c.length > 1) o.push({ b: c, w }); return o; };
     const stred = b => `M${b.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}`;
-    const chObrys = chodniky.map(({ b, dvere }) => { const k = dvere ? 1 : .8; return b.length > 1 ? `<path d="${stuha(b, k)}" fill="var(--ink)" stroke="var(--ink)" stroke-width="4.6"/>${konce(b, k, ' fill="var(--ink)" stroke="var(--ink)" stroke-width="4.6"')}` : ''; }).join('');
+    const tah = (b, k, w0, st) => kusy(b, k).map(({ b: c, w }) => `<path d="${stred(c)}" fill="none" stroke-width="${f1(w * w0 + (st || 0))}"/>`).join('');
+    const kra = c => c.filter(({ b }) => b.length > 1);
+    const chObrys = `<g stroke="var(--ink)">${kra(chodniky).map(({ b, dvere }) => tah(b, dvere ? 1 : .8, 1, 4.6)).join('')}</g>`;
     const chVypln = chodniky.map(({ b, dvere }) => { if (b.length < 2) return ''; const k = dvere ? 1 : .8; let kam = '', dl = 0, z = 1;
       for (let i = 1; i < b.length - 1; i++) { dl += Math.hypot(b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]); if (dl < 34) continue; dl = 0; z = -z; const p = b[i], q = b[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, w = chW(p[1], k) / 2 + 1, s = dsMier(p[1]);
         kam += `<ellipse cx="${f1(p[0] - dy / n * w * z)}" cy="${f1(p[1] + dx / n * w * z)}" rx="${f1(3.4 * s)}" ry="${f1(2 * s)}" fill="var(--dv-kamen)" stroke="var(--ink)" stroke-width="1.2"/>`; }
-      return `<path d="${stuha(b, k)}" fill="var(--dv-cesta)"/>${konce(b, k, ' fill="var(--dv-cesta)"')}<path d="${stred(b)}" fill="none" stroke="var(--ds-cesta-l)" stroke-width="${f1(chW(b[b.length - 1][1], k) * .3)}" opacity=".5"/>${kam}`; }).join('');
+      return `<g stroke="var(--dv-cesta)">${tah(b, k, 1)}</g><g stroke="var(--ds-cesta-l)" opacity=".5">${tah(b, k, .3)}</g>${kam}`; }).join('');
     const P = (chodniky.plac || []).map(v => ({ x: v.x, y: v.y + 5 * v.s, rx: 15 * v.s + 3, ry: 4.6 * v.s + 2, s: v.s }));
     const plObrys = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx + 2.3)}" ry="${f1(p.ry + 2.3)}" fill="var(--ink)"/>`).join('');
     const plVypln = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx)}" ry="${f1(p.ry)}" fill="var(--dv-cesta)"/>`).join('');
@@ -13298,7 +13307,7 @@ const DedScena = {
       ${kopec(262, 30, 'var(--dv-kopec2)', 7)}${this.polia()}${plot}
       ${kopec(338, 24, 'var(--dv-kopec3)', 11, ' stroke="var(--dv-lis-d)" stroke-width="2.2" stroke-opacity=".55"')}
       ${kopec(458, 20, 'var(--dv-kopec4)', 5, ' stroke="var(--dv-lis-d)" stroke-width="2.4" stroke-opacity=".7"')}
-      ${kopec(552, 16, 'var(--dv-zem)', 2, ' stroke="var(--ink)" stroke-width="2.4"')}
+      ${kopec(552, 16, 'var(--dv-zem)', 2, ' stroke="var(--dv-lis-d)" stroke-width="2.2" stroke-opacity=".5"')}
       <g class="ds-tex" stroke-linecap="round">${tex}</g>${jazero}
       <g class="ds-cesta" stroke-linejoin="round" stroke-linecap="round">${cesta}</g>
       <g class="ds-kyt" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round">${kyt}</g>
