@@ -3190,3 +3190,8 @@ Skúšané skutočnými klikmi a ťahaním v bezhlavom Chrome (390×780, 360×64
 - **Izba:** nápoveda hovorí „v izbe“, nie „v dedinke“.
 - Overené klikmi: Stavať → skupina → karta → žlté miesto → Presunúť → Uschovať → Späť → Hotovo; ťahanie z karty na miesto (aj bokom na šírku). Všetko prešlo.
 - **Neurobené / nálezy:** sprievodca „Vyber si“ prekrýva scénu (dá sa Preskočiť, nezasekne sa); izba na tablete na výšku má veľkú prázdnu stenu nad oknom (kresba izby je dole); záložky skupín na počítači zaberajú 3 riadky; neskúšané na skutočnom dotykovom zariadení.
+## 5.15 kresby (vetva `claude/v515-kresby-0402b0`, verzia NEZMENENÁ, nenasadené)
+Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna aj plná). Domčeky, hry, voda a truhla sú konzistentné a bez chýb kresby; slabá bola obloha a diaľka: jednofarebné nebo, ploché hory s malými „dáždnikovými“ čiapkami, nevýrazný mesiac.
+- `26-dedinka-scena.js` `nebo()`: farebný prechod neba (zohriaty obzor cez deň, fialový v noci; premenné `--ds-nebo-h/-t`, `--ds-hora-d/-t` v `61-dedinka-scena.css`), druhý vzdialenejší rad hôr, tieň na pravých svahoch, snehové čiapky orezané podľa štítu (už nelevitujú), mesiac svetlý polmesiac s mäkkým žiarom (radiálny prechod, bez filtrov), slnko/mesiac o niečo vyššie.
+- Bez nových animácií, počet prvkov takmer rovnaký (výkon nezhoršený).
+- Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
