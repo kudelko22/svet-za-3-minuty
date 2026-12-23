@@ -1377,8 +1377,8 @@ Object.assign(ART, (() => {
       ${tvar(280, 90, '#C9B8FF', '<path d="M-17 -4 q6 5 12 0 M5 -4 q6 5 12 0" fill="none" stroke-width="3.5"/>', '<circle cx="0" cy="14" r="5" fill="#fff"/>', `<text x="26" y="-22" font-size="22" ${TXT} fill="${INK}">z</text>`)}
       <text x="46" y="150" font-size="15" ${TXT} fill="${INK}">happy</text><text x="124" y="150" font-size="15" ${TXT} fill="${INK}">sad</text><text x="202" y="150" font-size="15" ${TXT} fill="${INK}">angry</text><text x="280" y="150" font-size="15" ${TXT} fill="${INK}">sleepy</text>`,
     'en-cinnosti': () => `${bg('#CDEBFF')}${sun(282, 30, 14)}${cloud(20, 14, .7)}${trava(134)}${tree(30, 140, .9)}
-      <path d="M58 120 H78 M52 132 H76 M60 144 H78" stroke="#7A86B8" stroke-width="3"/><circle cx="84" cy="156" r="5" fill="#fff" stroke-width="2"/><circle cx="75" cy="152" r="3.5" fill="#fff" stroke-width="2"/><g transform="rotate(12 104 156)">${kid(104, 156, '#FF6FA8', { arm: 60 })}</g>
-      <ellipse cx="204" cy="158" rx="20" ry="4" fill="#5FB84E" stroke="none"/><path d="M188 146 q-6 -6 -6 -14 M220 146 q6 -6 6 -14" fill="none" stroke="#7A86B8" stroke-width="2.5"/><g class="hop">${kid(204, 134, '#4C7DFF', { flip: true, arm: -20, d: .4 })}</g>
+      <path d="M58 120 H78 M52 132 H76 M60 144 H78" stroke="#7A86B8" stroke-width="3"/><circle cx="84" cy="156" r="5" fill="#fff" stroke-width="2"/><circle cx="75" cy="152" r="3.5" fill="#fff" stroke-width="2"/><g transform="rotate(12 104 156)">${kid(104, 156, '#FF6FA8', { postoj: 'bezi', tien: false })}</g>
+      <ellipse cx="204" cy="158" rx="20" ry="4" fill="#5FB84E" stroke="none"/><path d="M188 146 q-6 -6 -6 -14 M220 146 q6 -6 6 -14" fill="none" stroke="#7A86B8" stroke-width="2.5"/><g class="hop">${kid(204, 140, '#4C7DFF', { postoj: 'skace', nalada: 'radost', tien: false, d: .4 })}</g>
       <g transform="translate(154 64)"><g class="bob">${lopta(0, 0, 12)}</g></g>
       <text x="104" y="40" font-size="20" ${TXT} fill="${INK}">run</text><text x="204" y="40" font-size="20" ${TXT} fill="${INK}">jump</text>`,
     'en-priroda': () => `${bg('#CDEBFF')}${sun(274, 34, 16)}${cloud(24, 16, .8)}
@@ -1386,9 +1386,9 @@ Object.assign(ART, (() => {
       ${trava(120, '#8EE07A')}<path d="M0 150 C60 136 110 164 170 150 C230 136 280 160 320 148 V180 H0Z" fill="#4FB3F0" stroke-opacity=".3"/><path d="M30 160 q10 -5 20 0 M170 164 q10 -5 20 0" fill="none" stroke="#fff" stroke-width="2.5"/>
       ${pine(246, 128, 1.1)}${tree(30, 134, .9)}${kvet(88, 26, '#FF6FA8')}${kvet(116, 20, '#FFD23F')}${kvet(284, 22, '#B36BFF')}`,
     'en-povolania': () => `${bg('#E9F7FF')}<rect y="138" width="320" height="42" fill="#CBD6E6" stroke-opacity=".3"/><path d="M0 138 H320" stroke-opacity=".3"/>
-      ${kid(70, 158, '#FFFFFF', { s: 1.2, extra: '<circle cx="0" cy="-62" r="6" fill="#C9CED8"/><path d="M-9 -58 H9" stroke-width="3"/><path d="M0 -30 V-14 M-8 -22 H8" stroke="#FF5A5F" stroke-width="4"/>' })}
-      ${kid(160, 158, '#FFFFFF', { s: 1.2, hair: '#2A2356', d: .3, extra: '<path d="M-13 -60 Q-22 -72 -9 -75 Q0 -84 10 -75 Q22 -72 13 -60Z" fill="#fff"/>' })}
-      ${kid(250, 158, '#FF5A5F', { s: 1.2, d: .6, extra: '<path d="M-16 -58 Q-16 -77 0 -77 Q16 -77 16 -58Z" fill="#FF5A5F"/><rect x="-19" y="-61" width="38" height="6" rx="3" fill="#FF5A5F"/><circle cx="0" cy="-70" r="3" fill="#FFD23F" stroke-width="2"/>' })}
+      ${kid(70, 158, '#8FD3FF', { s: 1.35, dospely: true, oblek: 'plast', uces: 'drdol', hair: '#8C4A2B', okuliare: 1 })}
+      ${kid(160, 158, '#2FBF71', { s: 1.35, dospely: true, uces: 'kratke', hair: '#3B2A22', fuzy: 1, d: .3, oblek: 'zastera', ciapka: 'kuchar' })}
+      ${kid(250, 158, '#E5484D', { s: 1.35, dospely: true, uces: 'kratke', d: .6, oblek: 'uniforma', nohavice: '#8E2F3A', ciapka: 'hasic' })}
       <text x="70" y="45" font-size="18" ${TXT} fill="${INK}">doctor</text><text x="160" y="45" font-size="18" ${TXT} fill="${INK}">chef</text><text x="250" y="45" font-size="18" ${TXT} fill="${INK}">firefighter</text>`,
     'en-cas': () => `${bg('#FFF4DE')}${hodiny(160, 92, 62)}
       <g transform="translate(46 50)"><g class="spin"><circle r="16" fill="#FFD23F"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -22 V-30" transform="rotate(${a})" stroke="#FFB300" stroke-width="4"/>`).join('')}</g></g>
