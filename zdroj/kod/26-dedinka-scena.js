@@ -46,7 +46,7 @@ function dsZem(x, y, s, w) {
 // 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
-const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28] };
+const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28], iglu: [34, 29] };
 const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk) => {
@@ -94,6 +94,10 @@ const dsVstup = (typ, x, y, s, zrk) => {
     mlyn: () => { const vr = (a, b) => I(`M${n(a - 6.500)} ${b}q-3.500-7.500 1-13h11q4.500 5.500 1 13-6.500 2-13 0z`, 'var(--dv-krem)') + I(`M${n(a - 4.500)} ${b - 13}l-2-4.500h13l-2 4.500z`, 'var(--dv-kamen-p)') + C(`M${n(a)} ${n(b - 2.500)}v-6.500m0 3l-2.800-2.400m2.800 2.400l2.800-2.400m-2.800 5.200l-2.800-2.400m2.800 2.400l2.800-2.400`, 'var(--sun-d)', 1.700), ds = [[8, 10], [14.500, 12], [21.500, 14]];
       return P(ds.map(([b, w]) => `M${-w} ${b}H${w}v5.500H${-w}z`).join(''), 'var(--dv-drevo-d)') + P(ds.map(([b, w]) => `M${-w} ${b}H${w}v4H${-w}z`).join(''), 'var(--dv-drevo)') + tien([[-24, 21, 15, 3], [26, 20, 12, 2.800]]) + vr(-31, 17) + vr(-20, 5) + vr(-19, 21)
         + I(el(27.500, 8, 11, 12), 'var(--dv-kamen-d)') + I(el(25.500, 8, 11, 12), 'var(--dv-kamen)') + C('M25.500-1.500V3.500M25.500 12.500V17.500M16.500 8H21M30 8H34.500M19 1.500l3.200 3.200M28.800 11.300l3.200 3.200M32 1.500l-3.200 3.200M22.200 11.300l-3.200 3.200', 'var(--dv-kamen-d)', 1.600) + I(el(25.500, 8, 3, 3.300), 'var(--ink)'); },
+    // iglu: zasnežený dvor, vyšliapané stopy, kopa snehových gúľ a červené sánky
+    iglu: () => P('M-38.500 4Q-42 24-17 25-8 31 3 27 14 31 21 25 42 23 38.500 4z', 'var(--dv-kamen-m)') + P('M-37.500 2Q-41 21-17 22.500-8 28 3 24.500 14 28 21 22.500 41 20 37.500 2z', 'var(--dv-sneh)') + P(el(-3.500, 11, 3.200, 1.700) + el(3.500, 15, 3.400, 1.800) + el(-3, 19.500, 3.600, 1.900), 'var(--dv-kamen-m)') + tien([[-25, 18.500, 14, 2.600], [25, 20, 13, 2.400]])
+      + kruhy([[-33, 14, 5.500, 5.500], [-17.500, 14, 5.500, 5.500], [-25, 15.500, 5.500, 5.500], [-29.500, 6, 5.300, 5.300], [-20.500, 6, 5.300, 5.300], [-25, -2, 5, 5]], 'var(--dv-sneh)') + C('M-35.500 11q1-1.500 2.500-1.800M-27.500 12.500q1-1.500 2.500-1.800M-27.500-5q1-1.500 2.500-1.800', 'var(--sky-l)', 1.500)
+      + C('M12.500 17H33Q38.500 17 37.500 10M17.500 16V9M30 16V9', 'var(--ink)', 4.200) + C('M12.500 17H33Q38.500 17 37.500 10M17.500 16V9M30 16V9', 'var(--sun)', 1.700) + I('M12 5H35.500V9.500H12z', 'var(--coral)') + C('M14 6.500H26', 'var(--coral-l)', 1.200),
   };
   return `<g class="ds-vstup" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zrk ? -s : s} ${s})">${V[typ === 'dom' ? 'domov' : typ]()}</g>`;
 };
