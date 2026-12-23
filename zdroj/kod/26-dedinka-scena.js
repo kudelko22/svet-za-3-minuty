@@ -204,7 +204,7 @@ const DedScena = {
         const x = i * kr + ((i * 37 + fz * 13) % 41) - 20, h = y - amp * (.3 + (((Math.sin(i * 12.9 + fz * 7.3) * 43758.5) % 1) + 1) % 1 * .7), c = (px + x) / 2;
         d += ` C${c.toFixed(0)} ${py.toFixed(0)} ${c.toFixed(0)} ${h.toFixed(0)} ${x.toFixed(0)} ${h.toFixed(0)}`; px = x; py = h;
       }
-      return d + ` V${H + 10} H-30Z`;
+      return d + ` V${H + 370} H-30Z`; // 5.16: zem siaha aj pod šuflík a lištu
     };
     // vrstva kopca: jemný tieň nad hrebeňom (kopec vzadu je pri ňom tmavší), plocha, svetlý lem pod hrebeňom
     const kopec = (y, amp, f, fz, obrys = '') => { const d = kopecD(y, amp, fz);
@@ -215,7 +215,7 @@ const DedScena = {
     const les = [[70, 214, .42, 'smrek'], [104, 220, .36, 'smrek'], [300, 206, .34, 'gulaty'], [790, 208, .36, 'gulaty'], [990, 212, .42, 'smrek'], [1030, 218, .34, 'smrek'], [640, 200, .3, 'breza']]
       .map(([x, y, s, k]) => dedinkaVec(k, { x: dsSx(x), y, s })).join('');
     // cesta: jeden súvislý pás od spodku cez námestie (strom stojí na nej) až za kopec; okraje, vyšliapaný stred, kamienky po krajoch
-    const ys = []; for (let y = 222; y <= H + 30; y += 6) ys.push(y);
+    const ys = []; for (let y = 222; y <= H + 366; y += 6) ys.push(y);
     const okraj = (z, k) => ys.map(y => `${f1(dsCx(y) + z * dsCw(y) * k)} ${y}`);
     const pas = k => `M${okraj(-1, k).join('L')}L${okraj(1, k).reverse().join('L')}Z`;
     const ciara = (z, k) => `M${okraj(z, k).join('L')}`;
@@ -283,9 +283,9 @@ const DedScena = {
       ${kopec(338, 24, 'var(--dv-kopec3)', 11, ' stroke="var(--dv-lis-d)" stroke-width="2.2" stroke-opacity=".55"')}
       ${kopec(458, 20, 'var(--dv-kopec4)', 5, ' stroke="var(--dv-lis-d)" stroke-width="2.4" stroke-opacity=".7"')}
       ${kopec(552, 16, 'var(--dv-zem)', 2, ' stroke="var(--dv-lis-d)" stroke-width="2.2" stroke-opacity=".5"')}
-      <g class="ds-tex" stroke-linecap="round">${tex}</g>${jazero}
+      <g class="ds-tex" stroke-linecap="round"><!--o-->${tex}<!--/o--></g>${jazero}
       <g class="ds-cesta" stroke-linejoin="round" stroke-linecap="round">${cesta}</g>
-      <g class="ds-kyt" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round">${kyt}</g>
+      <g class="ds-kyt" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round"><!--o-->${kyt}<!--/o--></g>
       <g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${luka}</g>${this.motyle()}`;
   },
   // v58: obloha je pevná vrstva za krajinou (nie v posúvanej scéne): ďaleké hory, slnko, mesiac, hviezdy, balóny a mraky ostanú na mieste, keď dieťa posúva dedinku
@@ -409,7 +409,8 @@ const DedScena = {
     });
     if (typeof DedCesta !== 'undefined') DedCesta.scena().forEach(x => v.push(x)); // smerovník Cesta mesiaca a čakajúca truhlička (27-dedinka-cesta.js)
     v.push({ y: DS_STROM[1], html: this.namestie() });
-    return v.sort((a, b) => a.y - b.y).map(x => x.html).join('');
+    const p = v.sort((a, b) => a.y - b.y).map(x => DedStav.zap ? `<g class="ds-kus">${x.html}</g>` : x.html); if (ziv) this._pole = p; // kusy pre DedStav.prekresli
+    return p.join('');
   },
   // v58: jemný život zvieratiek. Vráti [začiatok, koniec obalu, nesie tieň] alebo null. Zvieratko sa pomaly prejde po svojom okolí a späť, medzi tým postojí
   // (sliepka a kačka zobkajú, mačka a psík si ľahnú, ovečka, kravička a ježko sa na konci otočia). Ďaleko ide len po najbližšiu prekážku v rovnakej hĺbke
@@ -444,10 +445,16 @@ const DedScena = {
     if (kl && this._krKl === kl && this._krHtml) return this._krHtml;
     const h = this.krajina(this.chodniky()); this._krKl = kl; this._krHtml = h; return h;
   },
+  // 5.16: pri vstupe sa tráva, kvietky a záhony (asi štvrtina kresby) dokreslia až v ďalšom snímku, aby dedinka naskočila skôr
+  bezOzdob(h) { this._ozd = null; if (!Render.nova || typeof requestAnimationFrame !== 'function') return h.replace(/<!--\/?o-->/g, ''); const o = []; const s = h.replace(/<!--o-->([\s\S]*?)<!--\/o-->/g, (c, x) => { o.push(x); return ''; }); this._ozd = o; return s; },
+  ozdoby() {
+    const o = this._ozd; this._ozd = null; if (!o) return; const kr = document.getElementById('ds-kraj');
+    requestAnimationFrame(() => setTimeout(() => { if (!kr || !kr.isConnected) return; ['.ds-tex', '.ds-kyt'].forEach((c, i) => { const g = kr.querySelector(c); if (g && !g.firstElementChild) g.innerHTML = o[i] || ''; }); }, 30));
+  },
   html() {
     return `<section class="ds${DedStav.zap ? ' dst-zap' : ''}" aria-label="Moja dedinka">${this.nebo()}
       <div class="ds-scena" id="ds-scena"><svg class="ds-svg" viewBox="0 ${DS_Y0} ${DS_W} ${DS_H - DS_Y0}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Dedinka"><g stroke-linejoin="round" stroke-linecap="round">
-        ${this.krajinaTrv()}<g stroke="var(--ink)" stroke-width="2.2">${this.veci(true)}</g></g></svg></div>
+        <g id="ds-kraj">${this.bezOzdob(this.krajinaTrv())}</g><g id="ds-veci" stroke="var(--ink)" stroke-width="2.2">${this.veci(true)}</g></g></svg></div>
       ${DedStav.zap ? DedStav.hore('Stavanie') + DedStav.suflik() : `<h1 class="ds-vh">Moja dedinka</h1><div class="ds-hore ds-panel">${this.roh()}<div class="ds-prava">${DedCesta.vstup()}${DedStav.tlacidlo()}</div></div>`}
     </section>`;
   },
@@ -487,9 +494,9 @@ const DedScena = {
     // Telefón má strop (na šírku sa zmestí hlavný dom aj strom), tablet a počítač najviac 1,7 (veci ostanú rozumne veľké, zvyšok sa posúva prstom).
     let k = izba ? Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 1.25 : .95) : Math.min(h * .74 / 435, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 2 : 1.7); // v59: tablet na výšku väčšia dedinka, menej prázdnej oblohy
     if (k * W < sc.clientWidth) k = sc.clientWidth / W; if (izba && suf) k = Math.min(h / vh, sc.clientWidth / 560); // pri zariaďovaní izby skoro celá izba naraz (miesta sú v strede)
-    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px';
-    if (izba) { const hs = Math.min(h, Math.round(innerHeight)), vy = Math.min(1400, hs / k), ex = Math.max(0, vy - 480), dol = suf ? 0 : ex * .42; svg.style.height = hs + 'px'; svg.setAttribute('viewBox', `0 ${(480 - vy + dol).toFixed(1)} 800 ${vy.toFixed(1)}`); } // 5.16: na vysokej obrazovke stena pokračuje nahor, nie prázdna plocha
-    else svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
+    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = '0px'; svg.style.width = Math.round(k * W) + 'px';
+    if (izba) { const hs = Math.min(h, Math.round(innerHeight)), vy = Math.min(1400, hs / k), ex = Math.max(0, vy - 480), dol = suf ? 0 : vy < 480 ? -Math.min(480 - vy, pod / k + 20) : ex * .42; /* nízka obrazovka: radšej celé okno ako podlaha pod lištou */ svg.style.height = hs + pod + 'px'; svg.setAttribute('viewBox', `0 ${(480 - vy + dol).toFixed(1)} 800 ${(vy + pod / k).toFixed(1)}`); } // 5.16: na vysokej obrazovke stena pokračuje nahor, nie prázdna plocha
+    else { svg.style.height = Math.min(h, Math.round(k * vh)) + pod + 'px'; svg.setAttribute('viewBox', `0 ${DS_Y0} ${DS_W} ${(vh + pod / k).toFixed(1)}`); } // 5.16: zem aj cesta pokračujú pod šuflíkom a lištou, nie sú odseknuté
     const nebo = !izba && sc.parentNode && sc.parentNode.querySelector('.ds-nebo'); // pevná obloha siaha po obzor (kúsok pod kopce, aby nikde nebola škára)
     if (nebo) { const ns = nebo.firstElementChild, vy = Math.max(60, Math.round(h - 435 * k + 34)); nebo.style.top = sc.offsetTop + 'px'; nebo.style.height = vy + 'px';
       if (ns) { ns.style.width = Math.round(1000 * k) + 'px'; ns.style.height = Math.round(300 * k) + 'px'; ns.style.marginLeft = -Math.round(500 * k) + 'px'; } sc.style.background = `linear-gradient(transparent ${Math.max(0, h - 6)}px, var(--dv-zem) 0)`; }
@@ -500,6 +507,7 @@ const DedScena = {
   po() {
     DedStav.po();
     try {
+      const kr = document.getElementById('ds-kraj'), ve = document.getElementById('ds-veci'); if (kr && ve) { kr._h = this._krHtml; ve._p = this._pole; this.ozdoby(); } // z čoho je nakreslená scéna (DedStav.prekresli)
       const sc = this.rozmer(); if (!sc) return;
       requestAnimationFrame(() => this.rozmer()); setTimeout(() => this.rozmer(), 400); // lišta dole sa ešte môže usádzať
       const n = this.navrat; this.navrat = null;
@@ -525,7 +533,7 @@ const DedScena = {
   },
   zHry() {
     const h = st.hra; this.navrat = h ? { id: h.id, zisk: h.hotovo && h.hotovo.zisk || 0 } : null;
-    Zvuk.play('whoosh'); Prechod.spusti('Moja dedinka', () => { Hra.zrus(); Render.nova = true; render(); });
+    Zvuk.play('whoosh'); Prechod.spusti('', () => { Hra.zrus(); Render.nova = true; render(); });
   },
   tras(el) { if (el && el.classList) { el.classList.remove('trasie'); void el.getBoundingClientRect(); el.classList.add('trasie'); } },
   klik(el) {
@@ -533,7 +541,7 @@ const DedScena = {
     const d = el.dataset.ded;
     if (typeof DedCesta !== 'undefined' && DedCesta.klik(d)) return;
     if (d === 'strom') { Zvuk.play('pop'); Strom.ukaz(); return; }
-    if (d === 'dom') { Zvuk.play('whoosh'); Prechod.spusti('Môj domček', () => { st.view = 'izba'; Render.nova = true; render(); scrollTo(0, 0); }); return; }
+    if (d === 'dom') { Zvuk.play('whoosh'); Prechod.spusti('', () => { st.view = 'izba'; Render.nova = true; render(); scrollTo(0, 0); }); return; }
     if (d === 'zem') { Zvuk.play('tap'); this.tras(el); toast('Keď strom múdrosti vyrastie, dedinka dostane ďalší kus zeme.'); return; }
     if (d.startsWith('hra:')) this.hraj(d.slice(4), el);
   },
@@ -587,13 +595,13 @@ const Prechod = {
   },
   spusti(nazov, akcia) {
     if (this.bezi) return; this.bezi = true;
-    let e; try { e = this.el(); e.querySelector('.ob-n').textContent = ''; /* 5.16: bez nápisu na obláčikoch */ if (tiche) e.classList.add('tiche'); document.body.appendChild(e); }
+    let e; try { e = this.el(); const n = e.querySelector('.ob-n'); if (nazov) n.textContent = nazov; else n.remove(); /* 5.16: dedinka a izba bez nápisu */ if (tiche) e.classList.add('tiche'); document.body.appendChild(e); }
     catch (x) { this.bezi = false; akcia(); return; } // test bez prehliadača
     const [tz, tr] = tiche ? [160, 200] : [620, 700];
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('zatiahni')));
     setTimeout(() => {
       try { akcia(); } finally {
-        setTimeout(() => { e.classList.add('roztiahni'); e.classList.remove('zatiahni'); setTimeout(() => { e.remove(); this.bezi = false; }, tr); }, tiche ? 260 : 560); // názov ostane chvíľu na očiach
+        setTimeout(() => { e.classList.add('roztiahni'); e.classList.remove('zatiahni'); setTimeout(() => { e.remove(); this.bezi = false; }, tr); }, tiche ? 260 : nazov ? 560 : 160); // názov ostane chvíľu na očiach
       }
     }, tz);
   },
@@ -607,7 +615,7 @@ document.addEventListener('click', e => {
   if (DedScena.menu && !(c && c.closest('.ds-menu'))) { DedScena.menuPrepni(false); if (!(c && c.closest('button, [data-ded]'))) { e.stopImmediatePropagation(); return; } } // ťuk vedľa menu ho len zavrie
   else if (DedScena.menu) setTimeout(() => DedScena.menuPrepni(false)); // položka menu: urobí svoje (data-go, data-deti) a menu sa zavrie
   const t = c && c.closest('[data-ded], [data-izba-spat]'); if (!t || Prechod.bezi) return;
-  if (t.hasAttribute('data-izba-spat')) { Zvuk.play('whoosh'); Prechod.spusti('Moja dedinka', () => { st.view = 'dedinka'; Render.nova = true; render(); }); return; }
+  if (t.hasAttribute('data-izba-spat')) { Zvuk.play('whoosh'); Prechod.spusti('', () => { st.view = 'dedinka'; Render.nova = true; render(); }); return; }
   e.stopImmediatePropagation(); DedScena.klik(t);
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && DedScena.menu) { DedScena.menuPrepni(false); const b = document.querySelector('[data-ded-menu]'); if (b) b.focus(); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-ded]')) { e.preventDefault(); e.stopImmediatePropagation(); DedScena.klik(e.target); } }, true);

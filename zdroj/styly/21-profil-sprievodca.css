@@ -118,4 +118,5 @@ body.spr-on .dz-sova { visibility: hidden; }
 .spr.volne .spr-diera { box-shadow: 0 0 0 4px var(--spr-svetlo), 0 0 0 11px rgb(82 182 255 / .4); }
 .spr.volne .spr-bublina { pointer-events: none; padding-block: 12px 8px; }
 .spr.volne .spr-bublina button { pointer-events: auto; }
-.spr.volne .spr-tip, .spr.volne .spr-pec, .spr.volne .spr-citaj { display: none; }
+.spr.volne .spr-tip, .spr.volne .spr-pec { display: none; }
+.spr-bublina, .spr-mudra, .spr-diera { opacity: 1; } .spr.pokoj .spr-bublina, .spr.pokoj .spr-mudra, .spr.pokoj .spr-diera { opacity: 0; visibility: hidden; }

@@ -88,7 +88,7 @@ const DedCesta = {
       setTimeout(() => { try { window.scrollTo({ top: ciel(), behavior: 'smooth' }); } catch (x) { /* nič */ } }, 650);
     } catch (x) { /* test bez prehliadača */ }
   },
-  spat() { Zvuk.play('whoosh'); Prechod.spusti('Moja dedinka', () => { st.view = 'dedinka'; Render.nova = true; render(); scrollTo(0, 0); }); },
+  spat() { Zvuk.play('whoosh'); Prechod.spusti('', () => { st.view = 'dedinka'; Render.nova = true; render(); scrollTo(0, 0); }); },
   // ---------- zastávka: vyzdvihnutie a oslava ----------
   vezmi(i) {
     const m = this.mes || undefined, r = Dedinka.cestaVezmi(i, m); if (!r.ok) return r;

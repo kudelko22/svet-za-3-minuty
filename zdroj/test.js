@@ -1016,7 +1016,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   if (d.miesta.r1c1 || Dedinka.batoh().jablon !== 1 || Dedinka.mesec() !== 55) ch("po 10 s ide vec do batohu, hviezdy ostanu minute");
   // položenie z batohu, posun, otočenie, voľby
   akc("karta", { k: "batoh" }); akc("vec", { id: "jablon", z: "batoh" }); tuk("miesto:r1c2"); if (!d.miesta.r1c2 || Dedinka.batoh().jablon) ch("polozenie z batohu");
-  D.oznac = "r1c2"; akc("posun"); tuk("miesto:r2c2"); if (!d.miesta.r1c2 || D.posun !== true) ch("posun na obsadene sa nesmie");
+  D.oznac = "r1c2"; tuk("vec:r1c2"); tuk("miesto:r2c2"); if (!d.miesta.r1c2 || D.posun !== true) ch("posun na obsadene sa nesmie");
   tuk("miesto:r2c6"); if (d.miesta.r1c2 || !d.miesta.r2c6 || D.oznac !== "r2c6") ch("posun");
   akc("otoc"); if (d.miesta.r2c6[1] !== 1) ch("otocenie");
   akc("volba", { i: 0, h: 3 }); akc("volba", { i: 1, h: 2 }); if (d.miesta.r2c6[2] !== "32") ch("volby " + d.miesta.r2c6[2]);
@@ -1049,7 +1049,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   akc("vec", { id: "postel", z: "obchod" }); tuk("miesto:s7"); if (d.izba.s7) ch("postel na stenu");
   tuk("miesto:s1"); if (!d.izba.s1 || d.izba.s1[0] !== "postel") ch("postel do izby");
   akc("volba", { i: 0, h: 2 }); akc("otoc"); if ((d.izba.s1 || []).join() !== "postel,1,2") ch("volby v izbe");
-  akc("posun"); tuk("miesto:s5"); if (d.izba.s1 || !d.izba.s5) ch("posun v izbe");
+  tuk("vec:s1"); tuk("miesto:s5"); if (d.izba.s1 || !d.izba.s5) ch("posun v izbe");
   akc("vec", { id: "obraz", z: "obchod" }); tuk("miesto:s2"); tuk("miesto:s8"); if (d.izba.s2 || !d.izba.s8) ch("obraz len na stenu");
   if (!/dv-postel/.test(DedIzba.html())) ch("nabytok sa kresli v izbe");
   akc("hotovo"); if (D.zap || main.innerHTML.includes("dst-suflik") || !DedIzba.html().includes("dv-postel")) ch("Hotovo");

@@ -2,7 +2,7 @@
    Dáta a pravidlá: 25-dedinka-data.js (Dedinka), scéna a izba: 26-dedinka-scena.js (volá háčiky DedStav.*), štýly: 62-dedinka-stavanie.css.
    Tok: Stavať → šuflík (dole, na šírku na boku) s jedným radom skupín (Batoh, Domčeky…) → vybrať vec (pásik ukáže cenu a koľko ostane)
    → ťuk na žlté miesto, alebo vec potiahnuť z pásu do dedinky (prichytí sa k najbližšiemu miestu) → vec dopadne. Ťuk na položenú vec ju zdvihne
-   (ťuk na žlté miesto ju presunie), dá sa Otočiť, Uschovať, Predať a meniť farby a tvary (zadarmo). Späť vráti posledný krok, nákup do 10 s aj
+   (ťuk na žlté miesto alebo ťahanie prstom ju presunie), dá sa Otočiť, Uschovať, Predať a meniť farby a tvary (zadarmo). Späť vráti posledný krok, nákup do 10 s aj
    s hviezdami. Ťuk tesne po posunutí scény sa nepočíta (dieťa len posúvalo). Hotovo zavrie stavanie. */
 
 // skupiny obchodu (stromy a kvety spolu); ob = vec, ktorej kresba je ikonou skupiny
@@ -54,6 +54,19 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (v.sirka === 2 && /c4$/.test(kl)) return false; // široká vec by preskočila cestu
     return Dedinka.mozeNa(id, kl, okrem);
   },
+  // 5.16: pri ťuknutí v stavaní sa nekreslí celá dedinka (na pomalom telefóne pol sekundy), vymenia sa len kusy, ktoré sa zmenili, a šuflík
+  prekresli() {
+    const po = id => typeof document.getElementById === 'function' ? document.getElementById(id) : null, kr = po('ds-kraj'), ve = po('ds-veci'), suf = po('dst-suflik'), hore = suf && suf.parentNode && suf.parentNode.querySelector('.dst-hore');
+    if (st.view !== 'dedinka' || !this.zap || Render.nova || !kr || !ve || !ve._p || !kr._h || !hore || ve.children.length !== ve._p.length) return render();
+    const h = DedScena.krajinaTrv(); if (h !== kr._h) { kr.innerHTML = DedScena.bezOzdob(h); kr._h = h; }
+    DedScena.veci(true); const nove = DedScena._pole, mam = new Map(); ve._p.forEach((x, i) => { const n = ve.children[i]; if (mam.has(x)) mam.get(x).push(n); else mam.set(x, [n]); });
+    const uzly = nove.map(x => { const n = mam.get(x); return n && n.length ? n.shift() : null; }), chyba = nove.filter((x, i) => !uzly[i]), t = document.createElement('div');
+    t.innerHTML = '<svg>' + chyba.join('') + '</svg>'; const cerstve = [...t.firstElementChild.children]; let c = 0; const vsetky = uzly.map(n => n || cerstve[c++]);
+    mam.forEach(l => l.forEach(n => n.remove())); vsetky.forEach((n, i) => { if (ve.children[i] !== n) ve.insertBefore(n, ve.children[i] || null); }); ve._p = nove;
+    t.innerHTML = this.hore('Stavanie') + this.suflik();
+    [[hore, t.children[0]], [suf, t.children[1]]].forEach(([s, n]) => { s.className = n.className; s.setAttribute('aria-label', n.getAttribute('aria-label') || ''); morph(s, n, true); });
+    this.po();
+  },
   krok(k) { this.spat.push(k); if (this.spat.length > 40) this.spat.shift(); },
 
   // ---------- ťuknutia v scéne (vráti true, ak ich spracovalo stavanie) ----------
@@ -62,11 +75,19 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (!this.zap) { if (d.startsWith('vec:')) { Zvuk.hraj('pop'); DedScena.tras(el); return true; } return false; }
     if (Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return true; // ťuk hneď po posúvaní scény alebo po ťahaní nič nepoloží
     if (d.startsWith('miesto:')) { this.naMiesto(d.slice(7), el); return true; }
+    const bl = d !== 'vec:' + this.oznac && this.blizko(26); if (bl) { this.naMiesto(bl.dataset.ded.slice(7), bl); return true; }
     if (d.startsWith('vec:')) { this.naVec(d.slice(4), el); return true; }
     if (d.startsWith('zam:')) { Zvuk.hraj('zamok'); DedScena.tras(el); toast('Tento kúsok zeme sa odomkne, keď strom múdrosti vyrastie.'); return true; }
     if (d === 'dom') return false; // do izby sa dá ísť aj pri stavaní (stavanie ostane zapnuté)
-    if (this.vyber || this.oznac) { Zvuk.hraj('tap'); this.reset(); render(); }
+    if (this.vyber || this.oznac) { Zvuk.hraj('tap'); this.reset(); this.prekresli(); }
     return true; // hry a strom sa pri stavaní nespúšťajú
+  },
+  // 5.16: malý prst sa netrafí presne: s vecou v ruke platí ťuk aj kúsok vedľa žltého miesta (vráti najbližšie, najviac r bodov)
+  _xy: null,
+  blizko(r) {
+    if (!this._xy || !this.aktivId() || !document.querySelectorAll) return null; let n = null, m = r;
+    document.querySelectorAll('#ds-scena .dst-ok').forEach(g => { const e = g.querySelector('.dst-el'); if (!e) return; const q = e.getBoundingClientRect(), dx = Math.max(q.left - this._xy[0], 0, this._xy[0] - q.right), dy = Math.max(q.top - this._xy[1], 0, this._xy[1] - q.bottom), v = Math.hypot(dx, dy); if (v < m) { m = v; n = g; } });
+    return n;
   },
   naMiesto(kl, el) {
     const id = this.aktivId(), izba = DED_SLOT.test(kl);
@@ -76,7 +97,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       if (this.vBatohu().some(v => this.mozeNa(v, kl))) this.sk = 'batoh'; // najprv to, čo už má
       else { const sk = (izba ? [DST_SKUPINY[5]] : DST_SKUPINY.slice(0, 5)), aj = g => DED_VECI.some(v => g.sk.includes(v.sk) && kupi(v)), dnes = sk.find(g => g.id === this.sk);
         this.sk = (dnes && aj(dnes) ? dnes : sk.find(aj) || sk[0]).id; } // skupina, v ktorej si dieťa naozaj môže niečo kúpiť
-      Zvuk.hraj('pop'); render(); return;
+      Zvuk.hraj('pop'); this.prekresli(); return;
     }
     if (!this.mozeNa(id, kl, this.posun ? this.oznac : null)) {
       Zvuk.hraj('bad'); DedScena.tras(el);
@@ -85,7 +106,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     }
     if (this.posun) {
       const z = this.oznac, r = izba ? Dedinka.presunIzba(z, kl) : Dedinka.presun(z, kl); if (!r.ok) return;
-      this.krok({ t: 'presun', z, na: kl }); this.posun = false; this.oznac = kl; this.novy = kl; Zvuk.hraj('pop'); render(); return;
+      this.krok({ t: 'presun', z, na: kl }); this.posun = false; this.oznac = kl; this.novy = kl; Zvuk.hraj('pop'); this.prekresli(); return;
     }
     const { z } = this.vyber;
     if (z === 'obchod') {
@@ -97,12 +118,12 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       this.krok({ t: 'poloz', id, kl });
     }
     setTimeout(() => Zvuk.hraj('pop'), 260);
-    this.vyber = null; this.oznac = kl; this.novy = kl; render();
+    this.vyber = null; this.oznac = kl; this.novy = kl; this.prekresli();
   },
   naVec(kl, el) {
     if (this.vyber) { Zvuk.hraj('bad'); DedScena.tras(el); toast('Tu už niečo stojí. Ťukni na žlté miesto.'); return; }
     // ťuk na vec ju zdvihne (žlté miesta ukážu, kam sa dá presunúť); druhý ťuk na ňu ju pustí
-    Zvuk.hraj('tap'); if (this.oznac === kl) this.reset(); else { this.oznac = kl; this.posun = true; this.istota = null; } render();
+    Zvuk.hraj('tap'); if (this.oznac === kl && this.posun) this.reset(); else { this.oznac = kl; this.posun = true; this.istota = null; } this.prekresli();
   },
   chyba(r) {
     Zvuk.hraj('bad');
@@ -116,22 +137,21 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (a === 'zacni') return this.zacni();
     if (a === 'hotovo') return this.hotovo();
     if (a === 'spat') return this.spatKrok();
-    if (a === 'karta') { this.sk = el.dataset.k === 'batoh' ? 'batoh' : this.skObchod; this.vyber = null; Zvuk.hraj('tap'); return render(); } // staré meno (Batoh / Obchod)
-    if (a === 'sk') { this.sk = el.dataset.k; if (this.sk !== 'batoh') this.skObchod = this.sk; this.vyber = null; Zvuk.hraj('tap'); render(); const p = document.getElementById('dst-pas'); if (p) p.scrollLeft = p.scrollTop = 0; return; }
+    if (a === 'karta') { this.sk = el.dataset.k === 'batoh' ? 'batoh' : this.skObchod; this.vyber = null; Zvuk.hraj('tap'); return this.prekresli(); } // staré meno (Batoh / Obchod)
+    if (a === 'sk') { this.sk = el.dataset.k; if (this.sk !== 'batoh') this.skObchod = this.sk; this.vyber = null; Zvuk.hraj('tap'); this.prekresli(); const p = document.getElementById('dst-pas'); if (p) p.scrollLeft = p.scrollTop = 0; return; }
     if (a === 'vec') return this.vyberVec(el.dataset.id, el.dataset.z, el);
     if (a === 'predajB') return this.predajZBatohu();
-    if (a === 'zrus') { this.reset(); Zvuk.hraj('tap'); return render(); }
+    if (a === 'zrus') { this.reset(); Zvuk.hraj('tap'); return this.prekresli(); }
     if (!vec) return;
-    if (a === 'posun') { this.posun = !this.posun; this.istota = null; Zvuk.hraj('tap'); return render(); }
-    if (a === 'otoc') { Dedinka.otoc(kl); this.krok({ t: 'otoc', kl }); this.otocene = kl; Zvuk.hraj('karta'); return render(); }
+    if (a === 'otoc') { Dedinka.otoc(kl); this.krok({ t: 'otoc', kl }); this.otocene = kl; Zvuk.hraj('karta'); return this.prekresli(); }
     if (a === 'uschovaj') {
       const v = [...vec], r = DED_SLOT.test(kl) ? Dedinka.odoberIzba(kl) : Dedinka.odober(kl); if (!r.ok) return;
-      this.krok({ t: 'uschovaj', kl, v }); this.reset(); Zvuk.hraj('zavri'); toast(`${DED_VEC[v[0]].n} je v batohu.`); return render();
+      this.krok({ t: 'uschovaj', kl, v }); this.reset(); Zvuk.hraj('zavri'); toast(`${DED_VEC[v[0]].n} je v batohu.`); return this.prekresli();
     }
     if (a === 'predaj') {
-      if (this.istota !== kl) { this.istota = kl; Zvuk.hraj('tap'); return render(); } // raz sa opýta
-      const v = [...vec], r = Dedinka.predaj(v[0], kl); if (!r.ok) { this.istota = null; this.chyba(r); return render(); }
-      this.krok({ t: 'predaj', id: v[0], kl, v, vrat: r.vrat }); this.reset(); Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); return render();
+      if (this.istota !== kl) { this.istota = kl; Zvuk.hraj('tap'); return this.prekresli(); } // raz sa opýta
+      const v = [...vec], r = Dedinka.predaj(v[0], kl); if (!r.ok) { this.istota = null; this.chyba(r); return this.prekresli(); }
+      this.krok({ t: 'predaj', id: v[0], kl, v, vrat: r.vrat }); this.reset(); Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); return this.prekresli();
     }
     if (a === 'volba') {
       const i = +el.dataset.i, n = +el.dataset.h, pred = vec[2] || '', s = pred.padEnd(i + 1, '0').split('');
@@ -139,12 +159,12 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       if (nove === pred) return;
       Dedinka.farby(kl, nove); const t = this.spat[this.spat.length - 1];
       if (!(t && t.t === 'farby' && t.kl === kl)) this.krok({ t: 'farby', kl, pred }); // viac zmien za sebou = jeden krok Späť
-      Zvuk.hraj('pop'); return render();
+      Zvuk.hraj('pop'); return this.prekresli();
     }
   },
   vyberVec(id, z, el) {
     const v = DED_VEC[id]; if (!v) return;
-    if (this.vyber && this.vyber.id === id && this.vyber.z === z) { this.vyber = null; Zvuk.hraj('tap'); return render(); }
+    if (this.vyber && this.vyber.id === id && this.vyber.z === z) { this.vyber = null; Zvuk.hraj('tap'); return this.prekresli(); }
     if (z === 'obchod') {
       if (!this.odomknute(v)) { Zvuk.hraj('zamok'); DedScena.tras(el); return toast(`Odomkne sa, keď bude strom múdrosti ${STROM_STUPNE[dstStupen(v)].n.toLowerCase()}.`); }
       if (!v.viac && Dedinka.vlastni(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(Dedinka.batoh()[id] ? 'Túto vec už máš v batohu.' : 'Túto vec už máš postavenú.'); }
@@ -153,13 +173,13 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (!this.patriSem(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(this.izba() ? 'Táto vec patrí von do dedinky.' : 'Nábytok patrí do domčeka. Ťukni na svoj domček.'); }
     this.vyber = { id, z }; this.oznac = null; this.posun = false; this.istota = null;
     if (this.miesto) { const kl = this.miesto; this.miesto = null; const m = document.querySelector && document.querySelector(`[data-ded="miesto:${kl}"]`); this.naMiesto(kl, m || { dataset: {} }); return; } // vec hneď stojí na ťuknutom mieste
-    Zvuk.hraj('tap'); render();
+    Zvuk.hraj('tap'); this.prekresli();
   },
   predajZBatohu() {
     const id = this.vyber && this.vyber.id; if (!id) return;
-    if (this.istota !== 'b:' + id) { this.istota = 'b:' + id; Zvuk.hraj('tap'); return render(); }
-    const r = Dedinka.predaj(id); this.istota = null; if (!r.ok) { this.chyba(r); return render(); }
-    this.krok({ t: 'predaj', id, vrat: r.vrat }); if (!Dedinka.batoh()[id]) this.vyber = null; Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); render();
+    if (this.istota !== 'b:' + id) { this.istota = 'b:' + id; Zvuk.hraj('tap'); return this.prekresli(); }
+    const r = Dedinka.predaj(id); this.istota = null; if (!r.ok) { this.chyba(r); return this.prekresli(); }
+    this.krok({ t: 'predaj', id, vrat: r.vrat }); if (!Dedinka.batoh()[id]) this.vyber = null; Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); this.prekresli();
   },
   // Späť: vráti posledný krok (nákup do 10 s aj s hviezdami)
   spatKrok() {
@@ -173,7 +193,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     else if (k.t === 'farby') Dedinka.farby(k.kl, k.pred);
     else if (k.t === 'uschovaj') { iz ? Dedinka.polozIzba(k.v[0], k.kl, { zrk: k.v[1], farby: k.v[2] }) : Dedinka.poloz(k.v[0], k.kl, { zrk: k.v[1], farby: k.v[2] }); this.novy = k.kl; }
     else if (k.t === 'predaj') { Dedinka.vratPredaj(k.id, k.vrat, k.kl, k.v); if (k.kl) this.novy = k.kl; }
-    this.reset(); Zvuk.hraj('whoosh'); if (tx) toast(tx); render();
+    this.reset(); Zvuk.hraj('whoosh'); if (tx) toast(tx); this.prekresli();
   },
 
   // ---------- kreslenie do scény ----------
@@ -278,7 +298,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   },
   panelVeci(kl, vec) {
     const [id, , retazec] = vec, v = DED_VEC[id], kres = dedKresba(id), V = DEDINKA_VOLBY[kres] || {}, predajne = Dedinka.predajne(id) > 0, vrat = Math.floor(v.cena / 2);
-    const akc = [['posun', 'Presunúť', this.posun], ['otoc', 'Otočiť'], ['uschovaj', 'Uschovať']].map(([a, n, p]) => `<button class="dst-a" data-dst="${a}"${p ? ' aria-pressed="true"' : ''}>${ikn(a === 'uschovaj' ? 'uschovat' : a)}<span>${n}</span></button>`).join('')
+    const akc = [['otoc', 'Otočiť'], ['uschovaj', 'Uschovať']].map(([a, n]) => `<button class="dst-a" data-dst="${a}">${ikn(a === 'uschovaj' ? 'uschovat' : a)}<span>${n}</span></button>`).join('')
       + (predajne ? `<button class="dst-a${this.istota === kl ? ' istota' : ''}" data-dst="predaj">${ikn('predat')}<span>${this.istota === kl ? 'Naozaj?' : 'Predať'} <i>+${vrat}</i></span></button>`
         : `<button class="dst-a" data-dst="predaj" aria-disabled="true">${ikn('darcek')}<span>Darček</span></button>`);
     const volby = Object.keys(V).map((dim, i) => {
@@ -288,23 +308,27 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
           return `<button class="dst-v${f ? '' : ' tx'}" data-dst="volba" data-i="${i}" data-h="${j + 1}" aria-pressed="${cur === j + 1}" aria-label="${esc(n)}"${f ? ` style="--f:${f}"` : ''}>${f ? '' : esc(n)}</button>`; }));
       return `<div class="dst-riadok"><span>${DST_VOLBA_N[dim] || dim}</span><div class="dst-volby">${btns.join('')}</div></div>`;
     }).join('');
-    const rada = this.posun ? 'Ťukni na žlté miesto a presunie sa tam.' : Object.keys(V).length ? 'Farby a tvary sú zadarmo.' : '';
+    const rada = this.posun ? !(DED_SLOT.test(kl) ? Object.keys(DST_IZBA) : Dedinka.kluceMiest()).some(k => k !== kl && this.mozeNa(id, k, kl)) ? 'Inde teraz nie je dosť miesta.' : 'Ťukni na žlté miesto alebo ju potiahni.' : 'Chceš ju inam? Ťukni na ňu.'; // 5.16: vec sa presúva ťuknutím alebo ťahom, tlačidlo Presunúť netreba
     return `<div class="dst-vh">${this.nahlad(id)}<div><b>${esc(v.n)}</b><small>${rada}</small></div><button class="btn kruh dve" data-dst="zrus" aria-label="Zavrieť">${ikn('zavriet')}</button></div>
-      <div class="dst-akcie">${akc}</div>${this.posun ? '' : volby}`;
+      <div class="dst-akcie">${akc}</div>${volby}`;
   },
   // po vykreslení: zapamätaný posun šuflíka, jednorazové animácie sa už neopakujú
   po() {
     if (this.kde !== st.view) { if (this.kde) { this.spat = []; this.reset(); } this.kde = st.view; }
     // keď sa vyberie vec alebo nová vec do ruky, scéna sa posunie, aby bolo vidieť ju alebo svietiace miesta
-    const cil = this.oznac && this.oznac !== this._o ? this.oznac : this.vyber && this.vyber.id !== this._v ? '*' : null;
-    this._o = this.oznac; this._v = this.vyber && this.vyber.id; this.novy = null; this.otocene = null;
+    const cil = this.oznac && this.posun && !this._p ? '*' : this.oznac && this.oznac !== this._o ? this.oznac : this.vyber && this.vyber.id !== this._v ? '*' : null;
+    this._o = this.oznac; this._p = this.posun && this.oznac; this._v = this.vyber && this.vyber.id; this.novy = null; this.otocene = null;
     if (cil && this.zap) setTimeout(() => this.ukaz(cil), 40);
     else if (this.zap && !this._zap && !this.izba()) setTimeout(() => this.ukaz('volne'), 120); // po Stavať: ak nevidno žiadne voľné miesto, scéna sa k najbližšiemu posunie
     this._zap = this.zap;
     if (!this.zap) this._m = null;
     try {
       const sc = document.getElementById('ds-scena');
-      if (sc && !sc._dst) { sc._dst = 1; sc.addEventListener('scroll', () => { this._skrol = Date.now(); }, { passive: true }); }
+      this._prst = 0; // 5.16: po vykreslení posúva scénu appka (ukaz, rozmer). Ráta sa len posun prstom, myšou alebo kolieskom; predtým sa rýchly ťuk na žlté miesto hneď po výbere veci potichu zahodil
+      if (sc && !sc._dst) { sc._dst = 1; const prst = () => { this._prst = Date.now(); }; ['touchmove', 'wheel'].forEach(u => sc.addEventListener(u, prst, { passive: true })); sc.addEventListener('pointermove', e => { if (e.buttons) prst(); }, { passive: true });
+        sc.addEventListener('scroll', () => { if (Date.now() - this._prst < 2500) this._skrol = Date.now(); }, { passive: true });
+        sc.addEventListener('click', e => { if (!this.zap || !e.target.closest || e.target.closest('[data-ded]') || Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return; const g = this.blizko(40); if (g) this.naMiesto(g.dataset.ded.slice(7), g); }); }
+      const zd = sc && this.zap && sc.querySelector('.dst-zdvih'); if (zd) zd.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // ťah zdvihnutej veci neposúva mapu (touch-action v SVG všade nefunguje)
       const bl = this._bublina; this._bublina = null; if (bl && sc) setTimeout(() => this.bublina(bl.kl, bl.n), tiche ? 0 : 280);
     } catch (e) { /* test bez prehliadača */ }
   },
@@ -322,7 +346,10 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   // Ťahanie začne, len keď prst ide jasne k dedinke (hore, pri bočnom šuflíku doľava); posúvanie pásu do strán ho nespustí.
   // Vec visí nad prstom a pri žltom mieste sa k nemu prichytí; pustenie mimo miesta nič nekúpi, vec ostane vybraná.
   tahZacni(e) {
-    const k = e.target && e.target.closest && e.target.closest('.dst-k'); if (!k || !this.zap || (e.button || 0) > 0) return;
+    if (!this.zap || (e.button || 0) > 0 || !e.target || !e.target.closest) return;
+    // 5.16: zdvihnutá vec sa dá prstom potiahnuť rovno v dedinke
+    const zd = e.target.closest('.dst-zdvih'), v = zd && this.posun && this.oznac && Dedinka.vec(this.oznac); if (v) { this.tah = { id: v[0], x: e.clientX, y: e.clientY, pid: e.pointerId, ide: false, presun: true, cil: null }; return; }
+    const k = e.target.closest('.dst-k'); if (!k) return;
     this.tah = { id: k.dataset.id, z: k.dataset.z, x: e.clientX, y: e.clientY, pid: e.pointerId, ide: false, bok: this.bokom(), cil: null, karta: k };
   },
   tahPohyb(e) {
@@ -331,9 +358,9 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (!t.ide) {
       const k = t.bok ? -dx : -dy, bok = Math.abs(t.bok ? dy : dx);
       if (Math.hypot(dx, dy) < 12) return;
-      if (k < 8 || bok * 1.2 > k) { this.tah = null; return; } // prst ide do strán alebo späť: posúvanie pásu, nie ťahanie
-      if (!(this.vyber && this.vyber.id === t.id && this.vyber.z === t.z)) this.vyberVec(t.id, t.z, t.karta);
-      if (!this.vyber || this.vyber.id !== t.id) { this.tah = null; return; } // zamknutá vec alebo málo hviezd: povie to toast
+      if (!t.presun && (k < 8 || bok * 1.2 > k)) { this.tah = null; return; } // prst ide do strán alebo späť: posúvanie pásu, nie ťahanie
+      if (!t.presun && !(this.vyber && this.vyber.id === t.id && this.vyber.z === t.z)) this.vyberVec(t.id, t.z, t.karta);
+      if (this.aktivId() !== t.id) { this.tah = null; return; } // zamknutá vec alebo málo hviezd: povie to toast
       t.ide = true; const d = document.createElement('div'); d.className = 'dst-duch'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = this.nahlad(t.id);
       document.body.appendChild(d); t.el = d; document.body.classList.add('dst-taha'); Zvuk.hraj('tap');
     }
@@ -362,12 +389,13 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       const els = cil === '*' ? [...sc.querySelectorAll('.dst-ok')] : cil === 'volne' ? [...sc.querySelectorAll('.dst-volne')] : [sc.querySelector('[data-ded="vec:' + cil + '"]')].filter(Boolean);
       if (!els.length || els.some(e => vid(e.getBoundingClientRect()))) return;
       const r = els.map(e => e.getBoundingClientRect()).sort((a, b) => Math.abs(a.left - s.left - s.width / 2) - Math.abs(b.left - s.left - s.width / 2))[0];
-      sc.scrollTo({ left: sc.scrollLeft + r.left + r.width / 2 - s.left - sc.clientWidth / 2, behavior: tiche ? 'auto' : 'smooth' });
+      const x = r.left + r.width / 2 - s.left, okr = Math.min(90, sc.clientWidth / 4); // pri presune len toľko, aby miesto bolo vidieť a vec v ruke neodišla
+      sc.scrollTo({ left: sc.scrollLeft + (this.posun ? x - (x < sc.clientWidth / 2 ? okr : sc.clientWidth - okr) : x - sc.clientWidth / 2), behavior: tiche ? 'auto' : 'smooth' });
     } catch (e) { /* test bez prehliadača */ }
   },
 };
 
-document.addEventListener('pointerdown', e => DedStav.tahZacni(e));
+document.addEventListener('pointerdown', e => { DedStav._xy = [e.clientX, e.clientY]; DedStav.tahZacni(e); });
 document.addEventListener('pointermove', e => DedStav.tahPohyb(e), { passive: true });
 document.addEventListener('pointerup', e => DedStav.tahKoniec(e, true));
 document.addEventListener('pointercancel', e => DedStav.tahKoniec(e, false));
