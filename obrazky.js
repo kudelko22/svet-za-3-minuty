@@ -681,7 +681,9 @@ const emoObr = s => s.replace(/<text([^>]*)>([^<]*)<\/text>/g, (m, at, obsah) =>
 // kratší zápis ciest (bez zbytočných medzier a núl), kresba je tá istá
 const stihle = s => s.replace(/ d="([^"]+)"/g, (m, d) => ` d="${d.replace(/\d*\.\d{2,}/g, n => +n < .06 ? n : String(Math.round(n * 10) / 10)).replace(/\s+/g, ' ').replace(/ ?([a-zA-Z]) ?/g, '$1').replace(/ -/g, '-').replace(/(^|[^\d.])0\./g, '$1.')}"`).replace(/>\s+</g, '><').replace(/ style="animation-delay:0s"/g, '').replace(/="0\./g, '=".').replace(/<g>((?:(?!<g[ >])[^])*?)<\/g>/g, '$1');
 const kresba = t => { KRE.id = t.id; try { return stihle(ART[t.id]()); } finally { KRE.id = ''; } };
-const svg = t => `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(kresba(t))}</g></svg>`;
+// kresba témy je vždy rovnaká, preto sa poskladá len raz (zoznamy a prechody ju pýtajú opakovane)
+const SVG_PAMAT = {};
+const svg = t => SVG_PAMAT[t.id] || (SVG_PAMAT[t.id] = `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(kresba(t))}</g></svg>`);
 const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
 
 /* Maskot: sovička Múdra (hi = máva, happy = teší sa, cheer = oslavuje, oops = ľutuje) */
