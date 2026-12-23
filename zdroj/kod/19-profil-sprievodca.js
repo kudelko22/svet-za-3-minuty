@@ -17,7 +17,7 @@ const SPR_KROKY = [
   { v: 'dedinka', ak: () => typeof HRY_VID === 'function' && HRY_VID().some(h => bodyHry() < h.cena), cil: () => document.querySelector('.ds-hra.ds-stavba'), n: 'Ešte sa stavia', p: 'Tento domček má lešenie. Hra v ňom sa otvorí, keď nazbieraš viac hviezd.' },
   { v: 'dedinka', cil: '[data-cesta-vstup]', n: 'Cesta mesiaca', nalada: 'happy', p: 'Tu je Cesta mesiaca. Každý týždeň nové úlohy a na konci truhlička s odmenou.' },
   { v: 'dedinka', cil: '[data-dst="zacni"]', n: 'Stavanie', nalada: 'cheer', rob: 1, hotovo: () => typeof DedStav !== 'undefined' && !!DedStav.zap, p: 'A ešte si tu môžeš stavať. Ťukni na Stavať!' },
-  { v: 'dedinka', cil: () => { const b = [...document.querySelectorAll('[data-dst="zrus"], [data-dst="hotovo"]')].find(x => x.getBoundingClientRect().width > 0); return b || document.getElementById('dst-suflik'); }, n: 'Vyber si', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si dole, čo postavíš. Platí sa hviezdami z tém. Keď skončíš, ťukni na tlačidlo, ktoré svieti.' },
+  { v: 'dedinka', cil: () => { const b = [...document.querySelectorAll('[data-dst="hotovo"]')].find(x => x.getBoundingClientRect().width > 0); return b || document.getElementById('dst-suflik'); }, n: 'Vyber si', nalada: 'happy', rob: 1, volne: 1, hotovo: () => typeof DedStav !== 'undefined' && !DedStav.zap, p: 'Vyber si dole, čo postavíš. Keď skončíš, ťukni na Hotovo.' },
   { id: 'koniec', nalada: 'cheer', oslava: true, tl: [['tema', 'Ideme na tému dňa', 1], ['domov', 'Zavrieť']], p: 'Šikovné! Teraz už vieš, kde je čo. Keď ma budeš chcieť znova, nájdeš ma v karte Ja.' },
 ];
 // Nový účet rodiča (verzia 2.7): najprv pri tvorbe profilu dieťaťa (SPR_UCET), po uložení celá appka (SPR_RODIC).
@@ -142,6 +142,7 @@ const Sprievodca = {
     const el = this.el, c = this.ciel(), D = el.querySelector('.spr-diera'), B = el.querySelector('.spr-bublina'), M = el.querySelector('.spr-mudra'), W = innerWidth, H = innerHeight, bh = B.offsetHeight;
     const r = c && c.getBoundingClientRect(), vid = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H;
     const mw = M.offsetWidth || 64, mh = mw * 1.2;
+    el.classList.toggle('pokoj', !!this.kroky[this.i].volne && typeof DedStav !== 'undefined' && !!(DedStav.vyber || DedStav.oznac || DedStav.miesto)); // 5.16: kým dieťa stavia, kartička nezakrýva miesta
     this.zachrana(vid);
     if (!vid) {
       Object.assign(D.style, { left: W / 2 + 'px', top: H / 2 + 'px', width: '0px', height: '0px' });

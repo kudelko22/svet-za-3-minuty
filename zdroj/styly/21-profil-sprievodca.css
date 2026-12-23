@@ -113,3 +113,10 @@ body.spr-on .dz-sova { visibility: hidden; }
 /* 5.7.2: poistka Ďalej pri kroku, ktorý čaká na ťuknutie (ukáže sa, keď cieľ nie je vidieť alebo dieťa dlho nič nerobí) */
 .spr-zachrana { margin-left: auto; animation: sprPop .4s var(--spring) both; }
 .spr-zachrana[hidden] { display: none; }
+
+/* 5.16: krok „Vyber si“ nezakrýva ani nezatemňuje dedinku: len malá kartička, ťuknutia idú cez ňu na miesta v scéne */
+.spr.volne .spr-diera { box-shadow: 0 0 0 4px var(--spr-svetlo), 0 0 0 11px rgb(82 182 255 / .4); }
+.spr.volne .spr-bublina { pointer-events: none; padding-block: 12px 8px; }
+.spr.volne .spr-bublina button { pointer-events: auto; }
+.spr.volne .spr-tip, .spr.volne .spr-pec { display: none; }
+.spr-bublina, .spr-mudra, .spr-diera { opacity: 1; } .spr.pokoj .spr-bublina, .spr.pokoj .spr-mudra, .spr.pokoj .spr-diera { opacity: 0; visibility: hidden; }

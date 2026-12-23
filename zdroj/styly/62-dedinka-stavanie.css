@@ -215,3 +215,10 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
   .dst-k { height: 102px; } .s-tu .dst-k { height: 108px; } .dst-obr .dv-svg { max-height: 48px; }
   .dst-sk button { min-height: 44px; } .dst-vyb { padding-block: 5px; }
 }
+
+/* 5.16 stavanie: zdvihnutá vec sa dá ťahať prstom; tri veľké akcie (presun je ťuk alebo ťah); v noci vidno voľné miesta; meno stupňa stromu na zamknutej karte sa neoreže */
+.dst-zdvih, .dst-zdvih * { touch-action: none; cursor: grab; }
+.dst-akcie { grid-template-columns: repeat(3, 1fr); }
+.dst-cena.dst-zam { font-size: .68rem; gap: 2px; padding-inline: 4px 6px; letter-spacing: -.01em; } .dst-cena.dst-zam .ikn { width: 13px; height: 13px; flex: none; }
+:root[data-rezim="mesacny"] .ds:not(.ds-izba) .dst-volne .dst-el { fill: #F4F1FF; stroke: #2A2356; stroke-opacity: .9; }
+:root[data-rezim="mesacny"] .ds:not(.ds-izba) .dst-volne .dst-plus { stroke: #2A2356; stroke-opacity: 1; }

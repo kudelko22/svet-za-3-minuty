@@ -38,7 +38,7 @@
 .tr-scena-in { position: absolute; inset: 0; display: grid; place-items: end center; transform-origin: 50% 80%; transition: transform .6s var(--spring, ease-out); }
 .tr-okno:not(.vyber):not(.hotovo):not(.odlet) .tr-scena-in { transform: translateY(120px) scale(1.22); }
 .tr-ziara { position: absolute; left: 50%; bottom: 0; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--sun-l) 95%, transparent), color-mix(in srgb, var(--sun) 40%, transparent) 55%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dv-j-sun) 95%, transparent), color-mix(in srgb, var(--sun) 40%, transparent) 55%, transparent);
   opacity: .45; transform: translateY(20px) scale(.72); transition: opacity .5s, transform .6s var(--spring, ease-out); }
 .tr-okno[data-tuk="2"] .tr-ziara { opacity: .7; transform: translateY(20px) scale(.82); }
 .tr-okno.otvorena .tr-ziara { opacity: 1; transform: translateY(-10px) scale(1.18); }

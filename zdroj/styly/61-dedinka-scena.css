@@ -21,7 +21,6 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }
 .ds-svg { display: block; flex: none; height: 100%; width: auto; min-width: 100%; }
-.ds:not(.ds-izba) .ds-svg { overflow: visible; } /* 5.16: hlavná cesta pokračuje aj na kúsku zeme pod scénou */
 /* 5.4: dedinka cez celú obrazovku. Horná lišta appky sa v dedinke a izbe skryje (avatar, zvuk a týždeň sú v menu), nadpis je len pre čítačku.
    Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
 body.ded-v #top { display: none; }
@@ -202,3 +201,9 @@ body.ded-v .ds-izba .ds-izba-tx { bottom: calc(170px + env(safe-area-inset-botto
    nie len v nočnom režime, a dedinka ho rátala dvakrát: hore ostal svetlý pruh a menu, hviezdy, Cesta mesiaca a Stavať zišli nižšie.
    V dedinke a izbe preto stránka okraj nemá: obloha ide až pod hodiny a od výrezu sa odsadí len panel hore (.ds-hore, raz). */
 html:has(> body.ded-v) { padding-block: 0; }
+
+/* 5.16: tablet na výšku: Stavať a text v izbe nad vyššou lištou, balón pod hviezdami a Múdrou */
+@media (min-width: 600px) and (orientation: portrait) {
+  body.ded-v .ds-izba > .dst-stavat { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); } body.ded-v .ds-izba .ds-izba-tx { bottom: calc(200px + env(safe-area-inset-bottom, 0px)); }
+  .ds-nebo .ds-balon:not(.b2) { translate: 0 40px; }
+}

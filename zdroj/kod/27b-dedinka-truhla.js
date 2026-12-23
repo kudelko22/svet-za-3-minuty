@@ -4,7 +4,7 @@
    jedna po druhej → výber 1 z 3 → „Super!“ → vec odletí do batohu, hviezdy do mešca. Vzácnejšia truhlička = výraznejší efekt.
    Pohyb len cez transform a opacity. Obmedzený pohyb: jedno ťuknutie a hneď výber, bez letov. „Preskočiť“ ide rovno na výber.
    Štýly: 62b-dedinka-truhla.css. Farby dreva a kovania podľa druhu sú tam (.tr-k-drevo, …), aby fungoval deň aj noc. */
-const TRUHLA_TUKY = { drevo: 2, vitaj: 2, striebro: 3, zlato: 3 };
+const TRUHLA_TUKY = { drevo: 1, vitaj: 1, striebro: 2, zlato: 2 }; // 5.16: menej ťukov (drevená a uvítacia 1, vzácne 2)
 
 Object.assign(DedCesta, {
   // truhlička okolo (0,0) = stred spodku. otv = otvorená (statická kresba), velka = do okna: zatvorené aj otvorené časti naraz, prepína ich CSS
@@ -114,7 +114,7 @@ Object.assign(DedCesta, {
       const el = document.createElement('div'), zl = t === 'zlato', sb = t === 'striebro', tukov = TRUHLA_TUKY[t] || 2, hv = DED_TRUHLY[t].hviezdy;
       el.className = 'tr-okno tr-t-' + t + (tiche ? '' : ' prichod'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', this.truhlaMeno(t));
       const luce = Array.from({ length: 14 }, (_, k) => { const a = (k * 360 / 14) * Math.PI / 180, b = (k * 360 / 14 + 11) * Math.PI / 180; return `<path d="M100 100L${(100 + 140 * Math.cos(a)).toFixed(1)} ${(100 + 140 * Math.sin(a)).toFixed(1)}L${(100 + 140 * Math.cos(b)).toFixed(1)} ${(100 + 140 * Math.sin(b)).toFixed(1)}z"/>`; }).join('');
-      const trbl = [[8, 14, 0], [88, 10, 1.1], [16, 46, 2.1], [92, 40, .6], [6, 78, 1.6], [90, 74, 2.6], [30, 6, 3], [70, 22, .3]].map(([x, y, d], i) => `<i class="tr-trbl" style="left:${x}%;top:${y}%;--d:${d}s;--s:${i % 3 ? .7 : 1}">${this.iskraSvg(i % 2 ? '#fff' : 'var(--sun-l)')}</i>`).join('');
+      const trbl = [[8, 14, 0], [88, 10, 1.1], [16, 46, 2.1], [92, 40, .6], [6, 78, 1.6], [90, 74, 2.6], [30, 6, 3], [70, 22, .3]].map(([x, y, d], i) => `<i class="tr-trbl" style="left:${x}%;top:${y}%;--d:${d}s;--s:${i % 3 ? .7 : 1}">${this.iskraSvg(i % 2 ? '#fff' : 'var(--dv-j-sun)')}</i>`).join('');
       el.innerHTML = `<div class="tr-pozadie" aria-hidden="true"><div class="tr-luce"><svg viewBox="0 0 200 200"><g>${luce}</g></svg></div>${trbl}</div>
         <button class="btn kruh dve tr-pozdejsie" data-tr="zavri" aria-label="Neskôr">${ikn('zavriet')}</button>
         <div class="tr-obsah"><h2 class="tr-n">${esc(this.truhlaMeno(t))}</h2><p class="tr-tx" id="tr-tx" aria-live="polite">Ťukni na truhličku.</p>
@@ -132,7 +132,7 @@ Object.assign(DedCesta, {
         <div class="tr-ciele" aria-hidden="true"><span class="tr-cil tr-cil-batoh">${this.batohSvg()}<b>Batoh</b></span>${hv ? `<span class="tr-cil tr-cil-mesec">${this.mesecSvg()}<b>Mešec</b></span>` : ''}</div>`;
       document.body.appendChild(el); Zvuk.play('whoosh');
       const $ = s => el.querySelector(s), tx = $('#tr-tx');
-      let stav = 'caka', tuk = 0, tukT = 0, vyber = null, zavrete = false;
+      let stav = 'caka', tuk = 0, tukT = 0, otvOd = 0, vyber = null, zavrete = false;
       const casy = []; const po = (fn, ms) => casy.push(setTimeout(fn, ms));
       const trieda = (c, on = true) => el.classList.toggle(c, on);
       const znova = (c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }; // znovu spustí animáciu
@@ -151,25 +151,25 @@ Object.assign(DedCesta, {
         if (rychlo) trieda('rychlo'); trieda('otvorena'); trieda('vyber'); tx.textContent = 'Vyber si jednu vec.';
         if (!rychlo && !tiche) { odkial(); [0, 1, 2].forEach(k => po(() => { Zvuk.play('pop'); if (sb || zl) Zvuk.play('karta'); }, 320 + k * 340)); }
       };
-      // iskry z truhličky: drevená pár, strieborná viac, zlatá najviac a so zlatým zábleskom a dažďom konfiet
+      // iskry z truhličky: drevená pár, strieborná viac, zlatá najviac a so zlatým zábleskom
       const iskry = () => {
         const n = zl ? 24 : sb ? 16 : 10, tr = $('.tr-truhla'); if (!tr) return;
         for (let k = 0; k < n; k++) { const i = document.createElement('i'), a = (-90 + (k / n - .5) * 210 + (k % 3) * 7) * Math.PI / 180, r = 70 + (k * 37 % 80);
           i.className = 'tr-iskra'; i.innerHTML = this.iskraSvg(k % 3 === 0 ? '#fff' : zl && k % 3 === 1 ? 'var(--coral)' : 'var(--sun)');
           i.style.cssText = `--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r - 20).toFixed(0)}px;--d:${(k % 5) * 45}ms;--s:${.6 + (k % 4) * .18}`; tr.appendChild(i); }
         const [x, y] = stred($('.tr-truhla .tr-svg')); const yy = y - 10;
-        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star', 'rect', 'dot'], zl ? 11 : 9);
+        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star', 'dot'], zl ? 11 : 9);
         if (sb) po(() => FX.burst(x, yy, 14, ['star', 'dot'], 6), 260);
-        if (zl) { trieda('zlata-osl'); FX.rain(70); po(() => Zvuk.play('oslava-stredna'), 220); po(() => FX.burst(x, yy - 40, 18, ['star'], 7), 420); }
+        if (zl) { trieda('zlata-osl'); po(() => Zvuk.play('oslava-stredna'), 220); po(() => FX.burst(x, yy - 40, 18, ['star'], 7), 420); }
         else po(() => Zvuk.play('cink'), 180);
       };
       const otvorTruhlu = () => {
-        stav = 'otv'; trieda('prichod', false); trieda('tuk', false); tx.textContent = 'Juchú!';
+        stav = 'otv'; otvOd = Date.now(); trieda('prichod', false); trieda('tuk', false); tx.textContent = 'Juchú!';
         if (tiche) { trieda('otvorena'); Zvuk.play('star'); ukaz(true); return; }
         trieda('otvorena'); Zvuk.play('star'); vibruj(30); po(iskry, 230); po(ukaz, 1050);
       };
       const tukni = () => {
-        if (stav !== 'caka') { if (stav === 'otv') ukaz(true); return; }
+        if (stav !== 'caka') { if (stav === 'otv' && Date.now() - otvOd > 700) ukaz(true); return; } // dvojité ťuknutie nepreskočí otváranie
         if (tiche) return otvorTruhlu();
         tuk++; trieda('prichod', false); trieda('dopad', false);
         el.querySelectorAll('.tr-tuky i').forEach((x, i) => x.classList.toggle('on', i < tuk));
@@ -207,7 +207,7 @@ Object.assign(DedCesta, {
           el.querySelectorAll('[data-tr-vec]').forEach(x => { const on = x === k; x.classList.toggle('vybrana', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
           $('[data-tr="vyber"]').disabled = false; return;
         }
-        if (!b) { if (stav === 'otv') ukaz(true); return; } const a = b.dataset.tr;
+        if (!b) { if (stav === 'otv' && Date.now() - otvOd > 700) ukaz(true); return; } const a = b.dataset.tr;
         if (a === 'otvor') tukni();
         else if (a === 'preskoc') preskoc();
         else if (a === 'zavri') zavri();
@@ -216,7 +216,7 @@ Object.assign(DedCesta, {
           const r = Dedinka.truhlaOtvor(t, vyber); if (!r.ok) { toast('Nepodarilo sa. Skús znova.'); return; }
           stav = 'hotovo'; Zvuk.play('dopad1'); vibruj(20); trieda('hotovo'); tx.textContent = 'Dobrý výber!';
           if (!tiche) { const [x, y] = stred(el.querySelector('.tr-karta.vybrana')); FX.burst(x, y, 16, ['star', 'dot'], 6); po(() => Zvuk.play('cink'), 120); }
-          $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`;
+          $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`; po(super_, 2600); // 5.16: odlet sám, Super! stačí ťuknúť skôr
           const v = $('[data-tr="vyber"]'); v.disabled = false; v.innerHTML = 'Super!' + ikn('check'); v.setAttribute('data-tr', 'super'); v.focus({ preventScroll: true });
           if (Dedinka.cakajuTruhly().length) { const x = $('.tr-hv'); if (x) x.insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); else $('#tr-vysl').insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); }
         }
