@@ -7,7 +7,7 @@ Cloud.rodicDietaZavri = () => socZastav();
    5.17: neodoslané zmeny čakajú v dedCaka (a v zariadení ako dedinka-caka-<id>) spolu so základom, od ktorého vznikli. Pri odoslaní sa prečíta
    dedinka z cloudu, zmeny sa do nej zlúčia (Zluc.dedinka) a zapíše sa výsledok, takže dve zariadenia si dedinku neprepíšu. */
 const dedCaka = {}; // id dieťaťa: { z: základ, d: moja dedinka }
-let dedZaklad = null, dedPosiela = null, dedOdmietnute = '';
+let dedZaklad = null, dedPosiela = null, dedOdmietnute = '', dedZapisane = 0;
 const kluceZariadenia = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('svet3:')).map(k => k.slice(6)); } catch (e) { return []; } };
 const zabudni = ktore => kluceZariadenia().filter(ktore).forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} });
 const rovnake = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -20,7 +20,7 @@ function dedinkaPrekresli() { if (st.faza === 'appka' && st.view === 'domov') re
 // čo ostalo neodoslané z minula (zatvorená karta, výpadok internetu)
 function dedinkaObnov(id) {
   const c = dedCaka[id] || S.get('dedinka-caka-' + id, null);
-  if (c && c.d && typeof c.d === 'object') dedCaka[id] = c;
+  if (c && c.d && typeof c.d === 'object' && c.d.miesta && typeof c.d.miesta === 'object' && c.d.cesta) dedCaka[id] = c;
   return dedCaka[id] || null;
 }
 function dedinkaPosli() {
@@ -42,6 +42,7 @@ function dedinkaPosli() {
         return n;
       });
     } catch (e) { if (e && e.code === 'permission-denied') { dedOdmietnute = JSON.stringify(dedCaka[id]); return true; } return false; } // bez siete: skúsi sa znova, keď sa ozve cloud
+    dedZapisane = Date.now();
     const teraz = dedCaka[id];
     if (!teraz || C.pouzivatel !== u) return false;
     if (!nove) { delete dedCaka[id]; zabudni(k => k === 'dedinka-caka-' + id); return true; }
@@ -68,15 +69,21 @@ function dedinkaStart(id) {
   dedinkaStop(); dedinkaId = id; const uid = Cloud.pouzivatel.uid;
   const c = dedinkaObnov(id), tu = S.get(Dedinka.kluc(id), null);
   if (c) Dedinka.prevezmi(id, c.d); else if (tu) dedZaklad = dedTelo(tu);
-  odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, snap => {
-    if (dedinkaId !== id || st.dietaId !== id) return;
+  let posledna = null;
+  const prislo = snap => {
+    posledna = snap; if (dedinkaId !== id || st.dietaId !== id) return;
+    if (snap.exists() && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites && dedZaklad && Dedinka.id === id && Dedinka.d && Zluc.prepisana(dedZaklad, snap.data())) {
+      if (Date.now() - dedZapisane < 5000) { setTimeout(() => { if (posledna === snap) prislo(snap); }, 5000); return; } // asi odpoveď spred nášho posledného zápisu, novšia ešte príde
+      dedCaka[id] = { z: Zluc.spolocne(dedZaklad, snap.data()), d: Zluc.kopia(Dedinka.telo()) }; S.set('dedinka-caka-' + id, dedCaka[id]); dedZaklad = dedTelo(snap.data());
+    }
     if (dedCaka[id] && (snap.exists() || S.get(Dedinka.kluc(id), null))) { if (!snap.metadata.fromCache) dedinkaPosli(); return; } // vlastné zmeny sa najprv zlúčia
     if (snap.exists()) {
       if (snap.metadata.hasPendingWrites || (snap.metadata.fromCache && Dedinka.id === id && Dedinka.d)) return; // kópia databázy môže byť staršia ako tá v zariadení
       const nove = dedTelo(snap.data()); dedZaklad = nove;
       if (Dedinka.id !== id || !Dedinka.d || !rovnake(dedTelo(Dedinka.d), nove)) { Dedinka.prevezmi(id, nove); dedinkaPrekresli(); }
     } else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (dedCaka[id]) { dedCaka[id].z = Zluc.kopia(dedCaka[id].d); S.set('dedinka-caka-' + id, dedCaka[id]); } if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
-  }, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
+  };
+  odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, prislo, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
 }
 function ulozDedinkuHned() {
   clearTimeout(casovacDedinky); casovacDedinky = null;
@@ -137,10 +144,11 @@ function pokrokDopln(predtym, teraz) {
     }, 3000);
   }
 }
+const pokrokCaka = id => { const c = S.get('pokrok-caka-' + id, null), ok = x => x && typeof x === 'object' && Array.isArray(x.done); return c && ok(c.z) && ok(c.d) ? c : null; };
 // zmena z posledných chvíľ pred zatvorením karty, ktorá sa nestihla uložiť ani do kópie databázy
 function pokrokObnov(deti) {
   for (const d of deti) {
-    const c = S.get('pokrok-caka-' + d.id, null); if (!c || !c.z || !c.d) continue;
+    const c = pokrokCaka(d.id); if (!c) continue;
     const r = Zluc.rozdiel(c.z, c.d);
     if (r && !Zluc.jeV(d, r, c.d)) { delete r.nastav.meno; delete r.nastav.vek; delete r.nastav.avatar; Object.assign(d, Zluc.pouzi(d, r)); zapisRozdiel(d.id, r); }
     else zabudni(k => k === 'pokrok-caka-' + d.id);
@@ -281,7 +289,7 @@ onAuthStateChanged(auth, u => {
     }
     if (!snap.metadata.fromCache) pokrokDopln(Cloud.deti, deti);
     Cloud.deti = deti;
-    if (!casovac && st.dietaId) { const c = S.get('pokrok-caka-' + st.dietaId, null), x = c && Cloud.dieta(st.dietaId), r = x && Zluc.rozdiel(c.z, c.d); if (x && (!r || Zluc.jeV(x, r, c.d))) zabudni(k => k === 'pokrok-caka-' + st.dietaId); } // už je v kópii databázy
+    if (!casovac && st.dietaId) { const c = pokrokCaka(st.dietaId), x = c && Cloud.dieta(st.dietaId), r = x && Zluc.rozdiel(c.z, c.d); if (x && (!r || Zluc.jeV(x, r, c.d))) zabudni(k => k === 'pokrok-caka-' + st.dietaId); } // už je v kópii databázy
     if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) dedinkaPosli().then(() => { if (Cloud.pouzivatel === u && !Cloud.deti.some(x => dedCaka[x.id])) zabudni(k => k === 'neulozene-' + u.uid); });
     const a = deti.find(x => x.id === st.dietaId);
     if (st.faza === 'appka' && st.dietaId && !a && !snap.metadata.hasPendingWrites) {

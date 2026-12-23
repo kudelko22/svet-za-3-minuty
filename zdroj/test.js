@@ -1263,6 +1263,9 @@ new Function(src + `
     if (V.cesta.kroky < Math.max(L.cesta.kroky, R.cesta.kroky)) ch('kroky'); if (V.truhly.otv !== L.truhly.otv + R.truhly.otv - Z.truhly.otv) ch('truhly');
     const plneM = {}; for (const m of Object.keys(V.miesta)) { const q = DED_KLUC.exec(m), s = DED_VEC[V.miesta[m][0]].sirka === 2 ? [m, 'r' + q[1] + 'c' + (+q[2] + 1)] : [m]; for (const c of s) { if (plneM[c]) ch('dve veci na mieste ' + c); plneM[c] = 1; } }
     if (Object.values(V.batoh).some(n => !(n > 0)) || J(Dedinka.cisti(V)) !== J(V)) ch('neplatna dedinka');
+    { const M = Zluc.dedinka(Zluc.spolocne(L, R), L, R); for (const v of DED_VECI) if (mam(M, v.id) !== Math.max(mam(L, v.id), mam(R, v.id))) ch('prepisana dedinka: kusy ' + v.id + ' ' + [mam(L, v.id), mam(R, v.id), mam(M, v.id)]);
+      if (M.minute !== Math.max(L.minute, R.minute) || M.dar !== Math.max(L.dar, R.dar) || M.truhly.otv !== Math.max(L.truhly.otv, R.truhly.otv) || M.cesta.kroky !== Math.max(L.cesta.kroky, R.cesta.kroky)) ch('prepisana dedinka: sucty');
+      if (Zluc.prepisana(L, V) || Zluc.prepisana(Z, L) || (R.cesta.kroky < L.cesta.kroky && !Zluc.prepisana(L, R))) ch('prepisana'); }
     const poradie = d => { const f = q => q && typeof q === 'object' && !Array.isArray(q) ? Object.fromEntries(Object.keys(q).sort().map(n => [n, f(q[n])])) : q; return J(f(d)); };
     if (poradie(Zluc.dedinka(Z, L, Z)) !== poradie(L)) ch('zmena len u mna sa ma zachovat cela ' + poradie(Zluc.dedinka(Z, L, Z)) + poradie(L)); if (poradie(Zluc.dedinka(Z, Z, R)) !== poradie(R)) ch('zmena len v cloude sa ma zachovat cela');
   }

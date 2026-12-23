@@ -27,8 +27,10 @@ const app = initializeApp({
 const auth = getAuth(app);
 auth.languageCode = 'sk';
 let db;
-// viac kariet naraz (appka z plochy a karta v prehliadači majú spoločnú pamäť): bez toho druhá karta nič nezapíše do zariadenia
-try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { db = getFirestore(app); }
+// viac kariet naraz (appka z plochy a karta v prehliadači majú spoločnú pamäť): bez toho druhá karta nič nezapíše do zariadenia.
+// Karty sa dohovárajú cez localStorage; keď je plná alebo vypnutá, databáza by sa zastavila, preto sa to najprv vyskúša.
+const pamatOk = (() => { try { localStorage.setItem('svet3:skuska', 'x'.repeat(50000)); localStorage.removeItem('svet3:skuska'); return true; } catch (e) { return false; } })();
+try { db = initializeFirestore(app, { localCache: persistentLocalCache(pamatOk ? { tabManager: persistentMultipleTabManager() } : undefined) }); } catch (e) { db = getFirestore(app); }
 if (lokalne) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8180);

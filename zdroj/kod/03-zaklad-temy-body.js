@@ -46,6 +46,23 @@ const Zluc = {
     if (r.body > 0) return s.body >= ciel.body;
     return Object.entries(r.kedy).every(([k, v]) => s.kedy[k] === v) && Object.entries(r.uber).every(([k, v]) => !v.some(x => s[k].includes(x))) && Object.entries(r.nastav).every(([k, v]) => JSON.stringify(s[k]) === JSON.stringify(v));
   },
+  /* Prepísala dedinku stará appka (do 5.16 posielala celú)? Kroky v mesiaci, truhličky a darované hviezdy nikdy neubúdajú, takže menej v cloude (s)
+     ako naposledy (m) znamená prepísanie. Základ na zlúčenie je potom to, čo majú obe spoločné: z každej veci ostane viac. */
+  prepisana(m, s) { const L = Dedinka.cisti(m), R = Dedinka.cisti(s); return R.cesta.mes < L.cesta.mes || (R.cesta.mes === L.cesta.mes && R.cesta.kroky < L.cesta.kroky) || R.truhly.otv < L.truhly.otv || R.truhly.temy < L.truhly.temy || R.dar < L.dar; },
+  spolocne(m, s) {
+    const L = Dedinka.cisti(m), R = Dedinka.cisti(s), v = Dedinka.cisti(s), rovn = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    for (const k of ['dar', 'minute', 'zem']) v[k] = Math.min(L[k], R[k]); v.hryHv = L.hryDen === R.hryDen ? Math.min(L.hryHv, R.hryHv) : 0;
+    for (const c of ['miesta', 'izba']) for (const k of Object.keys(v[c])) if (!rovn(L[c][k], R[c][k])) delete v[c][k];
+    const vsetky = d => { const o = { ...d.batoh }; for (const x of [...Object.values(d.miesta), ...Object.values(d.izba)]) o[x[0]] = (o[x[0]] || 0) + 1; return o; }, l = vsetky(L), r = vsetky(R), p = vsetky({ ...v, batoh: {} });
+    v.batoh = {}; for (const id of Object.keys(r)) { const n = Math.min(l[id] || 0, r[id]) - (p[id] || 0); if (n > 0) v.batoh[id] = n; }
+    for (const id of Object.keys(v.dary)) { v.dary[id] = Math.min(v.dary[id], L.dary[id] || 0); if (!v.dary[id]) delete v.dary[id]; }
+    const mes = d => ({ ...(d.cesta.min || {}), [d.cesta.mes]: { s: d.cesta.kroky, v: d.cesta.vzate } }), a = mes(L), b = mes(R); v.cesta = { mes: L.cesta.mes < R.cesta.mes ? L.cesta.mes : R.cesta.mes, kroky: 0, vzate: [], min: {} };
+    for (const k of Object.keys(a)) if (b[k]) { const s0 = Math.min(a[k].s, b[k].s), vz = (a[k].v || []).filter(x => (b[k].v || []).includes(x)); if (k === v.cesta.mes) { v.cesta.kroky = s0; v.cesta.vzate = vz; } else v.cesta.min[k] = { s: s0, v: vz }; }
+    if (L.cesta.ul && R.cesta.ul && L.cesta.ul.t === R.cesta.ul.t) { const x = L.cesta.ul, y = R.cesta.ul; v.cesta.ul = { t: x.t, p: Object.fromEntries(Object.keys(x.p).filter(k => y.p[k]).map(k => [k, Math.min(x.p[k], y.p[k])])), h: x.h.filter(k => y.h.includes(k)), hry: x.hry.filter(k => y.hry.includes(k)) }; }
+    for (const k of ['temy', 'otv', 'stupen']) v.truhly[k] = Math.min(L.truhly[k], R.truhly[k]);
+    v.truhly.cakaju = []; for (const t of Object.keys(DED_TRUHLY)) for (let i = Math.min(...[L, R].map(d => d.truhly.cakaju.filter(x => x === t).length)); i > 0; i--) v.truhly.cakaju.push(t);
+    return v;
+  },
   /* Dedinka: z = spoločný základ, m = moja, s = v cloude. Pravidlo: žiadna vec ani hviezda sa nestratí. Počty kusov, minuté a darované hviezdy,
      kroky a truhličky sa spočítajú; keď obe zariadenia postavili niečo na to isté miesto, moja vec ide do batohu. */
   dedinka(z, m, s) {
