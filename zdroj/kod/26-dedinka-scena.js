@@ -227,7 +227,7 @@ const DedScena = {
         const x = i * kr + ((i * 37 + fz * 13) % 41) - 20, h = y - amp * (.3 + (((Math.sin(i * 12.9 + fz * 7.3) * 43758.5) % 1) + 1) % 1 * .7), c = (px + x) / 2;
         d += ` C${c.toFixed(0)} ${py.toFixed(0)} ${c.toFixed(0)} ${h.toFixed(0)} ${x.toFixed(0)} ${h.toFixed(0)}`; px = x; py = h;
       }
-      return d + ` V${H + 10} H-30Z`;
+      return d + ` V${H + 150} H-30Z`;
     };
     // vrstva kopca: jemný tieň nad hrebeňom (kopec vzadu je pri ňom tmavší), plocha, svetlý lem pod hrebeňom
     const kopec = (y, amp, f, fz, obrys = '') => { const d = kopecD(y, amp, fz);
@@ -238,9 +238,9 @@ const DedScena = {
     const les = [[70, 214, .42, 'smrek'], [104, 220, .36, 'smrek'], [300, 206, .34, 'gulaty'], [790, 208, .36, 'gulaty'], [990, 212, .42, 'smrek'], [1030, 218, .34, 'smrek'], [640, 200, .3, 'breza']]
       .map(([x, y, s, k]) => dedinkaVec(k, { x: dsSx(x), y, s })).join('');
     // cesta: jeden súvislý pás od spodku cez námestie (strom stojí na nej) až za kopec; okraje, vyšliapaný stred, kamienky po krajoch
-    const ys = []; for (let y = 222; y <= H + 30; y += 6) ys.push(y);
+    const ys = []; for (let y = 222; y <= H + 126; y += 6) ys.push(y); // 5.16: cesta pokračuje aj pod scénou (pri stavaní je medzi scénou a šuflíkom kúsok zeme, predtým tam bola odseknutá)
     const okraj = (z, k) => ys.map(y => `${f1(dsCx(y) + z * dsCw(y) * k)} ${y}`);
-    const pas = k => `M${okraj(-1, k).join('L')}L${okraj(1, k).reverse().join('L')}Z`;
+    const pas = k => `M${okraj(-1, k).join('L')}L${okraj(1, k).reverse().join('L')}Q${f1(dsCx(222) + dsCw(222) * k)} 215 ${f1(dsCx(222))} 215Q${f1(dsCx(222) - dsCw(222) * k)} 215 ${okraj(-1, k)[0]}Z`; // začiatok na obzore je zaoblený
     const ciara = (z, k) => `M${okraj(z, k).join('L')}`;
     const kam = []; for (let y = 236; y < H + 10; y += 15 + rnd() * 16) { const s = dsMier(y), z = kam.length % 2 ? 1 : -1, x = dsCx(y) + z * (dsCw(y) * .5 + 3 * s);
       kam.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4.5 * s + rnd() * 2 * s)}" ry="${f1(2.8 * s)}" fill="var(--dv-kamen)" stroke="var(--ink)" stroke-width="${f1(1.4 + s * .4)}"/>`); }
