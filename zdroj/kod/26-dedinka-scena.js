@@ -63,9 +63,9 @@ const DS_ZAKUTIA = [['smreky', 86, 288, 1.1], ['krik', 122, 292, .8], ['dub', 54
   ['breza', 640, 508, .88], ['krik', 604, 516, .75], ['krik', 752, 470, .8], ['dub', 806, 484, .92], ['skala', 218, 480, .9], ['smreky', 62, 508, 1.05], ['lipa', 128, 520, 1], ['krik', 92, 530, .9], ['lipa', 1074, 508, 1.05], ['krik', 1036, 516, .85], ['skala', 900, 482, .7],
   ['krik', 556, 598, .62], ['dub', 72, 634, 1.05], ['krik', 128, 646, .95], ['skala', 316, 644, .85], ['krik', 846, 606, .8], ['smreky', 1092, 622, 1], ['krik', 1048, 634, .85],
   ['lipa', 1186, 350, 1], ['smreky', 1352, 352, 1.1], ['dub', 1262, 392, 1.05], ['ceresna', 1196, 486, 1], ['dub', 1336, 512, 1.1], ['krik', 1288, 520, 1], ['lipa', 1262, 622, 1.05], ['smreky', 1356, 636, 1.05], ['skala', 1196, 636, .9]];
-const DS_KOBERCE = [[96, 352, 32, 'margareta', 6], [262, 362, 30, 'margareta', 1], [560, 340, 40, 'margareta', 4], [668, 366, 26, 'mak', 5], [778, 494, 36, 'levandula', 2], [200, 424, 46, 'margareta', 1], [250, 492, 40, 'levandula', 2], [578, 524, 46, 'margareta', 1], [948, 410, 46, 'mak', 3], [1130, 432, 40, 'margareta', 5],
-  [1010, 524, 42, 'margareta', 4], [150, 536, 44, 'mak', 3], [824, 622, 42, 'margareta', 5], [414, 644, 40, 'margareta', 1], [230, 652, 52, 'levandula', 2], [1000, 642, 48, 'margareta', 1], [1240, 512, 46, 'levandula', 2], [1300, 402, 40, 'margareta', 4], [1150, 646, 46, 'mak', 3]];
-const DS_KYTICE = [[176, 366, 1], [476, 336, 4], [726, 470, 4], [664, 512, 2], [1064, 420, 2], [188, 486, 4], [1290, 640, 4], [1160, 494, 1]];
+const DS_KOBERCE = [[96, 352, 32, 'margareta', 6], [560, 340, 40, 'margareta', 4], [778, 494, 36, 'levandula', 2], [196, 426, 46, 'margareta', 1], [250, 492, 40, 'levandula', 2], [578, 524, 46, 'margareta', 1], [958, 410, 44, 'mak', 3],
+  [150, 536, 42, 'mak', 3], [824, 622, 42, 'margareta', 5], [230, 652, 50, 'levandula', 2], [1040, 644, 46, 'margareta', 1], [1240, 512, 46, 'levandula', 2]];
+const DS_KYTICE = [[176, 366, 1], [726, 470, 4], [664, 512, 2], [188, 486, 4], [1290, 640, 4], [1160, 494, 1]];
 const dsNah = s => () => (s = (s * 9301 + 49297) % 233280) / 233280; // náhoda so semenom: kresba je vždy rovnaká
 const dsR = v => Math.round(v * 10); // desatiny ako celé číslo (relatívne kroky v path sa tak nerozídu)
 // kratší zápis path (bez zbytočných núl a medzier): kresba je rovnaká, textu je asi o pätinu menej
@@ -351,7 +351,7 @@ const DedScena = {
   },
   // krík: kopa lístia v troch tónoch, podľa miesta s kvetmi alebo bobuľami (bodky = jedna path)
   krik(x, y, r, c, bod, rn) {
-    const f = v => v.toFixed(1); let k = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * ((i * .618) % 1)), m = .3 + rn() * .58; k += `M${f(x + Math.cos(a) * r * m)} ${f(y - r * .06 + Math.sin(a) * r * .78 * m)}h0`; }
+    const f = v => v.toFixed(1); let k = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * ((i * .618) % 1)), m = .3 + rn() * .58; k += `M${f(x + Math.cos(a) * r * m)} ${f(y - r * .06 + Math.sin(a) * r * .78 * m)}h.01`; }
     return `<path d="${this.kopa(x - r * .4, y, r * .6, r * .56, 5, rn)}${this.kopa(x + r * .16, y, r * .72, r * .86, 6, rn)}${this.kopa(x + r * .62, y, r * .42, r * .44, 4, rn)}" fill="var(--ds-l${c}a)"/>
       <path d="${this.kopa(x - r * .44, y - r * .06, r * .48, r * .44, 5, rn)}${this.kopa(x + r * .1, y - r * .1, r * .56, r * .7, 6, rn)}" fill="var(--ds-l${c}b)"/><path d="${this.koruna(x - r * .06, y - r * .58, r * .3, r * .2, 6, rn)}${this.koruna(x - r * .54, y - r * .32, r * .22, r * .14, 5, rn)}" fill="var(--ds-l${c}c)"/>${bod ? `<path d="${k}" fill="none" stroke="${bod}" stroke-width="${f(r * .17)}"/>` : ''}`;
   },
@@ -382,7 +382,7 @@ const DedScena = {
       const rn = dsNah(i * 53 + 7), s0 = dsMier(Y), fa = rn() * 6, fb = rn() * 6, obr = a => 1 + .24 * Math.sin(2 * a + fa) + .13 * Math.sin(3 * a + fb), b = [], min = (druh === 'levandula' ? 5.2 : 6.6) * s0; let tr = '';
       for (let k = 0; k < R * 5; k++) { const a = rn() * 6.2832, q = Math.pow(rn(), .72) * obr(a) * R, x = X + Math.cos(a) * q * 1.15, y = Y + Math.sin(a) * q * .36; if (b.some(p => Math.hypot(p[0] - x, (p[1] - y) * 2) < min) || !volne(x, y, 7)) continue; b.push([x, y]); if (b.length % 4 === 0) tr += dsTrs(x + 3, y + 1, dsMier(y) * (.5 + rn() * .4)); }
       if (b.length < 5) return ''; b.sort((p, q) => p[1] - q[1]);
-      let st = '', l1 = '', l2 = '', sr = ''; let px = 0, py = 0; const bod = (x, y) => `M${f(x)} ${f(y)}h0`, dalsi = (x, y) => { const a = dsR(x) - px, b = dsR(y) - py; px += a; py += b; return `m${a / 10} ${b / 10}h0`; }, prvy = (x, y) => { px = dsR(x); py = dsR(y); return `M${px / 10} ${py / 10}h0`; }, sirka = v => `stroke-width="${f(v * s0)}"`;
+      let st = '', l1 = '', l2 = '', sr = ''; let px = 0, py = 0; const bod = (x, y) => `M${f(x)} ${f(y)}h.01`, dalsi = (x, y) => { const a = dsR(x) - px, b = dsR(y) - py; px += a; py += b; return `m${a / 10} ${b / 10}h.01`; }, prvy = (x, y) => { px = dsR(x); py = dsR(y); return `M${px / 10} ${py / 10}h.01`; }, sirka = v => `stroke-width="${f(v * s0)}"`;
       b.forEach(([x, y], k) => { const s = dsMier(y), h = (druh === 'levandula' ? 6 : 5 + rn() * 3) * s, z = (rn() - .5) * 3 * s, hx = x + z, hy = y - h; st += `M${f(x)} ${f(y)}l${f(z)} ${f(-h)}`;
         if (druh === 'levandula') { for (let j = 0; j < 4; j++) l1 += (j ? dalsi : prvy)(hx + z * j * .12, hy - j * 2.3 * s); l2 += bod(hx - .7 * s, hy - 3.2 * s) + bod(hx - .5 * s + z * .4, hy - 7.6 * s); }
         else if (druh === 'mak') { l1 += bod(hx - 1 * s, hy) + bod(hx + 1 * s, hy); l2 += bod(hx - 1.3 * s, hy - .9 * s); sr += bod(hx, hy + .5 * s); }
@@ -393,9 +393,9 @@ const DedScena = {
   // popredie: trsy dlhých listov a kvetov na spodnom okraji, rámujú obraz (na počítači v rohoch vedľa lišty, na telefóne tesne nad ňou); najtmavšia zeleň, lebo je najbližšie
   popredie(volne) {
     const f = v => v.toFixed(1), list = (x, y, dx, h, w) => `M${f(x - w)} ${f(y)}Q${f(x + dx * .15 - w)} ${f(y - h * .6)} ${f(x + dx)} ${f(y - h)}Q${f(x + dx * .4 + w)} ${f(y - h * .5)} ${f(x + w)} ${f(y)}Z`;
-    return [[30, 706, 1.2, 1], [112, 716, 1, 5], [206, 712, .9, 4], [330, 716, 1, 1], [560, 668, .6, 5], [866, 712, .95, 4], [960, 716, .9, 1], [1060, 708, 1.05, 5], [1140, 714, 1.2, 4], [1260, 708, 1, 1], [1370, 710, 1.2, 5]].map(([x, y, s, c], i) => { if (!volne(x, Math.min(y, 640), 16)) return ''; const rn = dsNah(i * 29 + 3); let a = '', b = '', k = '', sr = '', st = '';
+    return [[30, 706, 1.2, 1], [112, 716, 1, 5], [206, 712, .9, 4], [330, 716, 1, 1], [420, 647, .8, 1], [738, 648, .75, 5], [866, 712, .95, 4], [960, 716, .9, 1], [1060, 708, 1.05, 5], [1140, 714, 1.2, 4], [1260, 708, 1, 1], [1370, 710, 1.2, 5]].map(([x, y, s, c], i) => { if (!volne(x, Math.min(y, 640), 16)) return ''; const rn = dsNah(i * 29 + 3); let a = '', b = '', k = '', sr = '', st = '';
       for (let j = 0; j < 11; j++) { const u = (j - 5) / 5, h = (34 - 14 * u * u + rn() * 14) * s, t = list(x + u * 20 * s, y, u * 26 * s, h, (2.2 + rn() * 1.4) * s); if (j % 2) a += t; else b += t; }
-      for (let j = 0; j < 4; j++) { const hx = x + (-26 + j * 17 + rn() * 6) * s, hy = y - (36 + rn() * 15) * s; st += `M${f(x + (hx - x) * .6)} ${f(y)}Q${f(x + (hx - x) * .7)} ${f(y - 20 * s)} ${f(hx)} ${f(hy)}`; for (let q = 0; q < 6; q++) k += `M${f(hx)} ${f(hy)}l${f(Math.cos(q * 1.047 + j) * 3.4 * s)} ${f(Math.sin(q * 1.047 + j) * 3 * s)}`; sr += `M${f(hx)} ${f(hy)}h0`; }
+      for (let j = 0; j < 4; j++) { const hx = x + (-26 + j * 17 + rn() * 6) * s, hy = y - (36 + rn() * 15) * s; st += `M${f(x + (hx - x) * .6)} ${f(y)}Q${f(x + (hx - x) * .7)} ${f(y - 20 * s)} ${f(hx)} ${f(hy)}`; for (let q = 0; q < 6; q++) k += `M${f(hx)} ${f(hy)}l${f(Math.cos(q * 1.047 + j) * 3.4 * s)} ${f(Math.sin(q * 1.047 + j) * 3 * s)}`; sr += `M${f(hx)} ${f(hy)}h.01`; }
       return `<path d="${a}" fill="var(--ds-l2a)"/><path d="${st}" fill="none" stroke="var(--ds-l2a)" stroke-width="${f(1.6 * s)}"/><path d="${b}" fill="var(--ds-l1b)"/><g fill="none" stroke-linecap="round"><path d="${k}" stroke="var(--ds-kv${c})" stroke-width="${f(3.6 * s)}"/><path d="${sr}" stroke="var(--ds-kv${c === 4 ? 3 : 4})" stroke-width="${f(4 * s)}"/></g>`; }).join('');
   },
   krajina(chodniky = []) {
@@ -458,7 +458,7 @@ const DedScena = {
   },
   // kytica: nízky trs s listami a guľatými kvetmi v dvoch tónoch, bez obrysu (n = farba --ds-kv)
   kytica(x, y, k, n) {
-    const rn = dsNah(Math.round(x + y)), f = v => v.toFixed(1); let a = '', b = '', sr = ''; [[-13, -8], [-7, -15], [1, -19], [8, -14], [14, -8], [-3, -8], [5, -7]].forEach(([dx, dy]) => { const hx = x + (dx + rn() * 2) * k, hy = y + (dy + rn() * 2) * k; for (let j = 0; j < 5; j++) { const u = j * 1.2566 + dx; a += `M${f(hx + Math.cos(u) * 2.4 * k)} ${f(hy + Math.sin(u) * 2.2 * k)}h0`; } b += `M${f(hx - 1.4 * k)} ${f(hy - 1.5 * k)}h0`; sr += `M${f(hx)} ${f(hy)}h0`; });
+    const rn = dsNah(Math.round(x + y)), f = v => v.toFixed(1); let a = '', b = '', sr = ''; [[-13, -8], [-7, -15], [1, -19], [8, -14], [14, -8], [-3, -8], [5, -7]].forEach(([dx, dy]) => { const hx = x + (dx + rn() * 2) * k, hy = y + (dy + rn() * 2) * k; for (let j = 0; j < 5; j++) { const u = j * 1.2566 + dx; a += `M${f(hx + Math.cos(u) * 2.4 * k)} ${f(hy + Math.sin(u) * 2.2 * k)}h.01`; } b += `M${f(hx - 1.4 * k)} ${f(hy - 1.5 * k)}h.01`; sr += `M${f(hx)} ${f(hy)}h.01`; });
     return `<path d="${this.kopa(x, y, 17 * k, 13 * k, 7, rn)}" fill="var(--ds-l2b)"/><path d="${dsTrs(x - 12 * k, y + 1, k * .8)}${dsTrs(x + 13 * k, y + 1, k * .8)}" fill="var(--ds-l1b)"/>
       <g fill="none" stroke-linecap="round"><path d="${a}" stroke="var(--ds-kv${n})" stroke-width="${f(3.7 * k)}"/><path d="${b}" stroke="#fff" stroke-width="${f(1.6 * k)}" opacity=".5"/><path d="${sr}" stroke="var(--ds-kv${n === 4 ? 3 : 4})" stroke-width="${f(2.6 * k)}"/></g>`;
   },
