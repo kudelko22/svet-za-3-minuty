@@ -133,7 +133,7 @@ const DedScena = {
     const sir = k => K && K.dvereX && K.dvereX(k) != null ? K.dvereSirka(k) : 9; // polovica šírky dverí; vstup hry bez dverí (brana) má 9
     const dvere = [], kamene = [];
     { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s }); }
-    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s }); }); // hra bez dverí má vlastný vstup (brana)
+    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
@@ -152,7 +152,8 @@ const DedScena = {
     prek.forEach(o => { if (o.typ === 'kamen_cesta') return; const s = Math.max(.45, o.s), r = [o.l - 2, o.p + 2, o.y - 11 * s, o.y + 5 * s];
       plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 12); plocha(r[0], r[1], r[2], r[3], Infinity); pody.push(r); if (o.typ !== 'luka') tela.push([o.l + 1, o.p - 1, o.y + o.h * .85, r[2]]); });
     // 5.17: pás pred budovou je drahý, aby cesta nešla popod dom; vlastný chodník ním prejde rovno od dverí (začiatok hľadania je až pod ním)
-    prek.forEach(o => { if (o.typ === 'dom' || o.typ === 'hra' || (DED_VEC[o.typ] || {}).sk === 'domcek') plocha(o.l - 4, o.p + 4, o.y + 5 * o.s, o.y + 22 * o.s, 3); });
+    prek.forEach(o => { if (o.typ === 'dom' || o.typ === 'hra' || (DED_VEC[o.typ] || {}).sk === 'domcek') plocha(o.l - 4, o.p + 4, o.y + 5 * o.s, o.y + 22 * o.s, 3); plocha(o.l - 2, o.p + 2, o.y + 5 * o.s, o.y + 13 * o.s, 10); });
+    dvere.forEach(v => plocha(v.x - v.w - 10 * v.s, v.x + v.w + 10 * v.s, v.y + 5 * v.s, v.y + 20 * v.s + (v.h || 0), 8)); // cudzí chodník nevojde do dvora pred dverami
     const [jx, jy] = DS_JAZERO; elipsa(jx, jy, 90, 30, Infinity);
     // veci po veľkých štvorcoch 64 × 32, aby sa pre bod skúšali len blízke (rýchlosť)
     const KX = 24, blok = [], doBloku = (zoz, okr) => { const B = Array.from({ length: KX * 24 }, () => []); zoz.forEach(r => { for (let y = Math.max(0, (r[2] - okr) >> 5); y <= Math.min(23, (r[3] + okr) >> 5); y++) for (let x = Math.max(0, (r[0] - okr) >> 6); x <= Math.min(KX - 1, (r[1] + okr) >> 6); x++) B[y * KX + x].push(r); }); return B; };
@@ -203,7 +204,7 @@ const DedScena = {
         if (o.some((p, i) => i > nb * .3 && (zakaz(p[0], p[1]) || (i < nb && zakaz((p[0] + o[i + 1][0]) / 2, (p[1] + o[i + 1][1]) / 2))))) continue; const c = o.concat(b.slice(m + 1)), q = ostrost([[z[0], z[1] - 4]].concat(c.slice(0, 24))); if (q < nu - .08) { nu = q; naj = c; } if (nu < .6) return naj; }
       return naj; };
     const hlavna = new Uint8Array(ciel); // hlavná cesta a námestie (bez chodníkov)
-    const oznac = b => { for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
+    const oznac = (b, od = 0) => { let L = 0; for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]]; L += Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < od) continue; /* do dvora pred dverami sa iný chodník nepripája */ const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
       for (let t = 0; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n, ci = bi(x), cj = bj(y);
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = ci + di, jj = cj + dj; if (ii > 0 && jj >= 0 && ii < C - 1 && jj < RW) { const k = jj * C + ii; ciel[k] = 1; if (cena[k] !== Infinity) cena[k] = 1; } } } } };
     // poradie: najprv dvere najbližšie k ceste, kamienky nakoniec
@@ -212,7 +213,7 @@ const DedScena = {
     const DVOR = [28, 24, 20, 16, 13], trasa = v => {
       // 5.16: začiatok = prvé voľné políčko pod dverami (v zadnom rade padalo na zakázané políčko vlastnej päty a chodník ostal hranatý)
       // 5.17: dvor pred dverami je rovný (28 jednotiek pri mierke 1); keď tam stojí iná vec alebo by ho zakryla, skráti sa
-      let sy = v.y; if (!v.kamen) for (const F of DVOR) { sy = Math.min(DS_H + 6, v.y + Math.max(11, F * v.s)); let ok = true; for (let y = v.y + 8 * v.s; y <= sy + 3; y += 3) if ((cena[bj(y) * C + bi(v.x)] === Infinity && y > v.y + 9 * v.s) || za([v.x, y])) ok = false; if (ok) break; }
+      let sy = v.y; if (!v.kamen) for (const F of DVOR) { sy = Math.min(DS_H + 6, v.y + Math.max(11, F * v.s) + (v.h || 0)); let ok = true; for (let y = v.y + 8 * v.s; y <= sy + 3; y += 3) if ((cena[bj(y) * C + bi(v.x)] === Infinity && y > v.y + 9 * v.s) || za([v.x, y])) ok = false; if (ok) break; }
       const F = sy - v.y; for (let i = 0; i < 5 && !v.kamen && cena[bj(sy) * C + bi(v.x)] === Infinity && sy < DS_H; i++) sy += GY;
       const cesta = hladaj(v.x, sy); if (!cesta) return null;
       let b = cesta.map(k => { const i = k % C; return [i * GX, Y0 + (k - i) / C * GY]; }); b[0] = [v.x, sy];
@@ -222,12 +223,12 @@ const DedScena = {
       const sur = b; let nu = 9;
       const MOZ = [[7, 30, 6], [4, 12, 8], [12, 40, 10], [2, 60, 14], [0, 20, 0], [16, 20, 24], [7, 60, 40], [3, 6, 3], [9, 16, 16], [0, 4, 2], [5, 4, 20], [0, 120, 60]];
       for (let u = 0; u < MOZ.length * 2 && nu >= 1; u++) { const [m, n, k] = MOZ[u % MOZ.length]; makke = u < MOZ.length;
-        let c = hlad(rovnaj(hlad(vlna(hlad(rovnaj(sur, 6), n, m)), 6, m / 2), 6), k); if (!v.kamen) c = [[v.x, v.y - 1], [v.x, v.y + F * .25]].concat(vychod([v.x, v.y + F * .5], c, v.s));
+        let c = hlad(rovnaj(hlad(vlna(hlad(rovnaj(sur, 6), n, m)), 6, m / 2), 6), k); if (!v.kamen) c = [[v.x, v.y - 1], [v.x, v.y + F * .25]].concat(vychod([v.x, v.y + F * .5 + (v.h || 0) * .5], c, v.s));
         for (const d of [0, 3, 6]) { if (d) c = hlad(c.slice(), 3); const q = ostrost(c); if (q < nu - .02) { nu = q; b = c; } if (nu < 1) break; } }
       return { b, dvere: !v.kamen, w: v.w, F, hl: hlavna[kon] };
     };
     uzly.forEach(v => {
-      const c = trasa(v); if (!c) return; if (c.b.length > 1 || v.kamen) out.push(c); oznac(c.b);
+      const c = trasa(v); if (!c) return; if (c.b.length > 1 || v.kamen) out.push(c); oznac(c.b, v.kamen || c.b.length < 5 ? 0 : c.F);
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
     // 5.17: aj miesto pred dverami je obsadené, aby krík ani záhon krajiny nezakryl vchod
@@ -315,7 +316,7 @@ const DedScena = {
     let tr = '', kam = ''; for (let y = 262, i = 0; y < H + 60; y += (9 + rnd() * 12) * dsMier(y), i++) { const s = dsMier(y), z = rnd() < .5 ? -1 : 1; if (Math.abs(y - DS_STROM[1]) < 26) continue; tr += trs(dsCx(y) + z * (dsCw(y) * .5 + 1), y, s * (.6 + rnd() * .5)); }
     [[286, 1], [372, 1], [447, -1], [523, 1], [598, -1], [655, 1]].forEach(([y, z]) => { const s = dsMier(y), x = dsCx(y) + z * (dsCw(y) * .5 + 5 * s); [[0, 0, 6, 4], [9, 2, 4, 2.8], [-7, 3, 3, 2.1]].forEach(([a, b, w, v]) => { kam += `<ellipse cx="${f1(x + a * s)}" cy="${f1(y + b * s)}" rx="${f1(w * s)}" ry="${f1(v * s)}" fill="var(--dv-kamen)"/><path d="M${f1(x + (a - w * .5) * s)} ${f1(y + (b - v * .45) * s)}q${f1(w * .4 * s)} ${f1(-v * .4 * s)} ${f1(w * .9 * s)} 0" fill="none" stroke="#fff" stroke-width="${f1(1.3 * s)}" opacity=".7"/>`; }); });
     // chodníky: každý je stuha s premennou šírkou. Vychádza z dverí v ich šírke, prejde do šírky chodníka a pri hlavnej ceste sa mäkko roztvorí. Všetky stuhy jednej vrstvy sú jedna path.
-    const chW = (y, k = 1) => (11 * dsMier(y) + 2.5) * k, ch = chodniky.filter(({ b }) => b.length > 1);
+    const chW = (y, k = 1) => 12.8 * dsMier(y) * k, ch = chodniky.filter(({ b }) => b.length > 1);
     const stuhy = ch.map(({ b, dvere, w, F, hl }, n) => { const k = dvere ? 1 : .8, B = b.slice(), e = B[B.length - 1], u = B[B.length - 2], m0 = dsMier(e[1]);
       if (hl) { const q = Math.hypot(e[0] - u[0], e[1] - u[1]) || 1, r = Math.min(12, dsCw(e[1]) * .4); B.push([e[0] + (e[0] - u[0]) / q * r, e[1] + (e[1] - u[1]) / q * r]); }
       const L = [0]; for (let i = 1; i < B.length; i++) L.push(L[i - 1] + Math.hypot(B[i][0] - B[i - 1][0], B[i][1] - B[i - 1][1])); const D = L[L.length - (hl ? 2 : 1)], Z = 20 * m0;
@@ -581,7 +582,7 @@ const DedScena = {
       // divadielko: drevené schody na javisko s červeným behúňom
       tien: () => [[-12, 13, -13], [-8, 14.5, -9], [-3.500, 16, -4.500], [1.200, 17.500, .4]].map(([b, w]) => P(`M${-w} ${b}H${w}V${b + 5}H${-w}z`, 'var(--dv-drevo-d)') + P(`M${-w + 1} ${b - 2}H${w - 1}L${w} ${b + .600}H${-w}z`, 'var(--dv-drevo)') + P(`M${-w * .48} ${b - 2}H${w * .48}L${w * .5} ${b + .600}H${-w * .5}z`, 'var(--coral)') + P(`M${-w * .5} ${b + .600}H${w * .5}V${b + 5}H${-w * .5}z`, 'var(--coral-d)')).join(''),
       // trhový stánok: dvojfarebné dlaždičky
-      kosiky: () => { let a = ''; const X = (i, y) => (i - 3.500) * (8.6 + y * .16); for (let j = 0; j < 3; j++) for (let i = j % 2; i < 7; i += 2) { const y0 = 1.500 + j * 3.4, y1 = y0 + 3.4, n = v => v.toFixed(1); a += `M${n(X(i, y0))} ${n(y0)}H${n(X(i + 1, y0))}L${n(X(i + 1, y1))} ${n(y1)}H${n(X(i, y1))}z`; } return P('M-31 0H31L36.500 11.700q.3 1.800-1.500 1.800H-35q-1.800 0-1.500-1.800z', 'var(--dv-drevo)') + P('M-30.300 1.500H30.300L35 11.700H-35z', 'var(--dv-krem)') + P(a, 'var(--teal)', ' opacity=".55"'); },
+      kosiky: () => { let a = ''; const X = (i, y) => (i - 3.500) * (8.6 + y * .16); for (let j = 0; j < 3; j++) for (let i = j % 2; i < 7; i += 2) { const y0 = 1.500 + j * 3.4, y1 = y0 + 3.4, n = v => v.toFixed(1); a += `M${n(X(i, y0))} ${n(y0)}H${n(X(i + 1, y0))}L${n(X(i + 1, y1))} ${n(y1)}H${n(X(i, y1))}z`; } return P('M-31 0H31L36.500 11.700q.3 1.800-1.500 1.800H-35q-1.800 0-1.500-1.800z', 'var(--dv-drevo)') + P('M-30.300 1.500H30.300L35 11.700H-35z', 'var(--dv-kamen-p)') + P(a, 'var(--teal)', ' opacity=".5"'); },
       // Čo je iné?: štyri nášľapné kamene, jeden je iný
       ine: () => plac(33) + kamene([[-25.500, 5, 7.500, 3.200], [-9, 6.500, 7.500, 3.200], [8.500, 6.500, 7.500, 3.200]], KL, KD) + kamene([[25.500, 5, 7.500, 3.200]], 'var(--sun)', 'var(--sun-d)'),
       // krtko: rozhrabaná hlina a malý krtinec
