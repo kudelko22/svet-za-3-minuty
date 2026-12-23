@@ -152,18 +152,12 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .anim .dom-smer { animation: mudIn .55s var(--spring) .5s both; }
 @media (prefers-reduced-motion: reduce) { .anim .dom-smer { animation: none; } }
 
-/* 5.4 farby: balóny pomaly plávajú, motýle mávajú krídlami a poletujú, svetlušky blikajú (len bez obmedzenia pohybu) */
+/* 5.4 farby: balóny (stoja, 80-pokoj-bez-pohybu.css); motýle a svetlušky sú od 5.17 v 26b-dedinka-zivot.js */
 :root[data-rezim="mesacny"] .ds-bal-l { filter: brightness(.72) saturate(.85); }
 @media (prefers-reduced-motion: no-preference) {
   .ds-balon > g { animation: dsBalon 14s ease-in-out infinite alternate; } .ds-balon.b2 > g { animation-duration: 19s; animation-direction: alternate-reverse; }
-  .ds-motyl { animation: dsLet var(--t, 10s) ease-in-out var(--d, 0s) infinite alternate; }
-  .ds-kr { transform-box: fill-box; transform-origin: 50% 50%; animation: dsMava .32s ease-in-out infinite alternate; }
-  .ds-svet { animation: dsSvet 3s ease-in-out var(--d, 0s) infinite; }
 }
 @keyframes dsBalon { from { transform: translate(-18px, 4px); } to { transform: translate(22px, -6px); } }
-@keyframes dsLet { 0% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(26px, -14px) rotate(8deg); } 100% { transform: translate(-18px, -6px) rotate(-4deg); } }
-@keyframes dsMava { to { transform: scaleX(.35); } }
-@keyframes dsSvet { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 /* 5.4 dizajn + celá obrazovka: horná lišta je v dedinke skrytá, scéna sa preto neposúva pod ňu (margin z 70-dizajn.css) a panel hore ráta s výrezom */
 body.ded-v .ds .ds-scena { margin-top: 0; }
 body.ded-v .ds .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
