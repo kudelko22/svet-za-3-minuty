@@ -202,6 +202,9 @@ body.dz-jedna .dz-nahr { display: none; }
 .dz-sn.on { opacity: 1; }
 .dz-sova.dz-obr .dz-sv-in { visibility: hidden; }
 .dz-sova.dz-obr .dz-sv-snimky { visibility: visible; }
+/* let do Dedinky: vidno oboje, prepína sa len priehľadnosť na grafickej karte (letNaKarte v 20b-dizajn.js) */
+.dz-sova.dz-karta .dz-sv-snimky { visibility: visible; }
+.dz-sova.dz-karta .mudra, .dz-sova.dz-karta .mudra * { animation-play-state: paused !important; }
 /* kým obrázky nie sú pripravené (prvý let po zmene výrazu), letí živá kresba a krídla mávajú cez CSS */
 .dz-sova.dz-leti-zivo .mudra .ow-wl, .dz-sova.dz-leti-zivo .mudra .ow-wr { animation: dzMavZ .15s ease-in-out infinite alternate !important; }
 @keyframes dzMavZ { from { transform: rotate(-10deg); } to { transform: rotate(95deg); } }

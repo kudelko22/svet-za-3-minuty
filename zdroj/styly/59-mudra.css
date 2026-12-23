@@ -24,6 +24,7 @@ svg.mudra { overflow: visible; }
 .mudra.mz-i-zmurk .mz-otv { animation: mziZmurk .26s linear; }
 .mudra.mz-i-zmurk2 .mz-otv { animation: mziZmurk2 .5s linear; }
 .mudra.mz-i-pozri .mz-otv .ow-blink { animation: mziPozri 3.6s ease-in-out; }
+body.ded-v .mudra.mz-i-pozri .mz-otv .ow-blink { animation-timing-function: steps(3, end); } /* 5.17: v Dedinke sa oči posunú v troch krokoch, prekreslí sa len pár snímok */
 .mudra.mz-i-hlava .mz-hlava { animation: mziHlava 3.2s ease-in-out; }
 .mudra.mz-i-pierko .mz-pierko { animation: mziPierko 1.9s ease-out; }
 .mudra.mz-i-satka .mz-satka { animation: mziSatka 3.4s ease-in-out; }

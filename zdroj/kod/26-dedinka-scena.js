@@ -560,12 +560,22 @@ const DedScena = {
       <path d="M-17 -31h34" stroke-dasharray="1 4" opacity=".5"/></g>`;
   },
   // 5.14: krajina s chodníkmi (hľadanie ciest po mriežke, asi štvrtina práce pri vstupe) sa mení len pri zmene vecí, hier alebo radov; inak sa použije hotový text
-  krajinaTrv() {
+  krajinaKluc() {
     let kl = null;
     try { const D = typeof Dedinka !== 'undefined' ? Dedinka : null, d = D && D.ziskaj(); kl = JSON.stringify([d && d.miesta, D ? D.rady() : 2, this.miestaHier().map(m => [m.h.id, m.stav, m.x, m.y, m.s]), D && D.cakajuTruhly ? D.cakajuTruhly().length > 0 : 0]); } catch (e) { kl = null; }
-    if (kl && this._krKl === kl && this._krHtml) return this._krHtml;
+    return kl;
+  },
+  krajinaTrv() {
+    const kl = this.krajinaKluc(); if (kl && this._krKl === kl && this._krHtml) return this._krHtml;
     const h = this.krajina(this.chodniky()); this._krKl = kl; this._krHtml = h; return h;
   },
+  // 5.17: krajina sa vopred pripraví, keď sa dieťa na Domove chvíľu ničoho nedotklo (v dvoch krokoch); prvý vstup do dedinky je potom kratší asi o štvrtinu
+  zohrej() {
+    const volno = () => st.faza === 'appka' && st.view === 'domov' && !st.flow && !st.hra && !document.hidden && !DzSova.leti && Date.now() - this._dotyk > 1800, ric = f => typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 200);
+    const kl = volno() && Dedinka.d ? this.krajinaKluc() : null; if (!kl || kl === this._krKl) return;
+    ric(() => { if (!volno() || this.krajinaKluc() !== kl) return; const ch = this.chodniky(); ric(() => { if (!volno() || this.krajinaKluc() !== kl) return; this._krHtml = this.krajina(ch); this._krKl = kl; }); });
+  },
+  _dotyk: 0,
   // 5.16: pri vstupe sa tráva, kvietky a záhony (asi štvrtina kresby) dokreslia až v ďalšom snímku, aby dedinka naskočila skôr
   bezOzdob(h) { this._ozd = null; if (!Render.nova || typeof requestAnimationFrame !== 'function') return h.replace(/<!--\/?o-->/g, ''); const o = []; const s = h.replace(/<!--o-->([\s\S]*?)<!--\/o-->/g, (c, x) => { o.push(x); return ''; }); this._ozd = o; return s; },
   ozdoby() {
@@ -615,6 +625,7 @@ const DedScena = {
     // Telefón má strop (na šírku sa zmestí hlavný dom aj strom), tablet a počítač najviac 1,7 (veci ostanú rozumne veľké, zvyšok sa posúva prstom).
     let k = izba ? Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 1.25 : .95) : Math.min(h * .74 / 435, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 2 : 1.7); // v59: tablet na výšku väčšia dedinka, menej prázdnej oblohy
     if (k * W < sc.clientWidth) k = sc.clientWidth / W; if (izba && suf) k = Math.min(h / vh, sc.clientWidth / 560); // pri zariaďovaní izby skoro celá izba naraz (miesta sú v strede)
+    const rk = [h, pod, k, top, innerHeight, sc.clientWidth, sw, izba, !!suf].join(); if (sc._rk === rk && sc === this._sc && svg.style.width) return sc; // 5.17: po vstupe sa meria trikrát; keď sa nič nezmenilo, kresba sa znova nerozkladá
     sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = '0px'; svg.style.width = Math.round(k * W) + 'px';
     if (izba) { const hs = Math.min(h, Math.round(innerHeight)), vy = Math.min(1400, hs / k), ex = Math.max(0, vy - 480), dol = suf ? 0 : vy < 480 ? -Math.min(480 - vy, pod / k + 20) : ex * .42; /* nízka obrazovka: radšej celé okno ako podlaha pod lištou */ svg.style.height = hs + pod + 'px'; svg.setAttribute('viewBox', `0 ${(480 - vy + dol).toFixed(1)} 800 ${(vy + pod / k).toFixed(1)}`); } // 5.16: na vysokej obrazovke stena pokračuje nahor, nie prázdna plocha
     else { svg.style.height = Math.min(h, Math.round(k * vh)) + pod + 'px'; svg.setAttribute('viewBox', `0 ${DS_Y0} ${DS_W} ${(vh + pod / k).toFixed(1)}`); } // 5.16: zem aj cesta pokračujú pod šuflíkom a lištou, nie sú odseknuté
@@ -622,7 +633,7 @@ const DedScena = {
     if (nebo) { const ns = nebo.firstElementChild, vy = Math.max(60, Math.round(h - 435 * k + 34)); nebo.style.top = sc.offsetTop + 'px'; nebo.style.height = vy + 'px';
       if (ns) { ns.style.width = Math.round(1000 * k) + 'px'; ns.style.height = Math.round(300 * k) + 'px'; ns.style.marginLeft = -Math.round(500 * k) + 'px'; } sc.style.background = `linear-gradient(transparent ${Math.max(0, h - 6)}px, var(--dv-zem) 0)`; }
     if (sw && sc.scrollWidth !== sw && sc === this._sc) sc.scrollLeft = (sx + (this._cw || sc.clientWidth) / 2) * sc.scrollWidth / sw - sc.clientWidth / 2; // pri zmene veľkosti (otočenie, stavanie) ostane v strede ten istý kus dedinky
-    this._cw = sc.clientWidth; this._sc = sc; if (typeof DedZivot !== 'undefined') DedZivot.rozmer(); // živé vrstvy sedia na scéne v každej mierke
+    this._cw = sc.clientWidth; this._sc = sc; sc._rk = [h, pod, k, top, innerHeight, sc.clientWidth, sc.scrollWidth, izba, !!suf].join(); if (typeof DedZivot !== 'undefined') DedZivot.rozmer(); // živé vrstvy sedia na scéne v každej mierke
     return sc;
   },
   po() {
@@ -741,4 +752,5 @@ document.addEventListener('click', e => {
   e.stopImmediatePropagation(); DedScena.klik(t);
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && DedScena.menu) { DedScena.menuPrepni(false); const b = document.querySelector('[data-ded-menu]'); if (b) b.focus(); return; } if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-ded]')) { e.preventDefault(); e.stopImmediatePropagation(); DedScena.klik(e.target); } }, true);
+try { ['pointerdown', 'keydown', 'scroll'].forEach(t => document.addEventListener(t, () => { DedScena._dotyk = Date.now(); }, { passive: true, capture: true })); DedScena._dotyk = Date.now(); setInterval(() => { try { DedScena.zohrej(); } catch (e) { /* nabudúce */ } }, 2600); } catch (e) { /* test bez prehliadača */ }
 try { window.addEventListener('resize', () => { if (st.view === 'dedinka' || st.view === 'izba') DedScena.rozmer(); }); } catch (e) { /* test bez prehliadača */ }
