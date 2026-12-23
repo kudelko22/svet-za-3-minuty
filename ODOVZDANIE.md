@@ -3195,3 +3195,15 @@ Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna 
 - `26-dedinka-scena.js` `nebo()`: farebný prechod neba (zohriaty obzor cez deň, fialový v noci; premenné `--ds-nebo-h/-t`, `--ds-hora-d/-t` v `61-dedinka-scena.css`), druhý vzdialenejší rad hôr, tieň na pravých svahoch, snehové čiapky orezané podľa štítu (už nelevitujú), mesiac svetlý polmesiac s mäkkým žiarom (radiálny prechod, bez filtrov), slnko/mesiac o niečo vyššie.
 - Bez nových animácií, počet prvkov takmer rovnaký (výkon nezhoršený).
 - Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
+
+## 5.16 kresby vecí (vetva `claude/v516-kresby-1788bf`, verzia NEZMENENÁ, nenasadené)
+Kritická kontrola každej veci zvlášť vo veľkom zväčšení (domčeky, stromy, kvety, ploty, zvieratká, ozdoby, budovy hier; deň aj noc). Domčeky, hry, zvieratká, fontána, studňa, jazierka sú konzistentné (kontúra 2,2, tieň vpravo, odlesk vľavo), tie som nechal. Slabé a prekreslené (`obrazky.js`):
+- **Palma**: zakrivený kmeň s krúžkami, tieň a odlesk, 7 listov s tienenou polovicou, tri kokosy (predtým tenký kmeň a plochá hviezdica).
+- **Breza**: širší biely kmeň s tmavými znakmi kôry, sýtejšia žltozelená koruna s odleskom (nová premenná `--dv-breza`, deň aj noc; predtým takmer biela).
+- **Huby**: dva plné klobúky s bielymi bodkami, tieňom a odleskom, hrubšie nohy.
+- **Záhradka**: truhlík so zeminou (`--dv-zem2`), kapusta, mrkva, paradajky na kolíku.
+- **Mostík**: hrubší oblúk s tmavým podkladom, stĺpiky s guľami, hrubé zábradlie.
+- **Polienka**: kopa bez čiernych dier medzi polienkami, svetlejšie kruhy, sekera.
+- Rámčeky `palma` a `huby` rozšírené. Test a build prešli; počet prvkov prakticky rovnaký, bez filtrov a animácií.
+- **Nechané (slabšie, ale neprekreslené)**: `kamene`, `lampa` (tenká), `zvonica` (úzka), `sklenik`; staré budovy `ihrisko`, `altanok`, `dielna`, `hvezdaren` v skupine `budova` sa v Dedinke nepoužívajú (primitívny štýl, kandidáti na vymazanie alebo prekreslenie).
+- Snímky: poznámky hlavnej session `dedinka-516/kresby/` (`pred-*`, `po-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime v celej appke (noc len v ukážke).
