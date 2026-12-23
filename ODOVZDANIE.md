@@ -3197,13 +3197,12 @@ Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna 
 - Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
 
 ## 5.16 kresby vecí (vetva `claude/v516-kresby-1788bf`, verzia NEZMENENÁ, nenasadené)
-Kritická kontrola každej veci zvlášť vo veľkom zväčšení (domčeky, stromy, kvety, ploty, zvieratká, ozdoby, budovy hier; deň aj noc). Domčeky, hry, zvieratká, fontána, studňa, jazierka sú konzistentné (kontúra 2,2, tieň vpravo, odlesk vľavo), tie som nechal. Slabé a prekreslené (`obrazky.js`):
-- **Palma**: zakrivený kmeň s krúžkami, tieň a odlesk, 7 listov s tienenou polovicou, tri kokosy (predtým tenký kmeň a plochá hviezdica).
-- **Breza**: širší biely kmeň s tmavými znakmi kôry, sýtejšia žltozelená koruna s odleskom (nová premenná `--dv-breza`, deň aj noc; predtým takmer biela).
-- **Huby**: dva plné klobúky s bielymi bodkami, tieňom a odleskom, hrubšie nohy.
-- **Záhradka**: truhlík so zeminou (`--dv-zem2`), kapusta, mrkva, paradajky na kolíku.
-- **Mostík**: hrubší oblúk s tmavým podkladom, stĺpiky s guľami, hrubé zábradlie.
-- **Polienka**: kopa bez čiernych dier medzi polienkami, svetlejšie kruhy, sekera.
-- Rámčeky `palma` a `huby` rozšírené. Test a build prešli; počet prvkov prakticky rovnaký, bez filtrov a animácií.
-- **Nechané (slabšie, ale neprekreslené)**: `kamene`, `lampa` (tenká), `zvonica` (úzka), `sklenik`; staré budovy `ihrisko`, `altanok`, `dielna`, `hvezdaren` v skupine `budova` sa v Dedinke nepoužívajú (primitívny štýl, kandidáti na vymazanie alebo prekreslenie).
-- Snímky: poznámky hlavnej session `dedinka-516/kresby/` (`pred-*`, `po-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime v celej appke (noc len v ukážke).
+Dve kolá. Prvé (`522a048`) prekreslilo len palmu, brezu, huby, záhradku, mostík a polienka a jeho hodnotenie „v poriadku“ bolo príliš mierne; aj týchto šesť bolo v druhom kole prekreslených znova. Druhé kolo: každá vec vo veľkom, v malom (ikona v zásuvke), deň aj noc, voľby a ročné obdobia, potom celá Dedinka.
+- **Spoločné** (`obrazky.js`, `dedinkaKresby`): hrúbka obrysu podľa veľkosti a vzdialenosti veci (`HRUBKA`, `hrubka()`; predtým všade 2,2, preto boli tenké veci čierne), `korunaP` (koruna stromu z obrysu, s tieňom a svetlom), `jazero`, `trstina`, `listJ`, lepšie steny, strechy, dvere, kvety (jedna cesta namiesto piatich kruhov).
+- **Noc**: svetlé odtiene (`--sun-l`, `--card`…) sa v Mesačnom režime menia na tmavé, takže strašiak mal čiernu tvár a čísla na kartách nebolo vidno. Kresby majú vlastné `--dv-j-*` a `--dv-karta` (`60-dedinka-kresby.css`): vo dne rovnaké, v noci len stlmené. V kresbách vždy `D.sunL`, `D.card` a pod., nie `var(--sun-l)`.
+- **Prekreslené**: všetky domčeky okrem hlavného (stan, chalúpka, hríbik, stodola, vežička, mlyn, zámoček, iglu, zvonica, skleník), všetky stromy aj ročné obdobia, kvety, ploty, kamienky, mostík, všetky ozdoby (aj kamene, lampa, studňa, fontána, obe jazierka), hry `tien, poradie, krtko, ine, sova, slabiky, hodiny`, zvieratká ježko, búdka a krídlo sliepky.
+- **Nechané**: hlavný domček a ostatné hry (dosť detailné, zlepšili ich spoločné časti), kačka, zajko, mačka, ovečka, psík, kravička (najlepšie kresby Dedinky, dieťa ich pozná), truhla (všetky štyri druhy zatvorené aj otvorené majú dosky, kovanie, nity, zámok), nábytok (mimo zadania). `ihrisko, altanok, dielna, hvezdaren, majak, kniznica, kaviaren` sa v Dedinke nepoužívajú.
+- `26-dedinka-scena.js`: jediná zmena, farba jedného druhu kvetov v krajine (v noci bola čierna). `RAMCEK` je premeraný; je to aj prekážka pre chodníky, preto sa pri zlúčení s `v516-cesty` pozrieť na chodníky.
+- **Výkon** (procesor 4x pomalší, 800x1280, striedavo 5.15 a nová, 12 vstupov každá): medián vstupu do Dedinky 960 a 901 ms, výkyvy v oboch radoch sú väčšie než rozdiel, čiže rovnaké. Prvkov v scéne plnej prekreslených vecí 4657 oproti 4465 (+4 %). Žiadne filtre ani nové pohyby.
+- **Pri zlúčení**: zmenil sa `obrazky.js`, treba zvýšiť cache v `sw.js`.
+- Snímky: poznámky hlavnej session `dedinka-516/kresby/` (`pred-2kolo-*`, `po-2kolo-*`). Neskúšané na skutočnom telefóne ani tablete.
