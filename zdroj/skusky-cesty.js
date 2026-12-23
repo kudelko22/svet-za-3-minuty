@@ -45,8 +45,8 @@ function kontrola(ch, d) {
   const v = (r, p) => p.x >= r.l && p.x <= r.p && p.y >= r.a && p.y <= r.b;
   const voda = p => ((p.x - jx) / 70) ** 2 + ((p.y - 318) / 19) ** 2 < 1;
   const dvere = [];
-  { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + (dedinkaKresby.dvereX('domov') || 0) * s, y }); }
-  DedScena.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + (dedinkaKresby.dvereX(m.h.id) || 0) * m.s, y: m.y }); });
+  { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + (dedinkaKresby.dvereX('domov') || 0) * s, y, pevne: 'dom' }); }
+  DedScena.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + (dedinkaKresby.dvereX(m.h.id) || 0) * m.s, y: m.y, pevne: m.h.id }); });
   Object.entries(d.miesta).forEach(([k, [t, z]]) => { const vc = DED_VEC[t], m = dedMiesto(k, vc.sirka); if (vc.sk === 'domcek') dvere.push({ x: m.x + (dedinkaKresby.dvereX(dedKresba(t) || t) || 0) * (z ? -1 : 1) * m.s, y: m.y }); });
   const cx = p => Math.abs(p.x - dsCx(p.y)) < dsCw(p.y) / 2 + 2, nam = p => ((p.x - DS_X) / 86) ** 2 + ((p.y - DS_STROM[1]) / 24) ** 2 < 1;
   const dochod = ch.map(() => false); let zmena = true;
@@ -56,10 +56,13 @@ function kontrola(ch, d) {
     if (ch.some((o, oi) => oi !== ci && dochod[oi] && vzd(e, o) < 12 * dsMier(e.y) + 3)) { dochod[ci] = true; zmena = true; } }); }
   ch.forEach((c, ci) => {
     const pts = []; let LL = 0; for (let i = 0; i < c.b.length - 1; i++) { const [a, b] = [c.b[i], c.b[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let t = i ? 1 : 0; t <= n; t++) pts.push({ x: a[0] + (b[0] - a[0]) * t / n, y: a[1] + (b[1] - a[1]) * t / n, L: (LL += 2) }); }
-    let hp = 0, hv = 0, hs = 0;
-    pts.forEach(p => { const own = c.dvere && p.L < 14; if (PO.some(o => v(noha(o), p)) && !own) hp++; else if (!own && PO.some(o => v(telo(o), p))) hs++; if (voda(p)) hv++; });
+    let hp = 0, hv = 0, hs = 0, beh = 0, naj = 0, hl = 0, zac = null, kde = null; const LU = P.filter(o => o.typ === 'luka');
+    pts.forEach(p => { const own = c.dvere && p.L < 14; if (PO.some(o => v(noha(o), p)) && !own) hp++; else if (!own && PO.some(o => v(telo(o), p)) && !ch.slice(0, ci).some(o => vzd(p, o) < 4)) { /* spoločný úsek dvoch chodníkov sa ráta raz */ hs++; if (!beh) zac = p; if (++beh > naj) { naj = beh; kde = zac; } } else beh = 0; if (LU.some(o => v(noha(o), p))) hl++; if (voda(p)) hv++; });
     if (hp) { chyby.push('cez-patu'); if (ENV.DBG) { const p = pts.find(p => !(c.dvere && p.L < 14) && PO.some(o => v(noha(o), p))), o = PO.find(o => v(noha(o), p)); console.log('cez-patu', ci, c.dvere, o.typ, o.kl, Math.round(p.x), Math.round(p.y), 'start', c.b[0].map(Math.round)); } }
-    if (hv) chyby.push('cez-vodu'); if (hs) mekke.skryte = (mekke.skryte || 0) + hs * 2;
+    if (hv) chyby.push('cez-vodu'); if (hl) chyby.push('cez-kvety-luky'); (mekke.useky = mekke.useky || []).push(naj * 2);
+    // prejde cez vec: dlhý súvislý skrytý kúsok, ktorý má viditeľné pokračovanie na oboch stranách
+    // (keď je už samé vyústenie dverí za vecou, ktorú dieťa postavilo pred ne, chodník inak nemôže: dvere-za-vecou)
+    if (naj * 2 > 60) { chyby.push(kde.L < 24 ? 'dvere-za-vecou' : 'dlho-skryty'); if (ENV.DBG) console.log(kde.L < 24 ? 'dvere-za' : 'dlho-skryty', naj * 2, Math.round(kde.x), Math.round(kde.y), 'start', c.b[0].map(Math.round)); } if (hs) mekke.skryte = (mekke.skryte || 0) + hs * 2;
     // zalomenia (úsek aspoň 4 jednotky; začiatok pri dverách sa meria zvlášť: vychod)
     const q = []; c.b.forEach(p => { if (!q.length || Math.hypot(p[0] - q[q.length - 1][0], p[1] - q[q.length - 1][1]) >= 4) q.push(p); });
     for (let i = 1; i < q.length - 1; i++) { const a = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), b = Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0]); let u = Math.abs(a - b); if (u > Math.PI) u = 2 * Math.PI - u;
@@ -78,22 +81,25 @@ function kontrola(ch, d) {
     if (!(b < jx - 60 || a > jx + 60) && Math.abs(y - 318) < 22) vec.push('vec-vo-vode');
     if (P.some(o => o.kl !== k && o.typ !== 'luka' && o.typ !== 'kamen_cesta' && !Object.prototype.hasOwnProperty.call(d.miesta, o.kl || '') && !(b <= o.l + (o.p - o.l) * .2 || a >= o.p - (o.p - o.l) * .2) && Math.abs(y - o.y) < 9 * Math.max(o.s, m.s))) vec.push('vec-na-hre-domcu-lampe');
     if (P.some(o => o.kl && o.kl !== k && !(b <= o.l + (o.p - o.l) * .2 || a >= o.p - (o.p - o.l) * .2) && Math.abs(y - o.y) < 6 * Math.max(o.s, m.s))) vec.push('vec-na-vec'); });
+  // zakryté vchody: dvere alebo rohožka hry či hlavného domu za vecou dieťaťa, ktorá stojí pred nimi (podľa miesta)
+  mekke.vchody = []; dvere.forEach((dv, i) => { if (!dv.pevne) return; P.forEach(o => { if (o.kl && o.y > dv.y + 1 && dv.x > o.l + 3 && dv.x < o.p - 3 && dv.y > o.y + o.h * .85) mekke.vchody.push(o.kl + ' ' + dv.pevne + ' ' + o.typ); }); });
   return { chyby, vec, mekke };
 }
-const suhrn = {}, priklady = {}, ob = []; let zost = 0, zle = 0, zleVec = 0, ms = 0, nCh = 0, skryte = 0, kratke = 0;
+const vch = {}, us = [], casy = []; const suhrn = {}, priklady = {}, ob = []; let zost = 0, zle = 0, zleVec = 0, ms = 0, nCh = 0, skryte = 0, kratke = 0;
 const pridaj = (c, hl) => { suhrn[c] = (suhrn[c] || 0) + 1; (priklady[c] = priklady[c] || []).length < 4 && priklady[c].push(hl); };
 for (let n = 0; n < N; n++) {
   const o = { rady: 2 + ri(4), pocet: [ri(8), 6 + ri(20), 20 + ri(40), 40 + ri(60)][n % 4], hviezdy: [0, 80, 400, 1500, 5000, 20000][ri(6)], domy: [.3, .6, .9][ri(3)], vek: rnd() < .5 ? 'mladsi' : 'starsi', truhla: rnd() < .3 };
-  const d = zostav(o); DedScena._krKl = null; DedScena._dvere = null; const t0 = Date.now(); let ch; try { ch = DedScena.chodniky(); } catch (e) { pridaj('VYNIMKA', e.message); continue; } ms += Date.now() - t0; nCh += ch.length;
+  const d = zostav(o); DedScena._krKl = null; DedScena._dvere = null; const t9 = process.hrtime.bigint(); let ch; try { ch = DedScena.chodniky(); } catch (e) { pridaj('VYNIMKA', e.message); continue; } { const t = Number(process.hrtime.bigint() - t9) / 1e6; ms += t; if (Object.keys(d.miesta).length >= 50) casy.push(t); } nCh += ch.length;
   if (ENV.DBG) console.log('--- z' + n); const { chyby, vec, mekke } = kontrola(ch, d); zost++; const hl = 'z' + n + ' rady' + o.rady + ' veci' + Object.keys(d.miesta).length + ' hv' + o.hviezdy + ' ' + o.vek + (o.truhla ? ' truhla' : '');
   if (ENV.DUMP && (ENV.DUMP === 'vsetky' || +ENV.DUMP === n || (ENV.DUMP === 'zle' && (chyby.length || vec.length)))) { st.view = 'dedinka';
     const css = __html.slice(__html.indexOf('<style>') + 7, __html.indexOf('</style>')), H = DS_H - DS_Y0, h = DedScena.html().replace('<svg class="ds-svg"', '<svg style="width:1400px;height:' + H + 'px" class="ds-svg"');
     __fs.writeFileSync(ENV.DUMPDIR + '/z' + n + '.html', '<!doctype html><html' + (ENV.NOC ? ' data-rezim="mesacny"' : '') + '><meta charset="utf8"><style>' + css + '</style><body style="margin:0"><div style="width:1400px;height:' + H + 'px;position:relative">' + h + '</div>'); }
   if (chyby.length) zle++; chyby.forEach(c => pridaj(c, hl)); if (vec.length) zleVec++; vec.forEach(c => pridaj(c, hl));
-  skryte += mekke.skryte || 0; (mekke.obchadzka || []).forEach(x => ob.push(x));
+  mekke.vchody.forEach(x => { const k = x.split(' ').slice(0, 2).join(' '); vch[k] = (vch[k] || 0) + 1; }); us.push(...(mekke.useky || [])); skryte += mekke.skryte || 0; (mekke.obchadzka || []).forEach(x => ob.push(x));
 }
-ob.sort((a, b) => a - b);
+ob.sort((a, b) => a - b); us.sort((a, b) => a - b); casy.sort((a, b) => a - b);
 console.log(JSON.stringify({ zostav: zost, zostavSChybouChodnika: zle, zostavSChybouUmiestnenia: zleVec, chyby: suhrn, priemerMs: +(ms / zost).toFixed(1), priemerChodnikov: +(nCh / zost).toFixed(1),
-  obchadzkaMedian: +ob[ob.length >> 1].toFixed(2), obchadzka95: +ob[Math.floor(ob.length * .95)].toFixed(2), skrytaDlzkaNaZostavu: +(skryte / zost).toFixed(0) }, null, 1));
+  obchadzkaMedian: +ob[ob.length >> 1].toFixed(2), obchadzka95: +ob[Math.floor(ob.length * .95)].toFixed(2), skrytaDlzkaNaZostavu: +(skryte / zost).toFixed(0), najdlhsiSkrytyUsek: { p95: us[Math.floor(us.length * .95)], p99: us[Math.floor(us.length * .99)], max: us[us.length - 1] },
+  msPlnaDedinka: { p95: +(casy[Math.floor(casy.length * .95)] || 0).toFixed(0), max: +(casy[casy.length - 1] || 0).toFixed(0) }, zakryteVchody: ENV.VCHODY ? Object.entries(vch).sort((a, b) => b[1] - a[1]).slice(0, 24).map(x => x.join(': ')) : Object.values(vch).reduce((a, b) => a + b, 0) }, null, 1));
 if (ENV.PRIKLADY) console.log(JSON.stringify(priklady, null, 1)); setTimeout(() => process.exit(0), 10);}
 `)(N, SEME);
