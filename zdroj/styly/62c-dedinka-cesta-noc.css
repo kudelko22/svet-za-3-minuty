@@ -39,8 +39,10 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
   box-shadow: inset 0 3px 0 #FFFFFF, inset 0 -5px 0 rgba(120, 108, 200, .35), 0 4px 0 #120F33; }
 .ct-noc .ct-tr .ct-med { width: 78px; height: 78px; margin-block: -6px; }
 .ct-noc .ct-n { top: -10px; translate: -44px 0; color: #1B1640; background: #FFE38A; border-color: #120F33; }
-.ct-noc .ct-nazov { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F6F2FF; background: #1A1650; border: 2px solid rgba(214, 207, 255, .35); padding: 2px 9px; font-size: .78rem; }
-.ct-tu { white-space: nowrap; padding: 2px 9px; border-radius: 999px; border: 2px solid #120F33; background: #FFE38A; color: #1B1640; font: 800 .74rem/1.2 var(--fb); box-shadow: 0 2px 0 #120F33; }
+.ct-noc .ct-nazov { max-width: 136px; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; color: #F6F2FF; background: #1A1650; border: 2px solid rgba(214, 207, 255, .35); padding: 2px 9px; font-size: .78rem; }
+.ct-tu { position: absolute; top: 21px; left: calc(50% + 45px); z-index: 1; white-space: nowrap; padding: 2px 9px; border-radius: 999px; border: 2px solid #120F33; background: #FFE38A; color: #1B1640; font: 800 .74rem/1.2 var(--fb); box-shadow: 0 2px 0 #120F33; }
+.ct-stop.vpravo .ct-tu { left: auto; right: calc(50% + 45px); } /* vedľa medailónu do stredu: pod názvom zakrývala číslo nižšej zastávky */
+.ct-noc .ct-stop.nasl { z-index: 3; }
 .ct-noc .ct-stop.vzate .ct-med { background: radial-gradient(circle at 50% 30%, #FFFBE8, #FFE9A6 60%, #F2C75A); }
 .ct-noc .ct-stop.vzate .ct-ik { opacity: .6; }
 .ct-noc .ct-ok { border-color: #120F33; }
@@ -52,7 +54,7 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 
 /* dole pod dedinkou: úlohy týždňa a Späť */
 /* zem pokračuje pod scénou až na koniec stránky */
-.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: 0 calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--dv-zem); }
+.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: -2px calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--dv-zem); }
 .ct-noc .ct-ulohy { background: linear-gradient(rgba(44, 36, 108, .94), rgba(28, 23, 74, .94)); border: 2.5px solid #0E0B2C; box-shadow: 0 3px 0 #0E0B2C, inset 0 2px 0 rgba(255, 255, 255, .12); }
 .ct-noc .ct-h2, .ct-noc .ct-ul { color: #F6F2FF; }
 .ct-noc .ct-ul.hotovo .ct-ul-n { opacity: .75; }
@@ -64,27 +66,19 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-noc .ct-pozn { margin: 0; text-align: center; color: #E2DCFF; opacity: 1; }
 .ct-spat-dole { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
-/* pohyb: žiara mesiaca dýcha, hviezdy blikajú, lampáše sa vznášajú, svetlušky lietajú, oblaky sa pomaly posúvajú */
-.ct-mes-zar, .ct-mes-krh, .ct-let, .ct-sv, .ct-mrak { transform-box: fill-box; transform-origin: 50% 50%; }
+/* pohyb (5.16): len dve veci, žiara za mesiacom dýcha a pár hviezd bliká; samostatné prvky za kresbou, mení sa len priehľadnosť (bez prekresľovania).
+   Vnútri .ct-scena-svg sa nesmie nič stále hýbať (ani dym domčekov): prekreslila by sa celá kresba 60-krát za sekundu. */
+.ct-dych, .ct-iskra { position: absolute; display: block; pointer-events: none; translate: -50% -50%; }
+.ct-dych { width: 170%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 240 196 / .5) 28%, rgb(196 168 255 / .2) 55%, transparent); opacity: .35; }
+.ct-dych.cil { width: 260%; background: radial-gradient(closest-side, rgb(255 236 176 / .6) 18%, rgb(214 178 255 / .26) 50%, transparent); }
+.ct-iskra { width: var(--v); height: var(--v); }
+.ct-scena-svg .dv-dym circle, .ct-scena-svg .vrtula { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .ct-mes-zar { animation: ctZiara 5.5s ease-in-out infinite; }
-  .ct-mes-krh { animation: ctKruh 5.5s ease-in-out infinite; }
-  .ct-tw { animation: ctTrblet 3.4s ease-in-out var(--d, 0s) infinite; }
-  .ct-let { animation: ctVznasa 6s ease-in-out var(--d, 0s) infinite; }
-  .ct-sv { animation: ctSvetluska 7s ease-in-out var(--d, 0s) infinite; }
-  .ct-mrak { animation: ctMrak 26s ease-in-out var(--d, 0s) infinite alternate; }
-  .ct-plam { animation: ctPlamen 2.8s ease-in-out infinite; }
-  .ct-noc .ct-stop.dost .ct-med { animation: ctDost 2.2s ease-in-out infinite; }
-  .ds-cv-hv { animation: ctTrblet 2.6s ease-in-out infinite; } .ds-cv-hv.b { animation-delay: 1.3s; }
+  .ct-dych { animation: ctZiara 7s ease-in-out infinite; }
+  .ct-iskra { animation: ctTrblet 4.6s ease-in-out var(--d, 0s) infinite; }
 }
-@keyframes ctZiara { 50% { transform: scale(1.07); opacity: .78; } }
-@keyframes ctKruh { 50% { transform: scale(1.04); opacity: .6; } }
-@keyframes ctTrblet { 50% { opacity: .25; } }
-@keyframes ctVznasa { 50% { transform: translateY(-7px) rotate(2deg); } }
-@keyframes ctSvetluska { 0%, 100% { transform: translate(0, 0); opacity: .9; } 30% { transform: translate(9px, -12px); opacity: .25; } 60% { transform: translate(-6px, -20px); opacity: 1; } }
-@keyframes ctMrak { to { transform: translateX(16px); } }
-@keyframes ctPlamen { 50% { opacity: .72; } }
-@keyframes ctDost { 50% { transform: scale(1.06); } }
+@keyframes ctZiara { 50% { opacity: 1; } }
+@keyframes ctTrblet { 50% { opacity: .2; } }
 
 /* vstup v dedinke: nočné tlačidlo s mesiačikom (poloha ostáva z 62-dedinka-cesta.css) */
 .ds-cesta-vstup { color: #FFF4CF; background: linear-gradient(#3B3092, #241D66); box-shadow: inset 0 -4px 0 #1A1550, 0 4px 0 var(--ink), 0 0 14px rgba(255, 226, 140, .35); }
@@ -103,8 +97,28 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-prechod.hore .ctp-mes { transform: none; opacity: 1; }
 .ct-prechod.hore .ctp-n { opacity: 1; }
 .ct-prechod.prec .ctp-noc { opacity: 0; transition: opacity .6s ease; }
+.ct-prechod.prec .ctp-mes, .ct-prechod.prec .ctp-n { opacity: 0; transition: opacity .22s ease; } /* nápis a mesiac zmiznú prv, než sa ukáže cesta (inak presvitali cez zastávky) */
 main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform .82s cubic-bezier(.62, 0, .3, 1), opacity .82s ease; }
 .ct-prechod.tiche .ctp-noc { transform: none; opacity: 0; transition: opacity .18s; }
 .ct-prechod.tiche.hore .ctp-noc { opacity: 1; } .ct-prechod.tiche.prec .ctp-noc { opacity: 0; }
 .ct-prechod.tiche .ctp-mes, .ct-prechod.tiche .ctp-n { transition: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { main.ct-odchod { transform: none; transition: none; } }
+
+/* 5.16 tlačidlo „K mesiacu“: pevne nad spodnou lištou vpravo, svetlý štítok s tmavým textom; pri dosiahnutí mesiaca šípka ukazuje späť */
+.ct-viest { position: fixed; right: max(14px, calc(50% - 250px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px 11px 12px; font-size: .98rem;
+  color: #1B1640; background: #FFF4D2; border: 2.5px solid #120F33; box-shadow: inset 0 -5px 0 #EBD49A, 0 4px 0 #120F33, 0 0 0 5px rgba(255, 240, 190, .16); }
+.ct-viest-ik { width: 22px; height: 22px; flex: none; transition: transform .25s ease; }
+.ct-viest.skry { visibility: hidden; }
+.ct-viest.dole .ct-viest-ik { transform: rotate(180deg); }
+.ct-viest:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
+.ct-cil .ct-tx { color: #FFE9A6; }
+.ct-noc { animation-fill-mode: backwards; } /* po vstupe nesmie ostať transform: fixed tlačidlo K mesiacu by sa viazalo na scénu */
+
+/* 5.16 odmena zo zastávky: nočná obloha so žiarou za vecou (predtým prázdna žltá plocha); na tablete zväčšená ako ostatné okná */
+.os-stredna.ct-oslava, :root[data-rezim="mesacny"] .os-stredna.ct-oslava { background:
+  radial-gradient(1.5px 1.5px at 12% 18%, #FFF8DE 90%, transparent), radial-gradient(2px 2px at 84% 12%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 68% 24%, #D9D3FF 90%, transparent), radial-gradient(2px 2px at 24% 76%, #D9D3FF 90%, transparent),
+  radial-gradient(1.5px 1.5px at 90% 70%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 40% 9%, #FFF8DE 90%, transparent), radial-gradient(2px 2px at 8% 52%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 74% 90%, #FFF8DE 90%, transparent),
+  radial-gradient(circle min(88vw, 620px) at 50% 40%, #FFEDB8, #D9B4E8 26%, #7A62C4 52%, transparent 100%), linear-gradient(#1A1448, #262566); }
+.os-stredna.ct-velka, :root[data-rezim="mesacny"] .os-stredna.ct-velka { background: radial-gradient(circle min(130vw, 900px) at 50% 40%, #FFF3C8, #FFD98A 20%, #C79BE6 42%, #5B48A8 68%, transparent 100%), linear-gradient(#1A1448, #262566); }
+.ct-oslava .osr-obsah { zoom: var(--tz, 1); }
+body.ct-noc-on .blobs { display: none; } /* v Mesačnom režime by za cestou svietil druhý mesiac */

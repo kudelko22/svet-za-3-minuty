@@ -3,6 +3,14 @@
 /* farby krajiny scény (deň, noc v Mesačnom režime) */
 :root { --ds-nebo-h: #7EC3F2; --ds-nebo-t: #FFE6C2; --ds-hora-d: #E3EFF8; --ds-hora-t: #A9C6DE; --ds-tien: #2A2356; --ds-voda: #7CC8F0; --ds-voda-l: #A8DDF7; --ds-hora: #CBE3F0; --ds-les: #72BE84; --ds-les-d: #4E9C62; --ds-cesta-d: #D9B77E; --ds-cesta-l: #FFF1CF; --ds-kamen-l: #ECE6F8; }
 :root[data-rezim="mesacny"] { --ds-nebo-h: #14113A; --ds-nebo-t: #5A3F96; --ds-hora-d: #34308A; --ds-hora-t: #15123F; --ds-tien: #0B0824; --ds-voda: #2D3F86; --ds-voda-l: #3A52A0; --ds-hora: #2B2862; --ds-les: #2A4C70; --ds-les-d: #223C5E; --ds-cesta-d: #34345E; --ds-cesta-l: #5A5A8E; --ds-kamen-l: #9F99C8; }
+/* 5.16 noc: tabuľky a karty na domčekoch hier (čísla, písmená) sú aj v noci svetlé; --card je v Mesačnom režime tmavá a nápis na nej zanikol */
+:root[data-rezim="mesacny"] .ds-svg .dv { --card: #D8D0F4; }
+/* 5.16 nízky telefón (360×640): slnko a mesiac boli celé pod tlačidlami Cesta mesiaca a Stavať; prejdú doľava na miesto balóna, balóny sa skryjú */
+@media (max-width: 599px) and (max-height: 700px) { .ds-nebo .ds-balon { display: none; } .ds-nebo .ds-slm { transform: translate(-82px, 6px); } }
+/* 5.16 telefón: Cesta mesiaca a Stavať sú vždy v druhom riadku; keď nečakala odmena, užšie tlačidlo sa zmestilo hore a Múdra ho prekrývala */
+@media (max-width: 480px) { .ds-hore .ds-prava { flex-basis: 100%; } }
+.rez-prelin { position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: rezPrelin .55s ease-out both; } /* prepnutie dňa a noci (22-zaklad-udalosti.js) */
+@keyframes rezPrelin { from { opacity: .85; } to { opacity: 0; } }
 body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
