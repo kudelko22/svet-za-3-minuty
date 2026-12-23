@@ -67,6 +67,9 @@ const DS_KOBERCE = [[96, 352, 32, 'margareta', 6], [262, 362, 30, 'margareta', 1
   [1010, 524, 42, 'margareta', 4], [150, 536, 44, 'mak', 3], [824, 622, 42, 'margareta', 5], [414, 644, 40, 'margareta', 1], [230, 652, 52, 'levandula', 2], [1000, 642, 48, 'margareta', 1], [1240, 512, 46, 'levandula', 2], [1300, 402, 40, 'margareta', 4], [1150, 646, 46, 'mak', 3]];
 const DS_KYTICE = [[176, 366, 1], [476, 336, 4], [726, 470, 4], [664, 512, 2], [1064, 420, 2], [188, 486, 4], [1290, 640, 4], [1160, 494, 1]];
 const dsNah = s => () => (s = (s * 9301 + 49297) % 233280) / 233280; // náhoda so semenom: kresba je vždy rovnaká
+const dsR = v => Math.round(v * 10); // desatiny ako celé číslo (relatívne kroky v path sa tak nerozídu)
+// kratší zápis path (bez zbytočných núl a medzier): kresba je rovnaká, textu je asi o pätinu menej
+const dsSkrat = h => h.replace(/ d="[^"]+"/g, d => d.replace(/(\d)\.0(?!\d)/g, '$1').replace(/(^|[^\d.])0\.(\d)/g, '$1.$2').replace(/ -/g, '-').replace(/([a-zA-Z]) /g, '$1'));
 // trs trávy ako kúsok cesty (d) bez transform, aby sa stovky trsov zmestili do jednej path
 const dsTrs = (x, y, s) => { const n = v => (v * s).toFixed(1), q = (a, b, c, d) => `q${n(a)} ${n(b)} ${n(c)} ${n(d)}`; return `M${(x - 6 * s).toFixed(1)} ${y.toFixed(1)}${q(-1, -5, -5, -8)}${q(6, 1, 7, 6)}${q(0, -7, -1, -12)}${q(5, 5, 4, 12)}${q(2, -6, 7, -8)}${q(-3, 5, -4, 10)}z`; };
 // voľby položenej veci: reťazec, znak i = i-tá voľba z DEDINKA_VOLBY[kľúč] (poradie kľúčov), '0' = základ, '1' = prvá hodnota, '2' = druhá…
@@ -320,11 +323,11 @@ const DedScena = {
   // koruna: uzavretý obrys okolo elipsy; kopa: to isté, len horná polovica s rovným spodkom (krík, trs)
   koruna(x, y, rx, ry, n, rn) {
     const b = Array.from({ length: n }, (_, i) => { const a = (i + (rn() - .5) * .4) / n * 6.2832, q = 1 + (rn() - .5) * .14; return [x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q * (Math.sin(a) > 0 ? .88 : 1)]; });
-    let d = `M${b[0][0].toFixed(1)} ${b[0][1].toFixed(1)}`; for (let i = 1; i <= n; i++) { const p = b[i - 1], q = b[i % n], r = (Math.hypot(q[0] - p[0], q[1] - p[1]) * (.55 + rn() * .1)).toFixed(1); d += `A${r} ${r} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; } return d + 'Z';
+    let d = `M${b[0][0].toFixed(1)} ${b[0][1].toFixed(1)}`; for (let i = 1; i <= n; i++) { const p = b[i - 1], q = b[i % n], r = (Math.hypot(q[0] - p[0], q[1] - p[1]) * (.55 + rn() * .1)).toFixed(1); d += `a${r} ${r} 0 0 1 ${(dsR(q[0]) - dsR(p[0])) / 10} ${(dsR(q[1]) - dsR(p[1])) / 10}`; } return d + 'Z';
   },
   kopa(x, y, w, h, n, rn) {
     const b = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI + i / n * Math.PI, q = i && i < n ? 1 + (rn() - .5) * .16 : 1; return [x + Math.cos(a) * w * q, y + Math.sin(a) * h * q]; });
-    let d = `M${b[0][0].toFixed(1)} ${y.toFixed(1)}`; for (let i = 1; i <= n; i++) { const p = b[i - 1], q = b[i], r = (Math.hypot(q[0] - p[0], q[1] - p[1]) * (.55 + rn() * .08)).toFixed(1); d += `A${r} ${r} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; } return `${d}Q${x.toFixed(1)} ${(y + h * .16).toFixed(1)} ${b[0][0].toFixed(1)} ${y.toFixed(1)}Z`;
+    let d = `M${b[0][0].toFixed(1)} ${y.toFixed(1)}`; for (let i = 1; i <= n; i++) { const p = b[i - 1], q = b[i], r = (Math.hypot(q[0] - p[0], q[1] - p[1]) * (.55 + rn() * .08)).toFixed(1); d += `a${r} ${r} 0 0 1 ${(dsR(q[0]) - dsR(p[0])) / 10} ${(dsR(q[1]) - dsR(p[1])) / 10}`; } return `${d}Q${x.toFixed(1)} ${(y + h * .16).toFixed(1)} ${b[0][0].toFixed(1)} ${y.toFixed(1)}Z`;
   },
   // listnatý strom (tiene na tráve kreslí krajina() naraz pod kvetmi): kmeň s konármi, koruna z troch zhlukov (tmavý spodok, stred, svetlé chumáče), lístky
   strom(x, y, r, druh, rn) {
@@ -348,7 +351,7 @@ const DedScena = {
   },
   // krík: kopa lístia v troch tónoch, podľa miesta s kvetmi alebo bobuľami (bodky = jedna path)
   krik(x, y, r, c, bod, rn) {
-    const f = v => v.toFixed(1); let k = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * ((i * .618) % 1)), m = .3 + rn() * .58; k += `M${f(x + Math.cos(a) * r * m)} ${f(y - r * .06 + Math.sin(a) * r * .78 * m)}h.01`; }
+    const f = v => v.toFixed(1); let k = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * ((i * .618) % 1)), m = .3 + rn() * .58; k += `M${f(x + Math.cos(a) * r * m)} ${f(y - r * .06 + Math.sin(a) * r * .78 * m)}h0`; }
     return `<path d="${this.kopa(x - r * .4, y, r * .6, r * .56, 5, rn)}${this.kopa(x + r * .16, y, r * .72, r * .86, 6, rn)}${this.kopa(x + r * .62, y, r * .42, r * .44, 4, rn)}" fill="var(--ds-l${c}a)"/>
       <path d="${this.kopa(x - r * .44, y - r * .06, r * .48, r * .44, 5, rn)}${this.kopa(x + r * .1, y - r * .1, r * .56, r * .7, 6, rn)}" fill="var(--ds-l${c}b)"/><path d="${this.koruna(x - r * .06, y - r * .58, r * .3, r * .2, 6, rn)}${this.koruna(x - r * .54, y - r * .32, r * .22, r * .14, 5, rn)}" fill="var(--ds-l${c}c)"/>${bod ? `<path d="${k}" fill="none" stroke="${bod}" stroke-width="${f(r * .17)}"/>` : ''}`;
   },
@@ -379,11 +382,11 @@ const DedScena = {
       const rn = dsNah(i * 53 + 7), s0 = dsMier(Y), fa = rn() * 6, fb = rn() * 6, obr = a => 1 + .24 * Math.sin(2 * a + fa) + .13 * Math.sin(3 * a + fb), b = [], min = (druh === 'levandula' ? 5.2 : 6.6) * s0; let tr = '';
       for (let k = 0; k < R * 5; k++) { const a = rn() * 6.2832, q = Math.pow(rn(), .72) * obr(a) * R, x = X + Math.cos(a) * q * 1.15, y = Y + Math.sin(a) * q * .36; if (b.some(p => Math.hypot(p[0] - x, (p[1] - y) * 2) < min) || !volne(x, y, 7)) continue; b.push([x, y]); if (b.length % 4 === 0) tr += dsTrs(x + 3, y + 1, dsMier(y) * (.5 + rn() * .4)); }
       if (b.length < 5) return ''; b.sort((p, q) => p[1] - q[1]);
-      let st = '', l1 = '', l2 = '', sr = ''; const bod = (x, y) => `M${f(x)} ${f(y)}h.01`, sirka = v => `stroke-width="${f(v * s0)}"`;
-      b.forEach(([x, y], k) => { const s = dsMier(y), h = (druh === 'levandula' ? 6 : 5 + rn() * 3) * s, z = (rn() - .5) * 3 * s, hx = x + z, hy = y - h; st += `M${f(x)} ${f(y)}Q${f(x)} ${f(y - h * .6)} ${f(hx)} ${f(hy)}`;
-        if (druh === 'levandula') { for (let j = 0; j < 4; j++) l1 += bod(hx + z * j * .12, hy - j * 2.3 * s); l2 += bod(hx - .7 * s, hy - 3.2 * s) + bod(hx - .5 * s + z * .4, hy - 7.6 * s); }
+      let st = '', l1 = '', l2 = '', sr = ''; let px = 0, py = 0; const bod = (x, y) => `M${f(x)} ${f(y)}h0`, dalsi = (x, y) => { const a = dsR(x) - px, b = dsR(y) - py; px += a; py += b; return `m${a / 10} ${b / 10}h0`; }, prvy = (x, y) => { px = dsR(x); py = dsR(y); return `M${px / 10} ${py / 10}h0`; }, sirka = v => `stroke-width="${f(v * s0)}"`;
+      b.forEach(([x, y], k) => { const s = dsMier(y), h = (druh === 'levandula' ? 6 : 5 + rn() * 3) * s, z = (rn() - .5) * 3 * s, hx = x + z, hy = y - h; st += `M${f(x)} ${f(y)}l${f(z)} ${f(-h)}`;
+        if (druh === 'levandula') { for (let j = 0; j < 4; j++) l1 += (j ? dalsi : prvy)(hx + z * j * .12, hy - j * 2.3 * s); l2 += bod(hx - .7 * s, hy - 3.2 * s) + bod(hx - .5 * s + z * .4, hy - 7.6 * s); }
         else if (druh === 'mak') { l1 += bod(hx - 1 * s, hy) + bod(hx + 1 * s, hy); l2 += bod(hx - 1.3 * s, hy - .9 * s); sr += bod(hx, hy + .5 * s); }
-        else { for (let j = 0; j < 5; j++) { const a = j * 1.2566 + k; const t = bod(hx + Math.cos(a) * 1.9 * s, hy + Math.sin(a) * 1.7 * s); if (k % 7 === 3) l2 += t; else l1 += t; } sr += bod(hx, hy); } });
+        else { for (let j = 0; j < 5; j++) { const a = j * 1.2566 + k; const t = (j ? dalsi : prvy)(hx + Math.cos(a) * 1.9 * s, hy + Math.sin(a) * 1.7 * s); if (k % 7 === 3) l2 += t; else l1 += t; } sr += bod(hx, hy); } });
       const dr = c === 1 ? 5 : c === 4 ? 1 : c === 5 ? 1 : c === 6 ? 1 : 4, zah = Array.from({ length: 13 }, (_, j) => { const a = j / 12 * 6.2832; return [X + Math.cos(a) * obr(a) * R * 1.2, Y + 1 + Math.sin(a) * obr(a) * R * .4]; });
       return `<path d="${this.oblina(zah)}Z" fill="var(--ds-pod)" opacity=".1"/><path d="${tr}" fill="var(--ds-trava)"/><g fill="none" stroke-linecap="round"><path d="${st}" stroke="var(--ds-trava)" ${sirka(1.1)}/>` + (druh === 'levandula' ? `<path d="${l1}" stroke="${F(c)}" ${sirka(3)}/><path d="${l2}" stroke="var(--ds-kv7)" ${sirka(1.5)}/>` : druh === 'mak' ? `<path d="${l1}" stroke="${F(c)}" ${sirka(4.7)}/><path d="${l2}" stroke="#fff" ${sirka(1.5)} opacity=".5"/><path d="${sr}" stroke="var(--ds-kv8)" ${sirka(1.6)}/>` : `<path d="${l1}" stroke="${F(c)}" ${sirka(2.5)}/><path d="${l2}" stroke="${F(dr)}" ${sirka(2.5)}/><path d="${sr}" stroke="${F(c === 4 ? 3 : 4)}" ${sirka(2)}/>`) + '</g>'; }).join('');
   },
@@ -392,7 +395,7 @@ const DedScena = {
     const f = v => v.toFixed(1), list = (x, y, dx, h, w) => `M${f(x - w)} ${f(y)}Q${f(x + dx * .15 - w)} ${f(y - h * .6)} ${f(x + dx)} ${f(y - h)}Q${f(x + dx * .4 + w)} ${f(y - h * .5)} ${f(x + w)} ${f(y)}Z`;
     return [[30, 706, 1.2, 1], [112, 716, 1, 5], [206, 712, .9, 4], [330, 716, 1, 1], [560, 668, .6, 5], [866, 712, .95, 4], [960, 716, .9, 1], [1060, 708, 1.05, 5], [1140, 714, 1.2, 4], [1260, 708, 1, 1], [1370, 710, 1.2, 5]].map(([x, y, s, c], i) => { if (!volne(x, Math.min(y, 640), 16)) return ''; const rn = dsNah(i * 29 + 3); let a = '', b = '', k = '', sr = '', st = '';
       for (let j = 0; j < 11; j++) { const u = (j - 5) / 5, h = (34 - 14 * u * u + rn() * 14) * s, t = list(x + u * 20 * s, y, u * 26 * s, h, (2.2 + rn() * 1.4) * s); if (j % 2) a += t; else b += t; }
-      for (let j = 0; j < 4; j++) { const hx = x + (-26 + j * 17 + rn() * 6) * s, hy = y - (36 + rn() * 15) * s; st += `M${f(x + (hx - x) * .6)} ${f(y)}Q${f(x + (hx - x) * .7)} ${f(y - 20 * s)} ${f(hx)} ${f(hy)}`; for (let q = 0; q < 6; q++) k += `M${f(hx)} ${f(hy)}l${f(Math.cos(q * 1.047 + j) * 3.4 * s)} ${f(Math.sin(q * 1.047 + j) * 3 * s)}`; sr += `M${f(hx)} ${f(hy)}h.01`; }
+      for (let j = 0; j < 4; j++) { const hx = x + (-26 + j * 17 + rn() * 6) * s, hy = y - (36 + rn() * 15) * s; st += `M${f(x + (hx - x) * .6)} ${f(y)}Q${f(x + (hx - x) * .7)} ${f(y - 20 * s)} ${f(hx)} ${f(hy)}`; for (let q = 0; q < 6; q++) k += `M${f(hx)} ${f(hy)}l${f(Math.cos(q * 1.047 + j) * 3.4 * s)} ${f(Math.sin(q * 1.047 + j) * 3 * s)}`; sr += `M${f(hx)} ${f(hy)}h0`; }
       return `<path d="${a}" fill="var(--ds-l2a)"/><path d="${st}" fill="none" stroke="var(--ds-l2a)" stroke-width="${f(1.6 * s)}"/><path d="${b}" fill="var(--ds-l1b)"/><g fill="none" stroke-linecap="round"><path d="${k}" stroke="var(--ds-kv${c})" stroke-width="${f(3.6 * s)}"/><path d="${sr}" stroke="var(--ds-kv${c === 4 ? 3 : 4})" stroke-width="${f(4 * s)}"/></g>`; }).join('');
   },
   krajina(chodniky = []) {
@@ -403,12 +406,12 @@ const DedScena = {
     const kv = DS_LUKA.map(([x0, y, s, k], i) => { const x = dsSx(x0), z = s * 1.25; return { x, y, w: 20 * z, h: 24 * z, tien: 1, kr: () => k === 'ker' ? this.krik(x, y, 26 * s, 2, 'var(--ds-kv3)', dsNah(77)) : this.kytica(x, y, z, k === 'tulipany' ? 5 : i ? 4 : 3) }; });
     const zak = this.zakutia(volne).concat(kv).sort((a, b) => a.y - b.y), kyt = DS_KYTICE.filter(([x, y]) => volne(x, y, 16) && !zak.some(o => Math.abs(x - o.x) < o.w + 8 && y < o.y && y > o.y - o.h)).map(([x, y, n]) => ({ x, y, w: 19 * dsMier(y), tien: 1, kr: () => this.kytica(x, y, dsMier(y), n) }));
     const tiene = zak.concat(kyt).map(({ x, y, w, tien }) => { const r = w * tien, f = v => v.toFixed(1); return `M${f(x + w * .22 - r)} ${f(y + 1.5)}a${f(r)} ${f(r * .19)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r * .19)} 0 1 1 ${f(-2 * r)} 0z`; }).join('');
-    return `<!-- obloha, ďaleké hory, slnko, mesiac, balóny a mraky sú v pevnej vrstve za krajinou: nebo() -->
+    return dsSkrat(`<!-- obloha, ďaleké hory, slnko, mesiac, balóny a mraky sú v pevnej vrstve za krajinou: nebo() -->
       <defs><radialGradient id="ds-skv1"><stop offset="0" stop-color="var(--ds-lem)" stop-opacity=".34"/><stop offset="1" stop-color="var(--ds-lem)" stop-opacity="0"/></radialGradient></defs>
       ${this.kopce()}${skvrny}${this.jazero()}
       <g class="ds-cesta">${this.cestaKresba(chodniky)}</g>
       <path d="${tiene}" fill="var(--ds-pod)" opacity=".34"/><g class="ds-tex"><!--o-->${this.luka(volne)}<!--/o--></g><g class="ds-zak">${zak.map(o => o.kr()).join('')}</g>
-      <g class="ds-kyt"><!--o-->${kyt.map(o => o.kr()).join('')}${this.popredie(volne)}<!--/o--></g>${this.motyle()}`;
+      <g class="ds-kyt"><!--o-->${kyt.map(o => o.kr()).join('')}${this.popredie(volne)}<!--/o--></g>`) + this.motyle();
   },
   // v58: obloha je pevná vrstva za krajinou (nie v posúvanej scéne): ďaleké hory, slnko, mesiac, hviezdy, balóny a mraky ostanú na mieste, keď dieťa posúva dedinku
   // (hory sú ďaleko, preto je prirodzené, že stoja). Súradnice: x oblohy = x scény − 200 (stred 500), y oblohy = y scény + 60 (spodok 300 = tesne pod prvým kopcom).
@@ -455,7 +458,7 @@ const DedScena = {
   },
   // kytica: nízky trs s listami a guľatými kvetmi v dvoch tónoch, bez obrysu (n = farba --ds-kv)
   kytica(x, y, k, n) {
-    const rn = dsNah(Math.round(x + y)), f = v => v.toFixed(1); let a = '', b = '', sr = ''; [[-13, -8], [-7, -15], [1, -19], [8, -14], [14, -8], [-3, -8], [5, -7]].forEach(([dx, dy]) => { const hx = x + (dx + rn() * 2) * k, hy = y + (dy + rn() * 2) * k; for (let j = 0; j < 5; j++) { const u = j * 1.2566 + dx; a += `M${f(hx + Math.cos(u) * 2.4 * k)} ${f(hy + Math.sin(u) * 2.2 * k)}h.01`; } b += `M${f(hx - 1.4 * k)} ${f(hy - 1.5 * k)}h.01`; sr += `M${f(hx)} ${f(hy)}h.01`; });
+    const rn = dsNah(Math.round(x + y)), f = v => v.toFixed(1); let a = '', b = '', sr = ''; [[-13, -8], [-7, -15], [1, -19], [8, -14], [14, -8], [-3, -8], [5, -7]].forEach(([dx, dy]) => { const hx = x + (dx + rn() * 2) * k, hy = y + (dy + rn() * 2) * k; for (let j = 0; j < 5; j++) { const u = j * 1.2566 + dx; a += `M${f(hx + Math.cos(u) * 2.4 * k)} ${f(hy + Math.sin(u) * 2.2 * k)}h0`; } b += `M${f(hx - 1.4 * k)} ${f(hy - 1.5 * k)}h0`; sr += `M${f(hx)} ${f(hy)}h0`; });
     return `<path d="${this.kopa(x, y, 17 * k, 13 * k, 7, rn)}" fill="var(--ds-l2b)"/><path d="${dsTrs(x - 12 * k, y + 1, k * .8)}${dsTrs(x + 13 * k, y + 1, k * .8)}" fill="var(--ds-l1b)"/>
       <g fill="none" stroke-linecap="round"><path d="${a}" stroke="var(--ds-kv${n})" stroke-width="${f(3.7 * k)}"/><path d="${b}" stroke="#fff" stroke-width="${f(1.6 * k)}" opacity=".5"/><path d="${sr}" stroke="var(--ds-kv${n === 4 ? 3 : 4})" stroke-width="${f(2.6 * k)}"/></g>`;
   },
