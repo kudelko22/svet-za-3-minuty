@@ -36,7 +36,7 @@ const cakaj = ms => new Promise(r => setTimeout(r, ms));
         const [k, cast] = x, f = path.join(dir, `s${k}.html`); fs.writeFileSync(f, strana(cast));
         await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
         await cmd('Page.navigate', { url: 'file:///' + f.replace(/\\/g, '/') });
-        for (let i = 0; i < 100 && await js(`document.readyState === 'complete' && document.querySelectorAll('figure').length`) !== cast.length; i++) await cakaj(50);
+        for (let i = 0; i < 100 && await js(`location.pathname.endsWith('/s${k}.html') && document.readyState === 'complete' && document.querySelectorAll('figure').length`) !== cast.length; i++) await cakaj(50);
         const v = await js(`document.fonts.load('700 20px Grandstander').then(() => document.fonts.ready).then(() => document.body.scrollHeight)`);
         if (!(v > 0)) throw new Error('neznáma výška listu ' + k);
         const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86, captureBeyondViewport: true, clip: { x: 0, y: 0, width: W, height: v, scale: 1 } });
