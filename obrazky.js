@@ -660,7 +660,9 @@ const emoObr = s => s.replace(/<text([^>]*)>([^<]*)<\/text>/g, (m, at, obsah) =>
   const cy = a('dominant-baseline') === 'central' ? y : y - f * .36, cls = a('class'), st = a('style');
   return `<image href="e/${emoKod(e)}.svg" x="${x - v / 2}" y="${cy - v / 2}" width="${v}" height="${v}"${cls ? ` class="${cls}"` : ''}${st ? ` style="${st}"` : ''}/>`;
 });
-const kresba = t => { KRE.id = t.id; try { return ART[t.id](); } finally { KRE.id = ''; } };
+// kratší zápis ciest (bez zbytočných medzier a núl), kresba je tá istá
+const stihle = s => s.replace(/ d="([^"]+)"/g, (m, d) => ` d="${d.replace(/\s+/g, ' ').replace(/ ?([a-zA-Z]) ?/g, '$1').replace(/ -/g, '-').replace(/(^|[^\d.])0\./g, '$1.')}"`).replace(/>\s+</g, '><').replace(/<g>((?:(?!<g[ >])[^])*?)<\/g>/g, '$1');
+const kresba = t => { KRE.id = t.id; try { return stihle(ART[t.id]()); } finally { KRE.id = ''; } };
 const svg = t => `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(kresba(t))}</g></svg>`;
 const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
 
