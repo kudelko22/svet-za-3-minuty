@@ -54,11 +54,11 @@ const DS_STROM = [0, 404, .64]; // strom múdrosti na námestí v strede (mierka
 // polia na druhom kopci [x0, x1, y0, y1, farba, druh, bodky] a kvety lúky pri ceste [x pred dsSx, päta, mierka, kresba] (chodníky sa im vyhnú)
 // 5.17: susedia sa dotýkajú (záhumienky ako prešívaná deka); x platí na spodnej hrane, nahor sa zbiehajú k obzoru (polia())
 const DS_POLIA = [[232, 312, 266, 302, 1, 'b', 'var(--ds-kv4)'], [312, 398, 262, 300, 4, 'r'], [398, 466, 265, 298, 2, 'b', 'var(--ds-kv2)'],
-  [890, 958, 264, 300, 3, 'r'], [958, 1024, 260, 299, 5, 'b', 'var(--ds-kv3)'], [1024, 1086, 263, 297, 4, 'r'], [1216, 1290, 264, 300, 2, 'b', 'var(--ds-kv2)'], [1290, 1360, 262, 299, 3, 'r']];
+  [926, 984, 264, 300, 3, 'r'], [984, 1040, 260, 299, 5, 'b', 'var(--ds-kv3)'], [1040, 1094, 263, 297, 4, 'r'], [1160, 1230, 264, 300, 2, 'b', 'var(--ds-kv2)'], [1230, 1300, 262, 299, 3, 'r']];
 const DS_LUKA = [[485, 470, .55, 'kvety'], [626, 532, .6, 'tulipany'], [672, 574, .7, 'ker'], [430, 560, .55, 'kvety']];
 // 5.17 zákutia [druh, x, y, veľkosť], kvetinové záhony [x, y, polomer, druh, farba] a kytice [x, y, farba]: pri vode, na úpätiach, v oblúkoch cesty a v rohoch.
 // Telefón vidí pri prvom pohľade len x 400 až 780 (tablet 390 až 790, počítač 70 až 1110), preto má stred vlastné skupinky.
-const DS_ZAKUTIA = [['smreky', 86, 288, 1.1], ['krik', 122, 292, .8], ['dub', 546, 316, 1], ['ceresna', 588, 330, .86], ['krik', 512, 324, .85], ['lipa', 836, 326, .95], ['krik', 866, 334, .8], ['dub', 1100, 318, 1.05], ['krik', 1128, 326, .85],
+const DS_ZAKUTIA = [['smreky', 86, 288, 1.1], ['krik', 122, 292, .8], ['dub', 546, 316, 1], ['ceresna', 588, 330, .86], ['krik', 512, 324, .85], ['smreky', 604, 280, .8], ['krik', 640, 288, .7], ['lipa', 836, 326, .95], ['krik', 866, 334, .8], ['dub', 1112, 316, 1.05], ['krik', 1142, 324, .85],
   ['dub', 112, 404, 1.12], ['ceresna', 164, 416, .92], ['krik', 74, 418, 1], ['breza', 302, 424, .95], ['smreky', 1006, 384, .95], ['krik', 964, 396, .85], ['ceresna', 1088, 412, 1], ['krik', 1122, 420, .9],
   ['breza', 640, 508, .88], ['krik', 604, 516, .75], ['krik', 752, 470, .8], ['dub', 806, 484, .92], ['skala', 218, 480, .9], ['smreky', 62, 508, 1.05], ['lipa', 128, 520, 1], ['krik', 92, 530, .9], ['lipa', 1074, 508, 1.05], ['krik', 1036, 516, .85], ['skala', 900, 482, .7],
   ['krik', 556, 598, .62], ['dub', 72, 634, 1.05], ['krik', 128, 646, .95], ['skala', 316, 644, .85], ['krik', 846, 606, .8], ['smreky', 1092, 622, 1], ['krik', 1048, 634, .85],
@@ -234,11 +234,11 @@ const DedScena = {
   // n = číslo (id prechodu), p = pás 1 až 5 (farby --ds-slnko, --ds-stred, --ds-up), b = body hrebeňa zľava doprava, dol = kam až siaha svetlo, uk = sklon svetla
   kopec(n, p, b, dol, uk = .16) {
     const d = this.oblina(b), ys = b.map(q => q[1]), y0 = Math.min(...ys), v = b[ys.indexOf(y0)][0], f1 = z => z.toFixed(1), tm = p > 2;
-    const hr = b.map(([x, y], i) => { const a = b[Math.max(0, i - 1)], c = b[Math.min(b.length - 1, i + 1)], m = (c[1] - a[1]) / (c[0] - a[0] || 1); return [x, y + (2.4 + p * 1.5) * Math.max(0, Math.min(1, .62 - m * 3.4))]; });
-    let tr = ''; if (p > 2) { const rn = dsNah(n * 71 + 5); for (let i = 1; i < b.length - 1; i++) { if (rn() < .35) continue; const [xa, ya] = b[i], [xb, yb] = b[i + 1], g = 2 + Math.round(rn() * 3); for (let j = 0; j < g; j++) { const t = .15 + j * .09 + rn() * .06; tr += dsTrs(xa + (xb - xa) * t, ya + (yb - ya) * t * t * (3 - 2 * t) + 2.5, dsMier(ya) * (.5 + rn() * .45)); } } }
+    const hr = b.map(([x, y], i) => { const a = b[Math.max(0, i - 1)], c = b[Math.min(b.length - 1, i + 1)], m = (c[1] - a[1]) / (c[0] - a[0] || 1); return [x, y + (1.6 + p * 1.1) * Math.max(0, Math.min(1, .62 - m * 3.4))]; });
+    let tr = ''; if (p > 2) { const rn = dsNah(n * 71 + 5); for (let i = 1; i < b.length - 1; i++) { if (rn() < .35) continue; const o = b[i - 1], q = b[i], r = b[i + 1], u = b[i + 2] || r, B = (t, k) => { const m = 1 - t; return m * m * m * q[k] + 3 * m * m * t * (q[k] + (r[k] - o[k]) / 6) + 3 * m * t * t * (r[k] - (u[k] - q[k]) / 6) + t * t * t * r[k]; }, g = 2 + Math.round(rn() * 3); for (let j = 0; j < g; j++) { const t = .15 + j * .09 + rn() * .06; tr += dsTrs(B(t, 0), B(t, 1) + 3, dsMier(q[1]) * (.5 + rn() * .45)); } } }
     return `<linearGradient id="ds-k${n}" gradientUnits="userSpaceOnUse" x1="${f1(v - dol * uk)}" y1="${f1(y0)}" x2="${f1(v + dol * uk * .4)}" y2="${f1(y0 + dol)}"><stop offset="0" stop-color="var(--ds-slnko${p})"/><stop offset=".45" stop-color="var(--ds-stred${p})"/><stop offset="1" stop-color="var(${p > 4 ? '--dv-zem' : '--ds-up' + p})"/></linearGradient>
       ${tm ? `<path d="${d}" fill="none" stroke="var(--ds-pod)" stroke-width="24" opacity=".06"/><path d="${d}" fill="none" stroke="var(--ds-pod)" stroke-width="10" opacity=".1"/>` : ''}${tr ? `<path d="${tr}" fill="var(--ds-stred${p})"/>` : ''}
-      <path d="${d}V${DS_H + 420}H${b[0][0]}Z" fill="url(#ds-k${n})"/><path d="${d}${this.oblina(hr.reverse()).replace('M', 'L')}Z" fill="var(--ds-lem)" opacity="${p > 2 ? .6 : .5}"/>`;
+      <path d="${d}V${DS_H + 420}H${b[0][0]}Z" fill="url(#ds-k${n})"/><path d="${d}${this.oblina(hr.reverse()).replace('M', 'L')}Z" fill="var(--ds-lem)" opacity=".5"/>`;
   },
   // les na obzore: súvislá silueta korún rôznej výšky, ihličnany v skupinkách, dolu sa stráca v opare; svetlo na ľavom hornom boku korún. y = funkcia úpätia, v = 1 ďaleký bledý, 2 bližší
   les(x0, x1, y, r, sem, v) {
@@ -261,14 +261,14 @@ const DedScena = {
     const gl = [1, 2].map(i => `<linearGradient id="ds-gl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="var(--ds-les-h${i})"/><stop offset="1" stop-color="var(--ds-les-n${i})"/></linearGradient>`).join('');
     return `${gl}${this.les(-30, 150, vzY, 6.5, 5, 1)}${this.les(250, 392, vzY, 6, 19, 1)}${this.les(505, 610, vzY, 5.5, 8, 1)}${this.les(885, 1080, vzY, 6.5, 31, 1)}${this.les(1190, 1430, vzY, 6.5, 47, 1)}${this.kopec(1, 1, vz, 40)}${stuha}
       ${this.les(-30, 196, lesY, 12, 11, 2)}${this.les(318, 420, lesY, 9, 23, 2)}${this.les(476, 640, lesY, 10.5, 29, 2)}${this.les(792, 900, lesY, 10, 41, 2)}${this.les(1030, 1196, lesY, 11.5, 57, 2)}${this.les(1290, 1440, lesY, 12, 63, 2)}
-      ${this.kopec(2, 2, h2, 90)}${this.kopec(3, 2, [[90, 380], [160, 312], [236, 272], [340, 252], [446, 254], [540, 278], [640, 322], [760, 400]], 90)}${this.kopec(4, 2, [[760, 380], [830, 316], [910, 268], [1010, 247], [1120, 250], [1240, 268], [1420, 300]], 90)}${this.polia()}
-      ${this.kopec(5, 3, [[-20, 420], [200, 420], [420, 414], [600, 400], [740, 374], [880, 340], [1010, 320], [1130, 317], [1270, 332], [1420, 352]], 130)}${this.kopec(6, 3, [[180, 420], [270, 366], [350, 338], [440, 328], [530, 336], [630, 362], [740, 408], [860, 480]], 120)}${this.kopec(7, 3, [[-20, 346], [60, 344], [150, 351], [240, 368], [340, 398], [450, 440], [560, 500]], 110)}
-      ${this.kopec(8, 4, [[300, 640], [560, 548], [700, 500], [840, 462], [970, 436], [1090, 428], [1220, 440], [1420, 476]], 130)}${this.kopec(9, 4, [[-20, 448], [70, 430], [170, 425], [290, 438], [420, 468], [550, 506], [680, 552], [820, 630]], 120)}
+      ${this.kopec(2, 2, h2, 135)}${this.kopec(3, 2, [[90, 380], [160, 312], [236, 272], [340, 252], [446, 254], [540, 278], [640, 322], [760, 400]], 90)}${this.kopec(4, 2, [[760, 380], [830, 316], [910, 268], [1010, 247], [1120, 250], [1240, 268], [1420, 300]], 90)}${this.polia()}
+      ${this.kopec(5, 3, [[-20, 420], [200, 420], [420, 414], [600, 400], [740, 374], [880, 340], [1010, 320], [1130, 317], [1270, 332], [1420, 352]], 130)}${this.kopec(6, 3, [[180, 420], [270, 366], [350, 338], [440, 328], [530, 336], [630, 362], [740, 408], [860, 480]], 120)}${this.kopec(7, 3, [[-20, 346], [60, 344], [150, 351], [240, 368], [340, 398], [450, 440], [560, 500]], 130)}
+      ${this.kopec(8, 4, [[300, 640], [560, 548], [700, 500], [840, 462], [970, 436], [1090, 428], [1220, 440], [1420, 476]], 130)}${this.kopec(9, 4, [[-20, 448], [70, 430], [170, 425], [290, 438], [420, 468], [550, 506], [680, 552], [820, 630]], 155)}
       ${this.kopec(10, 5, [[500, 720], [680, 648], [820, 604], [960, 574], [1100, 556], [1240, 552], [1420, 572]], 120)}${this.kopec(11, 5, [[-20, 556], [70, 546], [160, 553], [270, 584], [380, 628], [520, 700]], 110)}${this.kopec(12, 5, [[170, 720], [280, 640], [370, 592], [460, 574], [550, 580], [650, 612], [760, 666], [860, 740]], 120)}`;
   },
   // polia: záhumienky na vlastnom chrbte. Hrany nie sú podľa pravítka, medzi poľami je trávnatá medza, dolu nízke kríky. Riadky jedného poľa sú jedna path.
   polia() {
-    const f1 = v => v.toFixed(1), VX = DS_X, VY = -20, stred = x => x < 700 ? 350 : x < 1150 ? 988 : 1288, rn = dsNah(37);
+    const f1 = v => v.toFixed(1), VX = DS_X, VY = -20, stred = x => x < 700 ? 350 : x < 1140 ? 1000 : 1222, rn = dsNah(37);
     const P = (x, y) => { const X = VX + (x - VX) * (y - VY) / (300 - VY), c = stred(x); return [X, y + 7 * ((X - c) / 100) ** 2 - 3 + 1.2 * Math.sin(X / 17)]; }, B = p => `${f1(p[0])} ${f1(p[1])}`;
     let krD = '', krL = ''; const out = DS_POLIA.map(([x0, x1, y0, y1, c, typ, bod], k) => {
       const w = x1 - x0, a = x0 + 2.2, b = x1 - 2.2, hr = (xa, ya, xb, yb, q) => [0, .25, .5, .75, 1].map(t => { const p = P(xa + (xb - xa) * t, ya + (yb - ya) * t); return [p[0] + (xa === xb ? Math.sin(t * 5 + k) * q : 0), p[1] + (ya === yb ? Math.sin(t * 6 + k * 2) * q : 0)]; });
@@ -326,13 +326,13 @@ const DedScena = {
     const b = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI + i / n * Math.PI, q = i && i < n ? 1 + (rn() - .5) * .16 : 1; return [x + Math.cos(a) * w * q, y + Math.sin(a) * h * q]; });
     let d = `M${b[0][0].toFixed(1)} ${y.toFixed(1)}`; for (let i = 1; i <= n; i++) { const p = b[i - 1], q = b[i], r = (Math.hypot(q[0] - p[0], q[1] - p[1]) * (.55 + rn() * .08)).toFixed(1); d += `A${r} ${r} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; } return `${d}Q${x.toFixed(1)} ${(y + h * .16).toFixed(1)} ${b[0][0].toFixed(1)} ${y.toFixed(1)}Z`;
   },
-  // listnatý strom: tieň na tráve, kmeň s konármi, koruna z troch zhlukov (tmavý spodok, stred, svetlé chumáče), lístky
+  // listnatý strom (tiene na tráve kreslí krajina() naraz pod kvetmi): kmeň s konármi, koruna z troch zhlukov (tmavý spodok, stred, svetlé chumáče), lístky
   strom(x, y, r, druh, rn) {
     const f = v => v.toFixed(1), [c, rx, ry, vk, kh] = { dub: [1, 1.12, .84, .95, .11], lipa: [2, .86, 1.04, .8, .085], ceresna: [3, 1.02, .8, .85, .085], breza: [4, .7, 1.06, 1.05, .06] }[druh], cy = y - r * (vk + ry * .72), q = r * kh, zh = [[0, -.12, .8], [-.42, .2, .56], [.44, .16, .58]];
     const vr = (dx, dy, k, n) => zh.map(([a, b, m]) => this.koruna(x + (a * rx + dx) * r, cy + (b * ry + dy) * r, r * rx * m * k, r * ry * m * k, n + (m > .7 ? 3 : 0), rn)).join('');
     let li = '', lt = ''; for (let i = 0; i < 9; i++) { const a = rn() * 6.28, m = Math.sqrt(rn()); li += `M${f(x + (-.32 + Math.cos(a) * m * .42) * r * rx)} ${f(cy + (-.36 + Math.sin(a) * m * .36) * r * ry)}q${f(r * .06)} ${f(r * .09)} ${f(r * .15)} ${f(r * .01)}`; if (i < 7) lt += `M${f(x + (.34 + Math.cos(a) * m * .42) * r * rx)} ${f(cy + (.24 + Math.sin(a) * m * .34) * r * ry)}q${f(r * .06)} ${f(r * .09)} ${f(r * .15)} ${f(r * .01)}`; }
     const kmen = `M${f(x - q * 2)} ${f(y + 1)}Q${f(x - q * .9)} ${f(y - r * .1)} ${f(x - q)} ${f(y - r * vk * .6)}L${f(x - r * .34)} ${f(cy + r * .1)}L${f(x - r * .26)} ${f(cy)}L${f(x)} ${f(y - r * vk * .8)}L${f(x + r * .3)} ${f(cy)}L${f(x + r * .37)} ${f(cy + r * .1)}L${f(x + q)} ${f(y - r * vk * .55)}Q${f(x + q * .9)} ${f(y - r * .1)} ${f(x + q * 2.2)} ${f(y + 1)}Q${f(x)} ${f(y + r * .08)} ${f(x - q * 2)} ${f(y + 1)}Z`;
-    return `<ellipse cx="${f(x + r * .34)}" cy="${f(y + 1)}" rx="${f(r * 1.1)}" ry="${f(r * .2)}" fill="var(--ds-pod)" opacity=".34"/><path d="${kmen}" fill="var(--ds-kmen${c === 4 ? 2 : ''})"/>${c === 4 ? `<path d="M${f(x - q)} ${f(y - r * .22)}h${f(q * 1.1)}M${f(x)} ${f(y - r * .45)}h${f(q)}M${f(x - q)} ${f(y - r * .68)}h${f(q)}" stroke="var(--ds-kmen)" stroke-width="${f(r * .05)}"/>` : `<path d="M${f(x + q * .1)} ${f(y - r * vk * .7)}L${f(x + q)} ${f(y - r * vk * .55)}Q${f(x + q * .9)} ${f(y - r * .1)} ${f(x + q * 2.2)} ${f(y + 1)}H${f(x + q * .5)}Z" fill="var(--ds-tien)" opacity=".2"/>`}
+    return `<path d="${kmen}" fill="var(--ds-kmen${c === 4 ? 2 : ''})"/>${c === 4 ? `<path d="M${f(x - q)} ${f(y - r * .22)}h${f(q * 1.1)}M${f(x)} ${f(y - r * .45)}h${f(q)}M${f(x - q)} ${f(y - r * .68)}h${f(q)}" stroke="var(--ds-kmen)" stroke-width="${f(r * .05)}"/>` : `<path d="M${f(x + q * .1)} ${f(y - r * vk * .7)}L${f(x + q)} ${f(y - r * vk * .55)}Q${f(x + q * .9)} ${f(y - r * .1)} ${f(x + q * 2.2)} ${f(y + 1)}H${f(x + q * .5)}Z" fill="var(--ds-tien)" opacity=".2"/>`}
       <path d="${vr(0, 0, 1, 8)}" fill="var(--ds-l${c}a)"/><path d="${vr(-.07, -.1, .84, 8)}" fill="var(--ds-l${c}b)"/><path d="${[[-.36, -.38, .4], [.1, -.62, .3], [-.62, .04, .24], [.28, -.18, .2]].map(([a, b, m]) => this.koruna(x + a * r * rx, cy + b * r * ry, r * rx * m, r * ry * m * .8, 7, rn)).join('')}" fill="var(--ds-l${c}c)"/>
       <path d="${li}" fill="none" stroke="var(--ds-l${c}d)" stroke-width="${f(r * .05)}"/><path d="${lt}" fill="none" stroke="var(--ds-l${c}a)" stroke-width="${f(r * .05)}" opacity=".65"/>`;
   },
@@ -344,29 +344,33 @@ const DedScena = {
       const vyr = i < 3 ? y - P[i + 1][1] * H + r * .16 : yh + r * .06, vw = i < 3 ? W * .5 : 0;
       b += `M${f(x - W * .95)} ${f(yd)}${sk(0, 3, .95)}L${f(x + vw * .12)} ${f(vyr)}L${f(x - vw)} ${f(vyr)}Q${f(x - W * .56)} ${f(yd - r * .16)} ${f(x - W * .95)} ${f(yd)}Z`;
       c += `M${f(x - W * .93)} ${f(yd - r * .01)}Q${f(x - W * .74)} ${f(yd + r * .08)} ${f(x - W * .56)} ${f(yd - r * .02)}Q${f(x - W * .5)} ${f(yd - r * .2)} ${f(x - Math.max(vw, r * .02))} ${f(vyr + r * .02)}Q${f(x - W * .6)} ${f(yd - r * .16)} ${f(x - W * .93)} ${f(yd - r * .01)}Z`; });
-    return `<ellipse cx="${f(x + r * .26)}" cy="${f(y + 1)}" rx="${f(r * .8)}" ry="${f(r * .16)}" fill="var(--ds-pod)" opacity=".34"/><path d="M${f(x - r * .12)} ${f(y + 1)}L${f(x - r * .08)} ${f(y - r * .6)}h${f(r * .16)}L${f(x + r * .13)} ${f(y + 1)}Z" fill="var(--ds-kmen)"/><path d="${a}" fill="var(--ds-l5a)"/><path d="${b}" fill="var(--ds-l5b)"/><path d="${c}" fill="var(--ds-l5c)"/>`;
+    return `<path d="M${f(x - r * .12)} ${f(y + 1)}L${f(x - r * .08)} ${f(y - r * .6)}h${f(r * .16)}L${f(x + r * .13)} ${f(y + 1)}Z" fill="var(--ds-kmen)"/><path d="${a}" fill="var(--ds-l5a)"/><path d="${b}" fill="var(--ds-l5b)"/><path d="${c}" fill="var(--ds-l5c)"/>`;
   },
   // krík: kopa lístia v troch tónoch, podľa miesta s kvetmi alebo bobuľami (bodky = jedna path)
   krik(x, y, r, c, bod, rn) {
     const f = v => v.toFixed(1); let k = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + .8 * ((i * .618) % 1)), m = .3 + rn() * .58; k += `M${f(x + Math.cos(a) * r * m)} ${f(y - r * .06 + Math.sin(a) * r * .78 * m)}h.01`; }
-    return `<ellipse cx="${f(x + r * .2)}" cy="${f(y + 1)}" rx="${f(r * 1.12)}" ry="${f(r * .19)}" fill="var(--ds-pod)" opacity=".34"/><path d="${this.kopa(x - r * .4, y, r * .6, r * .56, 5, rn)}${this.kopa(x + r * .16, y, r * .72, r * .86, 6, rn)}${this.kopa(x + r * .62, y, r * .42, r * .44, 4, rn)}" fill="var(--ds-l${c}a)"/>
+    return `<path d="${this.kopa(x - r * .4, y, r * .6, r * .56, 5, rn)}${this.kopa(x + r * .16, y, r * .72, r * .86, 6, rn)}${this.kopa(x + r * .62, y, r * .42, r * .44, 4, rn)}" fill="var(--ds-l${c}a)"/>
       <path d="${this.kopa(x - r * .44, y - r * .06, r * .48, r * .44, 5, rn)}${this.kopa(x + r * .1, y - r * .1, r * .56, r * .7, 6, rn)}" fill="var(--ds-l${c}b)"/><path d="${this.koruna(x - r * .06, y - r * .58, r * .3, r * .2, 6, rn)}${this.koruna(x - r * .54, y - r * .32, r * .22, r * .14, 5, rn)}" fill="var(--ds-l${c}c)"/>${bod ? `<path d="${k}" fill="none" stroke="${bod}" stroke-width="${f(r * .17)}"/>` : ''}`;
   },
   // skala: hranatejší balvan s bokom v tieni, svetlou plochou hore, machom a trsmi trávy pri päte
   skala(x, y, s) {
     const n = v => (v * s).toFixed(1), X = v => (x + v * s).toFixed(1), Y = v => (y + v * s).toFixed(1);
-    return `<ellipse cx="${X(5)}" cy="${Y(1)}" rx="${n(33)}" ry="${n(6)}" fill="var(--ds-pod)" opacity=".34"/><path d="M${X(-26)} ${Y(1)}Q${X(-28)} ${Y(-11)} ${X(-17)} ${Y(-18)}Q${X(-7)} ${Y(-29)} ${X(6)} ${Y(-26)}Q${X(17)} ${Y(-24)} ${X(20)} ${Y(-13)}Q${X(29)} ${Y(-9)} ${X(28)} ${Y(1)}Q${X(1)} ${Y(5)} ${X(-26)} ${Y(1)}Z" fill="var(--ds-skala)"/>
+    return `<path d="M${X(-26)} ${Y(1)}Q${X(-28)} ${Y(-11)} ${X(-17)} ${Y(-18)}Q${X(-7)} ${Y(-29)} ${X(6)} ${Y(-26)}Q${X(17)} ${Y(-24)} ${X(20)} ${Y(-13)}Q${X(29)} ${Y(-9)} ${X(28)} ${Y(1)}Q${X(1)} ${Y(5)} ${X(-26)} ${Y(1)}Z" fill="var(--ds-skala)"/>
       <path d="M${X(4)} ${Y(3)}Q${X(1)} ${Y(-9)} ${X(9)} ${Y(-14)}L${X(9)} ${Y(-25)}Q${X(17)} ${Y(-23)} ${X(20)} ${Y(-13)}Q${X(29)} ${Y(-9)} ${X(28)} ${Y(1)}Q${X(16)} ${Y(4)} ${X(4)} ${Y(3)}Z" fill="var(--ds-skala-d)"/><path d="M${X(-17)} ${Y(-15)}Q${X(-7)} ${Y(-26)} ${X(6)} ${Y(-23)}Q${X(1)} ${Y(-17)} ${X(-8)} ${Y(-16)}Q${X(-13)} ${Y(-11)} ${X(-20)} ${Y(-9)}Z" fill="var(--ds-skala-l)"/>
       <path d="${this.kopa(x + 21 * s, y + 2 * s, 9 * s, 6 * s, 4, dsNah(9))}" fill="var(--ds-l1b)"/><path d="${dsTrs(x - 24 * s, y + 3 * s, s * .8)}${dsTrs(x + 5 * s, y + 5 * s, s * .7)}${dsTrs(x + 30 * s, y + 3 * s, s * .6)}" fill="var(--ds-trava)"/>`;
   },
   // zákutia: skupinky na pevných miestach. Ukážu sa, len kým tam dieťa nič nepostavilo a nevedie tade chodník. Krajina sa kreslí pod vecami,
-  // preto strom nesmie stáť pred ničím, čo je za ním (vec by mu prekryla korunu); vec pred stromom ho zakryť môže, len nie celý kmeň.
+  // preto strom nesmie stáť pred ničím, čo je za ním (vec by mu prekryla korunu); vec pred stromom ho zakryť môže, len nie celý kmeň. Vráti zoznam { x, y päta, w, h, tien, kr() }.
   zakutia(volne) {
     const P = this.prekazky().filter(o => o.typ !== 'luka'), VEL = { dub: [36, 88], lipa: [29, 90], ceresna: [33, 78], breza: [23, 92], smreky: [44, 94], krik: [24, 24], skala: [30, 28] }; // [polovica šírky, výška] pri mierke 1
+    // keď je miesto obsadené, strom ustúpi kúsok vedľa (nie na iný strom ani pred chodník), aby aj plná dedinka ostala zelená
     const miesto = (x, y, w, h, m) => volne(x, y, 8) && volne(x - m, y, 5) && volne(x + m, y, 5) && !P.some(o => o.y <= y + 3 ? o.l < x + w && o.p > x - w && o.y > y - h : o.l - w * .3 < x && o.p + w * .3 > x && o.y + o.h < y);
-    return DS_ZAKUTIA.map(([k, x, y, m], i) => { const s = dsMier(y) * m, [w, h] = VEL[k]; if (!miesto(x, y, w * s, h * s, (k === 'krik' || k === 'skala' || k === 'smreky' ? w * .8 : 9) * s)) return null; const rn = dsNah(i * 37 + 11);
-      return [y, k === 'smreky' ? this.smrek(x - 20 * s, y - 5 * s, 27 * s, rn) + this.smrek(x + 21 * s, y - 3 * s, 23 * s, rn) + this.smrek(x + 2 * s, y + 3 * s, 32 * s, rn) : k === 'krik' ? this.krik(x, y, 22 * s, i % 2 ? 1 : 2, ['var(--ds-kv5)', 'var(--ds-kv1)', '', 'var(--ds-kv3)'][i % 4], rn) : k === 'skala' ? this.skala(x, y, s) : this.strom(x, y, 34 * s, k, rn)]; })
-      .filter(Boolean).sort((a, b) => a[0] - b[0]).map(z => z[1]).join('');
+    const POSUN = [[0, 0], [44, 0], [-44, 0], [26, -18], [-26, -18], [72, 6], [-72, 6], [0, 20]], stoja = [];
+    const vedla = (x, y, w, h) => x > w * .5 && x < DS_W - w * .5 && !stoja.some(([a, b, q]) => Math.abs(a - x) < (q + w) * .7 && Math.abs(b - y) < 30) && [-.6, 0, .6].every(k => volne(x + w * k, y - h * .5, 0) && volne(x + w * k, y - h * .25, 0));
+    const ZAK = DS_ZAKUTIA.map(([k, x0, y0, m], i) => { const w0 = k === 'krik' || k === 'skala' || k === 'smreky' ? VEL[k][0] * .8 : 9;
+      for (const [n, [dx, dy]] of POSUN.entries()) { const s = dsMier(y0 + dy) * m, x = x0 + dx * s, y = y0 + dy * s, w = VEL[k][0] * s, h = VEL[k][1] * s; if (miesto(x, y, w, h, w0 * s) && (!n || vedla(x, y, w, h))) { stoja.push([x, y, w]); return [k, x, y, s, i]; } } return null; }).filter(Boolean).sort((a, b) => a[2] - b[2]);
+    return ZAK.map(([k, x, y, s, i]) => ({ x, y, w: VEL[k][0] * s, h: VEL[k][1] * s, tien: { dub: 1.05, lipa: 1.1, ceresna: 1.05, breza: 1.2 }[k] || 1.02, kr: () => { const rn = dsNah(i * 37 + 11);
+      return k === 'smreky' ? this.smrek(x - 20 * s, y - 5 * s, 27 * s, rn) + this.smrek(x + 21 * s, y - 3 * s, 23 * s, rn) + this.smrek(x + 2 * s, y + 3 * s, 32 * s, rn) : k === 'krik' ? this.krik(x, y, 22 * s, i % 2 ? 1 : 2, ['var(--ds-kv5)', 'var(--ds-kv1)', '', 'var(--ds-kv3)'][i % 4], rn) : k === 'skala' ? this.skala(x, y, s) : this.strom(x, y, 34 * s, k, rn); } }));
   },
   // lúka: pár hustých záhonov divých kvetov s nepravidelným okrajom, medzi nimi pokojná tráva. Jeden záhon = najviac 6 prvkov: bodky lupeňov sú ťahy nulovej dĺžky s okrúhlym koncom v jednej path.
   luka(volne) {
@@ -395,14 +399,16 @@ const DedScena = {
     const [jx, jy] = DS_JAZERO, mch = chodniky.maska || (() => false);
     const volne = (x, y, m = 10) => Math.abs(x - dsCx(y)) > dsCw(y) / 2 + m && !mch(x, y) && !mch(x - m * .7, y) && !mch(x + m * .7, y) && !mch(x, y + m * .4) && ((x - jx) / 88) ** 2 + ((y - jy) / 30) ** 2 > 1 && ((x - DS_X) / 96) ** 2 + ((y - DS_STROM[1]) / 28) ** 2 > 1;
     const skvrny = [[250, 400, 130, 16, 1], [1080, 372, 160, 18, 1], [470, 368, 110, 14, 1], [980, 490, 150, 18, 1], [170, 470, 130, 16, 1], [480, 630, 170, 18, 1], [1080, 600, 190, 20, 1]].map(([x, y, a, b, l]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#ds-skv${l})"/>`).join('');
-    const kyt = DS_KYTICE.filter(([x, y]) => volne(x, y, 16)).map(([x, y, n]) => this.kytica(x, y, dsMier(y), n)).join('');
-    const kv = DS_LUKA.map(([x0, y, s, k], i) => k === 'ker' ? this.krik(dsSx(x0), y, 26 * s, 2, 'var(--ds-kv3)', dsNah(77)) : this.kytica(dsSx(x0), y, s * 1.25, k === 'tulipany' ? 5 : i ? 4 : 3)).join('');
+    // zákutia a kvety lúky spolu od najvzdialenejšieho; tiene všetkých sú jedna path pod kvetmi. Kytica za korunou stromu sa nekreslí (kreslí sa až po stromoch).
+    const kv = DS_LUKA.map(([x0, y, s, k], i) => { const x = dsSx(x0), z = s * 1.25; return { x, y, w: 20 * z, h: 24 * z, tien: 1, kr: () => k === 'ker' ? this.krik(x, y, 26 * s, 2, 'var(--ds-kv3)', dsNah(77)) : this.kytica(x, y, z, k === 'tulipany' ? 5 : i ? 4 : 3) }; });
+    const zak = this.zakutia(volne).concat(kv).sort((a, b) => a.y - b.y), kyt = DS_KYTICE.filter(([x, y]) => volne(x, y, 16) && !zak.some(o => Math.abs(x - o.x) < o.w + 8 && y < o.y && y > o.y - o.h)).map(([x, y, n]) => ({ x, y, w: 19 * dsMier(y), tien: 1, kr: () => this.kytica(x, y, dsMier(y), n) }));
+    const tiene = zak.concat(kyt).map(({ x, y, w, tien }) => { const r = w * tien, f = v => v.toFixed(1); return `M${f(x + w * .22 - r)} ${f(y + 1.5)}a${f(r)} ${f(r * .19)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r * .19)} 0 1 1 ${f(-2 * r)} 0z`; }).join('');
     return `<!-- obloha, ďaleké hory, slnko, mesiac, balóny a mraky sú v pevnej vrstve za krajinou: nebo() -->
       <defs><radialGradient id="ds-skv1"><stop offset="0" stop-color="var(--ds-lem)" stop-opacity=".34"/><stop offset="1" stop-color="var(--ds-lem)" stop-opacity="0"/></radialGradient></defs>
       ${this.kopce()}${skvrny}${this.jazero()}
       <g class="ds-cesta">${this.cestaKresba(chodniky)}</g>
-      <g class="ds-tex"><!--o-->${this.luka(volne)}<!--/o--></g><g class="ds-zak">${this.zakutia(volne)}${kv}</g>
-      <g class="ds-kyt"><!--o-->${kyt}${this.popredie(volne)}<!--/o--></g>${this.motyle()}`;
+      <path d="${tiene}" fill="var(--ds-pod)" opacity=".34"/><g class="ds-tex"><!--o-->${this.luka(volne)}<!--/o--></g><g class="ds-zak">${zak.map(o => o.kr()).join('')}</g>
+      <g class="ds-kyt"><!--o-->${kyt.map(o => o.kr()).join('')}${this.popredie(volne)}<!--/o--></g>${this.motyle()}`;
   },
   // v58: obloha je pevná vrstva za krajinou (nie v posúvanej scéne): ďaleké hory, slnko, mesiac, hviezdy, balóny a mraky ostanú na mieste, keď dieťa posúva dedinku
   // (hory sú ďaleko, preto je prirodzené, že stoja). Súradnice: x oblohy = x scény − 200 (stred 500), y oblohy = y scény + 60 (spodok 300 = tesne pod prvým kopcom).
@@ -429,7 +435,7 @@ const DedScena = {
       <g class="dv-noc ds-slm"><circle cx="${sx}" cy="${sy}" r="74" fill="url(#ds-mesiac-g)"/><path transform="translate(${sx} ${sy}) scale(.9)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2.2"/><circle cx="${sx - 9}" cy="${sy + 6}" r="2.6" fill="#E9C46A" opacity=".6"/><circle cx="${sx - 4}" cy="${sy - 8}" r="1.8" fill="#E9C46A" opacity=".6"/></g>
       <g class="ds-dalky" opacity=".6">${oblak(120, 246, 1.5, 1.25)}${oblak(300, 250, 1.05, 1.3)}${oblak(640, 252, 1.15, 1.35)}${oblak(860, 246, 1.55, 1.2)}${oblak(1180, 246, 1.5, 1.2)}${oblak(-190, 246, 1.5, 1.2)}</g><path d="${dd} V320 H-900Z" fill="var(--ds-hora-d)"/><path d="${hd} V320 H-500Z" fill="var(--ds-hora)"/><g clip-path="url(#ds-hc)">${svah}</g>${sneh}
       <g class="ds-mrak" style="--t:46s">${oblak(196, 178, .82)}${oblak(258, 190, .4)}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${oblak(752, 168, .66)}</g><g class="ds-mrak" style="--t:64s">${oblak(566, 206, .46)}</g>
-      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(376, 178, .7, 0)}${this.balon(640, 232, .36, 1)}</g></svg></div>`;
+      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(376, 178, .7, 0)}${this.balon(656, 230, .36, 1)}</g></svg></div>`;
   },
   // 5.4 farby. Spoločné svetlo zľava zhora: svetlý odlesk vľavo, tieň vpravo dole; obrys ako všetky kresby; noc dostane vlastné svetlá.
   // teplovzdušný balón: pruhy (gule), pás, odlesk, tieň, košík s lanami; v noci svieti horák
@@ -450,7 +456,7 @@ const DedScena = {
   // kytica: nízky trs s listami a guľatými kvetmi v dvoch tónoch, bez obrysu (n = farba --ds-kv)
   kytica(x, y, k, n) {
     const rn = dsNah(Math.round(x + y)), f = v => v.toFixed(1); let a = '', b = '', sr = ''; [[-13, -8], [-7, -15], [1, -19], [8, -14], [14, -8], [-3, -8], [5, -7]].forEach(([dx, dy]) => { const hx = x + (dx + rn() * 2) * k, hy = y + (dy + rn() * 2) * k; for (let j = 0; j < 5; j++) { const u = j * 1.2566 + dx; a += `M${f(hx + Math.cos(u) * 2.4 * k)} ${f(hy + Math.sin(u) * 2.2 * k)}h.01`; } b += `M${f(hx - 1.4 * k)} ${f(hy - 1.5 * k)}h.01`; sr += `M${f(hx)} ${f(hy)}h.01`; });
-    return `<ellipse cx="${f(x + 3 * k)}" cy="${f(y + 1)}" rx="${f(20 * k)}" ry="${f(4 * k)}" fill="var(--ds-pod)" opacity=".32"/><path d="${this.kopa(x, y, 17 * k, 13 * k, 7, rn)}" fill="var(--ds-l2b)"/><path d="${dsTrs(x - 12 * k, y + 1, k * .8)}${dsTrs(x + 13 * k, y + 1, k * .8)}" fill="var(--ds-l1b)"/>
+    return `<path d="${this.kopa(x, y, 17 * k, 13 * k, 7, rn)}" fill="var(--ds-l2b)"/><path d="${dsTrs(x - 12 * k, y + 1, k * .8)}${dsTrs(x + 13 * k, y + 1, k * .8)}" fill="var(--ds-l1b)"/>
       <g fill="none" stroke-linecap="round"><path d="${a}" stroke="var(--ds-kv${n})" stroke-width="${f(3.7 * k)}"/><path d="${b}" stroke="#fff" stroke-width="${f(1.6 * k)}" opacity=".5"/><path d="${sr}" stroke="var(--ds-kv${n === 4 ? 3 : 4})" stroke-width="${f(2.6 * k)}"/></g>`;
   },
   // cez deň motýle nad lúkou (krídla mávajú), v noci svetlušky (blikajú); pri obmedzení pohybu stoja
