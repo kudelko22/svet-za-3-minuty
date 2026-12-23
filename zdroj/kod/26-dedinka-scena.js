@@ -43,6 +43,8 @@ function dsZem(x, y, s, w) {
   return `<g class="ds-pod"><ellipse cx="${(x + rx * .12).toFixed(1)}" cy="${(y + 1.5).toFixed(1)}" rx="${(rx * 1.08).toFixed(1)}" ry="${(rx * .2 + 2).toFixed(1)}" fill="var(--ds-tien)" opacity=".2" stroke="none"/>
     <ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rx * .8).toFixed(1)}" ry="${(rx * .13 + 1.5).toFixed(1)}" fill="var(--dv-lis-d)" opacity=".18" stroke="none"/>${t(-.95, 1)}${t(.9, .8)}${w > 34 ? t(-.4, .7) : ''}</g>`;
 }
+// 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
+const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 const DS_ZEM_SK = { domcek: 38, strom: 26, kvety: 20, plot: 26, zviera: 22, ozdoba: 24 };
 // pevné miesta hier (posun od stredu, päta, mierka); hra dostane miesto podľa poradia ceny vo svojom vekovom zozname
 // 5.1 (20. 11.): rozložené tak, aby sa budovy hier, hlavný dom, strom, truhlička a smerovník neprekrývali a nestáli na miestach dieťaťa (overené obdĺžnikmi)
@@ -130,13 +132,14 @@ const DedScena = {
   chodniky() {
     const K = typeof dedinkaKresby !== 'undefined' ? dedinkaKresby : null, prek = this.prekazky();
     const dedDx = (k, zrk) => { const c = this._dvere || (this._dvere = {}); if (!(k in c)) c[k] = (K && K.dvereX ? K.dvereX(k) : null) || 0; return zrk ? -c[k] : c[k]; };
+    const sir = k => K && K.dvereX && K.dvereX(k) != null ? K.dvereSirka(k) : 9; // polovica šírky dverí; vstup hry bez dverí (brana) má 9
     const dvere = [], kamene = [];
-    { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s }); }
-    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, hra: 1 }); }); // v59: každá hra má pred vchodom plácok (krajina), hra bez dverí aj bránku (veci)
+    { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s }); }
+    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
-      if (vec.sk === 'domcek') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s });
+      if (vec.sk === 'domcek') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s, w: sir(dedKresba(typ) || typ) * m.s });
       if (typ === 'kamen_cesta') kamene.push({ x: m.x, y: m.y - 2 * m.s, s: m.s, kamen: 1 });
     });
     // mriežka: bunka 7 × 4 jednotky scény (výška je v perspektíve stlačená)
@@ -150,6 +153,9 @@ const DedScena = {
     const pody = [], tela = [];
     prek.forEach(o => { if (o.typ === 'kamen_cesta') return; const s = Math.max(.45, o.s), r = [o.l - 2, o.p + 2, o.y - 11 * s, o.y + 5 * s];
       plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 12); plocha(r[0], r[1], r[2], r[3], Infinity); pody.push(r); if (o.typ !== 'luka') tela.push([o.l + 1, o.p - 1, o.y + o.h * .85, r[2]]); });
+    // 5.17: pás pred budovou je drahý, aby cesta nešla popod dom; vlastný chodník ním prejde rovno od dverí (začiatok hľadania je až pod ním)
+    prek.forEach(o => { if (o.typ === 'dom' || o.typ === 'hra' || (DED_VEC[o.typ] || {}).sk === 'domcek') plocha(o.l - 4, o.p + 4, o.y + 5 * o.s, o.y + 22 * o.s, 3); plocha(o.l - 2, o.p + 2, o.y + 5 * o.s, o.y + 13 * o.s, 10); });
+    dvere.forEach(v => plocha(v.x - v.w - 10 * v.s, v.x + v.w + 10 * v.s, v.y + 5 * v.s, v.y + 20 * v.s + (v.h || 0), 8)); // cudzí chodník nevojde do dvora pred dverami
     const [jx, jy] = DS_JAZERO; elipsa(jx, jy, 90, 30, Infinity);
     // veci po veľkých štvorcoch 64 × 32, aby sa pre bod skúšali len blízke (rýchlosť)
     const KX = 24, blok = [], doBloku = (zoz, okr) => { const B = Array.from({ length: KX * 24 }, () => []); zoz.forEach(r => { for (let y = Math.max(0, (r[2] - okr) >> 5); y <= Math.min(23, (r[3] + okr) >> 5); y++) for (let x = Math.max(0, (r[0] - okr) >> 6); x <= Math.min(KX - 1, (r[1] + okr) >> 6); x++) B[y * KX + x].push(r); }); return B; };
@@ -158,7 +164,7 @@ const DedScena = {
     const zakaz = (x, y, m = 0) => ((x - jx) / (80 + m)) ** 2 + ((y - jy) / (25 + m)) ** 2 < 1 || vBloku(blok[0], x, y, m), za = p => vBloku(blok[1], p[0], p[1], 0);
     for (let j = 0; j < RW; j++) { cena[j * C] = cena[j * C + C - 1] = Infinity; if (Y0 + j * GY < 226) for (let i = 0; i < C; i++) if (Math.abs(i * GX - dsCx(226)) > 26) cena[j * C + i] = Infinity; /* za obzorom len pri konci cesty (hra na jej konci) */ }
     // ciele: hlavná cesta, predná polovica námestia; za korunou stromu cesta nie je cieľ (chodník by tam nebolo vidieť)
-    for (let j = 0; j < RW; j++) { const y = Y0 + j * GY; if (y < 222) continue; const cx = dsCx(y), hw = dsCw(y) / 2 - 1.5;
+    for (let j = 0; j < RW; j++) { const y = Y0 + j * GY; if (y < 234) continue; /* 5.17: cesta je nakreslená až od hrebeňa */ const cx = dsCx(y), hw = dsCw(y) / 2 - 1.5;
       for (let i = bi(cx - hw); i <= bi(cx + hw); i++) { const k = j * C + i; ciel[k] = y > DS_STROM[1] - 6 || y < DS_STROM[1] - 178 || Math.abs(i * GX - DS_X) > 74 ? 1 : 0; cena[k] = 1; } } // 5.17: oblúk cesty vedľa koruny je vidieť, tam sa chodník napojiť smie
     plocha(DS_X - 118, DS_X + 118, DS_STROM[1] - 172, DS_STROM[1] - 8, 6);
     for (let j = bj(DS_STROM[1]); j <= bj(DS_STROM[1] + 21); j++) for (let i = bi(DS_X - 82); i <= bi(DS_X + 82); i++) { const x = i * GX, y = Y0 + j * GY; if (((x - DS_X) / 80) ** 2 + ((y - DS_STROM[1]) / 20) ** 2 < 1) ciel[j * C + i] = 1; }
@@ -196,34 +202,39 @@ const DedScena = {
     // východ z dverí: kúsok rovno dole (ako schodík) a mäkký oblúk do chodníka; z oblúkov, ktoré sa zmestia, ten najmenej ostrý
     const vychod = (z, b, s) => { let naj = [z].concat(b), nu = ostrost([[z[0], z[1] - 4]].concat(naj.slice(0, 14))); if (b.length < 2) return naj;
       for (const D of [44, 34, 26, 20, 14]) for (const h of [0, 5, 10]) { let L = 0, m = 0; while (m < b.length - 1 && L < D * s) { m++; L += Math.hypot(b[m][0] - b[m - 1][0], b[m][1] - b[m - 1][1]); }
-        const k = b[m], o = Array.from({ length: 11 }, (_, i) => { const t = i / 10, u = 1 - t, y = b[0][1] + h * s; return [u * u * z[0] + 2 * u * t * b[0][0] + t * t * k[0], u * u * z[1] + 2 * u * t * y + t * t * k[1]]; });
-        if (o.some((p, i) => i > 3 && zakaz(p[0], p[1]))) continue; const c = o.concat(b.slice(m + 1)), q = ostrost([[z[0], z[1] - 4]].concat(c.slice(0, 24))); if (q < nu - .08) { nu = q; naj = c; } if (nu < .6) return naj; }
+        const k = b[m], nb = Math.max(4, Math.ceil(Math.hypot(k[0] - z[0], k[1] - z[1]) / 5)), o = Array.from({ length: nb + 1 }, (_, i) => { const t = i / nb, u = 1 - t, y = b[0][1] + h * s; return [u * u * z[0] + 2 * u * t * b[0][0] + t * t * k[0], u * u * z[1] + 2 * u * t * y + t * t * k[1]]; });
+        if (o.some((p, i) => i > nb * .3 && (zakaz(p[0], p[1]) || (i < nb && zakaz((p[0] + o[i + 1][0]) / 2, (p[1] + o[i + 1][1]) / 2))))) continue; const c = o.concat(b.slice(m + 1)), q = ostrost([[z[0], z[1] - 4]].concat(c.slice(0, 24))); if (q < nu - .08) { nu = q; naj = c; } if (nu < .6) return naj; }
       return naj; };
     const hlavna = new Uint8Array(ciel); // hlavná cesta a námestie (bez chodníkov)
-    const oznac = b => { for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
+    const oznac = (b, od = 0) => { let L = 0; for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]]; L += Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < od) continue; /* do dvora pred dverami sa iný chodník nepripája */ const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
       for (let t = 0; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n, ci = bi(x), cj = bj(y);
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = ci + di, jj = cj + dj; if (ii > 0 && jj >= 0 && ii < C - 1 && jj < RW) { const k = jj * C + ii; ciel[k] = 1; if (cena[k] !== Infinity) cena[k] = 1; } } } } };
     // poradie: najprv dvere najbližšie k ceste, kamienky nakoniec
     const kCeste = v => Math.abs(v.x - dsCx(v.y)) / Math.max(.4, v.s);
     const uzly = dvere.sort((a, b) => kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
-    uzly.forEach(v => {
+    const DVOR = [28, 24, 20, 16, 13], trasa = v => {
       // 5.16: začiatok = prvé voľné políčko pod dverami (v zadnom rade padalo na zakázané políčko vlastnej päty a chodník ostal hranatý)
-      let sy = v.kamen ? v.y : Math.min(DS_H + 6, v.y + Math.max(11, 13 * v.s)); for (let i = 0; i < 5 && !v.kamen && cena[bj(sy) * C + bi(v.x)] === Infinity && sy < DS_H; i++) sy += GY;
-      const cesta = hladaj(v.x, sy); if (!cesta) return;
+      // 5.17: dvor pred dverami je rovný (28 jednotiek pri mierke 1); keď tam stojí iná vec alebo by ho zakryla, skráti sa
+      let sy = v.y; if (!v.kamen) for (const F of DVOR) { sy = Math.min(DS_H + 6, v.y + Math.max(11, F * v.s) + (v.h || 0)); let ok = true; for (let y = v.y + 8 * v.s; y <= sy + 3; y += 3) if ((cena[bj(y) * C + bi(v.x)] === Infinity && y > v.y + 9 * v.s) || za([v.x, y])) ok = false; if (ok) break; }
+      const F = sy - v.y; for (let i = 0; i < 5 && !v.kamen && cena[bj(sy) * C + bi(v.x)] === Infinity && sy < DS_H; i++) sy += GY;
+      const cesta = hladaj(v.x, sy); if (!cesta) return null;
       let b = cesta.map(k => { const i = k % C; return [i * GX, Y0 + (k - i) / C * GY]; }); b[0] = [v.x, sy];
       const kon = cesta[cesta.length - 1]; if (!hlavna[kon]) { const z = pritiahni(b[b.length - 1], out); if (z) { if (b.length > 1) b.pop(); b.push(...z); } }
-      if (!v.kamen && cesta.length < 4 && hlavna[kon]) { const y = v.y + 26; out.push({ b: [[v.x, v.y - 1], [v.x, v.y + 8], [(v.x + dsCx(y)) / 2, v.y + 17], [dsCx(y), y]], dvere: true }); return; } // dvere rovno pri hlavnej ceste (hra na jej konci): len krátky rovný kúsok
+      if (!v.kamen && cesta.length < 4 && hlavna[kon]) { const y = v.y + 26; return { b: [[v.x, v.y - 1], [v.x, v.y + 8], [(v.x + dsCx(y)) / 2, v.y + 17], [dsCx(y), y]], dvere: true, w: v.w, F, hl: 1 }; } // dvere rovno pri hlavnej ceste (hra na jej konci): len krátky rovný kúsok
       // najprv s odstupom od vecí, potom doladiť: okolo rohu ostane oblúk, nie hrana. Keď je kdesi ostrý zlom, skúsia sa ďalšie odstupy a vyberie sa najhladší výsledok
       const sur = b; let nu = 9;
       const MOZ = [[7, 30, 6], [4, 12, 8], [12, 40, 10], [2, 60, 14], [0, 20, 0], [16, 20, 24], [7, 60, 40], [3, 6, 3], [9, 16, 16], [0, 4, 2], [5, 4, 20], [0, 120, 60]];
       for (let u = 0; u < MOZ.length * 2 && nu >= 1; u++) { const [m, n, k] = MOZ[u % MOZ.length]; makke = u < MOZ.length;
-        let c = hlad(rovnaj(hlad(vlna(hlad(rovnaj(sur, 6), n, m)), 6, m / 2), 6), k); if (!v.kamen) c = [[v.x, v.y - 1]].concat(vychod([v.x, v.y + 3 * v.s], c, v.s));
+        let c = hlad(rovnaj(hlad(vlna(hlad(rovnaj(sur, 6), n, m)), 6, m / 2), 6), k); if (!v.kamen) c = [[v.x, v.y - 1], [v.x, v.y + F * .25]].concat(vychod([v.x, v.y + F * .5 + (v.h || 0) * .5], c, v.s));
         for (const d of [0, 3, 6]) { if (d) c = hlad(c.slice(), 3); const q = ostrost(c); if (q < nu - .02) { nu = q; b = c; } if (nu < 1) break; } }
-      if (b.length > 1 || v.kamen) out.push({ b, dvere: !v.kamen }); oznac(b);
+      return { b, dvere: !v.kamen, w: v.w, F, hl: hlavna[kon] };
+    };
+    uzly.forEach(v => {
+      const c = trasa(v); if (!c) return; if (c.b.length > 1 || v.kamen) out.push(c); oznac(c.b, v.kamen || c.b.length < 5 ? 0 : c.F);
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
-    out.plac = dvere.filter(v => v.hra);
-    out.maska = (x, y) => { const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
+    // 5.17: aj miesto pred dverami je obsadené, aby krík ani záhon krajiny nezakryl vchod
+    out.maska = (x, y) => { if (dvere.some(v => Math.abs(x - v.x) < v.w + 9 * v.s && y > v.y && y < v.y + 64 * v.s)) return true; const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
     this._chodniky = out;
     return out;
   },
@@ -260,7 +271,9 @@ const DedScena = {
     const na = b => x => { let i = 0; while (i < b.length - 2 && x > b[i + 1][0]) i++; const t = (x - b[i][0]) / (b[i + 1][0] - b[i][0]), u = t * t * (3 - 2 * t); return b[i][1] + (b[i + 1][1] - b[i][1]) * u; };
     const vzY = x => na(vz)(x) + 3, lesY = x => na(h2)(x) + 1;
     // pokračovanie cesty na ďalekom kopci: tenká bledá stužka, ktorá sa stratí za obzorom
-    const stuha = `<path d="M716 246Q742 236 724 229T752 219T742 214" fill="none" stroke="var(--ds-cesta-d)" stroke-width="4.6" opacity=".5"/><path d="M716 246Q742 236 724 229T752 219T742 214" fill="none" stroke="var(--dv-cesta)" stroke-width="3"/>`;
+    // 5.17: začína presne tam, kde hlavná cesta zájde za hrebeň, a zužuje sa k obzoru; keď na konci cesty stojí hra, vedie cesta k nej a stužka sa nekreslí
+    const koniec = this.miestaHier().some(m => m.y < 225 && Math.abs(m.x - DS_X) < 20), stuzka = o => { const S = [[701, 240, 3.4], [703, 233, 3.2], [710, 229, 2.6], [722, 226, 2.1], [729, 222.800, 1.700], [725, 219.800, 1.300], [719, 217, .9]], b = z => S.map(([x, y, w], i) => [x + z * (w + o), y + z * (i > 1 && i < 4 ? .5 : 0) * (w + o)]); return this.oblina(b(-1)) + this.oblina(b(1).reverse()).replace('M', 'L') + 'Z'; };
+    const stuha = koniec ? '' : `<path d="${stuzka(.9)}" fill="var(--ds-cesta-d)" opacity=".6"/><path d="${stuzka(0)}" fill="var(--dv-cesta)"/>`;
     const gl = [1, 2].map(i => `<linearGradient id="ds-gl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="var(--ds-les-h${i})"/><stop offset="1" stop-color="var(--ds-les-n${i})"/></linearGradient>`).join('');
     return `${gl}${this.les(-30, 150, vzY, 6.5, 5, 1)}${this.les(250, 392, vzY, 6, 19, 1)}${this.les(505, 610, vzY, 5.5, 8, 1)}${this.les(885, 1080, vzY, 6.5, 31, 1)}${this.les(1190, 1430, vzY, 6.5, 47, 1)}${this.kopec(1, 1, vz, 40)}${stuha}
       ${this.les(-30, 196, lesY, 12, 11, 2)}${this.les(318, 420, lesY, 9, 23, 2)}${this.les(476, 640, lesY, 10.5, 29, 2)}${this.les(792, 900, lesY, 10, 41, 2)}${this.les(1030, 1196, lesY, 11.5, 57, 2)}${this.les(1290, 1440, lesY, 12, 63, 2)}
@@ -298,26 +311,40 @@ const DedScena = {
       <path d="${kam.map(k => el(...k)).join('')}" fill="var(--dv-kamen)"/><path d="${kam.map(([a, b, p, q]) => el(a - p * .15, b - q * .3, +(p * .62).toFixed(1), +(q * .5).toFixed(1))).join('')}" fill="#fff" opacity=".42"/><path d="${tr}" fill="var(--ds-trava)"/></g>`;
   },
   // hlavná cesta a chodníky: mäkký hnedý okraj namiesto atramentu, vyjazdený svetlý stred, trsy trávy cez okraj, kamienky po skupinkách
+  // tiene budov s chodníkom (hlavný dom, hry, domčeky dieťaťa), pozri dsTienDomu
+  tieneDomov() {
+    const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2, [dx, y, s] = DS_DOM;
+    return dsTienDomu(DS_X + dx, y, s, 76, 92, 6) + this.miestaHier().filter(m => m.stav !== 'stavba').map(m => dsTienDomu(m.x, m.y, m.s, 58, 66)).join('')
+      + Object.entries((d && d.miesta) || {}).map(([kl, [typ]]) => { const vec = DED_VEC[typ], m = vec && vec.sk === 'domcek' && dedKresba(typ) && dedMiesto(kl, vec.sirka), k = vec && vec.sirka === 2 ? 1.35 : 1; return m && m.rad <= rady ? dsTienDomu(m.x, m.y, m.s, DS_ZEM_SK.domcek * k, 62 * k) : ''; }).join('');
+  },
   cestaKresba(chodniky) {
-    const f1 = v => v.toFixed(1), H = DS_H, ZAC = 235; let seme = 7; const rnd = () => (seme = (seme * 9301 + 49297) % 233280) / 233280;
+    const f1 = v => v.toFixed(1), H = DS_H, ZAC = 233; let seme = 7; const rnd = () => (seme = (seme * 9301 + 49297) % 233280) / 233280;
     const ys = []; for (let y = ZAC; y <= H + 420; y += y < H + 30 ? 6 : 30) ys.push(y);
     const sir = (y, z) => dsCw(y) * (.5 + .05 * Math.sin(y / 13 + z * 2)); // okraj nie je rovný ako podľa pravítka
-    const okraj = (z, k) => ys.map(y => `${f1(dsCx(y) + z * sir(y, z) * k)} ${y}`), pas = k => `M${okraj(-1, k).join('L')}L${okraj(1, k).reverse().join('L')}Z`;
+    const okraj = (z, k, Y = ys) => Y.map(y => `${f1(dsCx(y) + z * sir(y, z) * k)} ${y}`), pas = (k, Y = ys) => `M${okraj(-1, k, Y).join('L')}L${okraj(1, k, Y).reverse().join('L')}Z`;
     const trs = (x, y, s) => `<path transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(2)})" d="M-6 1q-2-5-5-7q5 1 7 5q0-6-1-10q4 4 4 10q2-5 6-7q-2 5-3 9z"/>`;
     let tr = '', kam = ''; for (let y = 262, i = 0; y < H + 60; y += (9 + rnd() * 12) * dsMier(y), i++) { const s = dsMier(y), z = rnd() < .5 ? -1 : 1; if (Math.abs(y - DS_STROM[1]) < 26) continue; tr += trs(dsCx(y) + z * (dsCw(y) * .5 + 1), y, s * (.6 + rnd() * .5)); }
     [[286, 1], [372, 1], [447, -1], [523, 1], [598, -1], [655, 1]].forEach(([y, z]) => { const s = dsMier(y), x = dsCx(y) + z * (dsCw(y) * .5 + 5 * s); [[0, 0, 6, 4], [9, 2, 4, 2.8], [-7, 3, 3, 2.1]].forEach(([a, b, w, v]) => { kam += `<ellipse cx="${f1(x + a * s)}" cy="${f1(y + b * s)}" rx="${f1(w * s)}" ry="${f1(v * s)}" fill="var(--dv-kamen)"/><path d="M${f1(x + (a - w * .5) * s)} ${f1(y + (b - v * .45) * s)}q${f1(w * .4 * s)} ${f1(-v * .4 * s)} ${f1(w * .9 * s)} 0" fill="none" stroke="#fff" stroke-width="${f1(1.3 * s)}" opacity=".7"/>`; }); });
-    const chW = (y, k = 1) => (11 * dsMier(y) + 2.5) * k;
-    const kusy = (b, k) => { const o = [], q = y => Math.round(chW(y, k) / 1.5) * 1.5; let c = [b[0]], w = q(b[0][1]);
-      for (let i = 1; i < b.length; i++) { const w2 = q(b[i][1]); if (w2 !== w && c.length > 1) { c.push(b[i]); o.push({ b: c, w }); c = [b[i]]; w = w2; } else { if (w2 !== w) w = w2; c.push(b[i]); } }
-      if (c.length > 1) o.push({ b: c, w }); return o; };
-    const tah = (b, k, w0, st = 0) => kusy(b, k).map(({ b: c, w }) => `<path d="M${c.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}" stroke-width="${f1(w * w0 + st)}"/>`).join('');
-    const ch = chodniky.filter(({ b }) => b.length > 1), vs = (w0, st) => ch.map(({ b, dvere }) => tah(b, dvere ? 1 : .8, w0, st)).join('');
-    ch.forEach(({ b, dvere }, n) => { let dl = 0, z = n % 2 ? 1 : -1; for (let i = 3; i < b.length - 3; i++) { dl += Math.hypot(b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]); if (dl < 26) continue; dl = rnd() * 10; z = -z; const p = b[i], q = b[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy) || 1, w = chW(p[1], dvere ? 1 : .8) / 2 + 1; tr += trs(p[0] - dy / m * w * z, p[1] + dx / m * w * z, dsMier(p[1]) * .62); } });
-    const P = (chodniky.plac || []).map(v => [v.x, v.y + 5 * v.s, 15 * v.s + 3, 4.6 * v.s + 2]), pl = (o, f) => P.map(p => `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(p[2] + o)}" ry="${f1(p[3] + o)}" fill="${f}"/>`).join('');
-    return `<path d="${pas(1)}" fill="var(--ds-pod)" stroke="var(--ds-pod)" stroke-width="7" opacity=".28"/><g fill="none" stroke="var(--ds-pod)" opacity=".28">${vs(1, 8)}</g>
-      <g fill="none" stroke="var(--ds-cesta-o)">${vs(1, 3)}</g>${pl(1.6, 'var(--ds-cesta-o)')}<path d="${pas(1)}" fill="var(--dv-cesta)" stroke="var(--ds-cesta-o)" stroke-width="2"/>
-      <g fill="none" stroke="var(--dv-cesta)">${vs(1, 0)}</g>${pl(0, 'var(--dv-cesta)')}<path d="${pas(.58)}" fill="var(--ds-cesta-l)" opacity=".55"/><g fill="none" stroke="var(--ds-cesta-l)" opacity=".5">${vs(.42, 0)}</g>
-      ${kam}<g class="ds-trs" fill="var(--ds-trava)" stroke="none">${tr}</g>`;
+    // chodníky: každý je stuha s premennou šírkou. Vychádza z dverí v ich šírke, prejde do šírky chodníka a pri hlavnej ceste sa mäkko roztvorí. Všetky stuhy jednej vrstvy sú jedna path.
+    const chW = (y, k = 1) => Math.min(12.8 * dsMier(y), dsCw(y) * .7) * k, ch = chodniky.filter(({ b }) => b.length > 1);
+    const stuhy = ch.map(({ b, dvere, w, F, hl }, n) => { const k = dvere ? 1 : .8, B = b.slice(), e = B[B.length - 1], u = B[B.length - 2], m0 = dsMier(e[1]);
+      if (hl) { const q = Math.hypot(e[0] - u[0], e[1] - u[1]) || 1, r = Math.min(12, dsCw(e[1]) * .4); B.push([e[0] + (e[0] - u[0]) / q * r, e[1] + (e[1] - u[1]) / q * r]); }
+      const L = [0]; for (let i = 1; i < B.length; i++) L.push(L[i - 1] + Math.hypot(B[i][0] - B[i - 1][0], B[i][1] - B[i - 1][1])); const D = L[L.length - (hl ? 2 : 1)], Z = 20 * m0;
+      return B.map((p, i) => { const a = B[Math.max(0, i - 1)], c = B[Math.min(B.length - 1, i + 1)], q = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; let sw = chW(p[1], k) / 2 * (1 + .06 * Math.sin(L[i] / 11 + n * 2));
+        if (w) { const t = Math.min(1, L[i] / F), h = t * t * (3 - 2 * t); sw = (w + .8) * (1 - h) + sw * h; } if (hl && L[i] > D - Z) sw *= 1 + (p[1] < 300 ? .45 : .9) * Math.min(1, (L[i] - D + Z) / Z) ** 2;
+        return { x: p[0], y: p[1], nx: -(c[1] - a[1]) / q, ny: (c[0] - a[0]) / q, w: sw }; }); });
+    const obrys = (S, k) => { const l = S.map(p => [p.x + p.nx * p.w * k, p.y + p.ny * p.w * k]), r = S.map(p => [p.x - p.nx * p.w * k, p.y - p.ny * p.w * k]).reverse(), B = p => f1(p[0]) + ' ' + f1(p[1]);
+      const hl = q => { let d = B(q[0]); for (let i = 1; i < q.length - 1; i++) d += `Q${B(q[i])} ${B([(q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2])}`; return d + 'L' + B(q[q.length - 1]); }; return `M${hl(l)}L${hl(r)}Z`; };
+    const vs = k => stuhy.map(S => obrys(S, k)).join(''), VS = vs(1);
+    ch.forEach(({ b, dvere, F = 0 }, n) => { let dl = 0, L = 0, z = n % 2 ? 1 : -1; for (let i = 1; i < b.length - 3; i++) { const kr = Math.hypot(b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]); L += kr; if (dvere && L < F) continue; dl += kr; if (dl < 26) continue; dl = rnd() * 10; z = -z; const p = stuhy[n][i]; tr += trs(p.x + p.nx * (p.w + 1) * z, p.y + p.ny * (p.w + 1) * z, dsMier(p.y) * .62); } });
+    // pri dverách po stranách dvora trsy trávy a pár kvietkov, zakaždým na inej strane
+    let kvB = '', kvZ = ''; ch.forEach(({ dvere, F = 0 }, n) => { if (!dvere) return; const i = stuhy[n].findIndex((p, j) => j && p.y - stuhy[n][0].y > F * .5), p = stuhy[n][i]; if (!p) return; const s = dsMier(p.y), z = n % 2 ? 1 : -1, X = (k, d) => p.x + k * (p.w + d * s), volno = (x, y) => Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 4 && !stuhy.some(S => S.some(o => Math.abs(o.x - x) < o.w + 5 * s && Math.abs(o.y - y) < o.w + 3 * s && Math.hypot(o.x - x, o.y - y) < o.w + 2.500 * s));
+      [[z, 3.500, 1, .8], [-z, 3.500, 4, .6]].forEach(([k, d, e, m]) => { if (volno(X(k, d), p.y + e * s)) tr += trs(X(k, d), p.y + e * s, s * m); }); if (volno(X(z, 8), p.y + 3 * s)) [[6, 3, 0], [11, 2, 1], [9, 6.500, 1]].forEach(([d, e, b]) => { const q = `M${f1(X(z, d))} ${f1(p.y + e * s)}h.01`; if ((b + n) % 2) kvB += q; else kvZ += q; }); });
+    const VSM = VS || 'M0 0', NAM = `M${DS_X - 92} ${DS_STROM[1] + 1}a92 26 0 1 0 184 0a92 26 0 1 0-184 0z`; // piesočný okraj námestia, do ktorého sa cesty vlievajú
+    return `${this.tieneDomov()}<g fill="var(--ds-pod)" stroke="var(--ds-pod)" opacity=".28"><path d="${pas(1, ys.filter(y => y > 243))}" stroke-width="7"/><path d="${VSM}" stroke-width="7"/><path d="${NAM}" stroke-width="5"/></g>
+      <path d="${VSM}" fill="var(--ds-cesta-o)" stroke="var(--ds-cesta-o)" stroke-width="2.6"/><path d="M${okraj(-1, 1).join('L')}M${okraj(1, 1).join('L')}" fill="none" stroke="var(--ds-cesta-o)" stroke-width="2" stroke-linecap="butt"/><path d="${NAM}" fill="var(--ds-cesta-o)" stroke="var(--ds-cesta-o)" stroke-width="2.6"/><path d="${pas(1)}" fill="var(--dv-cesta)"/><path d="${NAM}" fill="var(--dv-cesta)"/>
+      <path d="${VSM}" fill="var(--dv-cesta)"/><g fill="var(--ds-cesta-l)" opacity=".5"><path d="${pas(.58)}"/><path d="${vs(.42) || 'M0 0'}"/></g>
+      ${kam}<g class="ds-trs" fill="var(--ds-trava)" stroke="none">${tr}</g><g fill="none" stroke-linecap="round"><path d="${kvB || 'M0 0'}" stroke="var(--ds-kv1)" stroke-width="3.6"/><path d="${kvZ || 'M0 0'}" stroke="var(--ds-kv5)" stroke-width="3.6"/><path d="${kvB + kvZ || 'M0 0'}" stroke="var(--ds-kv4)" stroke-width="1.400"/></g>`;
   },
   // 5.17 zeleň krajiny: obrys z oblúčikov (chumáče lístia), tri tóny jednej farby a svetlo zľava zhora. Farby --ds-l{rodina}{a tmavá, b stredná, c svetlá, d lístky}: 1 dub, 2 lipa a smrek, 3 čerešňa, 4 breza.
   // koruna: uzavretý obrys okolo elipsy; kopa: to isté, len horná polovica s rovným spodkom (krík, trs)
@@ -468,29 +495,37 @@ const DedScena = {
       .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="13" fill="url(#ds-svetluska)"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2" fill="#FBFFD9"/></g>`).join('');
     return `<g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".5" stop-color="#FFC95E" stop-opacity=".24"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
   },
-  // vlajočky medzi lampami námestia (oblúk nad kamenným kruhom); v noci medzi nimi svietia žiarovky
-  // v58: šnúra je priviazaná na stĺpoch lámp tesne pod tienidlom (lampa x ± 100, päta 418, mierka .58, tienidlo od -44), s uzlíkom; nevisí vo vzduchu
+  // vlajočky medzi lampami námestia; v noci medzi nimi svietia žiarovky. Šnúra je priviazaná na stĺpoch lámp tesne pod tienidlom (lampa x ± 100, päta 418, mierka .58).
+  // 5.17: visí ZA stromom (kreslí ju namestie() pred stromom) a v strede nemá vlajočky, aby nezakrývala kmeň ani semienko
   girlanda() {
-    const x0 = DS_X - 100, x1 = DS_X + 100, y0 = 391, cy = 405, F = ['var(--coral)', 'var(--sun)', 'var(--teal)', 'var(--violet)', 'var(--sky)', 'var(--dv-ruzova)'];
+    const x0 = DS_X - 100, x1 = DS_X + 100, y0 = 388, cy = 401, F = ['var(--coral)', 'var(--sun)', 'var(--teal)', 'var(--violet)', 'var(--sky)', 'var(--dv-ruzova)'], f1 = v => v.toFixed(1);
     const bod = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * DS_X + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0];
-    let vl = '', zi = ''; const n = 13;
-    for (let i = 1; i < n; i++) { const [x, y] = bod(i / n), [xa] = bod((i - .4) / n), [xb] = bod((i + .4) / n);
-      vl += `<path d="M${xa.toFixed(1)} ${(y - .5).toFixed(1)}L${xb.toFixed(1)} ${(y - .5).toFixed(1)}L${x.toFixed(1)} ${(y + 14).toFixed(1)}Z" fill="${F[i % 6]}"/><path d="M${(xa + 2).toFixed(1)} ${(y + 1).toFixed(1)}L${x.toFixed(1)} ${(y + 9).toFixed(1)}" stroke="#fff" stroke-width="1.2" opacity=".55" fill="none"/>`;
-      const [xz, yz] = bod((i + .5) / n); if (i < n - 1) zi += `<circle cx="${xz.toFixed(1)}" cy="${(yz + 1).toFixed(1)}" r="7" fill="var(--sun)" opacity=".35" stroke="none"/><circle cx="${xz.toFixed(1)}" cy="${(yz + 1).toFixed(1)}" r="2.8" fill="var(--dv-j-sun)" stroke-width="1"/>`; }
-    return `<g class="ds-girlanda" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"><path d="M${x0} ${y0}Q${DS_X} ${cy} ${x1} ${y0}" fill="none" stroke-width="1.6"/>${vl}${[x0, x1].map(x => `<path d="M${x - 2.2} ${y0 - 1.4}h4.4v2.8h-4.4z" fill="var(--dv-drevo-d)" stroke-width="1.1"/>`).join('')}<g class="dv-noc">${zi}</g></g>`;
+    let vl = '', lesk = '', zi = '', zl = ''; const n = 15;
+    for (let i = 1; i < n; i++) { const [x, y] = bod(i / n), [xa, ya] = bod((i - .36) / n), [xb, yb] = bod((i + .36) / n), [xz, yz] = bod((i + .5) / n); if (Math.abs(x - DS_X) < 24) continue;
+      vl += `<path d="M${f1(xa)} ${f1(ya)}L${f1(xb)} ${f1(yb)}L${f1(x)} ${f1(y + 11)}Z" fill="${F[i % 6]}"/>`; lesk += `M${f1(xa + 1.800)} ${f1(ya + 1.200)}L${f1(x)} ${f1(y + 7)}`;
+      if (i < n - 1) { zi += `M${f1(xz)} ${f1(yz + 1)}h.01`; } }
+    return `<g class="ds-girlanda" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"><path d="M${x0} ${y0}Q${DS_X} ${cy} ${x1} ${y0}" fill="none" stroke-width="1.4"/>${vl}<path d="${lesk}" stroke="#fff" stroke-width="1.1" opacity=".55" fill="none"/><g class="dv-noc" fill="none" stroke-linecap="round"><path d="${zi}" stroke="var(--sun)" stroke-width="13" opacity=".3"/><path d="${zi}" stroke-width="6"/><path d="${zi}" stroke="var(--dv-j-sun)" stroke-width="4.200"/></g></g>`;
   },
-  // námestie: kamenný kruh s trávnikom, strom múdrosti z údajov stromu, dve lampy po stranách
+  // námestie: dláždený kruh v perspektíve (kamene v troch kruhoch), nízky múrik okolo stromu a v ňom záhon; strom múdrosti z údajov stromu.
+  // Piesočný okraj, do ktorého sa cesty vlievajú, kreslí cestaKresba(). Rozmery sa zhodujú s chodníkmi a skúškou ciest (polomer asi 84 × 23).
   namestie() {
-    const [dx, y, k] = DS_STROM, x = DS_X + dx, t = this.stromInfo();
+    const [dx, y, k] = DS_STROM, x = DS_X + dx, t = this.stromInfo(), f1 = v => v.toFixed(1), KD = 'var(--dv-kamen-d)';
     const strom = stromSvg({ stupen: t.i, plody: t.naStrome, kos: t.kos, novy: -1, hn: t.hn, zem: false })
       .replace('<svg class="os-strom', `<svg x="${(x - 112 * k).toFixed(1)}" y="${(y + 2 - 254 * k).toFixed(1)}" width="${(224 * k).toFixed(1)}" height="${(268 * k).toFixed(1)}" class="os-strom`);
-    // dlažba: kamene po obvode kruhu (predné väčšie), mäkký tieň pod námestím
-    const dl = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2, cx = x + Math.cos(a) * 74, cy = y + Math.sin(a) * 17.5, p = Math.sin(a) > 0 ? 1 : .7;
-      return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(7 * p).toFixed(1)}" ry="${(3.2 * p).toFixed(1)}" fill="var(--ds-kamen-l)" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".55"/>`; }).join('');
-    const kruh = `<ellipse cx="${x + 6}" cy="${y + 5}" rx="90" ry="24" fill="var(--ds-tien)" opacity=".14" stroke="none"/><ellipse cx="${x}" cy="${y}" rx="82" ry="21" fill="var(--dv-kamen)" stroke="var(--ink)" stroke-width="2.4"/>${dl}<ellipse cx="${x}" cy="${y - 2}" rx="66" ry="14" fill="var(--dv-lis)" stroke="var(--ink)" stroke-width="2"/>
-      <path d="M${x - 52} ${y + 2}q4-5 9-6M${x + 38} ${y - 7}q5-3 10-2" stroke="var(--dv-lis-l)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="${x + 10}" cy="${y - 1}" rx="34" ry="7" fill="var(--ink)" opacity=".14"/>`;
-    return `<g class="ds-namestie">${kruh}${this.tuk('strom', t.popis, `<g class="ds-strom${t.hn ? ' schne' : ''}" data-strom>${strom}</g>`)}</g>`;
+    const el = (cy, a, b) => `M${f1(x - a)} ${f1(cy)}a${a} ${b} 0 1 1 ${2 * a} 0a${a} ${b} 0 1 1 ${-2 * a} 0z`;
+    // kameň dlažby = výsek medzi dvoma kruhmi; farby sa striedajú nepravidelne, škáry vidno medzi kameňmi
+    const rn = dsNah(61), F = ['', '', '']; [[1, .87, 34], [.86, .74, 30], [.73, .6, 26]].forEach(([r1, r0, n], j) => { for (let i = 0; i < n; i++) { const a = (i + j * .37) / n * 6.2832, b = a + 6.2832 / n - .035 / r1, m = (a + b) / 2, B = (q, r) => `${f1(x + Math.cos(q) * 83 * r)} ${f1(y + 1 + Math.sin(q) * 22.500 * r)}`;
+      F[rn() < .5 ? 0 : rn() < .62 ? 1 : 2] += `M${B(a, r1)}Q${B(m, r1 + .012)} ${B(b, r1)}L${B(b, r0)}Q${B(m, r0)} ${B(a, r0)}Z`; } });
+    const Y = y - 3, dlazba = `<g stroke="none"><path d="${el(y + 3, 85, 23.500)}" fill="var(--ds-cesta-o)"/><path d="${el(y + 1, 84, 23)}" fill="${KD}"/><path d="${F[0]}" fill="var(--dv-kamen)"/><path d="${F[1]}" fill="var(--ds-kamen-l)"/><path d="${F[2]}" fill="var(--dv-kamen-p)"/><path d="${el(Y + 8, 60, 13)}" fill="var(--ds-tien)" opacity=".2"/></g>`;
+    // múrik: zadný okraj a záhon sú za stromom, predná stena pred ním
+    let sk = ''; for (let i = 1; i < 14; i++) { const a = i / 14 * Math.PI, X = x + Math.cos(a) * 57, Z = Y + Math.sin(a) * 12.600; sk += `M${f1(X)} ${f1(Z + .5)}v5`; }
+    const zahon = `<g stroke="none"><path d="${el(Y, 57, 12.600)}" fill="var(--ds-kamen-l)" stroke="${KD}" stroke-width="1"/><path d="${el(Y + .5, 52, 10.600)}" fill="var(--ds-l2b)"/><path d="${el(Y + 1.800, 50.500, 9.300)}" fill="var(--dv-lis)"/><ellipse cx="${x + 8}" cy="${y - 1}" rx="26" ry="5" fill="var(--ds-tien)" opacity=".16"/></g>`;
+    const luk = (z, r, v) => `M${f1(x - 57 * r)} ${f1(Y + z)}A${f1(57 * r)} ${f1(12.600 * r)} 0 0 0 ${f1(x + 57 * r)} ${f1(Y + z)}`;
+    const mur = `<g stroke="none"><path d="M${x - 57} ${Y}A57 12.600 0 0 0 ${x + 57} ${Y}V${Y + 5.500}A57 12.600 0 0 1 ${x - 57} ${Y + 5.500}Z" fill="var(--dv-kamen-m)"/><path d="${sk}" stroke="${KD}" stroke-width="1.1" fill="none"/><path d="${luk(5.500, 1)}" fill="none" stroke="${KD}" stroke-width="1.4"/><path d="${luk(0, .965)}" fill="none" stroke="var(--ds-kamen-l)" stroke-width="3.400"/><path d="${luk(1.700, 1)}" fill="none" stroke="${KD}" stroke-width=".9"/></g>`;
+    // kvety v záhone po stranách (stred ostáva voľný pre kmeň, semienko a kôš)
+    let ls = '', ka = '', kb = '', st = ''; [[-44, 1], [-38, 5], [-31, 3], [-25, 7], [-18, 8.500], [20, 8.500], [27, 7], [34, 4.500], [41, 4], [46, .5]].forEach(([a, b], i) => { const X = x + a, Z = Y + b, h = 5 + (i * 7 % 3); ls += dsTrs(X, Z + 1, .42); const q = [-1, 0, 1, 0].map((c, j) => `M${f1(X + c * 1.700)} ${f1(Z - h + [0, -1.500, 0, 1.500][j])}h.01`).join(''); if (i % 2) ka += q; else kb += q; st += `M${f1(X)} ${f1(Z - h)}h.01`; });
+    const kvety = `<g fill="none" stroke-linecap="round"><path d="${ls}" fill="var(--ds-l2a)" stroke="none"/><path d="${ka}" stroke="var(--ds-kv3)" stroke-width="3"/><path d="${kb}" stroke="var(--ds-kv1)" stroke-width="3"/><path d="${st}" stroke="var(--ds-kv4)" stroke-width="2"/></g>`;
+    return `<g class="ds-namestie">${dlazba}${zahon}${this.girlanda()}${this.tuk('strom', t.popis, `<g class="ds-strom${t.hn ? ' schne' : ''}" data-strom>${strom}</g>`)}${kvety}${mur}</g>`;
   },
   // všetky veci zoradené zozadu dopredu (päta vyššie = ďalej), aby sa prekrývali ako v krajine
   // ziv (v59, len scéna dedinky, nie úvod): veci dieťaťa reagujú na ťuk (26b-dedinka-zivot.js)
@@ -505,9 +540,9 @@ const DedScena = {
     const prek = this.prekazky().map(o => [o.l, o.p, o.y]); prek.push([DS_X - 92, DS_X + 92, DS_STROM[1]]);
     polozene.forEach(p => {
       const { kl, typ, zrk, volby, vec, kres, m } = p;
-      let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, ...dedVolby(kres, volby) }), zem = dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
+      let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, tien: vec.sk !== 'domcek', ...dedVolby(kres, volby) }), zem = vec.sk === 'domcek' ? '' : dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
       const zv = this.zviera(typ, kres, m, !!zrk, kl, prek);
-      if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } if (DS_SVIETI.has(typ) || vec.sk === 'domcek') zem += dsSvetlo(m.x, m.y + 2, (vec.sk === 'domcek' ? 62 : 74) * m.s * (vec.sirka === 2 ? 1.35 : 1)); // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
+      if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } if (DS_SVIETI.has(typ)) zem += dsSvetlo(m.x, m.y + 2, 74 * m.s * (vec.sirka === 2 ? 1.35 : 1)); // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
       if (ziv && !DedStav.zap) telo = `<g class="ds-ziv" data-ziv="${kl}">${telo}</g>`;
       v.push({ y: m.y, html: zem + DedStav.obal(kl, telo, m, typ, !!zrk) }); // 27-dedinka-stavanie.js: pri stavaní sa dá ťuknúť
     });
@@ -516,17 +551,16 @@ const DedScena = {
     if (rady < 5 && !DedStav.zap) { const r = rady + 1, [y, s, g] = DS_RADY[r];
       [-1, 1].forEach(z => v.push({ y, html: this.tuk('zem', 'Ďalšia zem: pribudne, keď strom múdrosti vyrastie', this.tabulka(DS_X + z * (g + 2.1 * DS_RADY[r][3]), y, s), ' ds-zem') })); }
     // hlavný dom
-    { const [dx, y, s] = DS_DOM; v.push({ y, html: dsZem(DS_X + dx, y, s, 76) + dsSvetlo(DS_X + dx + 6 * s, y + 3, 92 * s) + this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s }), ' ds-dom') }); }
-    v.push({ y: DS_STROM[1] + .5, html: this.girlanda() }); // vlajočky medzi lampami nad námestím
+    { const [dx, y, s] = DS_DOM; v.push({ y, html: this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s, tien: false }), ' ds-dom') }); }
     // lampy pri námestí
     [-1, 1].forEach(z => v.push({ y: 420, html: dsZem(DS_X + z * 100, 418, .58, 14) + dsSvetlo(DS_X + z * 100, 418, 52) + dedinkaVec('lampa', { x: DS_X + z * 100, y: 418, s: .58, zrkadlo: z > 0 }) }));
     // miesta hier
     this.miestaHier().forEach(m => {
       const r = S.get(rekordKluc(m.h.id), null);
       const popis = m.stav === 'stavba' ? `${m.h.n}: stavia sa, odomkne sa pri ${m.h.cena} hviezdach` : m.stav === 'spi' ? `${m.h.n} spí, kým strom vädne` : `${m.h.n}${r != null ? ', rekord ' + rekordText(m.h.id, r) : ''}. Hrať`;
-      const telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s }) + this.cenovka(m.x + 30 * m.s, m.y + 2, m.h.cena) : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s });
-      v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, 58) + (m.stav === 'stavba' ? '' : dsSvetlo(m.x, m.y + 3, 66 * m.s)) + this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
-      if (m.stav !== 'stavba' && !(dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id) != null)) v.push({ y: m.y + 6 * m.s, html: this.tuk('hra:' + m.h.id, popis, this.brana(m.x, m.y + 7 * m.s, m.s), ' ds-hra ds-brana') });
+      const telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s }) + this.cenovka(m.x + 30 * m.s, m.y + 2, m.h.cena) : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s, tien: false });
+      v.push({ y: m.y, html: (m.stav === 'stavba' ? dsZem(m.x, m.y, m.s, 58) : '') + this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
+      if (m.stav !== 'stavba' && !(dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id) != null)) v.push({ y: m.y + .1, html: this.tuk('hra:' + m.h.id, popis, this.brana(m.h.id, m.x, m.y, m.s), ' ds-hra ds-brana') });
     });
     if (typeof DedCesta !== 'undefined') DedCesta.scena().forEach(x => v.push(x)); // smerovník Cesta mesiaca a čakajúca truhlička (27-dedinka-cesta.js)
     v.push({ y: DS_STROM[1], html: this.namestie() });
@@ -547,12 +581,35 @@ const DedScena = {
     const t = 26 + h % 14, dl = -((h >>> 5) % 100) / 100 * t, kam = a >= 4 ? sm * a : 0;
     return [`<g class="ds-zv" style="--x1:${kam}px;--x2:${-kam}px;--t:${t}s;--d:${dl.toFixed(1)}s"><g class="ds-zv-p ds-zv-${DRUH[0]}">`, '</g></g>', !!kam];
   },
-  // v59: rohožka pred vchodom hry, ktorá nemá v kresbe dvere (stánok, vláčik, krtko, fontána…): nízka, nič nezakryje, chodník končí pri nej
-  brana(x, y, s) {
-    const o = 'M-16 -1.6Q-16 -6.2 -11 -6.2H11Q16 -6.2 16 -1.6Q16 3 11 3H-11Q-16 3 -16 -1.6Z', w = v => (v / s).toFixed(2);
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})" stroke-width="${w(2)}"><ellipse cx="1.5" cy="2.6" rx="17" ry="3" fill="var(--ds-tien)" opacity=".18" stroke="none"/>
-      <path d="${o}" fill="var(--coral)"/><path d="M-12.4 -1.6Q-12.4 -3.9 -9.8 -3.9H9.8Q12.4 -3.9 12.4 -1.6Q12.4 .8 9.8 .8H-9.8Q-12.4 .8 -12.4 -1.6Z" fill="none" stroke="#fff" stroke-width="${w(1.1)}" stroke-dasharray="${w(2)} ${w(2.4)}" opacity=".85"/>
-      <path d="M0 -5.6l1.5 2.6 3.2.4-2.4 1.6.7 2.8-3-1.5-3 1.5.7-2.8-2.4-1.6 3.2-.4z" fill="var(--sun)" stroke-width="${w(1.1)}"/></g>`;
+  // 5.17: vstup hry, ktorá nemá v kresbe dvere. Každá má svoj (nástupište, schody, dlažba…), leží na zemi pred hrou a chodník začína spod neho.
+  // Súradnice: 0 0 = päta hry, y dolu je bližšie k dieťaťu. Pôdorys nemá atrament, len tónovo tmavší okraj.
+  brana(id, x, y, s) {
+    const K = 'var(--dv-kamen)', KL = 'var(--ds-kamen-l)', KD = 'var(--dv-kamen-d)', P = (d, f, a = '') => `<path d="${d}" fill="${f}" stroke="none"${a}/>`, C = (d, f, w, a = '') => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}"${a}/>`, el = (a, b, p, q) => `M${a - p} ${b}a${p} ${q} 0 1 1 ${2 * p} 0a${p} ${q} 0 1 1 ${-2 * p} 0z`;
+    // plochý kameň: tmavší okraj dole a svetlý vrch
+    const kamene = (z, f, o) => P(z.map(([a, b, p, q]) => el(a, b + q * .35, p + .5, q + .3)).join(''), o) + P(z.map(k => el(...k)).join(''), f);
+    // piesočný plácok pod kameňmi v tónoch chodníka, ktorý z neho vychádza
+    const plac = w => P(`M${-w} 1Q${-w - 3} 9-12 13.500H12Q${w + 3} 9 ${w} 1z`, 'var(--ds-cesta-o)', ' opacity=".75"') + P(`M${1.500 - w} 1Q${-w - 1} 8.200-11 13.500H11Q${w + 1} 8.200 ${w - 1.500} 1z`, 'var(--dv-cesta)');
+    const V = {
+      // vláčik: nástupište so žltou čiarou a schodíkom
+      slabiky: () => P('M-38 -.500H40L41 4H-39z', KD) + P('M-41 9.500H43V13q0 1.500-1.500 1.500H-39.500Q-41 14.500-41 13z', KD) + P('M-13 13.500H15V16.500q0 1.500-1.500 1.500H-11.500Q-13 18-13 16.500z', KD) + P('M-13 13.500l1-1.500H14l1 1.500v1.600H-13z', KL) + P('M-37 3H39L43 9.500V10.500H-41V9.500z', K) + C('M-37.500 4.800H39.500', 'var(--sun)', 1.8) + C('M-24 6.500l-1.600 4M-9 6.500l-.6 4M7 6.500v4M22 6.500l1 4M34 6.500l2 4', KD, 1) + C('M-38 8.800H-26M-6 8.800H4M25 8.800H33', KL, 1.2),
+      // divadielko: drevené schody na javisko s červeným behúňom
+      tien: () => [[-12, 13, -13], [-8, 14.5, -9], [-3.500, 16, -4.500], [1.200, 17.500, .4]].map(([b, w]) => P(`M${-w} ${b}H${w}V${b + 5}H${-w}z`, 'var(--dv-drevo-d)') + P(`M${-w + 1} ${b - 2}H${w - 1}L${w} ${b + .600}H${-w}z`, 'var(--dv-drevo)') + P(`M${-w * .48} ${b - 2}H${w * .48}L${w * .5} ${b + .600}H${-w * .5}z`, 'var(--coral)') + P(`M${-w * .5} ${b + .600}H${w * .5}V${b + 5}H${-w * .5}z`, 'var(--coral-d)')).join(''),
+      // trhový stánok: dvojfarebné dlaždičky
+      kosiky: () => { let a = ''; const X = (i, y) => (i - 3.500) * (8.6 + y * .16); for (let j = 0; j < 3; j++) for (let i = j % 2; i < 7; i += 2) { const y0 = 1.500 + j * 3.4, y1 = y0 + 3.4, n = v => v.toFixed(1); a += `M${n(X(i, y0))} ${n(y0)}H${n(X(i + 1, y0))}L${n(X(i + 1, y1))} ${n(y1)}H${n(X(i, y1))}z`; } return P('M-31 0H31L36.500 11.700q.3 1.800-1.500 1.800H-35q-1.800 0-1.500-1.800z', 'var(--dv-drevo)') + P('M-30.300 1.500H30.300L35 11.700H-35z', 'var(--dv-kamen-p)') + P(a, 'var(--teal)', ' opacity=".5"'); },
+      // Čo je iné?: štyri nášľapné kamene, jeden je iný
+      ine: () => plac(33) + kamene([[-25.500, 5, 7.500, 3.200], [-9, 6.500, 7.500, 3.200], [8.500, 6.500, 7.500, 3.200]], KL, KD) + kamene([[25.500, 5, 7.500, 3.200]], 'var(--sun)', 'var(--sun-d)'),
+      // krtko: rozhrabaná hlina a malý krtinec
+      krtko: () => P('M-25 1C-31 5-22 10-13 9.500-6 13 7 12.500 12 10 23 11 31 6 25 1z', 'var(--dv-zem2)') + P('M-21 1C-24 4.500-17 7.500-9 7 0 10 8 9 13 7.500 20 8 24 4 21 1z', 'var(--dv-drevo-d)') + P('M20 11q1-6 6.500-6.500Q33 5 34 11q-7 2-14 0z', 'var(--dv-zem2)') + P('M22.500 9.500q1-3.500 4-4 3 .5 3.500 2.500-3 2-7.500 1.500z', 'var(--dv-drevo)') + C('M-14 4h2M-5 6.500h2.500M6 4h2M13 5.500h2M-26 9.500h.1M-21 11.500h.1M10 14h.1M16 12.500h.1', 'var(--dv-drevo)', 2.4),
+      // sova: plátky z ceruziek (drevo, farba, tuha)
+      sova: () => { const z = [[-17, 6, 'var(--coral)'], [0, 8, 'var(--sun)'], [17, 6, 'var(--teal)']], h = (a, b, k) => `M${a - 8 * k} ${b}l${3.600 * k} ${-3.400 * k}h${8.800 * k}l${3.600 * k} ${3.400 * k}l${-3.600 * k} ${3.400 * k}h${-8.800 * k}z`; return plac(27) + P(z.map(([a, b]) => h(a, b + 1.500, 1)).join(''), 'var(--dv-drevo-d)') + z.map(([a, b, f]) => P(h(a, b, 1), f)).join('') + P(z.map(([a, b]) => h(a, b, .7)).join(''), 'var(--dv-kamen-p)') + P(z.map(([a, b]) => el(a, b, 1.900, 1)).join(''), 'var(--dv-zem2)'); },
+      // hviezdičky: okrúhla dlažba s mozaikou hviezdy
+      hviezdy: () => plac(26) + P('M-20 1.500Q-21 11 0 11.500 21 11 20 1.500z', KD) + P('M-20 1.500Q-20 10 0 10.300 20 10 20 1.500z', K) + P('M0 2L2.600 4.700H9.600L4.200 6.300 6.200 9 0 7.400-6.200 9-4.200 6.300-9.600 4.700H-2.600z', 'var(--sun)') + C('M-19 4.500h4M-15 8.700l3-1.200M19 4.500h-4M15 8.700l-3-1.200M-7.500 10.200l.5-1M7.500 10.200l-.5-1', KD, 1),
+      // fontána: okruhliaky vo vlnke okolo vody
+      bubliny: () => { const z = Array.from({ length: 11 }, (_, i) => { const a = (i + .2) / 10.400 * Math.PI; return [+(Math.cos(a) * 30).toFixed(1), +(1.500 + Math.sin(a) * 8).toFixed(1), 4.300, 2.200]; }); return P('M-32 0Q-32 12 0 12.500 32 12 32 0z', 'var(--ds-voda)', ' opacity=".45"') + kamene(z.filter((_, i) => i % 2), 'var(--ds-voda-l)', 'var(--ds-voda-d)') + kamene(z.filter((_, i) => !(i % 2)), KL, KD); },
+      // pozorovateľňa: drevené dosky položené v tráve
+      skryte: () => [[1.500, 13], [5.200, 14.200], [9.200, 15.400]].map(([b, w], i) => { const u = [-.6, .8, -.4][i]; return P(`M${u - w} ${b}H${u + w}V${b + 3.600}H${u - w}z`, 'var(--dv-drevo-d)') + P(`M${u - w} ${b}H${u + w}V${b + 2.500}H${u - w}z`, 'var(--dv-drevo)'); }).join('') + C('M-9 2.800h7M3 6.600h8M-10 10.500h6', 'var(--dv-drevo-d)', .8, ' opacity=".6"') + C('M-11.500 2.700h.1M11.500 2.700h.1M-11.500 6.500h.1M13 6.500h.1M-14 10.500h.1M13 10.500h.1', 'var(--dv-kamen-d)', 1.4),
+    };
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})">${(V[id] || V.ine)()}</g>`;
   },
   tabulka(x, y, s) {
     return `<g transform="translate(${x} ${y}) scale(${s})" stroke-width="${(2.2 / s).toFixed(2)}"><ellipse cx="4" cy="1" rx="20" ry="4" fill="var(--ink)" opacity=".14" stroke="none"/><path d="M-2 0v-30h4v30z" fill="var(--dv-drevo-d)"/>

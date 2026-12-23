@@ -2296,7 +2296,8 @@ const VOLBY = {
 const volba = (kluc, dim, v) => { const [a, b] = dim.split('.'); return b ? { [a]: { [b]: v } } : { [a]: v }; };
 /* spoločné svetlo zľava: tieň pod každou vecou padá doprava, trs trávy v päte, chodníček k dverám. Tieň a tráva sa pri zrkadlení nepreklápajú. */
 const BEZ_TIEN = { oblak1: 1, oblak2: 1, oblak3: 1, koberec: 1, kamen_cesta: 1, jazierko: 1, prazdne: 1, mostik: 1, obraz: 1, rybnik: 1, lesenie: 0 };
-const DVERE_X = { domov: 0, chalupka: 0, stodola: 0, iglu: 0, sklenik: 0, stan: 0, vezicka: 0, hrib: -4, kniznica: 0, kaviaren: 11, dielna: 11, zamocek: 0, hvezdaren: 0, majak: 0, zvonica: 0, pexeso: 0, iny: 0, slovo: 0, opakuj: 0, hodiny: 0, pocitaj: 17, hadaj: 18, ypsilon: 18, cesticka: 10, skladacka: 14 };
+const DVERE_X = { domov: 0, chalupka: 0, stodola: 0, iglu: 0, sklenik: 0, stan: 0, vezicka: 0, hrib: -4, kniznica: 0, kaviaren: 11, dielna: 11, zamocek: 0, hvezdaren: 0, majak: 0, zvonica: 0, mlyn: 0, pexeso: 0, iny: 0, slovo: 0, opakuj: 0, hodiny: 0, poradie: 0, pocitaj: 17, hadaj: 18, ypsilon: 21, cesticka: 12, skladacka: 14 };
+const DVERE_S = { stodola: 13, zamocek: 9, iglu: 8.6, sklenik: 8.4, stan: 9.5 }; // polovica šírky dverí; dvere() majú 6
 function zem(kluc, vnutri) {
   if (BEZ_TIEN[kluc]) return '';
   const w = (RAMCEK[kluc] || [0, 0, 40])[2], rx = Math.max(10, w * (vnutri ? .36 : .42)), cx = rx * .14;
@@ -2309,10 +2310,14 @@ function trava(kluc, vnutri) {
   const w = (RAMCEK[kluc] || [0, 0, 40])[2], x = Math.max(9, w * .4), m = Math.min(.95, .5 + w / 190);
   return [[-x, m], [x - 2, m * .85]].map(([a, k]) => `<path transform="translate(${a.toFixed(1)} 0) scale(${k.toFixed(2)})" d="${TRS}" fill="var(--dv-lis)" stroke="var(--dv-lis-d)" stroke-width="1.2"/>`).join('');
 }
-// chodníček od dverí: dolný okraj je otvorený (nekončí tvrdou čiarou), v dedinke naň plynule nadväzuje chodník k ceste (26-dedinka-scena.js)
+// 5.17: chodník od dverí kreslí celý krajina (26-dedinka-scena.js), aby mal po celej dĺžke rovnakú farbu aj okraj; kresba nesie len schodík z toho, z čoho je budova
 // stred dverí priamo z kresby (oblúkové dvere kreslí dvere(): M x-r 0 V… a r r 0 0 1 2r 0 V0z), inak DVERE_X; null = budova bez dverí
 const dvereVKresbe = (kluc, t) => { const m = /M(-?[\d.]+) 0V-?[\d.]+a([\d.]+) \2 0 0 1 [\d.]+ 0V0z/.exec(t || ''); return m ? +m[1] + +m[2] : kluc in DVERE_X ? DVERE_X[kluc] : null; };
-const cestickaKDveram = (kluc, t) => { const x = dvereVKresbe(kluc, t); if (x == null) return ''; return `<path d="M${x - 6} 0L${x - 12} 10Q${x} 12 ${x + 12} 10L${x + 6} 0z" fill="var(--dv-cesta)" stroke="none"/><path d="M${x - 6} 0L${x - 12} 10M${x + 6} 0L${x + 12} 10" fill="none" stroke-width="1.6"/>`; };
+const PRAH = { stodola: ['var(--dv-drevo)', 'var(--dv-drevo-d)'], iglu: ['var(--dv-sneh)', 'var(--dv-kamen-m)'], stan: null };
+const cestickaKDveram = (kluc, t) => { const x = dvereVKresbe(kluc, t), p = kluc in PRAH ? PRAH[kluc] : [T.stone, 'var(--dv-kamen-d)']; if (x == null) return ''; const w = dvereSirka(kluc) + 2.6;
+  // pod prahom len úzky tieň; tieň celej budovy leží v tráve pod chodníkom (dsTienDomu v 26-dedinka-scena.js)
+  return !p ? '' : `<path d="M${f1(x - w)} 5.500h${f1(2 * w)}l-1.600 3.200h${f1(3.2 - 2 * w)}z" fill="var(--ink)" opacity=".16" stroke="none"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4v2q0 1.200-1.200 1.200H${f1(x - w - .4)}q-1.200 0-1.200-1.200v-2z" fill="${p[1]}" stroke-width="1.2"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4h-${f1(2 * w + 3.2)}z" fill="${p[0]}" stroke="none"/>`; };
+const dvereSirka = kluc => DVERE_S[kluc] || 6;
 /* 5.16: hrúbka obrysu podľa veľkosti veci a vzdialenosti: malé veci a veci v diaľke majú tenší obrys, aby čiara nezožrala farbu */
 const HRUBKA = { lampa: 1.5, lampas: 1.5, vetrnik: 1.4, zvonica: 1.9, vezicka: 2 };
 const hrubka = (kluc, s) => { const r = RAMCEK[kluc] || [0, 0, 60, 60]; return f2((HRUBKA[kluc] || Math.min(2.1, .75 + Math.sqrt(r[2] * r[3]) * .021)) / Math.sqrt(s)); };
@@ -2320,7 +2325,7 @@ const G = (x, y, s, telo, flip, kl, zem2, pred = '', hr = f2(2.2 / s)) => `<g cl
 function dedinkaVec(kluc, o = {}) {
   const t = telo(kluc, o); if (!t) return '';
   const vnutri = kluc.startsWith('nab.') || najdi(kluc)?.skupina === 'nab';
-  return G(o.x || 0, o.y || 0, o.s || 1, cestickaKDveram(kluc, t) + t, o.zrkadlo, kluc.replace(/W+/g, '-'), kluc === 'prazdne' ? '' : zem(kluc, vnutri), trava(kluc, vnutri), hrubka(kluc, o.s || 1));
+  return G(o.x || 0, o.y || 0, o.s || 1, cestickaKDveram(kluc, t) + t, o.zrkadlo, kluc.replace(/W+/g, '-'), kluc === 'prazdne' || o.tien === false ? '' : zem(kluc, vnutri), trava(kluc, vnutri), hrubka(kluc, o.s || 1));
 }
 const kluce = () => Object.values(ZOZNAM).flat();
 /* rámček každej veci (x, y, šírka, výška), zmeraný z kresby */
@@ -2442,6 +2447,6 @@ function svg(kluc, o = {}) {
   const r = RAMCEK[kluc] || [-40, -100, 80, 106];
   return `<svg class="dv-svg" viewBox="${r[0] - 6} ${r[1]} ${r[2] + 12} ${r[3] + 12}" role="img" aria-label="${o.popis || kluc}" preserveAspectRatio="xMidYMax meet"><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${dedinkaVec(kluc, { ...o, x: 0, y: 0, s: 1 })}</g></svg>`;
 }
-return { DVERE_X, dvereX: kluc => { try { return dvereVKresbe(kluc, telo(kluc)); } catch (e) { return kluc in DVERE_X ? DVERE_X[kluc] : null; } }, SKUPINY, ZOZNAM, OBLAKY: ['oblak1', 'oblak2', 'oblak3'], RAMCEK, VOLBY, volba, kluce, telo, dedinkaVec, svg, miesto, G, fc };
+return { DVERE_X, dvereSirka, dvereX: kluc => { try { return dvereVKresbe(kluc, telo(kluc)); } catch (e) { return kluc in DVERE_X ? DVERE_X[kluc] : null; } }, SKUPINY, ZOZNAM, OBLAKY: ['oblak1', 'oblak2', 'oblak3'], RAMCEK, VOLBY, volba, kluce, telo, dedinkaVec, svg, miesto, G, fc };
 })();
 const dedinkaVec = dedinkaKresby.dedinkaVec, DEDINKA_ZOZNAM = dedinkaKresby.ZOZNAM, DEDINKA_VOLBY = dedinkaKresby.VOLBY;
