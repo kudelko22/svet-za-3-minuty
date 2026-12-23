@@ -3251,3 +3251,22 @@ Skúšané skutočnými dotykmi (CDP `dispatchTouchEvent`) na 320×568, 360×640
 - **Na rozhodnutie vlastníka (voľné písanie):** na novom účte je vypnuté a rodič ho nemá kde zapnúť; kto ho má zapnuté, ten ho nemá kde vypnúť, ostane aj po vypnutí a zapnutí priateľov. Prepínač zmizol v 3.0.1 (783c920), pravidlá dnes súhlas oboch rodičov opäť vyžadujú. Text v paneli rodiča ho stále sľubuje, obsluha `data-soc-pisanie` v kóde je. Nemenené.
 - Ďalej: po odmietnutí žiadosti vidí odosielateľ stále „Čaká sa, kým prijme“. Tlačidlo zvuku v hornej lište má na telefóne 40 px (spoločná lišta).
 - **Neskúšané:** skutočný telefón, riadok Zvuky na iPhone, poslanie témy a srdiečko na správu, rozhovor na 800×1280. Krok sprievodcu „Appka na ploche“ sa preskočí, kým je Rodina a účet zvinuté.
+
+## 5.16 – zlúčenie piatich vetiev (vetva claude/v516-zlucenie-fd7ef6, NENASADENÉ, nepushnuté)
+
+Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priatelia. `VERZIA_APPKY` 102, cache `svet3-v66`, 3 novinky.
+
+- **Vyriešené strety:** zem a cesta sa kreslia do `H + 420` a pod šuflík ich predlžuje len `viewBox` v `DedScena.rozmer()`
+  (`overflow: visible` z vetvy ciest zrušené). Nočné svetlé plochy kresieb idú cez `--dv-karta` a `--dv-j-*`, nie cez `--card`
+  a `--sun-l`, tie sú v noci tmavé. `80-pokoj-bez-pohybu.css` ostáva posledný štýl.
+- **Opravené pri skúšaní:** kvety, girlanda, truhly a okno izby v noci; sneh na horách v noci; hlavná cesta na obzore plynulo
+  zmizne namiesto tmavej špičky; žlté miesto na stavanie schované za inou vecou sa už neráta ako viditeľné, scéna sa posunie.
+- **Overené v prehliadači skutočnými ťukmi** (390x780, 360x640, 800x1280, 1280x800, 1440; deň a noc; prázdna aj plná dedinka;
+  nie každá kombinácia): kúpa, presun, uschovanie, batoh, predaj, izba, truhly, Cesta mesiaca, vstup z Domov, Témy a Ja.
+  Na emulátore dva účty: dedinka po obnovení z cloudu, priatelia, správa, nálepka, rebríček. Bez chýb v konzole.
+  Náhodné ťukanie: čiastočné kreslenie sa rovná úplnému (okrem doznievajúcej animácie `trasie`).
+- **Plynulosť pri 4x spomalení:** ako 5.15 (telefón 50 sn/s, tablet pri posune asi 35); kúpa a položenie veci 2 až 3x rýchlejšie.
+- **Cesty, 200 zostáv:** 0 cez dom, hru alebo vodu, 0 nenapojených dverí; ostávajú drobnosti (37x dvere za vecou, 7 slučiek,
+  8x dlhšie skrytý úsek, 1 zalomenie pri dverách).
+- **Neoverené:** skutočný telefón, tablet a iPhone. Emulátor bežal pred poslednými úpravami kresby a žltého miesta.
+- **Čaká na vlastníka:** voľné písanie správ pre rodiča a dve hviezdičkové meny, zámerne nezmenené.

@@ -246,10 +246,10 @@ const DedScena = {
       .map(([x, y, s, k]) => dedinkaVec(k, { x: dsSx(x), y, s })).join('');
     // cesta: jeden súvislý pás od spodku cez námestie (strom stojí na nej) až za kopec; okraje, vyšliapaný stred, kamienky po krajoch
     const ys = []; for (let y = 222; y <= H + 420; y += y < H + 30 ? 6 : 30) ys.push(y); // 5.16: cesta pokračuje aj pod šuflíkom a lištou
-    const okraj = (z, k) => ys.map(y => `${f1(dsCx(y) + z * dsCw(y) * k)} ${y}`);
-    const pas = k => `M${okraj(-1, k).join('L')}L${okraj(1, k).reverse().join('L')}Q${f1(dsCx(222) + dsCw(222) * k)} 215 ${f1(dsCx(222))} 215Q${f1(dsCx(222) - dsCw(222) * k)} 215 ${okraj(-1, k)[0]}Z`; // začiatok na obzore je zaoblený
-    const ciara = (z, k) => `M${okraj(z, k).join('L')}`;
-    const kam = []; for (let y = 236; y < H + 10; y += 15 + rnd() * 16) { const s = dsMier(y), z = kam.length % 2 ? 1 : -1, x = dsCx(y) + z * (dsCw(y) * .5 + 3 * s);
+    const okraj = (z, k, od = 0) => ys.filter(y => y >= od).map(y => `${f1(dsCx(y) + z * dsCw(y) * k)} ${y}`);
+    const pas = (k, od) => `M${okraj(-1, k, od).join('L')}L${okraj(1, k, od).reverse().join('L')}Z`; // na kopci vzadu cesta plynulo zmizne v tráve (prechody ds-cv, ds-co)
+    const ciara = (z, k) => `M${okraj(z, k, 252).join('L')}`;
+    const kam = []; for (let y = 254; y < H + 10; y += 15 + rnd() * 16) { const s = dsMier(y), z = kam.length % 2 ? 1 : -1, x = dsCx(y) + z * (dsCw(y) * .5 + 3 * s);
       kam.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4.5 * s + rnd() * 2 * s)}" ry="${f1(2.8 * s)}" fill="var(--dv-kamen)" stroke="var(--ink)" stroke-width="${f1(1.4 + s * .4)}"/>`); }
     const vnut = []; for (let y = 300; y < H; y += 34 + rnd() * 30) { const s = dsMier(y); vnut.push(`<ellipse cx="${f1(dsCx(y) + (rnd() - .5) * dsCw(y) * .6)}" cy="${f1(y)}" rx="${f1(2.6 * s)}" ry="${f1(1.6 * s)}" fill="var(--ds-cesta-d)" stroke="none"/>`); }
     // chodníčky (od dverí, medzi kamienkami): najprv ich obrys, potom hlavná cesta, potom ich výplň cez okraj cesty, takže sa napoja bez švu a bez tvrdého konca
@@ -272,9 +272,9 @@ const DedScena = {
     const P = (chodniky.plac || []).map(v => ({ x: v.x, y: v.y + 5 * v.s, rx: 15 * v.s + 3, ry: 4.6 * v.s + 2, s: v.s }));
     const plObrys = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx + 2.3)}" ry="${f1(p.ry + 2.3)}" fill="var(--ink)"/>`).join('');
     const plVypln = P.map(p => `<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="${f1(p.rx)}" ry="${f1(p.ry)}" fill="var(--dv-cesta)"/>`).join('');
-    const cesta = `${chObrys}${plObrys}<path d="${pas(.5)}" fill="var(--dv-cesta)" stroke="var(--ink)" stroke-width="2.6"/>${chVypln}${plVypln}
+    const cesta = `<defs>${[['ds-cv', '--dv-cesta'], ['ds-co', '--ink']].map(([i, c]) => `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" y1="224" x2="0" y2="254"><stop offset="0" stop-color="var(${c})" stop-opacity="0"/><stop offset="1" stop-color="var(${c})"/></linearGradient>`).join('')}</defs>${chObrys}${plObrys}<path d="${pas(.5)}" fill="url(#ds-cv)" stroke="url(#ds-co)" stroke-width="2.6"/>${chVypln}${plVypln}
       <path d="${ciara(-1, .4)}" fill="none" stroke="var(--ds-cesta-d)" stroke-width="2.2" opacity=".55"/><path d="${ciara(1, .4)}" fill="none" stroke="var(--ds-cesta-d)" stroke-width="2.2" opacity=".55"/>
-      <path d="${pas(.16)}" fill="var(--ds-cesta-l)" opacity=".6"/>${vnut.join('')}${kam.join('')}`;
+      <path d="${pas(.16, 252)}" fill="var(--ds-cesta-l)" opacity=".6"/>${vnut.join('')}${kam.join('')}`;
     // jazierko vľavo vzadu: breh, voda s odleskom, lekná, trstina a kamene
     const jx = Math.round(dsSx(140)), jy = 318;
     const jazero = `<g class="ds-jazero" data-ziv-x="jazero"><ellipse cx="${jx + 4}" cy="${jy + 3}" rx="80" ry="25" fill="var(--dv-lis-d)" opacity=".45"/>
@@ -325,7 +325,7 @@ const DedScena = {
   nebo() {
     const f1 = v => v.toFixed(1), hory = [[-500, 266], [-380, 214], [-300, 246], [-200, 266], [-130, 220], [-30, 266], [80, 220], [180, 246], [280, 200], [407, 242], [508, 224], [622, 250], [775, 210], [902, 244], [1017, 218], [1144, 248], [1258, 206], [1398, 256], [1500, 226], [1620, 262]];
     let hd = `M${hory[0][0]} ${hory[0][1]}`; for (let i = 1; i < hory.length; i++) { const [x, y] = hory[i], [x0, y0] = hory[i - 1]; hd += ` Q${(x0 + x) / 2} ${Math.min(y0, y) - 6} ${x} ${y}`; }
-    const sneh = `<g clip-path="url(#ds-hc)">${hory.filter(([, y]) => y < 232).map(([x, y]) => `<path d="M${x} ${y - 1}L${x - 30} ${y + 24}l7-5 6 6 6-6 6 6 5-5 6 5z" fill="var(--dv-sneh)"/><path d="M${x} ${y - 1}L${x + 30} ${y + 24}l-7-5-6 6-6-6-6 6-5-5z" fill="var(--ds-hora-t)" opacity=".4"/>`).join('')}</g>`;
+    const sneh = `<g clip-path="url(#ds-hc)">${hory.filter(([, y]) => y < 232).map(([x, y]) => `<path d="M${x} ${y - 1}L${x - 30} ${y + 24}l7-5 6 6 6-6 6 6 5-5 6 5z" fill="var(--ds-sneh)"/><path d="M${x} ${y - 1}L${x + 30} ${y + 24}l-7-5-6 6-6-6-6 6-5-5z" fill="var(--ds-hora-t)" opacity=".4"/>`).join('')}</g>`;
     // v515: tieň na pravom svahu každého štítu (svetlo je zľava) a ďalší, vzdialenejší rad hôr za nimi
     const svah = hory.filter(([, y]) => y < 250).map(([x, y]) => `<path d="M${x} ${y - 2}L${x + 78} 306H${x - 6}Z" fill="var(--ds-hora-t)" opacity=".42"/>`).join('');
     const dalka = hory.map(([x, y], i) => [x + 70 + (i % 3) * 25, Math.max(226, y - 10 - (i % 4) * 5)]); let dd = `M${dalka[0][0] - 160} 290`; dalka.forEach(([x, y], i) => { const [x0, y0] = i ? dalka[i - 1] : [dalka[0][0] - 160, 290]; dd += ` Q${(x0 + x) / 2} ${Math.min(y0, y) - 8} ${x} ${y}`; });
@@ -590,7 +590,7 @@ Domov.smerovnik = () => `<button class="dom-smer" data-go="dedinka" aria-label="
 const DedIzba = {
   html() {
     const okno = `<g transform="translate(300 70)"><rect x="0" y="0" width="200" height="140" rx="14" fill="var(--dv-nebo)" stroke-width="3"/>
-      <circle class="dv-den" cx="150" cy="44" r="16" fill="var(--sun)"/><path class="dv-noc" d="M156 28a16 16 0 1 0 8 28a13 13 0 0 1-8-28z" fill="var(--sun-l)"/>
+      <circle class="dv-den" cx="150" cy="44" r="16" fill="var(--sun)"/><path class="dv-noc" d="M156 28a16 16 0 1 0 8 28a13 13 0 0 1-8-28z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2"/>
       <path d="M0 100Q50 80 100 98T200 92V126a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="var(--dv-kopec3)"/>
       ${dedinkaVec('gulaty', { x: 52, y: 112, s: .5 })}${dedinkaVec('chalupka', { x: 132, y: 116, s: .4 })}
       <path d="M100 0v140M0 70h200" stroke-width="5" stroke="var(--dv-drevo)"/><rect x="0" y="0" width="200" height="140" rx="14" fill="none" stroke-width="3"/>

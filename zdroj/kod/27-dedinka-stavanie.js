@@ -387,8 +387,10 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       const sc = document.getElementById('ds-scena'); if (!sc) return;
       const s = sc.getBoundingClientRect(), vid = r => r.left >= s.left + 10 && r.right <= s.right - 10;
       const els = cil === '*' ? [...sc.querySelectorAll('.dst-ok')] : cil === 'volne' ? [...sc.querySelectorAll('.dst-volne')] : [sc.querySelector('[data-ded="vec:' + cil + '"]')].filter(Boolean);
-      if (!els.length || els.some(e => vid(e.getBoundingClientRect()))) return;
-      const r = els.map(e => e.getBoundingClientRect()).sort((a, b) => Math.abs(a.left - s.left - s.width / 2) - Math.abs(b.left - s.left - s.width / 2))[0];
+      // 5.16: miesto celé schované za inou vecou sa neráta (na nízkom telefóne bolo na očiach len také a dieťa nemalo kam ťuknúť)
+      const volne = e => { const q = (e.querySelector('.dst-el') || e).getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !t || !t.closest('.dst-vec') || e.contains(t); };
+      if (!els.length || els.some(e => vid(e.getBoundingClientRect()) && (cil !== '*' || volne(e)))) return;
+      const dobre = cil === '*' ? els.filter(volne) : els, r = (dobre.length ? dobre : els).map(e => e.getBoundingClientRect()).sort((a, b) => Math.abs(a.left - s.left - s.width / 2) - Math.abs(b.left - s.left - s.width / 2))[0];
       const x = r.left + r.width / 2 - s.left, okr = Math.min(90, sc.clientWidth / 4); // pri presune len toľko, aby miesto bolo vidieť a vec v ruke neodišla
       sc.scrollTo({ left: sc.scrollLeft + (this.posun ? x - (x < sc.clientWidth / 2 ? okr : sc.clientWidth - okr) : x - sc.clientWidth / 2), behavior: tiche ? 'auto' : 'smooth' });
     } catch (e) { /* test bez prehliadača */ }
