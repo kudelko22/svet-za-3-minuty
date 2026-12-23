@@ -46,7 +46,7 @@ function dsZem(x, y, s, w) {
 // 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
-const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28], iglu: [34, 29], sklenik: [17, 30] };
+const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28], iglu: [34, 29], sklenik: [17, 30], zvonica: [25, 30] };
 const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk) => {
@@ -102,6 +102,9 @@ const dsVstup = (typ, x, y, s, zrk) => {
     sklenik: () => { const deb = z => I(`M${z * 38} 10H${z * 12.500}V21.500H${z * 38}z`, 'var(--dv-drevo)') + C(`M${z * 37} 15.700H${z * 13.500}`, 'var(--dv-drevo-d)', 1.400) + C(`M${z * 34.500} 11V21M${z * 16} 11V21`, 'var(--dv-drevo-d)', 2.400), zem = z => I(`M${z * 36} 5.500H${z * 14.500}L${z * 12.500} 10H${z * 38}z`, 'var(--dv-zem2)'), kap = a => I(el(a, 4, 5.400, 5.200), 'var(--dv-lis-l)') + C(`M${a - 3.500} 2.500q3.500 1 3.500 5.500m3.500-5.500q-3.500 1-3.500 5.500`, 'var(--dv-lis-d)', 1.400);
       const mr = [17.500, 25.300, 33]; return tien([[-25, 22, 14, 2.200], [25, 22, 14, 2.200]]) + zem(-1) + zem(1) + [-32.500, -25.300, -18].map(kap).join('') + C(mr.map(a => `M${a} 1l-3.500-7M${a} 1v-9M${a} 1l3.500-7`).join(''), 'var(--ink)', 4.600) + C(mr.map(a => `M${a} 1l-3.500-7M${a} 1v-9M${a} 1l3.500-7`).join(''), 'var(--dv-lis)', 2.300) + I(mr.map(a => `M${n(a - 3.300)} 0q3.300-2 6.600 0l-1 8.500h-4.600z`).join(''), 'var(--sun-d)') + deb(-1) + deb(1)
         + C('M-16.500 21.500l-5.500-4.500M-26-.5', 'var(--ink)', 1) + C('M-19 24.500l-7-4', 'var(--ink)', 4) + I('M-19.500 19H-9.500V28H-19.500z', 'var(--teal)') + C('M-17.500 18.500q3-5.500 6 0', 'var(--ink)', 2) + C('M-17.500 21.500h3', 'var(--teal-l)', 1.400); },
+    // zvonica: široké kamenné schody a dva štíhle cyprusy v črepníkoch
+    zvonica: () => { const cy = z => { const a = z * 28; return krik(a, 9, .1, .1).slice(0, 0) + I(`M${a} 13C${a - 11} 13 ${a - 9}-4 ${a}-29 ${a + 9}-4 ${a + 11} 13 ${a} 13z`, 'var(--dv-lis)') + C(`M${a - 3} 5q-1.500-8 1.500-18M${a + 3} 8q2-5 1-10`, 'var(--dv-lis-l)', 1.900) + I(`M${a - 7.500} 12h15l-2 11h-11z`, 'var(--violet)') + I(`M${a - 8.800} 10h17.600v4h-17.600z`, 'var(--violet-d)'); };
+      return tien([[-28, 23, 9, 2.200], [28, 23, 9, 2.200]]) + [[12.500, 14], [7, 11.500]].map(([b, w]) => I(`M${-w - 1.500} ${b}v4.500H${w + 1.500}v-4.500z`, 'var(--dv-kamen-d)') + P(`M${-w} ${b - 4.500}H${w}l1.500 5H${-w - 1.500}z`, 'var(--dv-kamen)')).join('') + C(`M-9 21.500H9`, 'var(--ds-cesta-o)', 1.200) + cy(-1) + cy(1); },
   };
   return `<g class="ds-vstup" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zrk ? -s : s} ${s})">${V[typ === 'dom' ? 'domov' : typ]()}</g>`;
 };
