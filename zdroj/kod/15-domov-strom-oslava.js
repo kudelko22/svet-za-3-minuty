@@ -140,7 +140,7 @@ function stromSvg(o) {
     s = `<g class="os-kmen"${d(t.kmen)}>${k}</g><g class="os-koruna">${kr}</g>`;
   }
   let v = '';
-  if (zem === 'kopec') v += `<path class="os-zem" d="M14 226C50 206 190 206 226 226C190 240 50 240 14 226Z" fill="${hn >= 2 ? '#BFD08A' : 'var(--sc-front, #5BC56B)'}" stroke-width="3"/>`;
+  if (zem === 'kopec') v += `<path class="os-zem" d="M14 226C50 206 190 206 226 226C190 240 50 240 14 226Z" fill="${hn >= 2 ? 'var(--st-sucha, #BFD08A)' : 'var(--sc-front, #5BC56B)'}" stroke-width="3"/>`;
   else if (zem === 'tien') v += `<ellipse cx="120" cy="229" rx="${st0 ? 46 : 34}" ry="6" fill="#2A2356" opacity=".16" stroke="none"/>`;
   v += `<g transform="translate(120 228) scale(${m}) translate(-120 -228)"><g class="os-rast${o.z ? ' vyrast' : ''}"${o.z ? ` style="--z:${o.z.toFixed(3)};--d:${t.rast}s"` : ''}>${s}</g></g>`;
   if (hn) v += [[46, 220, 20], [196, 224, -30], [70, 229, 60], [178, 230, -10], [34, 226, -50], [206, 218, 40]].slice(0, hn * 2).map(([x, y, a]) => `<path d="M0 0q6-8 15-2q-6 9-15 2z" transform="translate(${x} ${y}) rotate(${a})" fill="${T[1]}" stroke-width="2"/>`).join('');
@@ -168,7 +168,7 @@ const stromScena = (strom, o = {}) => `<div class="so-scena${o.hn ? ' hn' : ''}$
   ${o.domov ? Domov.krajina(temaDna(), false, true) : `  <svg class="so-pozadie" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <rect width="360" height="300" fill="var(--so-sky)"/>
     ${o.luce ? `<g class="so-luce">${Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180, b = (i * 30 + 14) * Math.PI / 180; return `<path d="M180 190L${(180 + 520 * Math.cos(a)).toFixed(0)} ${(190 + 520 * Math.sin(a)).toFixed(0)}L${(180 + 520 * Math.cos(b)).toFixed(0)} ${(190 + 520 * Math.sin(b)).toFixed(0)}Z"/>`; }).join('')}</g>` : ''}
-    <circle cx="312" cy="64" r="21" fill="var(--sc-sun)"/><circle class="len-noc" cx="302" cy="57" r="18" fill="var(--so-sky)"/>${o.hn ? '' : '<circle class="len-den" cx="312" cy="64" r="32" fill="none" stroke="var(--sc-sun)" stroke-width="5" stroke-dasharray=".1 12" stroke-linecap="round"/>'}
+    <circle class="len-den" cx="312" cy="64" r="21" fill="var(--sc-sun)"/>${o.hn ? '' : '<path class="len-noc" d="M313.4 43A21 21 0 1 1 292.8 72.5A18 18 0 0 0 313.4 43Z" fill="var(--sc-sun)"/>'}${o.hn ? '' : '<circle class="len-den" cx="312" cy="64" r="32" fill="none" stroke="var(--sc-sun)" stroke-width="5" stroke-dasharray=".1 12" stroke-linecap="round"/>'}
     <g fill="var(--sc-cloud)">${o.hn ? '<ellipse cx="312" cy="78" rx="36" ry="12"/><circle cx="298" cy="68" r="14"/><circle cx="320" cy="62" r="18"/>' : ''}<ellipse cx="44" cy="120" rx="24" ry="9"/><circle cx="38" cy="113" r="11"/><circle cx="54" cy="110" r="13"/></g>
     <path d="M0 214C50 188 110 192 160 206C210 188 300 186 360 202V300H0Z" fill="var(--so-far)"/>
     <path d="M0 240C70 214 150 222 210 236C270 248 320 230 360 224V300H0Z" fill="var(--so-mid)"/>
