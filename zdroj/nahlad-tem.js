@@ -38,11 +38,10 @@ const cakaj = ms => new Promise(r => setTimeout(r, ms));
         await cmd('Page.navigate', { url: 'file:///' + f.replace(/\\/g, '/') });
         for (let i = 0; i < 100 && await js(`document.readyState === 'complete' && document.querySelectorAll('figure').length`) !== cast.length; i++) await cakaj(50);
         const v = await js(`document.fonts.load('700 20px Grandstander').then(() => document.fonts.ready).then(() => document.body.scrollHeight)`);
-        await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: v, deviceScaleFactor: 1, mobile: false });
-        await js('new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); })');
-        const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
+        if (!(v > 0)) throw new Error('neznáma výška listu ' + k);
+        const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86, captureBeyondViewport: true, clip: { x: 0, y: 0, width: W, height: v, scale: 1 } });
         const meno = path.join(von, ids ? `vyber-${1 + k / na}.jpg` : `list-${String(cast[0].i).padStart(3, '0')}-${String(cast[cast.length - 1].i).padStart(3, '0')}.jpg`);
-        fs.writeFileSync(meno, Buffer.from(o.data, 'base64')); console.log(path.basename(meno));
+        fs.writeFileSync(meno, Buffer.from(o.data, 'base64')); console.log(path.basename(meno), W + ' × ' + v);
       }
       s.close();
     }));
