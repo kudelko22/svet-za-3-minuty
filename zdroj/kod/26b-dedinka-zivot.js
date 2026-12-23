@@ -228,9 +228,9 @@ const DedZivot = {
   // ---------- okolie: stále drobnosti v zábere ----------
   zrus(aj) { this.stale.forEach(b => this.koniec(b)); this.stale = []; if (aj) [...this.behy].forEach(b => this.koniec(b)); },
   okolie() {
-    clearTimeout(this._ot); if (!this.moze() || !this.mapa()) { this.zrus(true); return; }
+    clearTimeout(this._ot); this.stoj(false); if (!this.moze() || !this.mapa()) { this.zrus(true); return; }
     const [l, p] = this.zaber(), str = (l + p) / 2, noc = this.noc(), chcem = new Map(); let volne = this.LIMIT;
-    const kom = [...this.m.ve.querySelectorAll('.dv-usti')].map(n => [n, this.usti(n.closest('.dv'))]).filter(([, u]) => u.x > l + 8 && u.x < p - 8).sort((a, b) => Math.abs(a[1].x - str) - Math.abs(b[1].x - str)).slice(0, 2);
+    const kom = (this.m.kominy = this.m.kominy || [...this.m.ve.querySelectorAll('.dv-usti')].map(n => [n, this.usti(n.closest('.dv'))])).filter(([, u]) => u.x > l + 8 && u.x < p - 8).sort((a, b) => Math.abs(a[1].x - str) - Math.abs(b[1].x - str)).slice(0, 2);
     kom.forEach(([n, u], i) => { const kolko = kom.length > 1 ? 2 : 3; volne -= kolko; chcem.set(`dym|${u.x.toFixed(0)}|${u.y.toFixed(0)}|${kolko}`, b => { for (let j = 0; j < kolko; j++) this.castica(b, u.x, u.y, u.s, 9, DED_CASTICE.dym, DED_DYM, { duration: 5600, delay: -5600 * j / kolko - i * 900, iterations: Infinity, easing: 'linear' }); }); });
     if (noc) DED_SVETLUSKY.filter(([x]) => x > l + 20 && x < p - 20).sort((a, b) => Math.abs(a[0] - str) - Math.abs(b[0] - str)).slice(0, Math.min(3, volne)).forEach(([x, y], i) => chcem.set(`sv|${x}`, b => this.castica(b, x, y, 1, 14, '<g stroke="none"><circle r="13" fill="url(#ds-svetluska)"/><circle r="2.2" fill="#FBFFD9"/></g>', [[0, 0, 0, 0, 1, 1, .15], [.2, 9, -8, 0, 1, 1, 1], [.45, 20, 2, 0, 1, 1, .25], [.7, 4, 10, 0, 1, 1, 1], [1, 0, 0, 0, 1, 1, .15]], { duration: 7600 + i * 1300, delay: -i * 2100, iterations: Infinity, easing: 'ease-in-out' })));
     else if (volne > 1) { const [x, y, f] = [...DED_LUKY].sort((a, b) => Math.abs(a[0] - str) - Math.abs(b[0] - str))[0]; if (x > l && x < p) chcem.set(`mot|${x}`, b => this.letun(b, x, y, .92, dedMotyl(DED_MOTYLE[f]), [[0], [.08, 0, -1], [.2, 22, -20, 10], [.32, 48, -8, -6], [.4, 60, 4], [.52, 60, 5], [.66, 34, -26, -10], [.8, -8, -30, 6], [.92, -14, -6, -4], [1]], { duration: 15000, iterations: Infinity, easing: 'ease-in-out' }, 'mot')); }
@@ -270,11 +270,13 @@ const DedZivot = {
 
   // ---------- pripojenie na scénu (26-dedinka-scena.js) ----------
   rozmer() { const s = this.m, k = s && s.k; this.m = null; if (st.view !== 'dedinka' || !this.stale.length) return; const n = this.mapa(); if (!n || Math.abs(n.k - k) > .0005 || Math.abs(n.y0 - s.y0) > .5 || Math.abs(n.x0 - s.x0) > .5) { this.zrus(true); this.neskor(200); } },
+  // pri posúvaní scény dym, motýľ a svetlušky na chvíľu zastanú (na pomalom tablete to ušetrí asi polovicu práce posúvania), potom pokračujú
+  stoj(on) { if (!!this._stoji === on) return; this._stoji = on; this.stale.forEach(b => b.vrstvy.forEach(e => e.getAnimations({ subtree: true }).forEach(a => { if (on) a.pause(); else if (a.playState === 'paused') a.play(); }))); },
   neskor(ms) { clearTimeout(this._ot); this._ot = setTimeout(() => this.okolie(), ms); },
   po() {
     this.m = null; this.behy.forEach(b => clearTimeout(b.t)); [...this.behy].forEach(b => this.koniec(b)); this.zrus();
     const sc = document.getElementById('ds-scena'); if (!sc || st.view !== 'dedinka') return;
-    if (!sc._ziv) { sc._ziv = 1; sc.addEventListener('scroll', () => this.neskor(260), { passive: true }); }
+    if (!sc._ziv) { sc._ziv = 1; sc.addEventListener('scroll', () => { this.stoj(true); this.neskor(260); }, { passive: true }); }
     this.neskor(1300); // až keď sa dedinka dokreslí a Múdra pristane
   },
 };
