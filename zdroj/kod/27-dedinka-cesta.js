@@ -92,7 +92,8 @@ const DedCesta = {
   viestStav() {
     try {
       const b = document.querySelector('[data-cesta-viest]'), m = document.querySelector('.ct-mesiac'); if (!b || !m) return;
-      const r = m.getBoundingClientRect(), hore = r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight * .88;
+      const r = m.getBoundingClientRect(), hore = r.top > -8 && r.top + r.height / 2 < innerHeight * .88;
+      const dl = document.querySelector('.ct-dole'); b.classList.toggle('skry', !!dl && dl.getBoundingClientRect().top < b.getBoundingClientRect().top); // pri úlohách dole by zakrývalo text
       const nove = hore ? 'dole' : 'hore'; if (b.dataset.stav === nove) return; b.dataset.stav = nove; // text sa prepíše len pri zmene, nie pri každom posune
       b.classList.toggle('dole', hore); b.querySelector('span').textContent = hore ? 'Moja zastávka' : 'K mesiacu'; b.setAttribute('aria-label', hore ? 'Vrátiť sa na moju zastávku' : 'Prejsť po ceste k mesiacu');
     } catch (x) { /* test */ }

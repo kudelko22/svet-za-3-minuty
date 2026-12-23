@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-o9vLU0/dBhvHM/xCgtj2hT8zwjOAo4mwv82cr6wmfmk=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-MixTBLcNnzElfmbw9deWTgax3HDpVXwhRvrV8FMfBpc=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3724,6 +3724,7 @@ main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform
 .ct-viest { position: fixed; right: max(14px, calc(50% - 250px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px 11px 12px; font-size: .98rem;
   color: #1B1640; background: #FFF4D2; border: 2.5px solid #120F33; box-shadow: inset 0 -5px 0 #EBD49A, 0 4px 0 #120F33, 0 0 0 5px rgba(255, 240, 190, .16); }
 .ct-viest-ik { width: 22px; height: 22px; flex: none; transition: transform .25s ease; }
+.ct-viest.skry { visibility: hidden; }
 .ct-viest.dole .ct-viest-ik { transform: rotate(180deg); }
 .ct-viest:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
 .ct-cil .ct-tx { color: #FFE9A6; }
@@ -14346,7 +14347,8 @@ const DedCesta = {
   viestStav() {
     try {
       const b = document.querySelector('[data-cesta-viest]'), m = document.querySelector('.ct-mesiac'); if (!b || !m) return;
-      const r = m.getBoundingClientRect(), hore = r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight * .88;
+      const r = m.getBoundingClientRect(), hore = r.top > -8 && r.top + r.height / 2 < innerHeight * .88;
+      const dl = document.querySelector('.ct-dole'); b.classList.toggle('skry', !!dl && dl.getBoundingClientRect().top < b.getBoundingClientRect().top); // pri úlohách dole by zakrývalo text
       const nove = hore ? 'dole' : 'hore'; if (b.dataset.stav === nove) return; b.dataset.stav = nove; // text sa prepíše len pri zmene, nie pri každom posune
       b.classList.toggle('dole', hore); b.querySelector('span').textContent = hore ? 'Moja zastávka' : 'K mesiacu'; b.setAttribute('aria-label', hore ? 'Vrátiť sa na moju zastávku' : 'Prejsť po ceste k mesiacu');
     } catch (x) { /* test */ }

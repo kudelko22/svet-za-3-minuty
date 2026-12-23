@@ -3204,4 +3204,6 @@ Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna 
 - **Noc v Dedinke:** teplé svetlo na zemi pod lampami a pred domčekmi (`dsSvetlo`), viac hviezd, žiariace svetlušky, čitateľné tabuľky hier (1 2 3, MA LA; `--card` v `.ds-svg .dv`). Prepnutie dňa a noci sa prelína (`.rez-prelin`).
 - **Obloha a tlačidlá:** na 360×640 mesiac a slnko už nie sú pod tlačidlami, balón nie je pod Múdrou na tablete, na telefóne sú Cesta a Stavať vždy v druhom riadku.
 - **Zlúčenie:** zmeny v `26-dedinka-scena.js` sú lokálne (`dsSvetlo`, `nebo()`, `motyle()`, `dsSvetlo(...)` v `veci()`).
-- Merania, snímky a skript `skus.js`: `dedinka-516/mesiac-noc/` v poznámkach hlavnej session. Neoverené: skutočný telefón a tablet, meranie s grafickou kartou.
+- Merania, snímky a skript `skus.js`: `dedinka-516/mesiac-noc/` v poznámkach hlavnej session. Cesta v pokoji pri 4× spomalení: mobil 25 → 57, tablet 25 → 33 snímok/s; spotreba procesora na mobile polovičná, na tablete 63 → 6 % jadra. Prechod do Cesty sa nezrýchlil (stavba stránky 0,4 s, zakrytá nocou).
+- **Zámerne stojí:** vtáky, dym, voda, listy a motýle v Dedinke (5.11.8, každý stály pohyb v kresbe seká). Nezapínať späť.
+- **Overené:** skutočné kliky na emulátore pri 390×780 (účet, Dedinka, Cesta, jazda hore a späť, truhla, odmena, prepnutie noci); ostatné veľkosti (360×640, 800×1280, 1280×800, 1440×900) skriptom a snímkami. Neoverené: skutočný telefón a tablet, meranie s grafickou kartou.
