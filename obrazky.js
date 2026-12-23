@@ -2315,8 +2315,8 @@ function trava(kluc, vnutri) {
 const dvereVKresbe = (kluc, t) => { const m = /M(-?[\d.]+) 0V-?[\d.]+a([\d.]+) \2 0 0 1 [\d.]+ 0V0z/.exec(t || ''); return m ? +m[1] + +m[2] : kluc in DVERE_X ? DVERE_X[kluc] : null; };
 const PRAH = { stodola: ['var(--dv-drevo)', 'var(--dv-drevo-d)'], iglu: ['var(--dv-sneh)', 'var(--dv-kamen-m)'], stan: null };
 const cestickaKDveram = (kluc, t) => { const x = dvereVKresbe(kluc, t), p = kluc in PRAH ? PRAH[kluc] : [T.stone, 'var(--dv-kamen-d)']; if (x == null) return ''; const w = dvereSirka(kluc) + 2.6, d = w - 2.3;
-  // svetlý začiatok chodníka cez tieň budovy, ktorý sa stratí do chodníka pod ním; prechod #ds-dvor je len v scéne Dedinky, v ikone sa preto nekreslí
-  const dvor = `<path class="dv-den" d="M${f1(x - d)} 0H${f1(x + d)}Q${f1(x + d * .4 + 4)} 9 ${f1(x + 6.7)} 18H${f1(x - 6.7)}Q${f1(x - d * .4 - 4)} 9 ${f1(x - d)} 0z" fill="url(#ds-dvor)" stroke="none"/>`;
+  // svetlý začiatok chodníka cez tieň budovy, ktorý sa stratí do chodníka pod ním; v ikone (.dv-svg) je skrytý, aby nevyzeral odseknuto
+  const dvor = `<path class="dv-den dv-dvor" d="M${f1(x - d)} 0H${f1(x + d)}Q${f1(x + d * .4 + 4)} 9 ${f1(x + 6.7)} 18H${f1(x - 6.7)}Q${f1(x - d * .4 - 4)} 9 ${f1(x - d)} 0z" fill="url(#ds-dvor)" stroke="none"/>`;
   return !p ? dvor : dvor + `<path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4v2q0 1.200-1.200 1.200H${f1(x - w - .4)}q-1.200 0-1.200-1.200v-2z" fill="${p[1]}" stroke-width="1.2"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4h-${f1(2 * w + 3.2)}z" fill="${p[0]}" stroke="none"/>`; };
 const dvereSirka = kluc => DVERE_S[kluc] || 6;
 /* 5.16: hrúbka obrysu podľa veľkosti veci a vzdialenosti: malé veci a veci v diaľke majú tenší obrys, aby čiara nezožrala farbu */

@@ -232,7 +232,7 @@ const DedScena = {
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
     // 5.17: aj miesto pred dverami je obsadené, aby krík ani záhon krajiny nezakryl vchod
-    out.maska = (x, y) => { if (dvere.some(v => Math.abs(x - v.x) < v.w + 9 * v.s && y > v.y && y < v.y + 44 * v.s)) return true; const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
+    out.maska = (x, y) => { if (dvere.some(v => Math.abs(x - v.x) < v.w + 9 * v.s && y > v.y && y < v.y + 64 * v.s)) return true; const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
     this._chodniky = out;
     return out;
   },

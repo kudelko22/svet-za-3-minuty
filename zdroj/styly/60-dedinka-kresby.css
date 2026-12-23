@@ -21,6 +21,7 @@
 }
 .dv-noc { display: none; }
 .dv-den { display: inline; }
+.dv-svg .dv-dvor { display: none; }
 :root[data-rezim="mesacny"] .dv-den, .dv-nocny .dv-den { display: none; }
 :root[data-rezim="mesacny"] .dv-noc, .dv-nocny .dv-noc { display: inline; }
 @media (prefers-reduced-motion: no-preference) { .dv .vrtula { animation: dvToc 9s linear infinite; transform-box: fill-box; transform-origin: center; } }
