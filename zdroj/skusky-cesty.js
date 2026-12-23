@@ -21,7 +21,7 @@ const N = +process.argv[2] || 200, SEME = +process.argv[3] || 1;
 new Function('__N', '__SEME', src + `{const N=__N,SEME=__SEME, ENV = process.env;
 st.faza = 'appka'; st.dietaId = 'sk'; st.avatar = nahodnyAvatar(); st.meno = 'T';
 let sm = SEME * 7919 + 13; const rnd = () => (sm = (sm * 1103515245 + 12345) % 2147483648) / 2147483648, ri = n => Math.floor(rnd() * n);
-const RAM = dedinkaKresby.RAMCEK, jx = Math.round(dsSx(140));
+const RAM = dedinkaKresby.RAMCEK, [jx, jy] = DS_JAZERO;
 const typy = DED_VECI.filter(v => v.sk !== 'nabytok' && !v.nekupne && dedKresba(v.id)).map(v => v.id), dom = typy.filter(t => DED_VEC[t].sk === 'domcek');
 const klAll = Dedinka.kluceMiest();
 // jedna zostava: nová dedinka, veci sa kladú skutočnými volaniami; potom pár odobraní a presunov
@@ -43,7 +43,7 @@ function kontrola(ch, d) {
   const noha = o => { const s = Math.max(.45, o.s); return { l: o.l + 1, p: o.p - 1, a: o.y - 10 * s, b: o.y + 4 * s }; };     // pôdorys: päta veci
   const telo = o => ({ l: o.l + 1, p: o.p - 1, a: o.y + o.h * .85, b: o.y - 10 * Math.max(.45, o.s) });                    // vec nad pätou (cesta tu je skrytá)
   const v = (r, p) => p.x >= r.l && p.x <= r.p && p.y >= r.a && p.y <= r.b;
-  const voda = p => ((p.x - jx) / 70) ** 2 + ((p.y - 318) / 19) ** 2 < 1;
+  const voda = p => ((p.x - jx) / 70) ** 2 + ((p.y - jy) / 19) ** 2 < 1;
   const dvere = [];
   { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + (dedinkaKresby.dvereX('domov') || 0) * s, y, pevne: 'dom' }); }
   DedScena.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + (dedinkaKresby.dvereX(m.h.id) || 0) * m.s, y: m.y, pevne: m.h.id }); });
@@ -78,7 +78,7 @@ function kontrola(ch, d) {
     if (t === 'kamen_cesta') return; const a = l + w * .2, b = l + w * .8;
     if (((m.x - DS_X) / 90) ** 2 + ((y - DS_STROM[1]) / 25) ** 2 < 1 || (y < DS_STROM[1] + 6 && y > DS_STROM[1] - 110 && a < DS_X + 56 && b > DS_X - 56)) vec.push('vec-na-namesti');
     if (y > 222 && !(b < dsCx(y) - dsCw(y) / 2 || a > dsCx(y) + dsCw(y) / 2)) vec.push('vec-na-ceste');
-    if (!(b < jx - 60 || a > jx + 60) && Math.abs(y - 318) < 22) vec.push('vec-vo-vode');
+    if (!(b < jx - 60 || a > jx + 60) && Math.abs(y - jy) < 22) vec.push('vec-vo-vode');
     if (P.some(o => o.kl !== k && o.typ !== 'luka' && o.typ !== 'kamen_cesta' && !Object.prototype.hasOwnProperty.call(d.miesta, o.kl || '') && !(b <= o.l + (o.p - o.l) * .2 || a >= o.p - (o.p - o.l) * .2) && Math.abs(y - o.y) < 9 * Math.max(o.s, m.s))) vec.push('vec-na-hre-domcu-lampe');
     if (P.some(o => o.kl && o.kl !== k && !(b <= o.l + (o.p - o.l) * .2 || a >= o.p - (o.p - o.l) * .2) && Math.abs(y - o.y) < 6 * Math.max(o.s, m.s))) vec.push('vec-na-vec'); });
   // zakryté vchody: dvere alebo rohožka hry či hlavného domu za vecou dieťaťa, ktorá stojí pred nimi (podľa miesta)

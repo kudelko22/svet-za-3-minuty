@@ -992,6 +992,14 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   HRY.forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
   Dedinka.kluceMiest().forEach(k => { const m = dedMiesto(k); if (!m || m.x < 20 || m.x > DS_W - 20) ch("miesto mimo sceny " + k); });
   if (dedMiesto("r9c1") || dedMiesto("x")) ch("zle miesto");
+  // 5.17: uložené dedinky ostávajú platné. Dáta nesú len kľúče miest; každý kľúč zo starších verzií musí mať polohu v scéne a načítanie nesmie stratiť ani zdvojiť žiadnu vec
+  { const kl = Dedinka.kluceMiest(), uzke = DED_VECI.filter(v => v.sk !== "nabytok" && v.sirka === 1).map(v => v.id), siroke = DED_VECI.filter(v => v.sirka === 2).map(v => v.id), pocet = d => { const o = { ...d.batoh }; Object.values(d.miesta).forEach(v => { o[v[0]] = (o[v[0]] || 0) + 1; }); return JSON.stringify(Object.entries(o).filter(x => x[1]).sort()); };
+    if (kl.length !== 80) ch("5.17: pocet miest sa zmenil " + kl.length);
+    const A = { ...Dedinka.zalozNovy(), zem: 5, miesta: {}, batoh: { ker: 3 } }, B = { ...A, miesta: {}, batoh: {} };
+    kl.forEach((k, i) => { A.miesta[k] = [uzke[i % uzke.length], i % 2, "1"]; }); for (let r = 1; r <= 5; r++) [1, 3, 4, 5, 7].filter(c => c !== (r % 2 ? 3 : 4) && c !== (r % 2 ? 5 : 3)).forEach((c, i) => { B.miesta["r" + r + "c" + c] = [siroke[(r + i) % siroke.length], 0, ""]; });
+    [A, B].forEach((x, n) => { const s = JSON.parse(JSON.stringify(x)), c = Dedinka.cisti(s), c2 = Dedinka.cisti(JSON.parse(JSON.stringify(c)));
+      if (pocet(c) !== pocet(x)) ch("5.17: nacitanie zmenilo pocet veci " + n); if (JSON.stringify(c) !== JSON.stringify(c2)) ch("5.17: druhe nacitanie meni dedinku " + n);
+      Object.entries(c.miesta).forEach(([k, v]) => { const m = dedMiesto(k, DED_VEC[v[0]].sirka); if (!m || !(m.x > 20 && m.x < DS_W - 20 && m.y > 200 && m.y < DS_H)) ch("5.17: vec bez miesta " + k); }); if (!n && Object.keys(c.miesta).length !== 80) ch("5.17: stratene miesto"); }); }
   [1, 2, 3, 4, 5].forEach(r => { if ((DS_DOPLNKY[r] || []).reduce((n, g) => n + g[2].length, 0) !== DED_DOPLNKY[r]) ch("doplnkove miesta rad " + r); });
   for (let r = 1; r <= 5; r++) for (let c = 1; c <= 8; c++) if (!dedKlucOk("r" + r + "c" + c)) ch("stary kluc miesta " + r + c);
   if (dedKlucOk("r2d12") || dedKlucOk("r1d1") || !dedKlucOk("r5d14") || dedMiesto("r2d12")) ch("kluc doplnkoveho miesta");
