@@ -90,11 +90,10 @@
   .skupiny.rad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
   .skupiny.rad .skupina { width: auto; }
 
-  /* Ja, Pas objaviteľa a Misia: obsah v dvoch stĺpcoch, nadpis cez celú šírku */
-  #main:has(> .ja-preukaz), #main:has(> .pas-str), #main:has(> .misia-dnes) { display: block; column-count: 2; column-gap: 32px; }
-  #main:has(> .ja-preukaz) > *, #main:has(> .pas-str) > *, #main:has(> .misia-dnes) > * { break-inside: avoid; margin-bottom: 18px; }
+  /* Pas objaviteľa a Misia (Ja má pevné stĺpce v 77-priatelia-ja.css): obsah v dvoch stĺpcoch, nadpis cez celú šírku */
+  #main:has(> .pas-str), #main:has(> .misia-dnes) { display: block; column-count: 2; column-gap: 32px; }
+  #main:has(> .pas-str) > *, #main:has(> .misia-dnes) > * { break-inside: avoid; margin-bottom: 18px; }
   #main:has(> .pas-str) > .hra-top, #main:has(> .misia-dnes) > :is(.hra-top, p.muted:first-of-type) { column-span: all; }
-  #main:has(> .ja-preukaz) > .ja-preukaz { margin-top: 4px; }
 
   /* Priatelia: karta s úvodom nie je natiahnutá cez celú šírku */
   #main > .pr { width: 100%; max-width: 760px; margin-inline: auto; }

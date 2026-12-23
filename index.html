@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-7n5Bh/Dguqg6Iw9OxjgpgOvbbIYBuBwzJkwIp5uyr/8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-LC9AHzwJdOEYY7qV01rEuSip8BOw7VdlRj+Vs5rcmtw=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -2081,14 +2081,6 @@ body:has(main > .ihrisko) .blobs { display: none; }
 .ja-kat-r b { font: 800 .875rem/1 var(--fd); }
 .ja-kat-r .pruh { grid-column: 1 / -1; height: 12px; }
 .ja-kat-r .pruh i { background: var(--pc, var(--teal)); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .14); }
-.ja-viac { display: grid; gap: 12px; }
-.ja-viac[open] { gap: 12px; }
-.ja-viac > summary { display: inline-flex; align-items: center; gap: 4px; list-style: none; cursor: pointer; font: 800 .9rem/1 var(--fd); color: var(--link); }
-.ja-viac > summary::-webkit-details-marker { display: none; }
-.ja-viac > summary .ikn { width: 18px; height: 18px; transition: rotate .2s; }
-.ja-viac[open] > summary { margin-bottom: 12px; }
-.ja-viac[open] > summary .ikn { rotate: 180deg; }
-.ja-viac > .ja-kat-r + .ja-kat-r { margin-top: 12px; }
 .ja-nh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ja-nh small { font: 800 .81rem/1 var(--fd); color: var(--muted); }
 /* rodina */
@@ -2124,16 +2116,6 @@ body:has(main > .ihrisko) .blobs { display: none; }
 .pr-av.velky { --s: 116px; border-width: 3px; box-shadow: 0 5px 0 var(--ink); }
 
 /* rad priateľov v páse */
-.pribehy { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 4px; scrollbar-width: none; }
-.pribehy::-webkit-scrollbar { display: none; }
-.pribeh { position: relative; flex: none; display: grid; justify-items: center; gap: 5px; width: 66px; padding: 0; border: 0; background: none; font: inherit; color: var(--text); }
-.pribeh .pr-av { --s: 60px; transition: transform .2s var(--spring); }
-.pribeh:active .pr-av { transform: scale(.92); }
-.pribeh small { max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .8rem/1.1 var(--fb); }
-.pribeh-plus .pr-av { place-items: center; border-style: dashed; background: var(--card); }
-.pribeh-plus .ikn { width: 28px; height: 28px; color: var(--text); }
-.pr-ohn { position: absolute; right: -1px; top: 38px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
-.pr-ohn .ikn { width: 16px; height: 16px; }
 
 /* karty Správy, Rebríček, Pridať */
 .pr-taby { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--obrys); border-radius: 18px 20px 18px 22px; overflow: hidden; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
@@ -2163,7 +2145,7 @@ body:has(main > .ihrisko) .blobs { display: none; }
 .pr-k.nova .odkaz small { font-weight: 700; }
 .pr-k .pr-poc { align-self: center; }
 .pr-k:active .odkaz { transform: translateY(2px); }
-.anim .pr-k, .anim .pribeh { animation: prIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.anim .pr-k { animation: prIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .pr-k.nova .odkaz { animation: prNadych .7s ease-in-out .5s 1; }
 @keyframes prIn { from { opacity: 0; transform: translateY(14px); } }
 @keyframes prNadych { 40% { transform: scale(1.04); } }
@@ -2243,7 +2225,6 @@ body:has(main > .ihrisko) .blobs { display: none; }
 .soc-intro p.pr-mala { font-size: .86rem; text-align: left; }
 
 /* načítavanie: siluety namiesto textu */
-.pr-tien { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2.5px dashed var(--ink); background: var(--card); animation: prPulz 1.2s ease-in-out infinite alternate; }
 .pr-kostra { display: grid; gap: 14px; }
 .pr-kostra span { height: 62px; border: 2.5px dashed var(--sand); border-radius: 16px 18px 18px 5px; margin-left: 60px; background: var(--card); animation: prPulz 1.2s ease-in-out infinite alternate; }
 .pr-kostra span:nth-child(2) { animation-delay: .2s; margin-right: 40px; }
@@ -2353,8 +2334,8 @@ body:has(main > .ihrisko) .blobs { display: none; }
 @keyframes oznPryc { to { transform: translateY(-140%); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim .pr-k, .anim .pribeh, .anim .pr-ziadost, .anim .pr-ziadost .zal, .pr-k.nova .odkaz, .pr-kruhy span, .anim .pr-blok, .anim .pr-stup > .pr-av, .anim .pr-koruna, .pr-koruna .ikn,
-  .anim .soc-kod, .pr-tien, .pr-kostra span, .anim .pr-ja .pr-av, .dm-dole .ikn, .dm .msg-nal, .dm-chat > .msg, .msg-r, .soc-ozn, .soc-ozn.pryc { animation: none !important; }
+  .anim .pr-k, .anim .pr-ziadost, .anim .pr-ziadost .zal, .pr-k.nova .odkaz, .pr-kruhy span, .anim .pr-blok, .anim .pr-stup > .pr-av, .anim .pr-koruna, .pr-koruna .ikn,
+  .anim .soc-kod, .pr-kostra span, .anim .pr-ja .pr-av, .dm-dole .ikn, .dm .msg-nal, .dm-chat > .msg, .msg-r, .soc-ozn, .soc-ozn.pryc { animation: none !important; }
 }
 /* 5.0: Rodičovská časť, prihlásenie, vytváranie účtu, pridanie na plochu. Sem patria nové štýly tejto sekcie (smer: pokojné: obrys 2 px, bez nakrivo položených prvkov, prepínače).
    Súbor sa načíta až po starých štýloch a po 40-system.css, takže prepíše pravidlá zo 4.9. Staré pravidlá, ktoré nahradíš, zmaž v ich pôvodnom súbore. */
@@ -5067,11 +5048,10 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   .skupiny.rad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
   .skupiny.rad .skupina { width: auto; }
 
-  /* Ja, Pas objaviteľa a Misia: obsah v dvoch stĺpcoch, nadpis cez celú šírku */
-  #main:has(> .ja-preukaz), #main:has(> .pas-str), #main:has(> .misia-dnes) { display: block; column-count: 2; column-gap: 32px; }
-  #main:has(> .ja-preukaz) > *, #main:has(> .pas-str) > *, #main:has(> .misia-dnes) > * { break-inside: avoid; margin-bottom: 18px; }
+  /* Pas objaviteľa a Misia (Ja má pevné stĺpce v 77-priatelia-ja.css): obsah v dvoch stĺpcoch, nadpis cez celú šírku */
+  #main:has(> .pas-str), #main:has(> .misia-dnes) { display: block; column-count: 2; column-gap: 32px; }
+  #main:has(> .pas-str) > *, #main:has(> .misia-dnes) > * { break-inside: avoid; margin-bottom: 18px; }
   #main:has(> .pas-str) > .hra-top, #main:has(> .misia-dnes) > :is(.hra-top, p.muted:first-of-type) { column-span: all; }
-  #main:has(> .ja-preukaz) > .ja-preukaz { margin-top: 4px; }
 
   /* Priatelia: karta s úvodom nie je natiahnutá cez celú šírku */
   #main > .pr { width: 100%; max-width: 760px; margin-inline: auto; }
@@ -5311,13 +5291,49 @@ body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(7
 /* užšie telefóny: riadok rebríčka bez titulku stĺpcov a s menšími medzerami, nič sa neorezáva */
 @media (max-width: 380px) { .pr-r { grid-template-columns: 20px 36px minmax(0, 1fr) 42px 48px; gap: 6px; padding-inline: 8px; } .pr-r .pr-av { --s: 36px; } }
 
+/* rebríček: štítok Ty drží na postavičke ako menovka, stupne sa na širokom displeji nerozťahujú */
+.pr-stup .pr-ty { position: relative; left: auto; top: auto; margin: -17px 0 -3px; padding: 4px 9px 3px; font-size: .84rem; rotate: -4deg; }
+.pr-podium-o { width: 100%; max-width: 520px; margin-inline: auto; }
+/* zamknutí Priatelia: krátko pre dieťa, podrobnosti pre rodiča sú zvinuté */
+.soc-viac > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; list-style: none; cursor: pointer; font: 800 1rem/1.2 var(--fd); color: var(--link); }
+.soc-viac > summary::-webkit-details-marker { display: none; }
+.soc-viac > summary .ikn { width: 20px; height: 20px; transition: rotate .2s; }
+.soc-viac[open] > summary .ikn { rotate: 180deg; }
+.soc-viac p + p { margin-top: 10px; }
+.soc-intro .cta { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* v rozhovore je hlásenie hore, inak zakrýva pole na písanie */
+body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0px)); }
+:root[data-rezim="mesacny"] .search.bez-lupy { background-image: none; }
+/* široký displej: nálepky vľavo, vety vpravo, aby na správy ostalo miesto */
+@media (min-width: 900px) and (min-height: 461px) {
+  .dm { --dm-o: max(12px, calc((100% - 980px) / 2)); }
+  .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .dm-pisanie > :is(.dm-text, .dm-temy) { grid-column: 1 / -1; order: -1; }
+  .dm-nalepky .nal { width: 46px; height: 46px; padding: 4px; }
+  .dm-vety { max-height: 160px; overflow-y: auto; scrollbar-width: thin; }
+}
+
 /* ===== Ja ===== */
+.ja-st { display: contents; }
 .ja-dlazdice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ja-dl { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 108px; padding: 12px 8px 16px; border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--c, var(--sky-l)); box-shadow: 0 4px 0 var(--ink); font: 800 1.1rem/1.1 var(--fd); color: var(--text); }
 .ja-dl-ik { display: grid; place-items: center; width: 56px; height: 56px; border: var(--obrys-m); border-radius: 50%; background: var(--card); }
 .ja-dl-ik .ikn { width: 34px; height: 34px; }
 .ja-dl:active { translate: 0 2px; box-shadow: 0 2px 0 var(--ink); }
-.ja-skup { border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+/* jeden zoznam s deliacimi čiarami, nie karty pod sebou */
+.ja-zoznam { border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.ja-zoznam > * + * { border-top: 2px solid var(--sand); }
+.ja-zoznam > .rez-karta { gap: 12px; min-height: 68px; margin: 0; padding: 8px 14px; border-width: 0; border-radius: 0; background: none; box-shadow: none; }
+.ja-zoznam > * + .rez-karta { border-top-width: 2px; }
+.ja-zoznam .rez-karta .n2 { font: 800 1.15rem/1.15 var(--fd); }
+.rez-sw { height: 44px; }
+.rez-sw i { top: 6px; }
+.ja-nic { margin: 0; padding: 4px 2px; font: 500 1rem/1.5 var(--fb); }
+.ja-nic .ikn { display: inline-block; width: 22px; height: 22px; vertical-align: -5px; }
+/* kategórie patria k Prebratým témam */
+.ja-kruh > .ja-skup { grid-column: 1 / -1; margin: 0 -14px -14px; border-top: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.ja-katy { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; align-items: end; }
+.ja-kruh .ja-kat-r .pruh { background: var(--card); }
 .ja-skup > summary { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px; list-style: none; cursor: pointer; }
 .ja-skup > summary::-webkit-details-marker { display: none; }
 .ja-skup > summary .ikb { flex: none; width: 48px; height: 48px; margin: 0; background: var(--sun-l); }
@@ -5330,10 +5346,15 @@ body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(7
 .ja-skup-t .rd-prehlad > .h2 { display: none; }
 .ja-skup-t .ja-rad .btn { flex: 1 1 auto; min-height: 48px; }
 .ja-skup-t .btn.wide { min-height: 48px; }
-.ja-skup-t .ja-viac { margin-top: 2px; }
 .ja-uprav { min-height: 48px; }
 .ja-dl.spr-karta { display: grid; width: auto; gap: 8px; padding: 12px 8px 16px; text-align: center; background: var(--c); }
 .ja-dl.spr-karta b { display: block; font: 800 1.1rem/1.1 var(--fd); }
+
+/* tablet na šírku a počítač: dva pevné stĺpce, rozbalený riadok predlžuje len svoj stĺpec */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  #main:has(> .ja-st) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .ja-st { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
 /* 10. 12. 2026, pravidlo vlastníka: „nebudú sa žiadne karty ani ikonky ani strom hýbať svojvoľne, iba sova je taká živá a niektoré veci v dedinke“.
    Samy od seba sa hýbu len Múdra a vybrané veci v Dedinke (zvieratká, dym, svetlá). Tu sa vypínajú stále (nekonečné) pohyby kariet, ikon,
    tlačidiel, štítkov, obrázkov tém, osláv a hlavičky. Pohyb ako odpoveď na dotyk alebo udalosť ostáva (má vlastné triedy).
@@ -9281,7 +9302,8 @@ const Domov = {
     return `<section class="karta dom-odmena"><span class="zal" style="--c:var(--teal)">Ďalšia odmena</span>${obr}<div><b>Ešte ${o.cena - st.body} ${ii(ikn('hviezda'))} a máš ${NAZVY_ODMIEN[o.kluc]}!</b><div class="pruh"><i style="width:${pct}%"></i></div><small class="cis">${st.body} z ${o.cena} ${ii(ikn('hviezda'))}</small></div></section>`;
   },
 };
-/* Ja: vedľajšie časti sú zvinuté riadky s veľkou ikonou namiesto naskladaných kariet; otvorené si pamätá JA_OTV */
+/* Ja: vedľajšie časti sú riadky jedného zoznamu (.ja-zoznam), kategórie patria k Prebratým témam; otvorené si pamätá JA_OTV.
+   .ja-st sú dva pevné stĺpce na širokom displeji (na telefóne display: contents), rozbalenie riadku tak nič nepresunie. */
 const JA_OTV = new Set();
 const jaSkup = (id, ik, nazov, pocet, telo) => `<details class="ja-skup" data-ja-skup="${id}"${JA_OTV.has(id) ? ' open' : ''}><summary><span class="ikb">${ikn(ik)}</span><b>${nazov}</b>${pocet !== '' ? `<small class="cis">${pocet}</small>` : ''}${ikn('dole', 'ja-sip')}</summary><div class="ja-skup-t">${telo}</div></details>`;
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.ja-skup')) { if (d.open) JA_OTV.add(d.dataset.jaSkup); else JA_OTV.delete(d.dataset.jaSkup); } }, true);
@@ -9347,34 +9369,29 @@ const views = {
     const katRiadok = x => `<div class="ja-kat-r" style="--pc:${x.c}"><span>${x.nazov}</span><b class="cis">${x.hotovo}/${x.n}</b><div class="pruh"><i style="width:${Math.round(x.hotovo / x.n * 100)}%"></i></div></div>`;
     const rodina = `${maRodica() ? `<div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>` : `<p class="tx">Účet rodiča: ${esc(C && C.pouzivatel ? C.pouzivatel.email || '' : '')}<br><span id="cloud-stav">${esc(C ? C.stavUlozenia : '')}</span></p>
         <div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>
-        <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>
-        ${Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`}`}`;
-    return `<section class="ja-preukaz prof-top"><span class="dz-miesto dz-m-ja" data-miesto="ja" data-vyraz="ahoj"></span><div class="ja-preukaz-hl"><span>Preukaz objaviteľa</span>${logo()}</div>
+        <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>`}${Plocha.karta() || (Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`)}`;
+    return `<div class="ja-st"><section class="ja-preukaz prof-top"><span class="dz-miesto dz-m-ja" data-miesto="ja" data-vyraz="ahoj"></span><div class="ja-preukaz-hl"><span>Preukaz objaviteľa</span>${logo()}</div>
         <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${st.avatar.pozadie}">${postavicka(st.avatar)}</button>
         <div class="ja-udaje"><h1 class="n0">${esc(st.meno)}</h1><span class="st">${vekText(st.vek)}</span>
           <span class="ja-rad"><span class="st cis">${ikn('hviezda')}${st.body} z učenia</span><span class="st cis">${ikn('plamen')}${s} ${dni(s)}</span></span></div>
-        <button class="btn dve maly wide ja-uprav" data-upravit>${ikn('ceruzka')}Upraviť postavičku, meno a vek</button></section>
+        <button class="btn dve maly wide ja-uprav" data-upravit>${ikn('ceruzka')}Upraviť profil</button></section>
       <section class="ja-kruh">
         <div class="ja-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--sand)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--leaf)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(h / vsetky * obvod).toFixed(1)} ${obvod}" transform="rotate(-90 50 50)"/></svg><b class="cis">${h}</b></div>
         <div><h2 class="n2">Prebraté témy</h2><p class="tx">${h === vsetky ? 'Všetky. Žiadna nechýba.' : `${h} z ${vsetky}`}</p></div>
+        ${jaSkup('kat', 'kompas', 'Podľa kategórií', '', `<div class="ja-katy">${k.map(katRiadok).join('')}</div>`)}
       </section>
-      ${kartaOdznakov()}
-      <div class="ja-dlazdice"><button class="ja-dl auto-mala" data-auto-start="${tD().id}" style="--c:var(--sky-l)"><span class="ja-dl-ik">${ikn('auto')}</span><b>Do auta</b></button>
-        <button class="ja-dl spr-karta" data-sprievodca style="--c:var(--sun-l)"><span class="ja-dl-ik">${ikn('kompas')}</span><b>Sprievodca</b></button></div>
-      <div class="ja-vzhlad">${Rezim.karta()}${Pozadie.karta()}</div>
-      ${Plocha.karta()}
-      ${maRodica() ? '' : jaSkup('rodic', 'stit', 'Pre rodiča', '', prehladRodica())}
-      ${jaSkup('kat', 'kompas', 'Podľa kategórií', `${k.length}`, `${k.slice(0, 4).map(katRiadok).join('')}${k.length > 4 ? `<details class="ja-viac"><summary>Všetkých ${k.length} kategórií${ikn('dole')}</summary>${k.slice(4).map(katRiadok).join('')}</details>` : ''}`)}
-      ${jaSkup('ulozene', 'srdce', 'Uložené témy', f.length || '', f.length ? `<div class="list">${f.map(row).join('')}</div>` : `<div class="empty">${owl('hi')}<span>Zatiaľ nič. V téme ťukni na ${ikn('srdce')} a nájdeš ju tu.</span></div>`)}
-      ${Zvuk.ios ? `<section class="card prof">
-        <span class="lbl">Zvuky</span>
-        <div class="tests"><button class="btn mud" data-test-zvuk="web">${ikn('zvuk')}Test 1</button><button class="btn" data-test-zvuk="subor">${ikn('zvuk')}Test 2</button></div>
+      ${kartaOdznakov()}</div>
+      <div class="ja-st"><div class="ja-dlazdice"><button class="ja-dl auto-mala" data-auto-start="${tD().id}" style="--c:var(--sky-l)"><span class="ja-dl-ik">${ikn('auto')}</span><b>Do auta</b></button>
+        <button class="ja-dl spr-karta" data-sprievodca style="--c:var(--violet-l)"><span class="ja-dl-ik">${ikn('kompas')}</span><b>Sprievodca</b></button></div>
+      <div class="ja-zoznam">${jaSkup('ulozene', 'srdce', 'Uložené témy', f.length || '', f.length ? `<div class="list">${f.map(row).join('')}</div>` : `<p class="ja-nic">V téme ťukni na ${ikn('srdce')} a nájdeš ju tu.</p>`)}
+      ${Rezim.karta()}${Pozadie.karta()}
+      ${Zvuk.ios ? jaSkup('zvuky', 'zvuk', 'Zvuky', '', `<div class="tests"><button class="btn mud" data-test-zvuk="web">${ikn('zvuk')}Test 1</button><button class="btn" data-test-zvuk="subor">${ikn('zvuk')}Test 2</button></div>
         <p class="muted">Ťuknite na oba testy a vyberte ten, ktorý počujete:</p>
         <div class="seg2"><button data-sposob="web" aria-pressed="${Zvuk.sposob === 'web'}">Počujem Test 1</button><button data-sposob="subor" aria-pressed="${Zvuk.sposob === 'subor'}">Počujem Test 2</button></div>
-        <p class="diag" id="diag">${esc(Zvuk.diag())}</p>
-      </section>` : ''}
-      ${jaSkup('rodina', 'priatelia', 'Rodina a účet', '', rodina)}
-      <p class="ja-pata">${maRodica() ? '' : `Verzia appky ${VERZIA_NAZOV} · ${vsetky} tém. Pokrok každého dieťaťa sa ukladá do cloudu k účtu rodiča.<br>`}Obrázky emoji: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licencia CC BY-SA 4.0). <button type="button" class="link" data-pr-text="licencie">O appke a licencie</button></p>`;
+        <p class="diag" id="diag">${esc(Zvuk.diag())}</p>`) : ''}
+      ${maRodica() ? '' : jaSkup('rodic', 'stit', 'Pre rodiča', '', prehladRodica())}
+      ${jaSkup('rodina', 'priatelia', 'Rodina a účet', '', rodina)}</div>
+      <p class="ja-pata">${maRodica() ? '' : `Verzia appky ${VERZIA_NAZOV} · ${vsetky} tém. Pokrok každého dieťaťa sa ukladá do cloudu k účtu rodiča.<br>`}Obrázky emoji: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (licencia CC BY-SA 4.0). <button type="button" class="link" data-pr-text="licencie">O appke a licencie</button></p></div>`;
   },
 };
 
@@ -9447,15 +9464,15 @@ function rebricekHtml() {
   const hl = `<div class="pr-nh"><h2 class="n1">Tento týždeň</h2><span class="st">${ikn('kalendar')}${konci}</span></div>`;
   if (z.length < 2) return `${hl}<div class="pr-prazdne">${prMudra('zvedava', 'Rebríček je zatiaľ len tvoj. Pridaj si priateľov a súťažte, kto získa za týždeň viac hviezd.')}
     <button class="btn wide" data-soc-tab="pridat">${ikn('plus')}Pridať priateľa</button></div>`;
-  const VYS = [118, 88, 70], FAR = ['var(--sun)', 'var(--sky-l)', 'var(--coral-l)'];
+  const VYS = [118, 92, 80], FAR = ['var(--sun)', 'var(--sky-l)', 'var(--coral-l)'];
   const stup = (x, i) => `<div class="pr-stup${i === 0 ? ' prvy' : ''}${x.ja ? ' ja' : ''}" style="--h:${VYS[i]}px;--c:${FAR[i]};--i:${i}">
-      ${i === 0 ? `<span class="pr-koruna">${ikn('koruna')}</span>` : ''}${x.ja ? '<span class="pr-ty">Ty</span>' : ''}${prAv(x.avatar, x.pid)}<b>${esc(x.meno)}</b>
+      ${i === 0 ? `<span class="pr-koruna">${ikn('koruna')}</span>` : ''}${prAv(x.avatar, x.pid)}${x.ja ? '<span class="pr-ty">Ty</span>' : ''}<b>${esc(x.meno)}</b>
       <div class="pr-blok"><span class="pr-miesto">${i + 1}</span><span class="st cis">${ikn('hviezda')}${x.b}</span></div></div>`;
   const top = z.slice(0, 3), poradie = top.length === 3 ? [1, 0, 2] : [1, 0];
   const ostatni = z.slice(3), moje = z.findIndex(x => x.ja), pred = z[moje - 1];
-  const chyba = pred ? Math.max(1, pred.b - ja.b + (pred.s >= ja.s ? 1 : 0)) : 0;
+  const chyba = pred ? Math.max(1, pred.b - ja.b + (pred.s > ja.s ? 1 : 0)) : 0;
   const povz = moje === 0 ? (ja.b > 0 ? 'Si na prvom mieste. Len tak ďalej.' : 'Nový týždeň sa začal. Kto prvý preberie tému, bude na vrchu!')
-    : `Na ${moje === 1 ? 'prvé' : moje + '.'} miesto ti chýba ${prBody(chyba)}. Zvládneš to!`;
+    : `Na ${moje === 1 ? 'prvé' : moje + '.'} miesto ti ${prPl(chyba, 'chýba', 'chýbajú', 'chýba')} ${prBody(chyba)}. Zvládneš to!`;
   return `${hl}<div class="pr-podium-o"><div class="pr-podium${top.length === 2 ? ' dvaja' : ''}">${poradie.map(i => stup(top[i], i)).join('')}</div>
     ${ostatni.length ? `<div class="pr-reb" role="table" aria-label="Ďalšie miesta"><div class="pr-r hlav" role="row"><span></span><span></span><span></span><span role="columnheader">séria</span><span role="columnheader">hviezdy</span></div>
       ${ostatni.map((x, i) => `<div class="pr-r${x.ja ? ' ja' : ''}" role="row"><span class="pr-por">${i + 4}</span>${prAv(x.avatar, x.pid)}<b>${esc(x.meno)}${x.ja ? ' <span class="pr-ty">Ty</span>' : ''}</b>
@@ -9467,19 +9484,17 @@ const prMudra = (vyraz, text) => `<div class="pr-povz"><span class="pr-m dz-mies
 Object.assign(views, {
   priatelia() {
     const So = socC();
-    if (!So || !So.nacitane) return `<div class="pr pr-nacitava" aria-busy="true"><div class="pr-vrch">${prHlava(0)}<div class="pribehy">${'<span class="pr-tien"></span>'.repeat(4)}</div></div>
+    if (!So || !So.nacitane) return `<div class="pr pr-nacitava" aria-busy="true"><div class="pr-vrch">${prHlava(0)}</div>
       <div class="pr-kostra">${'<span></span>'.repeat(3)}</div><p class="pr-mala">Načítavam priateľov…</p><p class="pr-mala pr-neskoro">Trvá to dlhšie. Možno si bez internetu, skús to neskôr.</p></div>`;
     if (!So.zapnute) return `<div class="pr"><div class="pr-vrch">${prHlava(0)}</div>
-      <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'S priateľmi si budeš posielať nálepky a vety. Zapne ich rodič.')}
-        <p>Priatelia si posielajú nálepky, hotové vety aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
-        <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť; deti sa nedajú vyhľadať. Rodič priateľov aj správy vidí a môže ich vypnúť.</p>
-        <p><b>Priateľov zapína rodič.</b> ${maRodica() ? 'Poproste rodiča.' : 'Najprv si vytvorí účet rodiča.'}</p>${maRodica() ? '' : '<button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}</section></div>`;
+      <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'Tu si budeš s kamarátmi posielať nálepky a vety.')}
+        ${maRodica() ? `<p><b>Priateľov zapína rodič.</b> Popros ho, nech zadá PIN.</p><button class="btn wide cta" data-soc-rodic>${ikn('kluc')}Zapnúť s rodičom</button>` : '<p><b>Priateľov zapína rodič.</b> Najprv si vytvorí účet rodiča.</p><button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}
+        <details class="soc-viac"><summary>Čo má rodič vedieť${ikn('dole')}</summary><p>Priatelia si posielajú nálepky, hotové vety a s povolením rodičov aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
+        <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť; deti sa nedajú vyhľadať. Rodič priateľov aj správy vidí a môže ich vypnúť.</p></details></section></div>`;
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
     const priatelia = Object.keys(So.priatelia).filter(f => So.profily[f]).sort((a, b) => posl(b) - posl(a) || So.profily[a].meno.localeCompare(So.profily[b].meno));
     const taby = [['spravy', 'Správy', socNove(), 'bublina'], ['rebricek', 'Rebríček', 0, 'pohar'], ['pridat', 'Pridať', 0, 'plus']];
-    const hori = f => (So.profily[f].seria || 0) > 0;
-    const pribehy = tab === 'spravy' && priatelia.length ? `<div class="pribehy"><button class="pribeh pribeh-plus" data-soc-tab="pridat"><span class="pr-av">${ikn('plus')}</span><small>Pridať</small></button>${priatelia.map((f, i) => `<button class="pribeh${hori(f) ? ' hori' : ''}" data-soc-otvor="${f}" style="--i:${i}">${prAv(So.profily[f].avatar, f)}<small>${esc(So.profily[f].meno)}</small>${hori(f) ? `<i class="pr-ohn" aria-label="Má sériu">${ikn('plamen')}</i>` : ''}</button>`).join('')}</div>` : '';
     let telo = '';
     if (tab === 'spravy') telo = `${So.ziadosti.map(z => `<div class="karta pr-ziadost"><span class="zal" style="--c:var(--coral)">Nová žiadosť</span>${prAv(z.avatar, z.id)}<b>${esc(z.meno)} sa chce s tebou kamarátiť</b>
         <div class="pr-tl"><button class="btn maly ok" data-soc-prijmi="${z.id}">${ikn('check')}Prijať</button><button class="btn maly dve" data-soc-odmietni="${z.id}">Nie</button></div></div>`).join('')}
@@ -9494,7 +9509,7 @@ Object.assign(views, {
         <div class="soc-riadok"><input id="soc-kod" class="search bez-lupy kod-vstup" placeholder="SOVA-K7M2" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Kód priateľa"><button class="btn" data-soc-pridaj>Pridať</button></div>
         ${caka.length ? `<div class="pr-caka"><span class="pr-mala">Čaká sa, kým prijme:</span>${caka.map(x => `<span class="st">${ikn('kalendar')}${esc(x.meno)}</span>`).join('')}</div>` : ''}</section>
       <p class="pr-mala pr-bezp">${ikn('stit')}Kód dávaj len kamarátom, ktorých naozaj poznáš.</p>`;
-    return `<div class="pr pr-${tab}"><div class="pr-vrch">${prHlava(priatelia.length)}${pribehy}
+    return `<div class="pr pr-${tab}"><div class="pr-vrch">${prHlava(priatelia.length)}
       <div class="pr-taby">${taby.map(([id, n, poc, ik]) => `<button data-soc-tab="${id}" aria-pressed="${tab === id}">${ikn(ik)}<span>${n}</span>${poc ? `<i class="pr-poc" aria-label="Nové: ${poc}">${poc}</i>` : ''}</button>`).join('')}</div></div>${telo}</div>`;
   },
   priatel() {
@@ -11253,7 +11268,7 @@ const SPR_RODIC = [
   { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Plamienok ukáže dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
   { v: 'domov', cil: '#stars', n: 'Hviezdy', nalada: 'cheer', p: 'Hviezdy sú za správne odpovede a odomykajú hry aj nové veci pre postavičku. Za inú tému ako tému dňa je najviac 10 hviezd.' },
   { v: 'ja', cil: '.auto-mala', n: 'Režim do auta', p: 'Jedno ťuknutie a appka prečíta tému aj otázky nahlas, s prestávkou na odpoveď. Hodí sa na cestu, keď šoférujete.' },
-  { v: 'ja', cil: '.plocha-karta', ak: () => !!document.querySelector('.plocha-karta'), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
+  { v: 'ja', cil: '.plocha-karta', ak: () => !!(e => e && e.offsetParent)(document.querySelector('.plocha-karta')), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
   { v: 'domov', cil: '.objavuj-karta', n: 'Objavuj', tap: 'objavuj', p: 'Kvízy, iná téma a všetky oblasti tém sú schované tu. Ťuknite na kartu.' },
   { v: 'objavuj', cil: '.obj-akty', n: 'Kvízy', p: 'Rýchly kvíz má 5 otázok a 2 životy. Pre 9 – 12 rokov je aj ťažký kvíz a výzva s 3 životmi. Po kvíze je prestávka (5, 15 a 30 minút) a hviezdy sú raz za deň.' },
   { tap: 'temy', cil: '#nav-temy', n: 'Ťuknite na Témy', p: 'Teraz si to vyskúšajte: ťuknite dole na Témy.' },
@@ -11261,7 +11276,7 @@ const SPR_RODIC = [
   { tap: 'dedinka', cil: '#nav-dedinka', n: 'Ťuknite na Dedinku', nalada: 'happy', p: 'Tak. Teraz ťuknite na Dedinku.' },
   { v: 'dedinka', cil: '.ds-scena', n: 'Dedinka', nalada: 'cheer', p: 'Dedinka je miesto na hranie: každá budova je hra a v strede rastie strom múdrosti. Hry sa odomykajú za hviezdy z tém, dieťa vidí hry podľa svojho veku, malé deti majú ľahšie. Hraním sa hviezdy neminú. Keď sa niekoľko dní neučí, strom vädne a najdrahšie hry si oddýchnu, po prvej téme sa všetko vráti.' },
   { tap: 'priatelia', cil: '#nav-priatelia', n: 'Ťuknite na Priatelia', p: 'Ťuknite na Priatelia.', pred: () => { st.socTab = 'spravy'; } },
-  { v: 'priatelia', cil: '.soc-intro, .pribehy, main > .muted', n: 'Priatelia zapína rodič', p: 'Deti si posielajú kreslené nálepky, hotové vety aj vlastné krátke slová. Priateľa pridajú len jeho kódom a druhá strana musí súhlasiť. Zapnúť aj vypnúť to môžete len vy.' },
+  { v: 'priatelia', cil: '.soc-intro, .pr-taby, main > .muted', n: 'Priatelia zapína rodič', p: 'Deti si posielajú kreslené nálepky, hotové vety aj vlastné krátke slová. Priateľa pridajú len jeho kódom a druhá strana musí súhlasiť. Zapnúť aj vypnúť to môžete len vy.' },
   { tap: 'ja', cil: '#nav-ja', n: 'Ťuknite na Ja', nalada: 'happy', p: 'Posledná časť je profil. Ťuknite na Ja.' },
   { v: 'ja', cil: '.prof-top', n: 'Profil dieťaťa', nalada: 'happy', p: 'Postavička, meno a vek. Ťuknutím na postavičku ju dieťa prezlečie.' },
   { v: 'ja', cil: '.odznaky-karta', n: 'Odznaky a odmeny', p: 'Za úspechy prichádzajú odznaky a za hviezdy nové veci pre postavičku.' },
@@ -12370,6 +12385,8 @@ document.addEventListener('click', e => {
     Object.assign(st, { flow: null, faza: 'vyber' }); render(); scrollTo(0, 0); return;
   }
   if (d.dieta) { const k = Rodic.kontrolaVyberu(d.dieta); if (k) { Zvuk.play('whoosh'); toast(k); return; } Zvuk.play('start'); window.Cloud.vyber(d.dieta); return; }
+  // Priatelia vypnutí: PIN rodiča a rovno prehľad tohto dieťaťa, kde sa zapínajú
+  if (d.socRodic !== undefined) { const id = st.dietaId; Zvuk.play('whoosh'); Rodic.poOdomknuti(() => { window.Cloud.rodicDietaOtvor(id); Rodic.chod('rodicDieta', id); }); return; }
   if (d.noveDieta !== undefined && maRodica() && !Rodic.jeOdomknute()) { Zvuk.play('whoosh'); toast('Nové dieťa pridáva rodič. Zadajte PIN.'); Rodic.poOdomknuti(() => { Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); }); return; }
   if (d.noveDieta !== undefined) { Zvuk.play('pop'); Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); return; }
   if (d.upravit !== undefined) {

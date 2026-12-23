@@ -19,16 +19,6 @@
 .pr-av.velky { --s: 116px; border-width: 3px; box-shadow: 0 5px 0 var(--ink); }
 
 /* rad priateľov v páse */
-.pribehy { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 4px; scrollbar-width: none; }
-.pribehy::-webkit-scrollbar { display: none; }
-.pribeh { position: relative; flex: none; display: grid; justify-items: center; gap: 5px; width: 66px; padding: 0; border: 0; background: none; font: inherit; color: var(--text); }
-.pribeh .pr-av { --s: 60px; transition: transform .2s var(--spring); }
-.pribeh:active .pr-av { transform: scale(.92); }
-.pribeh small { max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .8rem/1.1 var(--fb); }
-.pribeh-plus .pr-av { place-items: center; border-style: dashed; background: var(--card); }
-.pribeh-plus .ikn { width: 28px; height: 28px; color: var(--text); }
-.pr-ohn { position: absolute; right: -1px; top: 38px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
-.pr-ohn .ikn { width: 16px; height: 16px; }
 
 /* karty Správy, Rebríček, Pridať */
 .pr-taby { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--obrys); border-radius: 18px 20px 18px 22px; overflow: hidden; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
@@ -58,7 +48,7 @@
 .pr-k.nova .odkaz small { font-weight: 700; }
 .pr-k .pr-poc { align-self: center; }
 .pr-k:active .odkaz { transform: translateY(2px); }
-.anim .pr-k, .anim .pribeh { animation: prIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.anim .pr-k { animation: prIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .pr-k.nova .odkaz { animation: prNadych .7s ease-in-out .5s 1; }
 @keyframes prIn { from { opacity: 0; transform: translateY(14px); } }
 @keyframes prNadych { 40% { transform: scale(1.04); } }
@@ -138,7 +128,6 @@
 .soc-intro p.pr-mala { font-size: .86rem; text-align: left; }
 
 /* načítavanie: siluety namiesto textu */
-.pr-tien { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2.5px dashed var(--ink); background: var(--card); animation: prPulz 1.2s ease-in-out infinite alternate; }
 .pr-kostra { display: grid; gap: 14px; }
 .pr-kostra span { height: 62px; border: 2.5px dashed var(--sand); border-radius: 16px 18px 18px 5px; margin-left: 60px; background: var(--card); animation: prPulz 1.2s ease-in-out infinite alternate; }
 .pr-kostra span:nth-child(2) { animation-delay: .2s; margin-right: 40px; }
@@ -248,6 +237,6 @@
 @keyframes oznPryc { to { transform: translateY(-140%); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim .pr-k, .anim .pribeh, .anim .pr-ziadost, .anim .pr-ziadost .zal, .pr-k.nova .odkaz, .pr-kruhy span, .anim .pr-blok, .anim .pr-stup > .pr-av, .anim .pr-koruna, .pr-koruna .ikn,
-  .anim .soc-kod, .pr-tien, .pr-kostra span, .anim .pr-ja .pr-av, .dm-dole .ikn, .dm .msg-nal, .dm-chat > .msg, .msg-r, .soc-ozn, .soc-ozn.pryc { animation: none !important; }
+  .anim .pr-k, .anim .pr-ziadost, .anim .pr-ziadost .zal, .pr-k.nova .odkaz, .pr-kruhy span, .anim .pr-blok, .anim .pr-stup > .pr-av, .anim .pr-koruna, .pr-koruna .ikn,
+  .anim .soc-kod, .pr-kostra span, .anim .pr-ja .pr-av, .dm-dole .ikn, .dm .msg-nal, .dm-chat > .msg, .msg-r, .soc-ozn, .soc-ozn.pryc { animation: none !important; }
 }
