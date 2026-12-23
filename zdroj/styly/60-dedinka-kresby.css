@@ -8,7 +8,7 @@
   --dv-okno: var(--sky-l); --dv-svetlo: var(--sun-l); --dv-lesenie: var(--sand);
   /* 5.2 farby: sýtejšie omietky stien (obrazky.js stF) a farebné polia na kopcoch (26-dedinka-scena.js) */
   --dv-st-sun: #FFD98C; --dv-st-coral: #FFB79C; --dv-st-sky: #A3D5FF; --dv-st-teal: #8FE3D2; --dv-st-leaf: #B9E89E; --dv-st-violet: #CBB9FF; --dv-st-krem: #FFF0D4;
-  --ds-pole1: #FFE173; --ds-pole2: #C7B3FF; --ds-pole3: #F6C35A; --ds-pole4: #A9E07E; --ds-pole5: #FFB3A6; --ds-pole-d: #2A2356;
+  --ds-pole1: #C9D65C; --ds-pole2: #CBBBFA; --ds-pole3: #F4CC6C; --ds-pole4: #C4E588; --ds-pole5: #B4D67A; --ds-pole-d: #2A2356;
 }
 :root[data-rezim="mesacny"], .dv-nocny {
   --dv-drevo: #8F5E43; --dv-drevo-d: #6E452F; --dv-ruzova: #FFB3C7; --dv-biela: #E9E4FF; --dv-kamen: #8C86B8; --dv-sneh: #E9E4FF; --dv-krem: #E6DDE6; --dv-krtko: #8A7A9C;
