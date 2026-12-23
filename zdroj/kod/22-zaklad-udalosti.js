@@ -204,13 +204,15 @@ document.addEventListener('click', e => {
     Zvuk.play('start'); renderFlow(); window.scrollTo(0, 0);
   } else if (d.dalej !== undefined && f) {
     if (document.querySelector('.oslava')) return; // pod oslavou sa „Ďalej“ nesmie spustiť druhýkrát (Enter)
+    if (Date.now() - (f.dalejO || 0) < 400) return; // rýchle dvojité ťuknutie nesmie preskočiť krok, ktorý dieťa ešte nevidelo
+    f.dalejO = Date.now();
     Hlas.stop(); f.prave = false;
     if (f.prehra) { f.i = f.kroky.length - 1; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec' && vsetkoZle(f)) { f.zle = true; f.i++; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec') {
       const oslava = Oslava.treba(f); dokonci(f);
       // téma dňa: najprv veľká oslava, výsledok až po ťuknutí na Pokračovať
-      if (oslava) { Oslava.ukaz(() => { f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
+      if (oslava) { let raz = false; Oslava.ukaz(() => { if (raz || st.flow !== f) return; raz = true; f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
     } else Zvuk.play(f.kroky[f.i + 1].t === 'q' && f.kroky[f.i].t !== 'q' ? 'start' : 'whoosh'); // začiatok kvízu: lístok
     f.i++; renderFlow(); window.scrollTo(0, 0);
   } else {
