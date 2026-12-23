@@ -72,6 +72,8 @@ const Dedinka = {
     for (const k of Object.keys(d.miesta)) { const v = d.miesta[k]; d.miesta[k] = [v[0], v[1] ? 1 : 0, typeof v[2] === 'string' ? v[2].replace(/[^0-9a-z]/g, '').slice(0, DED_VOLBY) : '']; }
     const kolko = (m) => mapa(m, (k, v) => DED_VEC[k] && Number.isFinite(+v) && +v > 0);
     d.batoh = kolko(r.batoh); d.dary = kolko(r.dary); for (const k of Object.keys(d.batoh)) d.batoh[k] = ci(d.batoh[k], 1, 99, 1); for (const k of Object.keys(d.dary)) d.dary[k] = ci(d.dary[k], 1, 99, 1);
+    // 5.16: široká vec položená kedysi na ceste alebo námestí (stĺpec 4) sa vráti do batohu, dieťa o ňu nepríde
+    for (const k of Object.keys(d.miesta)) if (DED_KLUC.exec(k)[2] === '4' && DED_VEC[d.miesta[k][0]].sirka === 2) { const id = d.miesta[k][0]; delete d.miesta[k]; d.batoh[id] = Math.min(99, (d.batoh[id] || 0) + 1); }
     // izba: { s3: [typ, zrkadlo, voľby] } ako miesta vonku (starší zápis { s3: typ } sa prevedie)
     d.izba = mapa(r.izba, (k, v) => { const id = Array.isArray(v) ? v[0] : v; return DED_SLOT.test(k) && DED_VEC[id] && DED_VEC[id].sk === 'nabytok'; });
     for (const k of Object.keys(d.izba)) { const v = [].concat(d.izba[k]); d.izba[k] = [v[0], v[1] ? 1 : 0, typeof v[2] === 'string' ? v[2].replace(/[^0-9a-z]/g, '').slice(0, DED_VOLBY) : '']; }
@@ -171,7 +173,7 @@ const Dedinka = {
     if (+m[1] > d.zem) return false;
     if (!m[2]) { const o = this.obsadene(kluc); return v.sirka === 1 && (!o || o.kluc === okrem); } // doplnkové miesto: len úzka vec
     const cs = v.sirka === 2 ? [+m[2], +m[2] + 1] : [+m[2]];
-    if (cs[cs.length - 1] > DED_STLPCE) return false;
+    if (cs[cs.length - 1] > DED_STLPCE || (v.sirka === 2 && +m[2] === DED_STLPCE / 2)) return false; // 5.16: široká vec medzi stĺpcami 4 a 5 by stála na ceste alebo na námestí
     return cs.every(c => { const o = this.obsadene('r' + m[1] + 'c' + c); return !o || o.kluc === okrem; });
   },
   poloz(id, kluc, o = {}) { // z batohu na miesto

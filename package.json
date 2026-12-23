@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node zdroj/test.js",
+    "test:cesty": "node zdroj/skusky-cesty.js",
     "build": "node zdroj/zostav.js",
     "test:rules": "firebase emulators:exec --only firestore --project demo-svet-za-3-minuty \"node zdroj/pravidla-test.js\"",
     "emulator": "firebase emulators:start --only auth,firestore,hosting --project demo-svet-za-3-minuty",
