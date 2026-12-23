@@ -1,4 +1,4 @@
-// Prehľad obrázkov tém: vykreslí ich vo veľkej karte (16:9) aj v malej (2:1, orez hore a dole) na listy JPG.
+// Prehľad obrázkov tém: veľká karta (16:9), malá (2:1, orez hore a dole) a náhľad v zozname (4:3, orez po bokoch) na listy JPG.
 // Použitie: node zdroj/nahlad-tem.js <výstupný priečinok> [--ids a,b,c] [--od 0 --do 58] [--na 12] [--velke 1] [--port 5111]
 //   --od/--do = poradie v temy.js (bez hornej hranice), --velke 1 = len veľká karta 760 px (kontrola zblízka)
 //   --zoznam 1 = len vypíše poradie, id, kategóriu a názov
@@ -13,32 +13,38 @@ const vyber = ids ? ids.split(',').map(id => vsetky.find(x => x.t.id === id) || 
 const na = +arg('na', 12), velke = !!arg('velke'), port = +arg('port', 5111), von = path.resolve(process.argv[2] || '.');
 const pismo = fs.readdirSync(path.join(R, 'pisma')).filter(f => /grandstander/i.test(f)).map(f => `@font-face{font-family:Grandstander;font-weight:100 900;src:url("pisma/${f}")}`).join('');
 const karta = ({ t, i }) => { let s; try { s = svg(t); } catch (e) { s = `<b style="color:red">CHYBA ${e.message}</b>`; }
-  return `<figure><figcaption>${i} · ${t.id} · ${t.t}</figcaption><div class="r"><div class="v">${s}</div>${velke ? '' : `<div class="m">${s}</div>`}</div></figure>`; };
+  return `<figure><figcaption>${i} · ${t.id} · ${t.t}</figcaption><div class="r"><div class="v">${s}</div>${velke ? '' : `<div><div class="n">${s}</div><div class="m">${s}</div></div>`}</div></figure>`; };
 const strana = z => `<!DOCTYPE html><meta charset="utf-8"><base href="file:///${R.replace(/\\/g, '/')}/"><style>${pismo}
 *{animation:none!important;box-sizing:border-box}body{margin:0;padding:10px;background:#FFF6E3;font:700 13px system-ui;color:#2A2356;display:grid;grid-template-columns:repeat(${velke ? 2 : 3},max-content);gap:10px}
-figure{margin:0}.r{display:flex;gap:8px;align-items:flex-end}.v svg{display:block;width:${velke ? 760 : 400}px;aspect-ratio:16/9;border-radius:12px;outline:2px solid #2A2356}.m svg{display:block;width:170px;aspect-ratio:2/1;border-radius:10px;outline:2px solid #2A2356}</style>${z.map(karta).join('')}`;
+figure{margin:0}.r{display:flex;gap:8px;align-items:flex-end}.v svg{display:block;width:${velke ? 760 : 400}px;aspect-ratio:16/9;border-radius:12px;outline:2px solid #2A2356}.n svg{display:block;width:112px;aspect-ratio:4/3;border-radius:8px;outline:2px solid #2A2356;margin-bottom:10px}.m svg{display:block;width:170px;aspect-ratio:2/1;border-radius:10px;outline:2px solid #2A2356}</style>${z.map(karta).join('')}`;
 const cakaj = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   fs.mkdirSync(von, { recursive: true });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nahlad-'));
   const ch = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
   try {
-    let ws; for (let i = 0; i < 80 && !ws; i++) { try { ws = ((await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page') || {}).webSocketDebuggerUrl; } catch (e) {} if (!ws) await cakaj(250); }
-    if (!ws) throw new Error('prehliadač sa nespustil');
-    const s = new WebSocket(ws), ck = {}; let n = 0; await new Promise(r => s.onopen = r);
-    s.onmessage = e => { const m = JSON.parse(e.data); if (ck[m.id]) { ck[m.id](m.result || {}); delete ck[m.id]; } };
-    const cmd = (method, params = {}) => new Promise(r => { ck[++n] = r; s.send(JSON.stringify({ id: n, method, params })); });
-    const W = velke ? 1550 : 1794;
-    for (let k = 0; k < vyber.length; k += na) {
-      const cast = vyber.slice(k, k + na), f = path.join(dir, 's.html'); fs.writeFileSync(f, strana(cast));
-      await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
-      await cmd('Page.navigate', { url: 'file:///' + f.replace(/\\/g, '/') + '?' + k }); await cakaj(500);
-      const v = await cmd('Runtime.evaluate', { expression: 'document.fonts.ready.then(() => document.body.scrollHeight)', awaitPromise: true, returnByValue: true });
-      await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: v.result.value, deviceScaleFactor: 1, mobile: false }); await cakaj(200);
-      const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
-      const meno = path.join(von, ids ? `vyber-${1 + k / na}.jpg` : `list-${String(cast[0].i).padStart(3, '0')}-${String(cast[cast.length - 1].i).padStart(3, '0')}.jpg`);
-      fs.writeFileSync(meno, Buffer.from(o.data, 'base64')); console.log(meno);
-    }
-    s.close();
+    const url = `http://127.0.0.1:${port}/json/`; let ok; for (let i = 0; i < 100 && !ok; i++) { try { ok = await (await fetch(url + 'version')).json(); } catch (e) { await cakaj(100); } }
+    if (!ok) throw new Error('prehliadač sa nespustil');
+    const W = velke ? 1550 : 1794, listy = []; for (let k = 0; k < vyber.length; k += na) listy.push([k, vyber.slice(k, k + na)]);
+    // štyri karty prehliadača naraz, každá berie ďalší list
+    await Promise.all([1, 2, 3, 4].slice(0, listy.length).map(async () => {
+      const s = new WebSocket((await (await fetch(url + 'new?about:blank', { method: 'PUT' })).json()).webSocketDebuggerUrl), ck = {}; let n = 0; await new Promise(r => s.onopen = r);
+      s.onmessage = e => { const m = JSON.parse(e.data); if (ck[m.id]) { ck[m.id](m.result || {}); delete ck[m.id]; } };
+      const cmd = (method, params = {}) => new Promise(r => { ck[++n] = r; s.send(JSON.stringify({ id: n, method, params })); });
+      const js = async expression => ((await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result || {}).value;
+      for (let x; (x = listy.shift());) {
+        const [k, cast] = x, f = path.join(dir, `s${k}.html`); fs.writeFileSync(f, strana(cast));
+        await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
+        await cmd('Page.navigate', { url: 'file:///' + f.replace(/\\/g, '/') });
+        for (let i = 0; i < 100 && await js(`document.readyState === 'complete' && document.querySelectorAll('figure').length`) !== cast.length; i++) await cakaj(50);
+        const v = await js(`document.fonts.load('700 20px Grandstander').then(() => document.fonts.ready).then(() => document.body.scrollHeight)`);
+        await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: v, deviceScaleFactor: 1, mobile: false });
+        await js('new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 300); })');
+        const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
+        const meno = path.join(von, ids ? `vyber-${1 + k / na}.jpg` : `list-${String(cast[0].i).padStart(3, '0')}-${String(cast[cast.length - 1].i).padStart(3, '0')}.jpg`);
+        fs.writeFileSync(meno, Buffer.from(o.data, 'base64')); console.log(path.basename(meno));
+      }
+      s.close();
+    }));
   } finally { ch.kill(); await cakaj(400); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
 })().catch(e => { console.error(e); process.exit(1); });
