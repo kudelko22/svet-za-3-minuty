@@ -46,7 +46,7 @@ function dsZem(x, y, s, w) {
 // 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
-const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30] };
+const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28] };
 const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk) => {
@@ -82,6 +82,10 @@ const dsVstup = (typ, x, y, s, zrk) => {
     hrib: () => { const kl = [[-4, 8, 10.500, 3.200], [-7.500, 16, 12, 3.900], [-1.500, 24.500, 13.500, 4.400]], hu = (a, b, k, f) => I(`M${n(a - 3.200 * k)} ${b}q${n(1.400 * k)}-${n(5 * k)} ${n(.6 * k)}-${n(10 * k)}h${n(5.200 * k)}q-.8 ${n(5 * k)} ${n(.6 * k)} ${n(10 * k)}q-3 2-${n(6.400 * k)} 0z`, 'var(--dv-krem)') + I(`M${n(a - 9.500 * k)} ${n(b - 8 * k)}q0-${n(11 * k)} ${n(9.500 * k)}-${n(11 * k)}t${n(9.500 * k)} ${n(11 * k)}q-${n(9.500 * k)} ${n(3.600 * k)}-${n(19 * k)} 0z`, f) + C(bod([[a - 4.500 * k, b - 11 * k], [a + 1 * k, b - 15 * k], [a + 5 * k, b - 10.500 * k]]), '#fff', n(3.400 * k));
       return P(kl.map(([a, b, p, q]) => el(a, b + 2, p, q)).join(''), 'var(--dv-drevo-d)') + P(kl.map(k => el(...k)).join(''), 'var(--dv-drevo)') + P(kl.map(([a, b, p, q]) => el(a, b - .2, n(p * .84), n(q * .8))).join(''), 'var(--dv-kamen-p)') + C(kl.map(([a, b, p, q]) => el(a, b, n(p * .5), n(q * .45))).join(''), 'var(--dv-drevo)', 1.200)
         + tien([[-28, 21, 9, 2.200], [27, 21, 10, 2.400]]) + hu(-18.500, 10, .62, 'var(--sun)') + hu(-28, 21, 1.050, 'var(--coral)') + hu(17, 11, .8, 'var(--coral)') + hu(27.500, 21, 1.150, 'var(--coral)') + hu(17, 25, .6, 'var(--sun)'); },
+    // stodola: drevená rampa, slama na zemi, okrúhly a hranatý balík sena a tekvica
+    stodola: () => C('M-36 14l6 2M-30 24l7-1M-8 21l6 2M4 25l7-1M17 24l6 1M30 23l6-1M-18 27l5 1M-20 17l4 1', 'var(--sun-d)', 1.700) + tien([[-26, 20, 13, 3], [27, 20, 12, 2.800]]) + I('M-13.500 1H13.500L18.500 12.500V15.500H-18.500V12.500z', 'var(--dv-drevo-d)') + P('M-13 1.800H13L17.500 12H-17.500z', 'var(--dv-drevo)') + C('M-14 5H14M-15.500 8.500H15.500', 'var(--dv-drevo-d)', 1.300)
+      + I(el(-26, 8.500, 12, 12), 'var(--sun)') + C('M-26 8.500a2.600 2.600 0 1 1 3 2.600a5 5 0 1 1 1-7.600a8.200 8.200 0 1 1-12 9', 'var(--sun-d)', 1.900) + I('M16 7H37.500V19.500H16z', 'var(--sun)') + C('M22 7.500V19M31.500 7.500V19', 'var(--coral)', 2.200) + C('M24.500 11h4M25 15.500h4M17.500 13h2.500M34 15h2.500', 'var(--sun-d)', 1.400)
+      + I('M19.500 24.500q-5-6 0-10.500 3-2 5-1 2-1 5 1 5 4.500 0 10.500-5 2-10 0z', 'var(--coral)') + C('M24.500 13.500v11M20.500 15.500q-2 4 .5 8M28.500 15.500q2 4-.5 8', 'var(--coral-d)', 1.200) + C('M24.500 13q0-3 2.500-4', 'var(--dv-lis-d)', 2.400),
   };
   return `<g class="ds-vstup" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zrk ? -s : s} ${s})">${V[typ === 'dom' ? 'domov' : typ]()}</g>`;
 };
