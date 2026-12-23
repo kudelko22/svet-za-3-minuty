@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-LC9AHzwJdOEYY7qV01rEuSip8BOw7VdlRj+Vs5rcmtw=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-vFjOJYRDdNs/kRJUSLb8W0ounM8oG6qm7ThOqBgiUMA=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -12386,7 +12386,7 @@ document.addEventListener('click', e => {
   }
   if (d.dieta) { const k = Rodic.kontrolaVyberu(d.dieta); if (k) { Zvuk.play('whoosh'); toast(k); return; } Zvuk.play('start'); window.Cloud.vyber(d.dieta); return; }
   // Priatelia vypnutí: PIN rodiča a rovno prehľad tohto dieťaťa, kde sa zapínajú
-  if (d.socRodic !== undefined) { const id = st.dietaId; Zvuk.play('whoosh'); Rodic.poOdomknuti(() => { window.Cloud.rodicDietaOtvor(id); Rodic.chod('rodicDieta', id); }); return; }
+  if (d.socRodic !== undefined) { const id = st.dietaId; Zvuk.play('whoosh'); Rodic.poOdomknuti(() => { window.Cloud.rodicDietaOtvor(id); Rodic.chod('rodicDieta', id); const ukaz = n => { const p = document.querySelector('[data-rp-soczapni], [data-rp-socvypni]'); if (p) p.scrollIntoView({ block: 'center' }); else if (n && st.faza === 'rodicDieta') setTimeout(() => ukaz(n - 1), 200); }; setTimeout(() => ukaz(20), 60); }); return; }
   if (d.noveDieta !== undefined && maRodica() && !Rodic.jeOdomknute()) { Zvuk.play('whoosh'); toast('Nové dieťa pridáva rodič. Zadajte PIN.'); Rodic.poOdomknuti(() => { Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); }); return; }
   if (d.noveDieta !== undefined) { Zvuk.play('pop'); Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); return; }
   if (d.upravit !== undefined) {

@@ -64,7 +64,7 @@ document.addEventListener('click', e => {
   }
   if (d.dieta) { const k = Rodic.kontrolaVyberu(d.dieta); if (k) { Zvuk.play('whoosh'); toast(k); return; } Zvuk.play('start'); window.Cloud.vyber(d.dieta); return; }
   // Priatelia vypnutí: PIN rodiča a rovno prehľad tohto dieťaťa, kde sa zapínajú
-  if (d.socRodic !== undefined) { const id = st.dietaId; Zvuk.play('whoosh'); Rodic.poOdomknuti(() => { window.Cloud.rodicDietaOtvor(id); Rodic.chod('rodicDieta', id); }); return; }
+  if (d.socRodic !== undefined) { const id = st.dietaId; Zvuk.play('whoosh'); Rodic.poOdomknuti(() => { window.Cloud.rodicDietaOtvor(id); Rodic.chod('rodicDieta', id); const ukaz = n => { const p = document.querySelector('[data-rp-soczapni], [data-rp-socvypni]'); if (p) p.scrollIntoView({ block: 'center' }); else if (n && st.faza === 'rodicDieta') setTimeout(() => ukaz(n - 1), 200); }; setTimeout(() => ukaz(20), 60); }); return; }
   if (d.noveDieta !== undefined && maRodica() && !Rodic.jeOdomknute()) { Zvuk.play('whoosh'); toast('Nové dieťa pridáva rodič. Zadajte PIN.'); Rodic.poOdomknuti(() => { Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); }); return; }
   if (d.noveDieta !== undefined) { Zvuk.play('pop'); Object.assign(st, { upravuje: noveUpravovanie(false), faza: 'tvorba' }); render(); scrollTo(0, 0); return; }
   if (d.upravit !== undefined) {
