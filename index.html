@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-7n5Bh/Dguqg6Iw9OxjgpgOvbbIYBuBwzJkwIp5uyr/8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-ZljKctEe7U26OJw4FqDbAi8BZ0DQA3hUckaole7+gM8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3647,7 +3647,7 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
   box-shadow: inset 0 3px 0 #FFFFFF, inset 0 -5px 0 rgba(120, 108, 200, .35), 0 4px 0 #120F33; }
 .ct-noc .ct-tr .ct-med { width: 78px; height: 78px; margin-block: -6px; }
 .ct-noc .ct-n { top: -10px; translate: -44px 0; color: #1B1640; background: #FFE38A; border-color: #120F33; }
-.ct-noc .ct-nazov { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F6F2FF; background: #1A1650; border: 2px solid rgba(214, 207, 255, .35); padding: 2px 9px; font-size: .78rem; }
+.ct-noc .ct-nazov { max-width: 136px; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; color: #F6F2FF; background: #1A1650; border: 2px solid rgba(214, 207, 255, .35); padding: 2px 9px; font-size: .78rem; }
 .ct-tu { white-space: nowrap; padding: 2px 9px; border-radius: 999px; border: 2px solid #120F33; background: #FFE38A; color: #1B1640; font: 800 .74rem/1.2 var(--fb); box-shadow: 0 2px 0 #120F33; }
 .ct-noc .ct-stop.vzate .ct-med { background: radial-gradient(circle at 50% 30%, #FFFBE8, #FFE9A6 60%, #F2C75A); }
 .ct-noc .ct-stop.vzate .ct-ik { opacity: .6; }
@@ -3716,6 +3716,15 @@ main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform
 .ct-prechod.tiche.hore .ctp-noc { opacity: 1; } .ct-prechod.tiche.prec .ctp-noc { opacity: 0; }
 .ct-prechod.tiche .ctp-mes, .ct-prechod.tiche .ctp-n { transition: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { main.ct-odchod { transform: none; transition: none; } }
+
+/* 5.16 tlačidlo „K mesiacu“: pevne nad spodnou lištou vpravo, svetlý štítok s tmavým textom; pri dosiahnutí mesiaca šípka ukazuje späť */
+.ct-viest { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px 11px 12px; font-size: .98rem;
+  color: #1B1640; background: #FFF4D2; border: 2.5px solid #120F33; box-shadow: inset 0 -5px 0 #EBD49A, 0 4px 0 #120F33, 0 0 0 5px rgba(255, 240, 190, .16); }
+.ct-viest-ik { width: 22px; height: 22px; flex: none; transition: transform .25s ease; }
+.ct-viest.dole .ct-viest-ik { transform: rotate(180deg); }
+.ct-viest:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
+.ct-cil .ct-tx { color: #FFE9A6; }
+.ct-noc { animation-fill-mode: backwards; } /* po vstupe nesmie ostať transform: fixed tlačidlo K mesiacu by sa viazalo na scénu */
 /* 5.2 truhlička: farby podľa druhu (deň a noc), okno otvárania. Kód: 27b-dedinka-truhla.js. Pohyb len transform a opacity. */
 .tr-k-drevo, .tr-k-vitaj { --tr-dr: var(--dv-drevo); --tr-dr-d: var(--dv-drevo-d); --tr-dr-l: color-mix(in srgb, var(--dv-drevo) 55%, #FFE2B8);
   --tr-kov: #A29DB3; --tr-kov-d: #6B6680; --tr-kov-l: #E2DFEC; --tr-zamok: var(--sun); --tr-zamok-d: #C98A06; }
@@ -14274,7 +14283,7 @@ const DedCesta = {
     if (!s) return `<section class="ct ct-noc" aria-label="Cesta mesiaca">${spat}<p class="ct-prazdno">Cesta sa pripravuje.</p></section>`;
     const dosl = Math.min(DED_ZASTAVOK, Math.floor(s.kroky / DED_KROKOV)), tento = s.mes === d.cesta.mes, proc = s.dalsia ? (DED_KROKOV - s.dalsia) / DED_KROKOV : 1;
     const ul = tento ? Dedinka.ulohy() : [], cak = Dedinka.cakajuTruhly(), staremesiace = tento ? Object.keys(d.cesta.min || {}).sort() : [];
-    const sc = DedCestaNoc.rozlozenie(DED_ZASTAVOK), N = DED_ZASTAVOK, plne = k => k < dosl ? 1 : k === dosl && k < N ? proc : dosl >= N && !s.dalsia ? 1 : 0;
+    const sc = DedCestaNoc.rozlozenie(DED_ZASTAVOK), N = DED_ZASTAVOK, cil = dosl >= N && !s.dalsia; sc.cil = cil; const plne = k => k < dosl ? 1 : k === dosl && k < N ? proc : dosl >= N && !s.dalsia ? 1 : 0;
     const stopy = s.zastavky.map(z => {
       const o = this.odmenaInfo(z.odmena), stav = z.vzate ? 'vzate' : z.dost ? 'dost' : (z.i === dosl + 1 ? 'nasl' : 'caka'), [x, y] = sc.body[z.i];
       const popis = `Zastávka ${z.i}: ${o.n}. ${z.vzate ? 'Vyzdvihnuté' : z.dost ? 'Vyzdvihnúť' : 'Ešte ' + (z.i === dosl + 1 ? krokyText(s.dalsia) : 'nie')}`;
@@ -14284,10 +14293,10 @@ const DedCesta = {
     }).join('');
     const uloha = u => `<li class="ct-ul${u.hotovo ? ' hotovo' : ''}"><span class="ct-ul-pip" aria-hidden="true">${u.hotovo ? ikn('check') : ''}</span><span class="ct-ul-n">${esc(u.n)}</span>
       <span class="ct-ul-p" aria-label="${u.postup} z ${u.ciel}">${Array.from({ length: u.ciel }, (_, i) => `<i class="${i < u.postup ? 'z' : ''}"></i>`).join('')}</span><span class="cena ct-ul-k">+${u.kroky}</span></li>`;
-    return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}" aria-label="Cesta mesiaca">${spat}
+    return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}${cil ? ' ct-cil' : ''}" aria-label="Cesta mesiaca">${spat}<button class="btn ct-viest" data-cesta-viest aria-label="Prejsť po ceste k mesiacu"><svg class="ct-viest-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>K mesiacu</span></button>
       <header class="ct-hlava"><h1 class="ct-nadpis">${esc(s.n)}</h1><p class="ct-mes">${this.nazovMesiaca(s.mes)}</p>
         <div class="ct-pas"><span class="ct-pas-v" style="width:${Math.round(proc * 100)}%"></span></div>
-        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Cesta je prejdená.'}</p>
+        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Dorazil si k mesiacu. Cesta je prejdená!'}</p>
         ${s.dostupne > 0 ? `<button class="btn wide ct-vezmi" data-cesta-vezmi>${s.dostupne === 1 ? 'Vyzdvihnúť odmenu' : 'Vyzdvihnúť odmenu (' + s.dostupne + ')'}${ikn('sipka', 'za')}</button>` : ''}
         ${cak.length && tento ? `<button class="btn wide dve ct-truhla" data-cesta-truhla><span class="ct-truhla-ik">${this.truhlaSvg(cak.includes('zlato') ? 'zlato' : cak.includes('striebro') ? 'striebro' : cak[0])}</span>Otvoriť truhličku${cak.length > 1 ? ' (' + cak.length + ')' : ''}</button>` : ''}
         ${staremesiace.map(m => { const t = Dedinka.cestaStav(m); return t && t.dostupne > 0 ? `<button class="btn wide dve" data-cesta-mes="${m}">Z minulého mesiaca ti čakajú odmeny: ${esc(t.n)} (${t.dostupne})</button>` : ''; }).join('')}
@@ -14304,7 +14313,7 @@ const DedCesta = {
   prisiel: false, // po príchode na Cestu sa pohľad zdola (od dedinky) posunie na aktuálnu zastávku; pri ďalšom prekreslení ostane, kde je
   po() {
     try { document.body.classList.add('ct-noc-on'); } catch (x) { /* test */ }
-    if (!this.prisiel) return; this.prisiel = false;
+    this.viestStav(); if (!this.prisiel) return; this.prisiel = false;
     try {
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type'); if (!e || !e.getBoundingClientRect) return;
       const ciel = () => Math.max(0, e.getBoundingClientRect().top + window.pageYOffset - innerHeight * .5);
@@ -14312,6 +14321,31 @@ const DedCesta = {
       const sc = document.querySelector('.ct-scena'); window.scrollTo(0, Math.max(ciel(), sc ? sc.getBoundingClientRect().bottom + window.pageYOffset - innerHeight : 0)); // začne dole pri dedinke
       setTimeout(() => { try { window.scrollTo({ top: ciel(), behavior: 'smooth' }); } catch (x) { /* nič */ } }, 650);
     } catch (x) { /* test bez prehliadača */ }
+  },
+  // tlačidlo „K mesiacu“: pomaly prevedie po ceste hore k mesiacu; keď je mesiac na očiach, vráti ťa na tvoju zastávku
+  viestStav() {
+    try {
+      const b = document.querySelector('[data-cesta-viest]'), m = document.querySelector('.ct-mesiac'); if (!b || !m) return;
+      const r = m.getBoundingClientRect(), hore = r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight * .88;
+      b.classList.toggle('dole', hore); b.querySelector('span').textContent = hore ? 'Moja zastávka' : 'K mesiacu'; b.setAttribute('aria-label', hore ? 'Vrátiť sa na moju zastávku' : 'Prejsť po ceste k mesiacu');
+    } catch (x) { /* test */ }
+  },
+  viest() {
+    try {
+      const m = document.querySelector('.ct-mesiac'); if (!m) return; Zvuk.play('whoosh');
+      const hore = document.querySelector('[data-cesta-viest]').classList.contains('dole');
+      const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type');
+      const cielHore = () => Math.max(0, m.getBoundingClientRect().top + m.getBoundingClientRect().height / 2 + pageYOffset - innerHeight * .4);
+      const cielDole = () => e ? Math.max(0, e.getBoundingClientRect().top + pageYOffset - innerHeight * .5) : 0;
+      const cil = hore ? cielDole() : cielHore(), od = pageYOffset, d = cil - od;
+      if (tiche || Math.abs(d) < 8) { scrollTo(0, cil); this.viestStav(); return; }
+      // pomalá jazda: mesiac sa približuje, kým sa dieťa nedotkne obrazovky
+      const trv = Math.min(5200, Math.max(2200, Math.abs(d) * 1.25)), t0 = performance.now(); let koniec = false;
+      const stoj = () => { koniec = true; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(u => removeEventListener(u, stoj, true)); };
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(u => addEventListener(u, stoj, { capture: true, passive: true }));
+      const krok = t => { if (koniec) return; const k = Math.min(1, (t - t0) / trv), q = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scrollTo(0, od + d * q); if (k < 1) requestAnimationFrame(krok); else stoj(); };
+      requestAnimationFrame(krok);
+    } catch (x) { /* test */ }
   },
   spat() { Zvuk.play('whoosh'); Prechod.spusti('Moja dedinka', () => { st.view = 'dedinka'; Render.nova = true; render(); scrollTo(0, 0); }); },
   // ---------- zastávka: vyzdvihnutie a oslava ----------
@@ -14359,15 +14393,19 @@ const DedCesta = {
 };
 
 document.addEventListener('click', e => {
-  const t = e.target && e.target.closest && e.target.closest('[data-cesta-spat], [data-cesta-stop], [data-cesta-vezmi], [data-cesta-truhla], [data-cesta-mes], [data-cesta-vstup]'); if (!t || Prechod.bezi) return;
+  const t = e.target && e.target.closest && e.target.closest('[data-cesta-spat], [data-cesta-stop], [data-cesta-vezmi], [data-cesta-truhla], [data-cesta-mes], [data-cesta-vstup], [data-cesta-viest]'); if (!t || Prechod.bezi) return;
   e.stopImmediatePropagation();
   if (t.hasAttribute('data-cesta-vstup')) DedCesta.klik('cesta');
+  else if (t.hasAttribute('data-cesta-viest')) DedCesta.viest();
   else if (t.hasAttribute('data-cesta-spat')) DedCesta.spat();
   else if (t.hasAttribute('data-cesta-stop')) DedCesta.stop(+t.dataset.cestaStop);
   else if (t.hasAttribute('data-cesta-vezmi')) DedCesta.vezmiVsetko();
   else if (t.hasAttribute('data-cesta-truhla')) { const c = Dedinka.cakajuTruhly(); if (c.length) DedCesta.otvor(c.includes('zlato') ? 'zlato' : c.includes('striebro') ? 'striebro' : c.includes('drevo') ? 'drevo' : c[0]); }
   else if (t.hasAttribute('data-cesta-mes')) { DedCesta.mes = t.dataset.cestaMes || null; DedCesta.prisiel = true; Render.nova = true; render(); }
 }, true);
+
+let viestCaka = false; // stav tlačidla „K mesiacu“ sa pri skrolovaní mení najviac raz za snímok
+addEventListener('scroll', () => { if (viestCaka || typeof st === 'undefined' || st.view !== 'cesta') return; viestCaka = true; requestAnimationFrame(() => { viestCaka = false; DedCesta.viestStav(); }); }, { passive: true });
 /* 5.3 Cesta mesiaca v noci: kresba scény a prechod do nej (obrazovku skladá DedCesta.html v 27-dedinka-cesta.js, štýly 62c-dedinka-cesta-noc.css).
    Cesta ide zdola nahor: začína pri dedinke pod kopcami, stúpa oblohou pomedzi oblaky a lampáše a končí pri veľkom žiariacom mesiaci.
    Svetlo ide od mesiaca zhora: horné hrany sú svetlejšie, tiene padajú nadol. Hore je všetko ďalej, preto užšie a menšie.
@@ -14391,14 +14429,14 @@ const DedCestaNoc = {
   },
   rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; },
   // ---------- mesiac: svätožiara, krúžky žiary, krátery so svetlým okrajom ----------
-  mesiac([x, y]) {
+  mesiac([x, y], cil) {
     const kr = [[-40, -30, 19], [30, -50, 11], [42, 10, 23], [-18, 42, 14], [-58, 18, 8], [8, -8, 7], [66, -18, 6], [-2, 76, 9], [-70, -12, 5], [22, 60, 6]];
     const krater = ([a, b, r]) => `<g transform="translate(${a} ${b})"><ellipse rx="${r}" ry="${(r * .86).toFixed(1)}" fill="#EDCB78" opacity=".8"/>
       <path d="M${-r * .9} ${-r * .1}a${r} ${r * .86} 0 0 1 ${r * 1.7} ${-r * .48}" fill="none" stroke="#C99E45" stroke-width="${Math.max(1.4, r * .16).toFixed(1)}" stroke-linecap="round" opacity=".55"/>
       <path d="M${r * .85} ${r * .22}a${r} ${r * .86} 0 0 1 ${-r * 1.55} ${r * .52}" fill="none" stroke="#FFFBE8" stroke-width="${Math.max(1.2, r * .13).toFixed(1)}" stroke-linecap="round" opacity=".9"/></g>`;
     const iskra = (a, b, r, d) => `<path class="ct-tw" style="--d:${d}s" transform="translate(${a} ${b})" d="M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}z" fill="#FFF6D2"/>`;
     return `<g class="ct-mesiac" transform="translate(${x} ${y})">
-      <g class="ct-mes-zar"><circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/></g>
+      <g class="ct-mes-zar">${cil ? '<circle r="560" fill="url(#ctn-halo)" opacity=".8"/>' : ''}<circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/></g>
       <g class="ct-mes-krh" fill="none" stroke="#FFF0BC"><circle r="132" stroke-width="7" opacity=".22"/><circle r="156" stroke-width="3" opacity=".14" stroke-dasharray="2 13" stroke-linecap="round"/><circle r="184" stroke-width="2" opacity=".1"/></g>
       <circle r="108" fill="#0E0B2C" opacity=".35" transform="translate(4 7)"/>
       <circle r="106" fill="url(#ctn-mes)" stroke="#120F33" stroke-width="4.5"/>
@@ -14524,7 +14562,7 @@ const DedCestaNoc = {
         <radialGradient id="ctn-lamp"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD873" stop-opacity=".28"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
       </defs>
       <g class="ct-opar">${opar}</g><g class="ct-hviezdy">${hv}</g>
-      ${this.mesiac(sc.mes)}
+      ${this.mesiac(sc.mes, sc.cil)}
       ${ob}
       <g stroke-linejoin="round" stroke-linecap="round">${krajina}${Z.svg}</g>
       ${let_}

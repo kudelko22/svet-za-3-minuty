@@ -21,14 +21,14 @@ const DedCestaNoc = {
   },
   rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; },
   // ---------- mesiac: svätožiara, krúžky žiary, krátery so svetlým okrajom ----------
-  mesiac([x, y]) {
+  mesiac([x, y], cil) {
     const kr = [[-40, -30, 19], [30, -50, 11], [42, 10, 23], [-18, 42, 14], [-58, 18, 8], [8, -8, 7], [66, -18, 6], [-2, 76, 9], [-70, -12, 5], [22, 60, 6]];
     const krater = ([a, b, r]) => `<g transform="translate(${a} ${b})"><ellipse rx="${r}" ry="${(r * .86).toFixed(1)}" fill="#EDCB78" opacity=".8"/>
       <path d="M${-r * .9} ${-r * .1}a${r} ${r * .86} 0 0 1 ${r * 1.7} ${-r * .48}" fill="none" stroke="#C99E45" stroke-width="${Math.max(1.4, r * .16).toFixed(1)}" stroke-linecap="round" opacity=".55"/>
       <path d="M${r * .85} ${r * .22}a${r} ${r * .86} 0 0 1 ${-r * 1.55} ${r * .52}" fill="none" stroke="#FFFBE8" stroke-width="${Math.max(1.2, r * .13).toFixed(1)}" stroke-linecap="round" opacity=".9"/></g>`;
     const iskra = (a, b, r, d) => `<path class="ct-tw" style="--d:${d}s" transform="translate(${a} ${b})" d="M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}z" fill="#FFF6D2"/>`;
     return `<g class="ct-mesiac" transform="translate(${x} ${y})">
-      <g class="ct-mes-zar"><circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/></g>
+      <g class="ct-mes-zar">${cil ? '<circle r="560" fill="url(#ctn-halo)" opacity=".8"/>' : ''}<circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/></g>
       <g class="ct-mes-krh" fill="none" stroke="#FFF0BC"><circle r="132" stroke-width="7" opacity=".22"/><circle r="156" stroke-width="3" opacity=".14" stroke-dasharray="2 13" stroke-linecap="round"/><circle r="184" stroke-width="2" opacity=".1"/></g>
       <circle r="108" fill="#0E0B2C" opacity=".35" transform="translate(4 7)"/>
       <circle r="106" fill="url(#ctn-mes)" stroke="#120F33" stroke-width="4.5"/>
@@ -154,7 +154,7 @@ const DedCestaNoc = {
         <radialGradient id="ctn-lamp"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD873" stop-opacity=".28"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
       </defs>
       <g class="ct-opar">${opar}</g><g class="ct-hviezdy">${hv}</g>
-      ${this.mesiac(sc.mes)}
+      ${this.mesiac(sc.mes, sc.cil)}
       ${ob}
       <g stroke-linejoin="round" stroke-linecap="round">${krajina}${Z.svg}</g>
       ${let_}
