@@ -218,6 +218,39 @@ document.addEventListener('click', e => {
   }
 });
 
+/* Späť (tlačidlo a gesto telefónu, 34-nativne.js): najprv zavrie okno navrchu, potom ide o krok späť na obrazovke, až z Domova odíde z appky.
+   Vždy ťukne na to isté tlačidlo, na ktoré by ťuklo dieťa, takže PIN rodiča ani zatváranie okien sa neobíde. */
+const Spat = {
+  // [okno, čím sa zavrie]; prázdne = okno sa zavrieť nedá (povinný účet rodiča), Späť len ostane v appke
+  OKNA: [['.strom-okno', '[data-strom-zavri]'], ['.okruh-vyber', '[data-okruh-zavri]'], ['.tyz-okno', '[data-tp-zavri]'], ['.zk-okno', '[data-pr-zavri]'], ['.plocha-okno', '[data-pl="zavri"]'],
+    ['.nov-50', '[data-novinky-ok]'], ['.rodic-okno', ''], ['.os-stredna', '[data-osr="zavri"], [data-ct-os="zavri"]'], ['.oslava', '[data-oslava-dalej]'], ['.akt', '[data-akt="zavri"]'],
+    ['.pm', '[data-pm-ok], [data-pm-preskoc]'], ['.ud', '[data-ud-ok], [data-ud-preskoc]'], ['.tr-okno', '[data-tr="zavri"], [data-tr="super"]']],
+  BEZ_ESC: '.zk-okno, .plocha-okno, .nov-50, .oslava', // okná bez vlastného Escape
+  // obrazovky: prvé viditeľné tlačidlo z prvého výberu, ktorý sedí
+  APPKA: ['[data-auto="stop"]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-dst="zrus"]', '[data-dst="hotovo"]', '[data-izba-spat]', '[data-cesta-spat]', '#main button[aria-label^="Späť"]:not([data-dst])'],
+  BRANA: ['[data-tvorba-spat]', '[data-spat]', '[data-uvod="volba"]', '[data-rodic-spat]', '[data-pr-zmaz-spat]', '[data-rp-panel]', '[data-rp-vyber]'],
+  vidno: el => !!el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
+  najdi(vyber, kde = document) { return [...kde.querySelectorAll(vyber)].find(this.vidno) || null; },
+  // okno navrchu (podľa z-index, potom podľa poradia), ktoré sa práve nezatvára
+  okno() {
+    const z = el => +getComputedStyle(el).zIndex || 0, v = [...document.querySelectorAll(this.OKNA.map(o => o[0]).join(','))].filter(x => !x.classList.contains('pryc')).sort((a, b) => z(a) - z(b)), el = v[v.length - 1];
+    return el ? { el, tl: this.OKNA.find(o => el.matches(o[0]))[1] } : null;
+  },
+  zavriOkno(o) { const b = o.tl && this.najdi(o.tl, o.el); if (b) b.click(); },
+  // vráti true, keď Späť niečo urobilo (alebo má ostať v appke); false = odísť z appky
+  krok() {
+    if (Sprievodca.el) { Sprievodca.zavri(); return true; }
+    const o = this.okno(); if (o) { this.zavriOkno(o); return true; }
+    if (st.faza === 'appka' && DedScena.menu) { DedScena.menuPrepni(false); return true; }
+    for (const s of st.faza === 'appka' ? this.APPKA : this.BRANA) { const b = this.najdi(s); if (b) { b.click(); return true; } }
+    if (st.faza === 'appka' && st.view !== 'domov') { go('domov'); return true; }
+    // výber dieťaťa otvorený z appky: Späť sa vráti k tomu istému dieťaťu (iné dieťa ďalej chráni PIN)
+    const d = st.faza === 'vyber' && st.dietaId && [...document.querySelectorAll('[data-dieta]')].find(x => x.dataset.dieta === st.dietaId); if (d) { d.click(); return true; }
+    return false;
+  },
+};
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; const o = Spat.okno(); if (o && o.el.matches(Spat.BEZ_ESC)) { e.preventDefault(); Spat.zavriOkno(o); } });
+
 document.getElementById('av').innerHTML = owl('hi');
 document.getElementById('star-ico').innerHTML = ikn('hviezda');
 render();

@@ -38,7 +38,7 @@ const SPR_RODIC = [
   { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Plamienok ukáže dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
   { v: 'domov', cil: '#stars', n: 'Hviezdy', nalada: 'cheer', p: 'Hviezdy sú za správne odpovede a odomykajú hry aj nové veci pre postavičku. Za inú tému ako tému dňa je najviac 10 hviezd.' },
   { v: 'ja', cil: '.auto-mala', n: 'Režim do auta', p: 'Jedno ťuknutie a appka prečíta tému aj otázky nahlas, s prestávkou na odpoveď. Hodí sa na cestu, keď šoférujete.' },
-  { v: 'ja', cil: '.plocha-karta', ak: () => !!(e => e && e.offsetParent)(document.querySelector('.plocha-karta')), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
+  { v: 'ja', cil: '.plocha-karta', otv: 'rodina', ak: () => !!Plocha.karta(), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
   { v: 'domov', cil: '.objavuj-karta', n: 'Objavuj', tap: 'objavuj', p: 'Kvízy, iná téma a všetky oblasti tém sú schované tu. Ťuknite na kartu.' },
   { v: 'objavuj', cil: '.obj-akty', n: 'Kvízy', p: 'Rýchly kvíz má 5 otázok a 2 životy. Pre 9 – 12 rokov je aj ťažký kvíz a výzva s 3 životmi. Po kvíze je prestávka (5, 15 a 30 minút) a hviezdy sú raz za deň.' },
   { tap: 'temy', cil: '#nav-temy', n: 'Ťuknite na Témy', p: 'Teraz si to vyskúšajte: ťuknite dole na Témy.' },
@@ -51,7 +51,7 @@ const SPR_RODIC = [
   { v: 'ja', cil: '.prof-top', n: 'Profil dieťaťa', nalada: 'happy', p: 'Postavička, meno a vek. Ťuknutím na postavičku ju dieťa prezlečie.' },
   { v: 'ja', cil: '.odznaky-karta', n: 'Odznaky a odmeny', p: 'Za úspechy prichádzajú odznaky a za hviezdy nové veci pre postavičku.' },
   { v: 'ja', ak: () => !maRodica(), cil: () => (x => x && x.closest ? x.closest('section') : null)([...document.querySelectorAll('main .h2')].find(x => x.textContent.trim() === 'Pre rodiča')), n: 'Pre rodiča', p: 'Tu vidíte, čo dieťa tento týždeň prebralo a v ktorých otázkach sa pomýlilo, aby ste sa o nich mohli porozprávať.' },
-  { v: 'ja', cil: () => (x => x && x.closest ? x.closest('.card, .karta, .ja-rad') || x : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
+  { v: 'ja', otv: 'rodina', cil: () => (x => x && x.closest ? x.closest('.card, .karta, .ja-rad') || x : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
   { v: 'ja', cil: '.spr-karta', n: 'Sprievodca pre dieťa', p: 'Keď bude chcieť, Sovička ukáže appku aj dieťaťu, jeho slovami. Spustíte ho tu.' },
   { id: 'rodicucet', ak: () => !maRodica(), n: 'Účet rodiča', nalada: 'happy', tl: [['rodicucet', 'Vytvoriť účet rodiča', 1], ['dalej', 'Neskôr']], p: 'Nastavenia, prehľady a mazanie profilov nemajú byť deťom na dosah. Vytvorte si účet rodiča s vlastným PIN-om (4 číslice), zaberie to chvíľku.' },
   { id: 'koniec', n: 'Všetko pripravené!', nalada: 'cheer', oslava: true, tl: [['dieta', 'Ukázať sprievodcu dieťaťu', 1], ['tema', 'Poďme na tému dňa →']], p: 'Teraz už viete všetko. Ukážte appku aj dieťaťu, alebo rovno začnite tému dňa.' },
@@ -76,6 +76,8 @@ const Sprievodca = {
   // o.brana: kroky na obrazovke tvorby profilu; o.zavriet: čo povedať, keď ho niekto zavrie
   start(kroky = SPR_KROKY, o = {}) {
     clearTimeout(this.odlozT);
+    if (kroky === SPR_UCET) this.nechce = false;
+    if (kroky === SPR_RODIC && this.nechce) { this.nechce = false; return; }
     if (o.brana) { if (st.faza !== 'tvorba') return; }
     else if (!this.volno()) {
       // 5.7.1: nový účet najprv vytvára účet rodiča s PIN-om (fáza rodicTvorba) a ukáže okno Vytvor si účet rodiča; predtým sa
@@ -107,6 +109,7 @@ const Sprievodca = {
     const k = this.kroky[this.i], el = this.el, velka = !k.cil, kroky = this.kroky.filter(x => x.cil && (!x.ak || x.ak())), poradie = kroky.indexOf(k), nadpis = this.nadpis(k);
     Hlas.stop();
     if (k.v && st.view !== k.v) go(k.v);
+    this.skupina(k.otv);
     el.classList.toggle('velka', velka); el.classList.toggle('tap', this.caka(k)); el.classList.toggle('volne', !!k.volne);
     const tl = k.tl ? k.tl.map(([a, text, hlavne]) => `<button class="btn wide ${hlavne ? 'zel' : 'dve'}" data-spr="${a}">${text}${hlavne ? ikn('sipka', 'za') : ''}</button>`).join('')
       : this.caka(k) ? '' : `<button class="btn zel" data-spr="dalej">Ďalej${ikn('sipka', 'za')}</button>`;
@@ -128,6 +131,13 @@ const Sprievodca = {
     const f = el.querySelector('.spr-tlacidla .zel');
     if (f && f.focus) setTimeout(() => f.focus({ preventScroll: true }), 60);
     if (k.cil) setTimeout(() => this.posun(), 80);
+  },
+  // vec v zbalenom riadku karty Ja (otv): sprievodca riadok otvorí a pri ďalšom kroku ho po sebe zbalí
+  skupina(id) {
+    const d = x => document.querySelector(`[data-ja-skup="${x}"]`);
+    if (this.otvoril && this.otvoril !== id) { const x = d(this.otvoril); JA_OTV.delete(this.otvoril); if (x) x.open = false; this.otvoril = ''; }
+    if (!id || JA_OTV.has(id)) return;
+    JA_OTV.add(id); this.otvoril = id; const x = d(id); if (x) x.open = true;
   },
   // posunie stránku tak, aby bolo vidno svietiacu vec aj kartičku pod ňou
   posun() {
@@ -183,7 +193,8 @@ const Sprievodca = {
     e.stopPropagation();
     const a = b.dataset.spr;
     if (a === 'dalej') this.dalej();
-    else if (a === 'zavri') { Zvuk.play('tap'); this.zavri(); }
+    // „Teraz nie“ hneď na začiatku nového účtu platí aj pre veľkú prehliadku po uložení profilu (už ju nesľubuje ani neponúkne znova)
+    else if (a === 'zavri') { Zvuk.play('tap'); if (this.kroky === SPR_UCET && k.id === 'vitaj') { this.nechce = true; this.o = {}; } this.zavri(); }
     else if (a === 'citaj') Hlas.citaj(this.nadpis(k) + ' ' + this.veta(k), b);
     else if (a === 'sova') {
       Zvuk.play('hoot'); vibruj(30);
@@ -230,7 +241,7 @@ const Sprievodca = {
   },
   zavri(hotovo) {
     const el = this.el; if (!el) return;
-    this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT);
+    this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT); this.skupina();
     el.classList.add('pryc'); // lietajúca Múdra sa ukáže, až keď sprievodcova zmizne (nikdy nie dve)
     setTimeout(() => { el.remove(); if (!this.el && document.body.classList) document.body.classList.remove('spr-on'); }, 350);
     if (!hotovo) toast(this.o.zavriet || (this.ty() ? 'Sprievodcu spustíš znova v karte Ja.' : 'Sprievodcu pre dieťa nájdete v karte Ja.'));
@@ -257,6 +268,7 @@ document.addEventListener('submit', e => {
   if (ch) { const pr = ch.querySelector('.dm-prazdny'); if (pr) pr.remove(); ch.insertAdjacentHTML('beforeend', `<div class="msg moja posl odosiela">${spravaObsah({ x: txt })}</div>`); ch.scrollTop = ch.scrollHeight; }
   socAkcia(C.soc.posli(st.priatel, { x: txt }), null, () => socZmena());
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sprievodca.el) Sprievodca.zavri(); });
+// Escape zavrie len sprievodcu, okno pod ním (strom) ostane
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sprievodca.el) { e.preventDefault(); e.stopImmediatePropagation(); Sprievodca.zavri(); } }, true);
 // karta Tento týždeň sa dá otvoriť aj klávesnicou
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-strom]')) { e.preventDefault(); Strom.ukaz(); } });
