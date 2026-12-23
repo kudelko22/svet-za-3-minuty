@@ -215,7 +215,7 @@ const DedZivot = {
     const d = Dedinka.ziskaj(), M = (d && d.miesta) || {}, R = dedinkaKresby.RAMCEK, py = priamo && M[priamo] ? dedMiesto(priamo, DED_VEC[M[priamo][0]].sirka).y : -1; let naj = null, nd = 13;
     for (const kl of Object.keys(M)) { const [typ, zrk] = M[kl], v = DED_VEC[typ], r = R[dedKresba(typ)], m = v && r && dedMiesto(kl, v.sirka); if (!m || m.rad > Dedinka.rady()) continue;
       const x0 = zrk ? m.x - (r[0] + r[2]) * m.s : m.x + r[0] * m.s, y0 = m.y + r[1] * m.s, dx = Math.max(x0 - X, 0, X - x0 - r[2] * m.s), dy = Math.max(y0 - Y, 0, Y - y0 - r[3] * m.s), dl = Math.hypot(dx, dy);
-      if (priamo ? kl !== priamo && dl === 0 && m.y > py && !['domcek', 'strom'].includes(v.sk) && ['domcek', 'strom'].includes(DED_VEC[M[priamo][0]].sk) : dl < nd) { const o = priamo ? 12 - m.y / 100 : dl - m.y / 1e4; if (o < nd) { nd = o; naj = kl; } } }
+      if (priamo ? kl !== priamo && dl === 0 && m.y > py && !['domcek', 'strom'].includes(v.sk) && ['domcek', 'strom'].includes(DED_VEC[M[priamo][0]].sk) : dl < nd) { const o = priamo ? 12 - m.y / 100 : dl - m.y / 1e4 + (v.sk === 'domcek' ? .5 : 0); /* v medzere vlajočiek nad strechou vyhrá ozdoba */ if (o < nd) { nd = o; naj = kl; } } }
     return naj || priamo;
   },
   klik(e) {
@@ -283,4 +283,12 @@ const DED_DYM = [[0, 0, 1, 0, .2, .2, 0], [.1, .4, -4, 0, .55, .55, .95], [.4, 3
 const DED_LUKY = [[dsSx(470), 470, 0], [dsSx(700), 540, 1], [dsSx(330), 560, 2], [dsSx(860), 470, 0], [dsSx(560), 610, 1], [dsSx(980), 560, 2], [dsSx(180), 480, 1], [dsSx(1060), 420, 0]];
 const DED_SVETLUSKY = [[120, 470], [240, 540], [380, 450], [455, 560], [520, 600], [610, 490], [680, 580], [760, 545], [880, 480], [980, 540], [1040, 610], [330, 610]].map(([x, y]) => [Math.round(dsSx(x)), y]);
 document.addEventListener('click', e => DedZivot.klik(e), true);
+// dvojitý ťuk na strom alebo menu: prvý ich otvorí, druhý by padol na pozadie okna a hneď ho zavrel, preto sa druhý ťuk do 400 ms na tom istom mieste (do 30 bodov) neráta;
+// rýchly ťuk inam, napríklad na položku práve otvoreného menu, platí
+let dedOtvorene = [0, 0, 0];
+try { window.addEventListener('click', e => {
+  if (st.view !== 'dedinka' || !e.detail) return; const c = e.target && e.target.closest ? e.target : null, t = Date.now(); // detail 0 = klávesnica, čítačka alebo kód
+  if (t - dedOtvorene[0] < 400 && Math.hypot(e.clientX - dedOtvorene[1], e.clientY - dedOtvorene[2]) < 30) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (c && (c.closest('[data-ded="strom"], [data-ded-tyzden]') || c.closest('[data-ded-menu]') && !DedScena.menu) && !Prechod.bezi) dedOtvorene = [t, e.clientX, e.clientY];
+}, true); } catch (e) { /* test bez prehliadača */ }
 try { document.addEventListener('visibilitychange', () => { if (st.view === 'dedinka') document.hidden ? DedZivot.zrus(true) : DedZivot.neskor(300); }); } catch (e) { /* test bez prehliadača */ }
