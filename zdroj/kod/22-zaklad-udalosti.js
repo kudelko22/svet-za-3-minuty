@@ -241,6 +241,7 @@ const Spat = {
   zavriOkno(o) { const b = o.tl && this.najdi(o.tl, o.el); if (b) b.click(); },
   // vráti true, keď Späť niečo urobilo (alebo má ostať v appke); false = odísť z appky
   krok() {
+    if (Prechod.bezi) return true; // obláčiky dedinky práve menia obrazovku, inak by sa hra spustila až po odchode na Domov
     if (Sprievodca.el) { Sprievodca.zavri(); return true; }
     const o = this.okno(); if (o) { this.zavriOkno(o); return true; }
     if (st.faza === 'appka' && DedScena.menu) { DedScena.menuPrepni(false); return true; }
@@ -252,6 +253,12 @@ const Spat = {
   },
 };
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; const o = Spat.okno(); if (o && o.el.matches(Spat.BEZ_ESC)) { e.preventDefault(); Spat.zavriOkno(o); } });
+// klávesnica pod otvoreným oknom: Enter, medzerník a Tab najprv presunú fokus do okna (druhý Enter by otvoril to isté okno ešte raz)
+document.addEventListener('keydown', e => {
+  if (!['Enter', ' ', 'Tab'].includes(e.key) || Sprievodca.el) return;
+  const o = Spat.okno(); if (!o || o.el.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation(); const b = Spat.najdi('button, input, [tabindex]', o.el); if (b) b.focus();
+}, true);
 
 document.getElementById('av').innerHTML = owl('hi');
 document.getElementById('star-ico').innerHTML = ikn('hviezda');

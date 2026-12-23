@@ -1234,13 +1234,13 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
 // tlačidlo Späť a Escape: každé okno appky (role dialog) pozná Spat.OKNA a jeho zatváracie tlačidlo v kóde naozaj je
 { const zle = [], K = path.join(__dirname, 'kod'), kod = Object.fromEntries(fs.readdirSync(K).map(f => [f, fs.readFileSync(path.join(K, f), 'utf8')])), vsetko = Object.values(kod).join('\n');
   const m = kod['22-zaklad-udalosti.js'].match(/^const Spat = \{[\s\S]*?^\};/m), prvky = [];
-  const st = { faza: 'appka', view: 'domov', dietaId: 'd1' }, Sprievodca = { el: null, zavri() { this.el = null; kroky.push('spr'); } }, DedScena = { menu: false, menuPrepni(v) { this.menu = v; kroky.push('menu'); } }, kroky = [];
+  const st = { faza: 'appka', view: 'domov', dietaId: 'd1' }, Sprievodca = { el: null, zavri() { this.el = null; kroky.push('spr'); } }, DedScena = { menu: false, menuPrepni(v) { this.menu = v; kroky.push('menu'); } }, kroky = [], Prechod = { bezi: false };
   const go = v => { st.view = v; kroky.push('go ' + v); };
   // falošné prvky: sel = výbery, ktorým vyhovujú; okno má zIndex a vnútri tlačidlo
   const prvok = (sel, o = {}) => ({ sel, z: 0, trieda: '', dataset: {}, disabled: false, getClientRects: () => [1], classList: { contains: x => x === o.trieda }, matches(v) { return v.split(',').some(x => sel.includes(x.trim())); }, querySelectorAll: v => (o.deti || []).filter(d => d.matches(v)), click() { kroky.push(sel[0]); if (o.po) o.po(); }, ...o });
   const document = { querySelectorAll: v => prvky.filter(p => p.matches(v)) }, getComputedStyle = el => ({ zIndex: el.z, visibility: 'visible' });
   if (!m) zle.push('chýba Spat'); else {
-    const Spat = new Function('document', 'getComputedStyle', 'st', 'Sprievodca', 'DedScena', 'go', m[0].replace('const Spat =', 'return'))(document, getComputedStyle, st, Sprievodca, DedScena, go);
+    const Spat = new Function('document', 'getComputedStyle', 'st', 'Sprievodca', 'DedScena', 'go', 'Prechod', m[0].replace('const Spat =', 'return'))(document, getComputedStyle, st, Sprievodca, DedScena, go, Prechod);
     for (const f in kod) for (const x of kod[f].matchAll(/el\.className = '([^']+)'[^;]*;\s*el\.setAttribute\('role', 'dialog'\)/g)) if (!x[1].split(' ').some(t => t === 'spr' || Spat.OKNA.some(o => o[0] === '.' + t))) zle.push('okno ' + x[1] + ' v ' + f + ' nemá Späť');
     for (const [o, tl] of Spat.OKNA) for (const a of tl.matchAll(/\[(data-[\w-]+)/g)) if (!vsetko.replace(m[0], '').includes(a[1])) zle.push(o + ': tlačidlo ' + a[1] + ' neexistuje');
     const cakaj = (n, vysl, co) => { kroky.length = 0; const r = Spat.krok(); if (r !== vysl || kroky.join() !== co) zle.push('Späť, ' + n + ': ' + r + ' ' + kroky.join()); };
@@ -1249,7 +1249,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
     cakaj('okruh nad stromom', true, '[data-okruh-zavri]'); prvky[0].classList = { contains: x => x === 'pryc' }; cakaj('zatvárajúce sa okno sa preskočí', true, '[data-strom-zavri]');
     Sprievodca.el = {}; cakaj('sprievodca nad stromom', true, 'spr'); prvky.length = 0;
     prvky.push(prvok(['.rodic-okno'], { z: 54 })); cakaj('povinný účet rodiča', true, ''); prvky.length = 0;
-    st.view = 'ja'; cakaj('Ja', true, 'go domov'); st.faza = 'rodic'; prvky.push(prvok(['[data-rp-vyber]'])); cakaj('panel rodiča', true, '[data-rp-vyber]'); prvky.length = 0;
+    st.view = 'ja'; Prechod.bezi = true; cakaj('počas obláčikov', true, ''); Prechod.bezi = false; cakaj('Ja', true, 'go domov'); st.faza = 'rodic'; prvky.push(prvok(['[data-rp-vyber]'])); cakaj('panel rodiča', true, '[data-rp-vyber]'); prvky.length = 0;
     st.faza = 'vyber'; prvky.push(prvok(['[data-dieta]'], { dataset: { dieta: 'd2' } }), prvok(['[data-dieta]', 'x'], { dataset: { dieta: 'd1' }, click() { kroky.push('d1'); } })); cakaj('výber detí', true, 'd1');
     st.dietaId = null; cakaj('výber detí po prihlásení', false, ''); prvky.length = 0; st.faza = 'prihlasenie'; cakaj('úvod prihlásenia', false, ''); }
   // sprievodca: vec v zbalenom riadku karty Ja musí mať otv, inak svieti na prázdne miesto
