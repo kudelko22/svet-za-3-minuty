@@ -42,5 +42,5 @@ html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transitio
 :root[data-rezim="mesacny"] .burst { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .hviezdy i, .blobs .luna { animation: none !important; } html[data-rezim] body, html[data-rezim] .top, html[data-rezim] .card { transition: none; } }
 /* Farebné ikony majú obrys z kódu vo farbe nočnej karty, na karte by zmizol: v noci je tmavší, ako obrys všetkého ostatného. */
-:root[data-rezim="mesacny"] .ik > g, :root[data-rezim="mesacny"] .iko-auto > g, :root[data-rezim="mesacny"] :is(.ik, .iko-auto) [stroke="#2A2356"] { stroke: var(--ink); }
-:root[data-rezim="mesacny"] :is(.ik, .iko-auto) [fill="#2A2356"] { fill: var(--ink); }
+:root[data-rezim="mesacny"] .ik > g, :root[data-rezim="mesacny"] :is(.iko-auto, .bonus-kr) > g, :root[data-rezim="mesacny"] :is(.ik, .iko-auto, .bonus-kr) [stroke="#2A2356"] { stroke: var(--ink); }
+:root[data-rezim="mesacny"] :is(.ik, .iko-auto, .bonus-kr) [fill="#2A2356"] { fill: var(--ink); }
