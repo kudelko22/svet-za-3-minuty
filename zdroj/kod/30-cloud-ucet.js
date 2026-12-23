@@ -8,7 +8,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
-  increment, arrayUnion, arrayRemove, FieldPath, runTransaction,
+  runTransaction,
   terminate, clearIndexedDbPersistence, waitForPendingWrites,
   collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -164,7 +164,7 @@ const Cloud = {
     clearTimeout(casovac);
     this.stavUlozenia = 'Ukladá sa…'; obnovStav();
     casovac = setTimeout(ulozAktivne, 800);
-    if (zaklad) S.set('pokrok-caka-' + st.dietaId, { z: zaklad, d: Zluc.odtlac(st) }); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne uložiť
+    pokrokOznac(); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne odoslať
   },
   ulozHned() { if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
   // dedinka dieťaťa (rodiny/<uid>/deti/<id>/hra/dedinka): zmena sa uloží o chvíľu; pred zápisom sa uloží aj pokrok (pravidlá porovnávajú minuté hviezdy s `body`)
@@ -219,7 +219,7 @@ const Cloud = {
         if (ulozene) {
           // iný účet v tomto zariadení ešte čaká na odoslanie: jeho postup je len tu, kópia databázy preto ostane, kým sa neodošle
           const caka = kluceZariadenia().filter(k => k.startsWith('neulozene-')), ich = caka.flatMap(k => [].concat(S.get(k, [])));
-          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-)/.test(k) && !ich.some(id => k.endsWith(id)));
+          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-)/.test(k) && !ich.some(id => k.includes('-' + id)));
           if (!caka.length) try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
           location.reload(); // nová, prázdna databáza pre ďalšie prihlásenie
           return;
@@ -262,7 +262,7 @@ const Cloud = {
       poradie: stare ? stare.poradie : Date.now(),
     };
     // existujúcemu dieťaťu sa mení len meno, vek a postavička, pokrok v cloude ostáva (mohol medzitým pribudnúť inde)
-    if (stare) { const r = Zluc.rozdiel({ ...d, meno: stare.meno, vek: stare.vek, avatar: stare.avatar || {} }, d); Object.assign(stare, d); if (r) zapisRozdiel(id, r); }
+    if (stare) { const z = Zluc.odtlac({ ...d, meno: stare.meno, vek: stare.vek, avatar: stare.avatar }); Object.assign(stare, d); cakaPridaj(id, z, Zluc.odtlac(d)); posli(); }
     else { this.deti.push({ id, ...d }); zapis(id, d); }
     zapisStat();
     this.vyber(id, stare ? 'ja' : 'domov');
@@ -272,7 +272,7 @@ const Cloud = {
   zmazDieta(id) {
     Rodic.zamkni();
     if (dedinkaId === id) dedinkaStop();
-    delete dedCaka[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
+    delete caka.pokrok[id]; delete caka.dedinka[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
     S.set('pokrok-hotovo-' + this.pouzivatel.uid, true);
     this.deti = this.deti.filter(x => x.id !== id);
     const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(kde); // naraz, aby po dieťati neostala dedinka

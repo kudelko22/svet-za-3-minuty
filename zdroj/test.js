@@ -1241,9 +1241,10 @@ new Function(src + `
   const ra = Zluc.rozdiel(z, a), rb = Zluc.rozdiel(z, b), x = Zluc.pouzi(Zluc.pouzi(z, ra), rb), y = Zluc.pouzi(Zluc.pouzi(z, rb), ra);
   for (const v of [x, y]) if (v.body !== 137 || J([...v.done].sort()) !== J(['t1', 't2', 't3']) || v.dni.length !== 3 || v.kedy.t2 !== '2026-12-22' || J(v.fav) !== J(['t3']) || v.meno !== 'Emka' || v.chyby.length) ch('dve zariadenia ' + J(v));
   if (ra.nastav.meno !== undefined) ch('nezmenene meno sa posiela');
-  if (Zluc.jeV(z, ra, a) || !Zluc.jeV(x, ra, a) || !Zluc.jeV(k({ body: 108 }), Zluc.rozdiel(z, k({ body: 105 })), k({ body: 105 }))) ch('jeV');
+  if (Zluc.jeV(z, ra, 130) || !Zluc.jeV(x, ra, 130) || Zluc.jeV(k({ body: 104 }), Zluc.rozdiel(z, k({ body: 105 })), 105) || !Zluc.jeV(k({ body: 105 }), Zluc.rozdiel(z, k({ body: 105 })), 105)) ch('jeV');
+  { const s = k({ body: 60, done: ['t9'], dni: [] }), c1 = Zluc.pouzi(s, Zluc.chyba(a, s)); if (c1.body !== 130 || !['t1', 't2', 't9'].every(q => c1.done.includes(q)) || Zluc.chyba(a, c1) !== null) ch('doplnenie prepisaneho pokroku ' + J(c1)); if (Zluc.chyba(z, a) !== null) ch('novsi pokrok nie je prepisany'); }
   const plne = Array.from({ length: 400 }, (_, i) => key(new Date(2025, 0, 1 + i))), rd = Zluc.rozdiel(k({ dni: plne }), k({ dni: [...plne, '2027-01-01'] }));
-  if (!rd.nastav.dni || rd.nastav.dni.length !== 400 || rd.nastav.dni[399] !== '2027-01-01' || rd.pridaj.dni) ch('400 dni');
+  { const v = Zluc.pouzi(k({ dni: plne }), rd); if (v.dni.length !== 400 || v.dni[399] !== '2027-01-01' || v.dni[0] !== plne[1]) ch('400 dni'); }
   // dedinka: nahodne ukony na dvoch zariadeniach od spolocneho zakladu
   let sm = 7; const ri = n => (sm = (sm * 1103515245 + 12345) % 2147483648) % n, D0 = Dedinka.d, I0 = Dedinka.id, st0 = { ...st }, C0 = window.Cloud; window.Cloud = undefined;
   Object.assign(st, { dietaId: 'zluc01', body: 5000, dni: [] });

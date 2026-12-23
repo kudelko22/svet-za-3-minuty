@@ -4,62 +4,130 @@ Cloud.rodicDietaZavri = () => socZastav();
 
 /* Dedinka (5.1): živý odber dokumentu hra/dedinka aktívneho dieťaťa. Server povie, že dokument nie je = migrácia starého účtu (štartová dedinka a
    uvítacia truhlička); prázdna odpoveď z pamäte sa ignoruje.
-   5.17: neodoslané zmeny čakajú v dedCaka (a v zariadení ako dedinka-caka-<id>) spolu so základom, od ktorého vznikli. Pri odoslaní sa prečíta
-   dedinka z cloudu, zmeny sa do nej zlúčia (Zluc.dedinka) a zapíše sa výsledok, takže dve zariadenia si dedinku neprepíšu. */
-const dedCaka = {}; // id dieťaťa: { z: základ, d: moja dedinka }
-let dedZaklad = null, dedPosiela = null, dedOdmietnute = '', dedZapisane = 0;
+   5.17: neodoslané zmeny čakajú v caka.dedinka, viď nižšie. */
+/* 5.17: ukladanie z viacerých zariadení. Každá zmena pokroku aj dedinky ostáva v zariadení (kľúč pokrok-caka- a dedinka-caka-), kým ju cloud nepotvrdí:
+   { z: stav, od ktorého sa začalo, d: stav teraz, p: posledný pokus o zápis, o: novší stav, ktorý v cloude prepísala stará appka }.
+   Pri odoslaní sa prečíta, čo je v cloude, rozdiel medzi z a d sa k tomu pripočíta (Zluc v 03-zaklad-temy-body.js) a zapíše sa výsledok.
+   Dve zariadenia si tak nič neprepíšu a zmena sa nezapočíta dvakrát ani vtedy, keď sa odpoveď cloudu stratí (pokus p). */
+const caka = { pokrok: {}, dedinka: {} };
+let dedZaklad = null, posiela = null, odmietnute = '', dedZapisane = 0, znovaCas = null;
 const kluceZariadenia = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('svet3:')).map(k => k.slice(6)); } catch (e) { return []; } };
-const zabudni = ktore => kluceZariadenia().filter(ktore).forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} });
-const rovnake = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const zabudni = ktore => { Object.keys(S.mem).filter(ktore).forEach(k => delete S.mem[k]); kluceZariadenia().filter(ktore).forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} }); };
+const rovnake = (a, b) => Zluc.kan(a) === Zluc.kan(b);
 const dedTelo = x => Dedinka.telo.call({ d: Dedinka.cisti(x) });
-function dedinkaOznac(id) {
-  dedCaka[id] = { z: dedCaka[id] ? dedCaka[id].z : dedZaklad, d: Zluc.kopia(Dedinka.telo()) };
-  S.set('dedinka-caka-' + id, dedCaka[id]);
+// každá otvorená karta má vlastné kľúče a drží zámok so svojím menom; čo ostalo po zavretej karte, prevezme ďalšia
+const KARTA = Math.random().toString(36).slice(2, 8), zamky = navigator.locks;
+if (zamky) zamky.request('svet3-karta-' + KARTA, () => new Promise(() => {})).catch(() => {});
+function cakaUloz(co, id) { const k = co + '-caka-' + id + '-' + KARTA, c = caka[co][id]; if (c) S.set(k, c); else zabudni(x => x === k); }
+function cakaPridaj(id, z, d) {
+  const r = Zluc.rozdiel(z, d), c = caka.pokrok[id]; if (!r) return;
+  caka.pokrok[id] = c ? { ...c, d: Zluc.pouzi(c.d, r) } : { z, d }; cakaUloz('pokrok', id);
 }
-function dedinkaPrekresli() { if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); }
-// čo ostalo neodoslané z minula (zatvorená karta, výpadok internetu)
-function dedinkaObnov(id) {
-  const c = dedCaka[id] || S.get('dedinka-caka-' + id, null);
-  if (c && c.d && typeof c.d === 'object' && c.d.miesta && typeof c.d.miesta === 'object' && c.d.cesta) dedCaka[id] = c;
-  return dedCaka[id] || null;
+function pokrokOznac() { if (!zaklad) return; const d = Zluc.odtlac(st); cakaPridaj(st.dietaId, zaklad, d); zaklad = d; }
+function dedinkaOznac(id) { const d = Zluc.kopia(Dedinka.telo()); caka.dedinka[id] = caka.dedinka[id] ? { ...caka.dedinka[id], d } : { z: dedZaklad, d }; cakaUloz('dedinka', id); }
+// neodoslané zmeny zo zavretých kariet (zatvorenie, pád, výpadok internetu)
+async function cakaObnov(deti) {
+  let otvorene = []; try { if (zamky) otvorene = (await zamky.query()).held.map(x => x.name.replace('svet3-karta-', '')); } catch (e) {}
+  const ok = { pokrok: x => x && typeof x === 'object' && Array.isArray(x.done), dedinka: x => x && typeof x === 'object' && x.miesta && typeof x.miesta === 'object' && !!x.cesta };
+  for (const d of deti) for (const co of ['pokrok', 'dedinka']) for (const k of kluceZariadenia().filter(x => x.startsWith(co + '-caka-' + d.id + '-'))) {
+    const karta = k.split('-').pop(); if (karta === KARTA || otvorene.includes(karta)) continue;
+    const n = S.get(k, null), c = caka[co][d.id]; zabudni(x => x === k);
+    if (!n || !ok[co](n.d) || !(ok[co](n.z) || (co === 'dedinka' && n.z === null))) continue;
+    if (n.p && !(ok[co](n.p.d) && ok[co](n.p.n))) delete n.p; if (n.o && !ok[co](n.o)) delete n.o;
+    caka[co][d.id] = !c ? n : co === 'pokrok' ? { ...c, d: Zluc.pouzi(c.d, Zluc.rozdiel(n.z, n.d)) } : { ...c, d: dedTelo(Zluc.dedinka(n.z || n.d, n.d, c.d)) };
+    cakaUloz(co, d.id);
+  }
 }
-function dedinkaPosli() {
-  if (dedPosiela) return dedPosiela;
-  const C = Cloud, u = C.pouzivatel, id = u && !C.zmazRozrobene && Object.keys(dedCaka).find(x => C.dieta(x) && JSON.stringify(dedCaka[x]) !== dedOdmietnute);
-  if (!id) return Promise.resolve();
+// profil z cloudu doplnený o to, čo sa ešte neodoslalo
+function sNeodoslanym(x) {
+  const c = caka.pokrok[x.id]; if (!c) return x;
+  const presiel = c.p && Zluc.jeV(x, Zluc.rozdiel(c.z, c.p.d) || { pridaj: {} }, c.p.n.body), y = c.o ? Zluc.pouzi(x, Zluc.chyba(c.o, x)) : x;
+  return { ...x, ...Zluc.pouzi(y, Zluc.rozdiel(presiel ? c.p.d : c.z, c.d)) };
+}
+async function posliPokrok(u, id) {
+  const c = caka.pokrok[id], kde = doc(db, 'rodiny', u.uid, 'deti', id);
+  const nove = await runTransaction(db, async t => {
+    const q = await t.get(kde); if (!q.exists()) return null; // dieťa medzitým niekto odstránil
+    const s = q.data(), presiel = c.p && Zluc.jeV(s, Zluc.rozdiel(c.z, c.p.d) || { pridaj: {} }, c.p.n.body);
+    const o = c.o && Zluc.chyba(c.o, s), r = Zluc.rozdiel(presiel ? c.p.d : c.z, c.d), n = Zluc.pouzi(o ? Zluc.pouzi(s, o) : s, r);
+    if (!o && !r) return n; // všetko tam už je, netreba zapisovať
+    if (caka.pokrok[id]) { caka.pokrok[id] = { ...caka.pokrok[id], p: { d: c.d, n } }; cakaUloz('pokrok', id); }
+    t.set(kde, { ...n, poradie: s.poradie, verzia: 5, upravene: serverTimestamp() });
+    return n;
+  });
+  const teraz = caka.pokrok[id];
+  if (nove && teraz && Zluc.rozdiel(c.d, teraz.d)) caka.pokrok[id] = { z: c.d, d: teraz.d }; else delete caka.pokrok[id]; // čo pribudlo počas odosielania
+  cakaUloz('pokrok', id);
+}
+async function posliDedinku(u, id) {
+  const c = caka.dedinka[id], dieta = doc(db, 'rodiny', u.uid, 'deti', id), kde = doc(dieta, 'hra', 'dedinka');
+  const nove = await runTransaction(db, async t => {
+    const q = await t.get(kde), s = q.exists() ? dedTelo(q.data()) : null;
+    let n = c.d;
+    if (s && c.p && rovnake(s, c.p.n)) n = dedTelo(Zluc.dedinka(c.p.d, c.d, s)); // predošlý pokus prešiel, len sa stratila odpoveď
+    else if (s) { const y = c.o && Zluc.prepisana(c.o, s) ? Zluc.dedinka(Zluc.spolocne(c.o, s), c.o, s) : s; n = dedTelo(c.z ? Zluc.dedinka(c.z, c.d, y) : y); }
+    const strop = b => Math.max(0, (b || 0) - n.start + n.dar), znam = surove.find(x => x.id === id);
+    if (n.minute > strop(znam && znam.body)) { // tie isté hviezdy minuté na dvoch zariadeniach: veci ostanú, mešec neklesne pod nulu (pravidlo cloudu)
+      const x = await t.get(dieta); if (!x.exists()) return null; n = { ...n, minute: Math.min(n.minute, strop(x.data().body)) };
+    }
+    if (s && rovnake(s, n)) return n;
+    if (caka.dedinka[id]) { caka.dedinka[id] = { ...caka.dedinka[id], p: { d: c.d, n } }; cakaUloz('dedinka', id); }
+    t.set(kde, { ...n, upravene: serverTimestamp() });
+    return n;
+  });
+  dedZapisane = Date.now(); const teraz = caka.dedinka[id];
+  if (!nove || !teraz) { delete caka.dedinka[id]; cakaUloz('dedinka', id); return; }
+  const ostalo = !rovnake(teraz.d, c.d), vysledok = ostalo ? dedTelo(Zluc.dedinka(c.d, teraz.d, nove)) : nove; // čo pribudlo počas odosielania
+  if (ostalo) caka.dedinka[id] = { z: nove, d: vysledok }; else delete caka.dedinka[id];
+  cakaUloz('dedinka', id);
+  if (dedinkaId !== id) { S.set(Dedinka.kluc(id), vysledok); return; }
+  dedZaklad = nove;
+  if (st.dietaId === id && Dedinka.id === id && Dedinka.d && !rovnake(dedTelo(Dedinka.d), vysledok)) { Dedinka.prevezmi(id, vysledok); dedinkaPrekresli(); }
+}
+// odošle všetko, čo čaká: najprv pokrok, potom dedinka (pravidlo cloudu: minuté <= hviezdy + dar). Naraz beží len jedno odosielanie.
+function posli() {
+  if (posiela) return posiela;
+  const C = Cloud, u = C.pouzivatel, volne = (co, id) => C.dieta(id) && co + JSON.stringify(caka[co][id].d) !== odmietnute;
+  const dalsie = () => { if (C.pouzivatel !== u || C.zmazRozrobene) return null; for (const co of ['pokrok', 'dedinka']) for (const id of Object.keys(caka[co])) if (volne(co, id) && !(co === 'dedinka' && caka.pokrok[id])) return [co, id]; return null; };
+  if (!u || !dalsie()) return Promise.resolve();
+  clearTimeout(znovaCas);
   const beh = (async () => {
-    await waitForPendingWrites(db); // najprv pokrok (body): pravidlo minuté <= body + dar
-    if (C.pouzivatel !== u || !dedCaka[id]) return false;
-    const { z, d } = dedCaka[id], dieta = doc(db, 'rodiny', u.uid, 'deti', id), kde = doc(db, 'rodiny', u.uid, 'deti', id, 'hra', 'dedinka');
-    let nove = null;
-    try {
-      nove = await runTransaction(db, async t => {
-        const s = await t.get(kde), x = await t.get(dieta);
-        if (!x.exists()) return null; // dieťa medzitým niekto odstránil
-        const n = dedTelo(s.exists() ? (z ? Zluc.dedinka(z, d, s.data()) : s.data()) : d);
-        n.minute = Math.min(n.minute, Math.max(0, (x.data().body || 0) - n.start + n.dar)); // tie isté hviezdy minuté na dvoch zariadeniach: veci ostanú, mešec neklesne pod nulu
-        t.set(kde, { ...n, upravene: serverTimestamp() });
-        return n;
-      });
-    } catch (e) { if (e && e.code === 'permission-denied') { dedOdmietnute = JSON.stringify(dedCaka[id]); return true; } return false; } // bez siete: skúsi sa znova, keď sa ozve cloud
-    dedZapisane = Date.now();
-    const teraz = dedCaka[id];
-    if (!teraz || C.pouzivatel !== u) return false;
-    if (!nove) { delete dedCaka[id]; zabudni(k => k === 'dedinka-caka-' + id); return true; }
-    const ostalo = !rovnake(teraz.d, d), vysledok = ostalo ? dedTelo(Zluc.dedinka(d, teraz.d, nove)) : nove; // čo pribudlo počas odosielania
-    if (dedinkaId === id) dedZaklad = nove;
-    if (ostalo) { dedCaka[id] = { z: nove, d: vysledok }; S.set('dedinka-caka-' + id, dedCaka[id]); } else { delete dedCaka[id]; zabudni(k => k === 'dedinka-caka-' + id); }
-    if (dedinkaId === id && st.dietaId === id && Dedinka.id === id && !rovnake(dedTelo(Dedinka.d), vysledok)) { Dedinka.prevezmi(id, vysledok); dedinkaPrekresli(); }
-    else if (dedinkaId !== id) S.set(Dedinka.kluc(id), vysledok);
-    return true;
-  })().catch(() => false);
-  dedPosiela = beh;
-  return beh.then(dalej => { if (dedPosiela === beh) dedPosiela = null; return dalej ? dedinkaPosli() : undefined; });
+    if (!navigator.onLine) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); }
+    await waitForPendingWrites(db); // nové dieťa vytvorené bez internetu musí byť v cloude skôr než jeho pokrok
+    for (let x; (x = dalsie());) {
+      const [co, id] = x, d = caka[co][id].d;
+      try { await (co === 'pokrok' ? posliPokrok : posliDedinku)(u, id); }
+      catch (e) {
+        if (!e || e.code !== 'permission-denied') throw e;
+        odmietnute = co + JSON.stringify(d); if (caka[co][id]) { delete caka[co][id].p; cakaUloz(co, id); }
+        Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); return;
+      }
+    }
+    if (!Object.keys(caka.pokrok).length) { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); }
+  })().catch(() => { // bez siete: skúsi sa znova o chvíľu alebo hneď, keď sa ozve cloud
+    if (C.pouzivatel === u) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); clearTimeout(znovaCas); znovaCas = setTimeout(posli, 20000); }
+  }).finally(() => { if (posiela === beh) posiela = null; });
+  posiela = beh; return beh;
 }
+addEventListener('online', () => setTimeout(posli, 1000));
 // je v cloude už všetko? (pred odhlásením)
 async function vsetkoUlozene() {
-  try { await waitForPendingWrites(db); await dedinkaPosli(); return !Cloud.deti.some(x => dedCaka[x.id]); } catch (e) { return false; }
+  try { await waitForPendingWrites(db); await posli(); await posli(); return !Cloud.deti.some(x => caka.pokrok[x.id] || caka.dedinka[x.id]); } catch (e) { return false; }
 }
+let surove = []; // profily detí presne tak, ako sú v cloude (bez neodoslaných zmien)
+/* Staršia verzia appky (do 5.16) posiela celý profil, takže zariadenie, ktoré bolo dlho bez internetu, môže v cloude prepísať novší pokrok starým.
+   Témy, dni, odznaky ani hviezdy nikdy neubúdajú: ak sme ich v cloude už videli a zmizli, doplnia sa. */
+function pokrokDopln(teraz) {
+  const u = Cloud.pouzivatel;
+  for (const d of teraz) {
+    const o = surove.find(x => x.id === d.id); if (!o || !Zluc.chyba(o, d)) continue;
+    setTimeout(() => { // o chvíľu, keby to bola len oneskorená odpoveď
+      const x = Cloud.pouzivatel === u && surove.find(y => y.id === d.id); if (!x || !Zluc.chyba(o, x)) return;
+      const n = Zluc.odtlac(x); caka.pokrok[d.id] = { ...(caka.pokrok[d.id] || { z: n, d: n }), o: Zluc.odtlac(o) }; cakaUloz('pokrok', d.id); posli();
+    }, 3000);
+  }
+}
+function dedinkaPrekresli() { if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); }
 function dedinkaStop() {
   if (odberDedinky) { odberDedinky(); odberDedinky = null; }
   clearTimeout(casovacDedinky); casovacDedinky = null; dedinkaId = null; dedZaklad = null;
@@ -67,21 +135,21 @@ function dedinkaStop() {
 function dedinkaStart(id) {
   if (!Cloud.pouzivatel || dedinkaId === id) return;
   dedinkaStop(); dedinkaId = id; const uid = Cloud.pouzivatel.uid;
-  const c = dedinkaObnov(id), tu = S.get(Dedinka.kluc(id), null);
+  const c = caka.dedinka[id], tu = S.get(Dedinka.kluc(id), null);
   if (c) Dedinka.prevezmi(id, c.d); else if (tu) dedZaklad = dedTelo(tu);
   let posledna = null;
   const prislo = snap => {
     posledna = snap; if (dedinkaId !== id || st.dietaId !== id) return;
     if (snap.exists() && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites && dedZaklad && Dedinka.id === id && Dedinka.d && Zluc.prepisana(dedZaklad, snap.data())) {
       if (Date.now() - dedZapisane < 5000) { setTimeout(() => { if (posledna === snap) prislo(snap); }, 5000); return; } // asi odpoveď spred nášho posledného zápisu, novšia ešte príde
-      dedCaka[id] = { z: Zluc.spolocne(dedZaklad, snap.data()), d: Zluc.kopia(Dedinka.telo()) }; S.set('dedinka-caka-' + id, dedCaka[id]); dedZaklad = dedTelo(snap.data());
+      caka.dedinka[id] = { ...(caka.dedinka[id] || { z: dedZaklad, d: Zluc.kopia(dedZaklad) }), o: dedZaklad }; cakaUloz('dedinka', id);
     }
-    if (dedCaka[id] && (snap.exists() || S.get(Dedinka.kluc(id), null))) { if (!snap.metadata.fromCache) dedinkaPosli(); return; } // vlastné zmeny sa najprv zlúčia
+    if (caka.dedinka[id] && (snap.exists() || S.get(Dedinka.kluc(id), null))) { if (!snap.metadata.fromCache) posli(); return; } // vlastné zmeny sa najprv zlúčia
     if (snap.exists()) {
       if (snap.metadata.hasPendingWrites || (snap.metadata.fromCache && Dedinka.id === id && Dedinka.d)) return; // kópia databázy môže byť staršia ako tá v zariadení
       const nove = dedTelo(snap.data()); dedZaklad = nove;
       if (Dedinka.id !== id || !Dedinka.d || !rovnake(dedTelo(Dedinka.d), nove)) { Dedinka.prevezmi(id, nove); dedinkaPrekresli(); }
-    } else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (dedCaka[id]) { dedCaka[id].z = Zluc.kopia(dedCaka[id].d); S.set('dedinka-caka-' + id, dedCaka[id]); } if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
+    } else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (caka.dedinka[id]) { caka.dedinka[id].z = Zluc.kopia(caka.dedinka[id].d); cakaUloz('dedinka', id); } if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
   };
   odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, prislo, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
 }
@@ -89,7 +157,7 @@ function ulozDedinkuHned() {
   clearTimeout(casovacDedinky); casovacDedinky = null;
   if (!Cloud.pouzivatel) return;
   if (casovac) { clearTimeout(casovac); ulozAktivne(); } // najprv pokrok (body), potom dedinka
-  dedinkaPosli();
+  posli();
 }
 function nastavAktivne(d) {
   Object.assign(st, {
@@ -100,7 +168,7 @@ function nastavAktivne(d) {
   zaklad = Zluc.odtlac(st);
   dedinkaStart(d.id);
 }
-// nové dieťa: celý profil. Existujúcemu sa posielajú len zmeny (zapisRozdiel), aby zápis z jedného zariadenia nezmazal postup z druhého.
+// nové dieťa: celý profil. Existujúcemu sa posielajú len zmeny (posli), aby zápis z jedného zariadenia nezmazal postup z druhého.
 function zapis(id, d) {
   const z = setDoc(doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id), {
     meno: d.meno, vek: d.vek, avatar: d.avatar, body: d.body, done: d.done, fav: d.fav, dni: d.dni, odznaky: d.odznaky || [], kedy: d.kedy || {}, chyby: d.chyby || [], vybrate: d.vybrate || [],
@@ -112,47 +180,6 @@ function sledujZapis(z) {
   if (!navigator.onLine) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); }
   z.then(() => { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); },
     e => { Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); });
-}
-function zapisRozdiel(id, r) {
-  const kde = doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id), p = ['upravene', serverTimestamp(), 'verzia', 5];
-  if (r.body) p.push('body', increment(r.body));
-  for (const [k, v] of Object.entries(r.nastav)) p.push(k, v);
-  for (const [k, v] of Object.entries(r.pridaj)) p.push(k, arrayUnion(...v));
-  for (const [k, v] of Object.entries(r.uber)) p.push(k, arrayRemove(...v));
-  for (const [k, v] of Object.entries(r.kedy)) p.push(new FieldPath('kedy', k), v);
-  // cloud zmenu odmietol (napríklad by zoznam prekročil povolenú dĺžku): raz sa prečíta celý profil, zmena sa doň pripočíta a zapíše sa celý
-  sledujZapis(updateDoc(kde, ...p).catch(e => {
-    if (!e || e.code !== 'permission-denied') throw e;
-    return runTransaction(db, async t => { const s = await t.get(kde); if (!s.exists()) return; const { poradie } = s.data(), { meno, vek, avatar, ...n } = Zluc.pouzi(s.data(), r); t.set(kde, { meno, vek, avatar, ...pokrokDieta(n), poradie, verzia: 5, upravene: serverTimestamp() }); });
-  }));
-}
-/* Staršia verzia appky (do 5.16) posiela celý profil, takže zariadenie, ktoré bolo dlho bez internetu, môže v cloude prepísať novší pokrok starým.
-   Témy, dni, odznaky ani hviezdy nikdy neubúdajú: ak sú tu a z cloudu zmizli, po chvíli sa raz doplnia. */
-const doplnene = new Set();
-function pokrokDopln(predtym, teraz) {
-  const u = Cloud.pouzivatel;
-  const chyba = (stare, d) => {
-    const r = Zluc.rozdiel(d, { ...stare, meno: d.meno, vek: d.vek, avatar: d.avatar, chyby: d.chyby, fav: d.fav, dni: (d.dni || []).length >= ZLUC_DNI ? d.dni : stare.dni }); if (!r) return null;
-    r.body = Math.max(0, r.body); r.kedy = Object.fromEntries(Object.entries(r.kedy).filter(([k]) => !(d.kedy || {})[k]));
-    return r.body || Object.keys(r.pridaj).length || Object.keys(r.nastav).length ? r : null;
-  };
-  for (const d of teraz) {
-    const stare = predtym.find(x => x.id === d.id); if (!stare || !chyba(stare, d)) continue;
-    setTimeout(() => {
-      const x = Cloud.pouzivatel === u && Cloud.dieta(d.id), r = x && chyba(stare, x), kl = d.id + JSON.stringify(r);
-      if (!r || doplnene.has(kl)) return; doplnene.add(kl); zapisRozdiel(d.id, r);
-    }, 3000);
-  }
-}
-const pokrokCaka = id => { const c = S.get('pokrok-caka-' + id, null), ok = x => x && typeof x === 'object' && Array.isArray(x.done); return c && ok(c.z) && ok(c.d) ? c : null; };
-// zmena z posledných chvíľ pred zatvorením karty, ktorá sa nestihla uložiť ani do kópie databázy
-function pokrokObnov(deti) {
-  for (const d of deti) {
-    const c = pokrokCaka(d.id); if (!c) continue;
-    const r = Zluc.rozdiel(c.z, c.d);
-    if (r && !Zluc.jeV(d, r, c.d)) { delete r.nastav.meno; delete r.nastav.vek; delete r.nastav.avatar; Object.assign(d, Zluc.pouzi(d, r)); zapisRozdiel(d.id, r); }
-    else zabudni(k => k === 'pokrok-caka-' + d.id);
-  }
 }
 // Súhrn o používaní pre vlastníka (admin.html): e-mail, počty a id tém, bez mien detí a obsahu; pravidlá `statistiky/{uid}`.
 // Len so súhlasom rodiča (panel rodiča, Súkromie a údaje): bez neho sa nič nezbiera ani nečíta zo zariadenia (zákon 452/2021 § 109).
@@ -182,9 +209,9 @@ function ulozAktivne() {
   casovac = null;
   const d = Cloud.deti.find(x => x.id === st.dietaId);
   if (!d || !Cloud.pouzivatel) return;
-  const r = zaklad && Zluc.rozdiel(zaklad, st); zaklad = Zluc.odtlac(st);
+  pokrokOznac();
   Object.assign(d, { meno: st.meno, vek: st.vek, avatar: st.avatar, body: Math.max(0, Math.round(st.body || 0)), done: st.done.slice(0, 500), fav: st.fav.slice(0, 500), dni: st.dni.slice(-400), odznaky: st.odznaky.slice(0, 200), kedy: st.kedy, chyby: st.chyby.slice(-60), vybrate: st.vybrate.slice(0, 200) });
-  if (r) zapisRozdiel(d.id, r); else sledujZapis(waitForPendingWrites(db));
+  posli();
   socUlozProfil();
   zapisStat();
 }
@@ -209,7 +236,7 @@ function pokazenePolia(co, email, heslo, heslo2) {
 }
 // zmena aktívneho dieťaťa z iného telefónu
 function prevezmi(a) {
-  if (casovac || otlacok(a) === otlacok(st)) return; // vlastné neuložené zmeny majú prednosť
+  if (casovac || caka.pokrok[a.id] || otlacok(a) === otlacok(st)) return; // vlastné neuložené zmeny majú prednosť
   nastavAktivne(a);
   if (st.flow || st.hra || st.auto || st.ang || st.misia) paintHead(); else { render(); main.classList.remove('anim'); }
 }
@@ -256,7 +283,7 @@ async function prevodStareho(u) {
 }
 
 onAuthStateChanged(auth, u => {
-  Cloud.pouzivatel = u; Cloud.deti = []; Cloud.nacitane = false; Cloud.chyba = ''; socZastav(); dedinkaStop(); Dedinka.id = null; Dedinka.d = null;
+  Cloud.pouzivatel = u; Cloud.deti = []; surove = []; zaklad = null; Cloud.nacitane = false; Cloud.chyba = ''; socZastav(); dedinkaStop(); Dedinka.id = null; Dedinka.d = null;
   Sprievodca.zavri(true); // sprievodca nového účtu nesmie ostať visieť nad úvodom po odhlásení
   if (odber) { odber(); odber = null; }
   if (odberRodic) { odberRodic(); odberRodic = null; }
@@ -279,21 +306,26 @@ onAuthStateChanged(auth, u => {
     if (bolo && !Cloud.rodic.profil) { Rodic.zamkni(); if (st.faza.startsWith('rodic')) st.faza = 'vyber'; } // zmazaný na inom telefóne
     if (st.faza === 'vyber' || st.faza.startsWith('rodic')) renderTicho();
   }, e => { if (e && e.code === 'permission-denied') Cloud.rodic.nacitane = true; }); // pravidlá ešte nenasadené: berieme, že rodič nie je; pri inej chybe (bez siete) sa neponúka vytvorenie
+  let obnovene = false;
   odber = onSnapshot(collection(db, 'rodiny', u.uid, 'deti'), { includeMetadataChanges: true }, snap => {
-    const deti = snap.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => (a.poradie || 0) - (b.poradie || 0));
+    const zCloudu = snap.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => (a.poradie || 0) - (b.poradie || 0));
     if (!Cloud.nacitane) {
       if (snap.empty && snap.metadata.fromCache) return; // prvé spustenie: počkáme na odpoveď z cloudu
-      Cloud.nacitane = true; Cloud.deti = deti; pokrokObnov(deti); deti.forEach(x => dedinkaObnov(x.id));
-      if (deti.length) { S.set('pokrok-hotovo-' + u.uid, true); zobrazPoNacitani(); } else prevodStareho(u);
+      Cloud.nacitane = true; surove = zCloudu; Cloud.deti = zCloudu;
+      cakaObnov(zCloudu).catch(() => {}).then(() => {
+        if (Cloud.pouzivatel !== u) return;
+        obnovene = true; Cloud.deti = surove.map(sNeodoslanym);
+        if (Cloud.deti.length) { S.set('pokrok-hotovo-' + u.uid, true); zobrazPoNacitani(); posli(); } else prevodStareho(u);
+      });
       return;
     }
-    if (!snap.metadata.fromCache) pokrokDopln(Cloud.deti, deti);
-    Cloud.deti = deti;
-    if (!casovac && st.dietaId) { const c = pokrokCaka(st.dietaId), x = c && Cloud.dieta(st.dietaId), r = x && Zluc.rozdiel(c.z, c.d); if (x && (!r || Zluc.jeV(x, r, c.d))) zabudni(k => k === 'pokrok-caka-' + st.dietaId); } // už je v kópii databázy
-    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) dedinkaPosli().then(() => { if (Cloud.pouzivatel === u && !Cloud.deti.some(x => dedCaka[x.id])) zabudni(k => k === 'neulozene-' + u.uid); });
+    if (!snap.metadata.fromCache) pokrokDopln(zCloudu);
+    surove = zCloudu; const deti = Cloud.deti = zCloudu.map(sNeodoslanym); if (!obnovene) return;
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) posli().then(() => { if (Cloud.pouzivatel === u && !Cloud.deti.some(x => caka.pokrok[x.id] || caka.dedinka[x.id])) zabudni(k => k === 'neulozene-' + u.uid); });
     const a = deti.find(x => x.id === st.dietaId);
     if (st.faza === 'appka' && st.dietaId && !a && !snap.metadata.hasPendingWrites) {
       // dieťa odstránené na inom telefóne
+      delete caka.pokrok[st.dietaId]; delete caka.dedinka[st.dietaId]; cakaUloz('pokrok', st.dietaId); cakaUloz('dedinka', st.dietaId);
       Object.assign(st, { dietaId: null, flow: null, faza: deti.length ? 'vyber' : 'tvorba' });
       if (!deti.length) st.upravuje = noveUpravovanie(false);
       render(); return;

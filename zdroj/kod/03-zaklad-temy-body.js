@@ -10,7 +10,6 @@ const pokrokDieta = z => ({ body: Math.max(0, Math.round(z.body || 0)), done: [.
    čo sa na tomto zariadení zmenilo od spoločného základu; cloud zmeny z oboch zariadení spočíta (32-cloud-ukladanie.js).
    Tu sú len výpočty bez databázy, skúša ich test.js. */
 const ZLUC_ZOZNAMY = { done: 500, fav: 500, odznaky: 200, vybrate: 200, dni: 400 }; // pole: najviac koľko (firestore.rules)
-const ZLUC_DNI = 380; // dlhší zoznam dní sa zapíše celý, pridávaním po jednom by prekročil 400 a cloud by odmietol celý zápis
 const Zluc = {
   kopia: x => JSON.parse(JSON.stringify(x)),
   odtlac: d => Zluc.kopia({ meno: d.meno || '', vek: d.vek, avatar: d.avatar || {}, ...pokrokDieta(d) }),
@@ -21,31 +20,29 @@ const Zluc = {
     const av = a => JSON.stringify(Object.keys(a).sort().map(k => [k, a[k]]));
     if (av(d.avatar) !== av(z.avatar)) r.nastav.avatar = d.avatar;
     if (JSON.stringify(d.chyby) !== JSON.stringify(z.chyby)) r.nastav.chyby = d.chyby.slice(-60); // otázky na zopakovanie: platí posledný zoznam
-    for (const [k, max] of Object.entries(ZLUC_ZOZNAMY)) {
+    for (const k of Object.keys(ZLUC_ZOZNAMY)) {
       const nove = [...new Set(d[k])].filter(x => !z[k].includes(x)), prec = k === 'fav' ? z[k].filter(x => !d[k].includes(x)) : [];
-      if (k === 'dni') { if (nove.length && z.dni.length + nove.length > ZLUC_DNI) r.nastav.dni = [...new Set([...z.dni, ...nove])].sort().slice(-400); else if (nove.length) r.pridaj.dni = nove; continue; }
-      if (nove.length && prec.length) r.nastav[k] = d[k].slice(0, max); // pridané aj odobrané naraz: celý zoznam
-      else if (nove.length) { const n = nove.slice(0, Math.max(0, max - z[k].length)); if (n.length) r.pridaj[k] = n; }
-      else if (prec.length) r.uber[k] = prec;
+      if (nove.length) r.pridaj[k] = nove; if (prec.length) r.uber[k] = prec;
     }
     for (const k of Object.keys(d.kedy)) if (d.kedy[k] !== z.kedy[k]) r.kedy[k] = d.kedy[k];
     return r.body || [r.nastav, r.pridaj, r.uber, r.kedy].some(x => Object.keys(x).length) ? r : null;
   },
-  // rozdiel r pripočítaný k stavu s (to isté spraví cloud)
+  // rozdiel r pripočítaný k stavu s (null = bez zmeny); výsledok je celý platný profil, zoznamy v dĺžke, akú cloud dovolí
   pouzi(s, r) {
-    const v = { ...Zluc.kopia(s), ...Zluc.odtlac(s), ...Zluc.kopia(r.nastav) }; v.body = Math.max(0, v.body + r.body); Object.assign(v.kedy, r.kedy);
-    for (const k of Object.keys(r.pridaj)) v[k] = [...new Set([...v[k], ...r.pridaj[k]])];
-    for (const k of Object.keys(r.uber)) v[k] = v[k].filter(x => !r.uber[k].includes(x));
-    v.dni = [...v.dni].sort().slice(-400); for (const k of Object.keys(ZLUC_ZOZNAMY)) v[k] = v[k].slice(k === 'dni' ? -400 : 0, k === 'dni' ? undefined : ZLUC_ZOZNAMY[k]);
+    const v = Zluc.odtlac(s); if (!r) return v;
+    Object.assign(v, Zluc.kopia(r.nastav)); v.body = Math.max(0, v.body + r.body); Object.assign(v.kedy, r.kedy);
+    for (const k of Object.keys(ZLUC_ZOZNAMY)) { const m = ZLUC_ZOZNAMY[k], p = r.pridaj[k] || [], x = [...new Set([...v[k].filter(y => !(r.uber[k] || []).includes(y)), ...p])]; v[k] = k === 'dni' ? (p.length ? x.sort() : x).slice(-m) : x.slice(0, m); }
     return v;
   },
-  // je rozdiel r (od stavu "ciel") už v stave s? Zápis je celý alebo žiadny, preto stačí nájsť jednu chýbajúcu vec.
-  jeV(s, r, ciel) {
-    s = Zluc.odtlac(s); const p = Object.entries(r.pridaj);
-    if (p.length) return p.every(([k, v]) => v.every(x => s[k].includes(x)));
-    if (r.body > 0) return s.body >= ciel.body;
-    return Object.entries(r.kedy).every(([k, v]) => s.kedy[k] === v) && Object.entries(r.uber).every(([k, v]) => !v.some(x => s[k].includes(x))) && Object.entries(r.nastav).every(([k, v]) => JSON.stringify(s[k]) === JSON.stringify(v));
+  // prešiel už zápis rozdielu r s výsledným počtom hviezd body? (odpoveď cloudu sa stratila) Hviezdy, témy ani dni nikdy neubúdajú.
+  jeV(s, r, body) { s = Zluc.odtlac(s); return s.body >= body && Object.entries(r.pridaj).every(([k, v]) => k === 'fav' || v.every(x => s[k].includes(x))); },
+  // novší pokrok o, ktorý v cloude (s) prepísala stará appka: vráti rozdiel na doplnenie, null = nič nechýba. Opakovanie nič nepridá.
+  chyba(o, s) {
+    const r = Zluc.rozdiel(s, { ...o, meno: s.meno, vek: s.vek, avatar: s.avatar, chyby: s.chyby, fav: s.fav, dni: (s.dni || []).length >= 400 ? s.dni : o.dni }); if (!r) return null;
+    r.body = Math.max(0, r.body); r.kedy = Object.fromEntries(Object.entries(r.kedy).filter(([k]) => !(s.kedy || {})[k]));
+    return r.body || Object.keys(r.pridaj).length ? r : null;
   },
+  kan: x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v),
   /* Prepísala dedinku stará appka (do 5.16 posielala celú)? Kroky v mesiaci, truhličky a darované hviezdy nikdy neubúdajú, takže menej v cloude (s)
      ako naposledy (m) znamená prepísanie. Základ na zlúčenie je potom to, čo majú obe spoločné: z každej veci ostane viac. */
   prepisana(m, s) { const L = Dedinka.cisti(m), R = Dedinka.cisti(s); return R.cesta.mes < L.cesta.mes || (R.cesta.mes === L.cesta.mes && R.cesta.kroky < L.cesta.kroky) || R.truhly.otv < L.truhly.otv || R.truhly.temy < L.truhly.temy || R.dar < L.dar; },
