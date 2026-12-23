@@ -353,7 +353,7 @@ const DzSova = {
     // po dosadnutí je živá kresba hneď celá, zoslabne len obrázok s roztiahnutými krídlami nad ňou (telo ani na chvíľu nespriehľadnie)
     const kon = (prip + dur) / spolu, koniec = (r, z, na) => { r.push({ offset: kon, opacity: z }, { offset: 1, opacity: na }); }; rady.forEach((r, j) => { const z = r[r.length - 1].opacity; koniec(r, z, 0); }); zivo.push({ offset: kon, opacity: 1 }, { offset: 1, opacity: 1 });
     const beh = { raf: 0, anim: [], zac: performance.now(), kde: () => { const s = stav(Math.max(0, performance.now() - beh.zac - prip), b0); return { x: s.x, y: s.y, w: f.w * s.k, op: s.op }; } }, o = { duration: spolu, fill: 'both', easing: 'linear' };
-    this.zastav(); this.beh = beh; el.classList.add('dz-karta'); el.style.transform = '';
+    this.zastav(); this.krid(-1); this.beh = beh; el.classList.add('dz-karta'); /* krid: po prerušenom lete by trieda dz-obr skryla živú kresbu pri dosadnutí */ el.style.transform = '';
     beh.anim = [el.animate(tr, o), l.animate(sk, o), telo.animate(zivo, o), ...ims.map((im, j) => im.animate(rady[j], o))];
     let hotovo = 0; const sadni = () => { if (hotovo++ || this.beh !== beh) return; this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, true); };
     beh.anim[0].onfinish = sadni; beh.cas = setTimeout(sadni, spolu + 1500); // poistka
