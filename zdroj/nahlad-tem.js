@@ -11,7 +11,8 @@ const ids = arg('ids'), vsetky = T.map((t, i) => ({ t, i }));
 if (arg('zoznam')) { vsetky.forEach(({ t, i }) => console.log([i, t.id, t.k, t.t.replace(/­/g, '')].join('\t'))); process.exit(0); }
 const vyber = ids ? ids.split(',').map(id => vsetky.find(x => x.t.id === id) || (console.error('nie je téma ' + id), process.exit(1))) : vsetky.slice(+arg('od', 0), +arg('do', T.length));
 const na = +arg('na', 12), velke = !!arg('velke'), port = +arg('port', 5111), von = path.resolve(process.argv[2] || '.');
-const pismo = fs.readdirSync(path.join(R, 'pisma')).filter(f => /grandstander/i.test(f)).map(f => `@font-face{font-family:Grandstander;font-weight:100 900;src:url("pisma/${f}")}`).join('');
+const EXT = 'U+0100-02BA,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F'; // písmo ide priamo v stránke, z file:// sa nemusí načítať
+const pismo = [['grandstander-latin-ext', EXT], ['grandstander-latin', 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193']].map(([f, r]) => `@font-face{font-family:Grandstander;font-weight:100 900;unicode-range:${r};src:url("data:font/woff2;base64,${fs.readFileSync(path.join(R, 'pisma', f + '.woff2')).toString('base64')}")}`).join('');
 const karta = ({ t, i }) => { let s; try { s = svg(t); } catch (e) { s = `<b style="color:red">CHYBA ${e.message}</b>`; }
   return `<figure><figcaption>${i} · ${t.id} · ${t.t}</figcaption><div class="r"><div class="v">${s}</div>${velke ? '' : `<div><div class="n">${s}</div><div class="m">${s}</div></div>`}</div></figure>`; };
 const strana = z => `<!DOCTYPE html><meta charset="utf-8"><base href="file:///${R.replace(/\\/g, '/')}/"><style>${pismo}
@@ -31,14 +32,14 @@ const cakaj = ms => new Promise(r => setTimeout(r, ms));
       const s = new WebSocket((await (await fetch(url + 'new?about:blank', { method: 'PUT' })).json()).webSocketDebuggerUrl), ck = {}; let n = 0; await new Promise(r => s.onopen = r);
       s.onmessage = e => { const m = JSON.parse(e.data); if (ck[m.id]) { ck[m.id](m.result || {}); delete ck[m.id]; } };
       const cmd = (method, params = {}) => new Promise(r => { ck[++n] = r; s.send(JSON.stringify({ id: n, method, params })); });
-      const js = async expression => ((await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result || {}).value;
+      const js = async expression => { const o = await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (o.exceptionDetails) throw new Error('stránka: ' + JSON.stringify(o.exceptionDetails).slice(0, 400)); return (o.result || {}).value; };
       for (let x; (x = listy.shift());) {
         const [k, cast] = x, f = path.join(dir, `s${k}.html`); fs.writeFileSync(f, strana(cast));
         await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: 900, deviceScaleFactor: 1, mobile: false });
         await cmd('Page.navigate', { url: 'file:///' + f.replace(/\\/g, '/') });
         for (let i = 0; i < 100 && await js(`location.pathname.endsWith('/s${k}.html') && document.readyState === 'complete' && document.querySelectorAll('figure').length`) !== cast.length; i++) await cakaj(50);
-        const v = await js(`document.fonts.load('700 20px Grandstander').then(() => document.fonts.ready).then(() => document.body.scrollHeight)`);
-        if (!(v > 0)) throw new Error('neznáma výška listu ' + k);
+        const v = await js(`document.fonts.load('700 20px Grandstander', 'ač').then(() => document.fonts.ready).then(() => document.body.scrollHeight)`);
+        if (!(v > 0)) throw new Error('neznáma výška listu ' + k + ': ' + v);
         const o = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 86, captureBeyondViewport: true, clip: { x: 0, y: 0, width: W, height: v, scale: 1 } });
         const meno = path.join(von, ids ? `vyber-${1 + k / na}.jpg` : `list-${String(cast[0].i).padStart(3, '0')}-${String(cast[cast.length - 1].i).padStart(3, '0')}.jpg`);
         fs.writeFileSync(meno, Buffer.from(o.data, 'base64')); console.log(path.basename(meno), W + ' × ' + v);
