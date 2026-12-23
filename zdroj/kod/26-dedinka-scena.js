@@ -485,9 +485,11 @@ const DedScena = {
     const izba = st.view === 'izba', W = izba ? 800 : DS_W, vh = izba ? 480 : DS_H - DS_Y0, sx = sc.scrollLeft, sw = sc.scrollWidth;
     // v58: dedinka sa prispôsobí obrazovke: krajina (od obzoru y 205 po spodok 640 = 435 jednotiek) zaberie asi tri štvrtiny výšky, nad ňou je pevná obloha.
     // Telefón má strop (na šírku sa zmestí hlavný dom aj strom), tablet a počítač najviac 1,7 (veci ostanú rozumne veľké, zvyšok sa posúva prstom).
-    let k = izba ? Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : .95) : Math.min(h * .74 / 435, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 2 : 1.7); // v59: tablet na výšku väčšia dedinka, menej prázdnej oblohy
+    let k = izba ? Math.min(h / vh, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 1.25 : .95) : Math.min(h * .74 / 435, sc.clientWidth < 600 ? sc.clientWidth / 372 : innerHeight > innerWidth * 1.2 ? 2 : 1.7); // v59: tablet na výšku väčšia dedinka, menej prázdnej oblohy
     if (k * W < sc.clientWidth) k = sc.clientWidth / W; if (izba && suf) k = Math.min(h / vh, sc.clientWidth / 560); // pri zariaďovaní izby skoro celá izba naraz (miesta sú v strede)
-    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px'; svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
+    sc.style.height = Math.min(h + pod, Math.round(innerHeight - top)) + 'px'; sc.style.paddingBottom = pod + 'px'; svg.style.width = Math.round(k * W) + 'px';
+    if (izba) { const hs = Math.min(h, Math.round(innerHeight)), vy = Math.min(1400, hs / k), ex = Math.max(0, vy - 480), dol = suf ? 0 : ex * .42; svg.style.height = hs + 'px'; svg.setAttribute('viewBox', `0 ${(480 - vy + dol).toFixed(1)} 800 ${vy.toFixed(1)}`); } // 5.16: na vysokej obrazovke stena pokračuje nahor, nie prázdna plocha
+    else svg.style.height = Math.min(h, Math.round(k * vh)) + 'px';
     const nebo = !izba && sc.parentNode && sc.parentNode.querySelector('.ds-nebo'); // pevná obloha siaha po obzor (kúsok pod kopce, aby nikde nebola škára)
     if (nebo) { const ns = nebo.firstElementChild, vy = Math.max(60, Math.round(h - 435 * k + 34)); nebo.style.top = sc.offsetTop + 'px'; nebo.style.height = vy + 'px';
       if (ns) { ns.style.width = Math.round(1000 * k) + 'px'; ns.style.height = Math.round(300 * k) + 'px'; ns.style.marginLeft = -Math.round(500 * k) + 'px'; } sc.style.background = `linear-gradient(transparent ${Math.max(0, h - 6)}px, var(--dv-zem) 0)`; }
@@ -553,12 +555,12 @@ const DedIzba = {
       ${dedinkaVec('gulaty', { x: 52, y: 112, s: .5 })}${dedinkaVec('chalupka', { x: 132, y: 116, s: .4 })}
       <path d="M100 0v140M0 70h200" stroke-width="5" stroke="var(--dv-drevo)"/><rect x="0" y="0" width="200" height="140" rx="14" fill="none" stroke-width="3"/>
       <rect x="-14" y="138" width="228" height="14" rx="5" fill="var(--dv-drevo)"/></g>`;
-    const parkety = Array.from({ length: 9 }, (_, i) => `<path d="M${i * 100 - 30} 330L${i * 120 - 160} 480" stroke-width="1.6" opacity=".35"/>`).join('');
+    const parkety = Array.from({ length: 9 }, (_, i) => `<path d="M${i * 100 - 30} 330L${i * 120 - 160 + (i * 20 - 130) * 5} 1100" stroke-width="1.6" opacity=".35"/>`).join('');
     return `<section class="ds ds-izba${DedStav.zap ? ' dst-zap' : ''}" aria-label="Môj domček">
       <div class="ds-scena" id="ds-scena"><svg class="ds-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Izba s oknom do dedinky"><g stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="-10" y="-10" width="820" height="350" fill="var(--sun-l)"/><path d="M-10 40h820" stroke-width="2" opacity=".3"/>
-        ${Array.from({ length: 16 }, (_, i) => `<circle cx="${i * 56 + 20}" cy="${i % 2 ? 150 : 250}" r="3" fill="var(--coral-l)" stroke="none"/>`).join('')}
-        <path d="M-10 330H810V490H-10Z" fill="var(--dv-drevo)"/>${parkety}<path d="M-10 330H810" stroke-width="3"/>
+        <rect x="-10" y="-1500" width="820" height="1850" fill="var(--sun-l)"/><path d="M-10 40h820" stroke-width="2" opacity=".3"/>
+        ${Array.from({ length: 16 * 7 }, (_, n) => { const i = n % 16, j = Math.floor(n / 16); return `<circle cx="${i * 56 + 20}" cy="${(i % 2 ? 150 : 250) - j * 200}" r="3" fill="var(--coral-l)" stroke="none"/>`; }).join('')}
+        <path d="M-10 330H810V1300H-10Z" fill="var(--dv-drevo)"/>${parkety}<path d="M-10 330H810" stroke-width="3"/>
         <rect x="-10" y="318" width="820" height="14" fill="var(--card)"/>
         ${okno}
         <g transform="translate(640 330)"><path d="M-40 0V-170a40 40 0 0 1 80 0V0z" fill="var(--violet-d)"/><path d="M-30 -10V-164a30 30 0 0 1 60 0V-10z" fill="var(--violet)" opacity=".5"/><circle cx="24" cy="-80" r="4" fill="var(--sun)"/></g>
@@ -585,7 +587,7 @@ const Prechod = {
   },
   spusti(nazov, akcia) {
     if (this.bezi) return; this.bezi = true;
-    let e; try { e = this.el(); e.querySelector('.ob-n').textContent = nazov || ''; if (tiche) e.classList.add('tiche'); document.body.appendChild(e); }
+    let e; try { e = this.el(); e.querySelector('.ob-n').textContent = ''; /* 5.16: bez nápisu na obláčikoch */ if (tiche) e.classList.add('tiche'); document.body.appendChild(e); }
     catch (x) { this.bezi = false; akcia(); return; } // test bez prehliadača
     const [tz, tr] = tiche ? [160, 200] : [620, 700];
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('zatiahni')));

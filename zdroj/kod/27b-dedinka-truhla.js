@@ -4,7 +4,7 @@
    jedna po druhej → výber 1 z 3 → „Super!“ → vec odletí do batohu, hviezdy do mešca. Vzácnejšia truhlička = výraznejší efekt.
    Pohyb len cez transform a opacity. Obmedzený pohyb: jedno ťuknutie a hneď výber, bez letov. „Preskočiť“ ide rovno na výber.
    Štýly: 62b-dedinka-truhla.css. Farby dreva a kovania podľa druhu sú tam (.tr-k-drevo, …), aby fungoval deň aj noc. */
-const TRUHLA_TUKY = { drevo: 2, vitaj: 2, striebro: 3, zlato: 3 };
+const TRUHLA_TUKY = { drevo: 1, vitaj: 1, striebro: 2, zlato: 2 }; // 5.16: menej ťukov (drevená a uvítacia 1, vzácne 2)
 
 Object.assign(DedCesta, {
   // truhlička okolo (0,0) = stred spodku. otv = otvorená (statická kresba), velka = do okna: zatvorené aj otvorené časti naraz, prepína ich CSS
@@ -151,16 +151,16 @@ Object.assign(DedCesta, {
         if (rychlo) trieda('rychlo'); trieda('otvorena'); trieda('vyber'); tx.textContent = 'Vyber si jednu vec.';
         if (!rychlo && !tiche) { odkial(); [0, 1, 2].forEach(k => po(() => { Zvuk.play('pop'); if (sb || zl) Zvuk.play('karta'); }, 320 + k * 340)); }
       };
-      // iskry z truhličky: drevená pár, strieborná viac, zlatá najviac a so zlatým zábleskom a dažďom konfiet
+      // iskry z truhličky: drevená pár, strieborná viac, zlatá najviac a so zlatým zábleskom
       const iskry = () => {
         const n = zl ? 24 : sb ? 16 : 10, tr = $('.tr-truhla'); if (!tr) return;
         for (let k = 0; k < n; k++) { const i = document.createElement('i'), a = (-90 + (k / n - .5) * 210 + (k % 3) * 7) * Math.PI / 180, r = 70 + (k * 37 % 80);
           i.className = 'tr-iskra'; i.innerHTML = this.iskraSvg(k % 3 === 0 ? '#fff' : zl && k % 3 === 1 ? 'var(--coral)' : 'var(--sun)');
           i.style.cssText = `--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r - 20).toFixed(0)}px;--d:${(k % 5) * 45}ms;--s:${.6 + (k % 4) * .18}`; tr.appendChild(i); }
         const [x, y] = stred($('.tr-truhla .tr-svg')); const yy = y - 10;
-        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star', 'rect', 'dot'], zl ? 11 : 9);
+        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star', 'dot'], zl ? 11 : 9);
         if (sb) po(() => FX.burst(x, yy, 14, ['star', 'dot'], 6), 260);
-        if (zl) { trieda('zlata-osl'); FX.rain(70); po(() => Zvuk.play('oslava-stredna'), 220); po(() => FX.burst(x, yy - 40, 18, ['star'], 7), 420); }
+        if (zl) { trieda('zlata-osl'); po(() => Zvuk.play('oslava-stredna'), 220); po(() => FX.burst(x, yy - 40, 18, ['star'], 7), 420); }
         else po(() => Zvuk.play('cink'), 180);
       };
       const otvorTruhlu = () => {
@@ -216,7 +216,7 @@ Object.assign(DedCesta, {
           const r = Dedinka.truhlaOtvor(t, vyber); if (!r.ok) { toast('Nepodarilo sa. Skús znova.'); return; }
           stav = 'hotovo'; Zvuk.play('dopad1'); vibruj(20); trieda('hotovo'); tx.textContent = 'Dobrý výber!';
           if (!tiche) { const [x, y] = stred(el.querySelector('.tr-karta.vybrana')); FX.burst(x, y, 16, ['star', 'dot'], 6); po(() => Zvuk.play('cink'), 120); }
-          $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`;
+          $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`; po(super_, tiche ? 700 : 1500); // 5.16: odlet sám, Super! stačí ťuknúť skôr
           const v = $('[data-tr="vyber"]'); v.disabled = false; v.innerHTML = 'Super!' + ikn('check'); v.setAttribute('data-tr', 'super'); v.focus({ preventScroll: true });
           if (Dedinka.cakajuTruhly().length) { const x = $('.tr-hv'); if (x) x.insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); else $('#tr-vysl').insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); }
         }
