@@ -3241,3 +3241,13 @@ Skúšané skutočnými dotykmi (CDP `dispatchTouchEvent`) na 320×568, 360×640
 - **Sprievodca „Vyber si“:** nestmavuje scénu, kratší text, ťuknutia idú cez kartičku; kým má dieťa vybranú vec, kartička sa schová. Svieti len Hotovo.
 - **Truhla:** drevená a uvítacia 1 ťuk, strieborná a zlatá 2; dvojité ťuknutie nepreskočí otváranie; po „Toto chcem“ sa zavrie sama; bez konfiet.
 - **Neoverené:** skutočný telefón a tablet, iPhone, emulátor s cloudom (porty držala iná session; vyskúšané len „dáta ešte neprišli“ náhradou). Pravidlá miest a chodníky som nemenil.
+## 5.16 Priatelia a Ja (vetva `claude/v516-priatelia-ee8a75` z 5.15, NENASADENÉ, verzia nezmenená)
+- **Ja:** jeden zoznam s deliacimi čiarami (`.ja-zoznam`: Uložené témy, Mesačný režim, Zvuky na iPhone, Pre rodiča bez účtu rodiča, Rodina a účet) namiesto kariet pod sebou. Kategórie sú v bloku Prebraté témy. „Pridajte si appku na plochu“ je v Rodina a účet (bez zdvojeného tlačidla). Sprievodca je fialový. Na 360 px má karta asi 1530 px namiesto 1780.
+- **Stĺpce na širokom displeji:** `.ja-st` sú dva pevné stĺpce (na telefóne `display: contents`), rozbalenie riadku už nič nepresúva. Predtým `column-count` v `75-tablet.css`.
+- **Priatelia:** preč je druhý zoznam kamarátov nad záložkami. Zamknutý stav je krátky, podrobnosti pre rodiča sú zvinuté, nové tlačidlo „Zapnúť s rodičom“ (`data-soc-rodic` v `22-zaklad-udalosti.js`) ide cez PIN rovno k prepínaču v prehľade dieťaťa.
+- **Rebríček:** štítok „Ty“ drží na postavičke, stupne majú najviac 520 px, opravený počet chýbajúcich hviezd (o 1 viac pri rovnakej sérii) a „chýbajú“ pri 2 až 4.
+- **Rozhovor:** hlásenie je hore (zakrývalo pole na písanie), v mesačnom režime zmizla lupa z poľa, na širokom displeji sú nálepky a vety vedľa seba.
+- **Skúšané na emulátore s dvoma účtami:** PIN aj zlý PIN, zapnutie, zlé kódy, žiadosť, prijatie, odmietnutie, správy, filter slov a čísel, rebríček, odstránenie. Viac kamarátov len s podvrhnutými dátami v prehliadači. `firestore.rules` nemenené. Snímky `pred-*` a `po-*`: `priatelia-516/` v zdieľanej zložke.
+- **Na rozhodnutie vlastníka (voľné písanie):** na novom účte je vypnuté a rodič ho nemá kde zapnúť; kto ho má zapnuté, ten ho nemá kde vypnúť, ostane aj po vypnutí a zapnutí priateľov. Prepínač zmizol v 3.0.1 (783c920), pravidlá dnes súhlas oboch rodičov opäť vyžadujú. Text v paneli rodiča ho stále sľubuje, obsluha `data-soc-pisanie` v kóde je. Nemenené.
+- Ďalej: po odmietnutí žiadosti vidí odosielateľ stále „Čaká sa, kým prijme“. Tlačidlo zvuku v hornej lište má na telefóne 40 px (spoločná lišta).
+- **Neskúšané:** skutočný telefón, riadok Zvuky na iPhone, poslanie témy a srdiečko na správu, rozhovor na 800×1280. Krok sprievodcu „Appka na ploche“ sa preskočí, kým je Rodina a účet zvinuté.

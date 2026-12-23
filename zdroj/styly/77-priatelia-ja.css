@@ -20,13 +20,49 @@
 /* užšie telefóny: riadok rebríčka bez titulku stĺpcov a s menšími medzerami, nič sa neorezáva */
 @media (max-width: 380px) { .pr-r { grid-template-columns: 20px 36px minmax(0, 1fr) 42px 48px; gap: 6px; padding-inline: 8px; } .pr-r .pr-av { --s: 36px; } }
 
+/* rebríček: štítok Ty drží na postavičke ako menovka, stupne sa na širokom displeji nerozťahujú */
+.pr-stup .pr-ty { position: relative; left: auto; top: auto; margin: -17px 0 -3px; padding: 4px 9px 3px; font-size: .84rem; rotate: -4deg; }
+.pr-podium-o { width: 100%; max-width: 520px; margin-inline: auto; }
+/* zamknutí Priatelia: krátko pre dieťa, podrobnosti pre rodiča sú zvinuté */
+.soc-viac > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; list-style: none; cursor: pointer; font: 800 1rem/1.2 var(--fd); color: var(--link); }
+.soc-viac > summary::-webkit-details-marker { display: none; }
+.soc-viac > summary .ikn { width: 20px; height: 20px; transition: rotate .2s; }
+.soc-viac[open] > summary .ikn { rotate: 180deg; }
+.soc-viac p + p { margin-top: 10px; }
+.soc-intro .cta { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* v rozhovore je hlásenie hore, inak zakrýva pole na písanie */
+body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0px)); }
+:root[data-rezim="mesacny"] .search.bez-lupy { background-image: none; }
+/* široký displej: nálepky vľavo, vety vpravo, aby na správy ostalo miesto */
+@media (min-width: 900px) and (min-height: 461px) {
+  .dm { --dm-o: max(12px, calc((100% - 980px) / 2)); }
+  .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .dm-pisanie > :is(.dm-text, .dm-temy) { grid-column: 1 / -1; order: -1; }
+  .dm-nalepky .nal { width: 46px; height: 46px; padding: 4px; }
+  .dm-vety { max-height: 160px; overflow-y: auto; scrollbar-width: thin; }
+}
+
 /* ===== Ja ===== */
+.ja-st { display: contents; }
 .ja-dlazdice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ja-dl { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 108px; padding: 12px 8px 16px; border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--c, var(--sky-l)); box-shadow: 0 4px 0 var(--ink); font: 800 1.1rem/1.1 var(--fd); color: var(--text); }
 .ja-dl-ik { display: grid; place-items: center; width: 56px; height: 56px; border: var(--obrys-m); border-radius: 50%; background: var(--card); }
 .ja-dl-ik .ikn { width: 34px; height: 34px; }
 .ja-dl:active { translate: 0 2px; box-shadow: 0 2px 0 var(--ink); }
-.ja-skup { border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+/* jeden zoznam s deliacimi čiarami, nie karty pod sebou */
+.ja-zoznam { border: var(--obrys); border-radius: 20px 22px 20px 24px; background: var(--card); box-shadow: 0 4px 0 var(--ink); }
+.ja-zoznam > * + * { border-top: 2px solid var(--sand); }
+.ja-zoznam > .rez-karta { gap: 12px; min-height: 68px; margin: 0; padding: 8px 14px; border-width: 0; border-radius: 0; background: none; box-shadow: none; }
+.ja-zoznam > * + .rez-karta { border-top-width: 2px; }
+.ja-zoznam .rez-karta .n2 { font: 800 1.15rem/1.15 var(--fd); }
+.rez-sw { height: 44px; }
+.rez-sw i { top: 6px; }
+.ja-nic { margin: 0; padding: 4px 2px; font: 500 1rem/1.5 var(--fb); }
+.ja-nic .ikn { display: inline-block; width: 22px; height: 22px; vertical-align: -5px; }
+/* kategórie patria k Prebratým témam */
+.ja-kruh > .ja-skup { grid-column: 1 / -1; margin: 0 -14px -14px; border-top: 2px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.ja-katy { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; align-items: end; }
+.ja-kruh .ja-kat-r .pruh { background: var(--card); }
 .ja-skup > summary { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px; list-style: none; cursor: pointer; }
 .ja-skup > summary::-webkit-details-marker { display: none; }
 .ja-skup > summary .ikb { flex: none; width: 48px; height: 48px; margin: 0; background: var(--sun-l); }
@@ -39,7 +75,12 @@
 .ja-skup-t .rd-prehlad > .h2 { display: none; }
 .ja-skup-t .ja-rad .btn { flex: 1 1 auto; min-height: 48px; }
 .ja-skup-t .btn.wide { min-height: 48px; }
-.ja-skup-t .ja-viac { margin-top: 2px; }
 .ja-uprav { min-height: 48px; }
 .ja-dl.spr-karta { display: grid; width: auto; gap: 8px; padding: 12px 8px 16px; text-align: center; background: var(--c); }
 .ja-dl.spr-karta b { display: block; font: 800 1.1rem/1.1 var(--fd); }
+
+/* tablet na šírku a počítač: dva pevné stĺpce, rozbalený riadok predlžuje len svoj stĺpec */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  #main:has(> .ja-st) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .ja-st { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
