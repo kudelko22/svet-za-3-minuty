@@ -26,10 +26,12 @@ const Pozadie = {
   karta: () => '',
 };
 const S = {
-  get(k, d) { try { const v = localStorage.getItem('svet3:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  mem: {}, // čo sa do pamäte zariadenia nezmestilo (plná alebo vypnutá), platí aspoň do zatvorenia; inak by sa napríklad odmena za dnešnú misiu dala zobrať znova
+  get(k, d) { if (k in S.mem) return JSON.parse(S.mem[k]); try { const v = localStorage.getItem('svet3:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) {
     if (SYNC.includes(k)) { if (window.Cloud && !window.Cloud.ticho) window.Cloud.naplanuj(); return; }
-    try { localStorage.setItem('svet3:' + k, JSON.stringify(v)); } catch (e) {}
+    const t = JSON.stringify(v);
+    try { localStorage.setItem('svet3:' + k, t); delete S.mem[k]; } catch (e) { if (t) S.mem[k] = t; }
   },
 };
 /* Mesačný režim: voľba je v zariadení (nie v profile dieťaťa); 'svetly' | 'mesacny' | 'auto' (podľa systému). Neplatná hodnota = svetlý. */
