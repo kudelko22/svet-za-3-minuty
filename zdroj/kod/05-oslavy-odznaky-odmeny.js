@@ -192,23 +192,73 @@ const PEC_SKUP = {
   'Rôzne': { tv: ['kruh'], f: ['coral'], ik: 'srdce' },
   'Majster kategórie': { tv: ['zubky'], f: ['leaf'], ik: 'koruna' },
 };
-const PEC_IK = { prva: 'klicok', temy3: 'lupa', temy5: 'raketa', temy10: 'kompas', temy15: 'mapa', temy20: 'ciapka', temy30: 'pohar', temy40: 'hviezda', vsetky: 'koruna',
-  kat3: 'karty', katvsetky: 'mapa', bezchyby: 'terc', blesk: 'blesk', tazky: 'stit', vyzva: 'pohar', auto: 'auto', rano: 'slnko', vecer: 'mesiac', vikend: 'darcek',
-  hra1: 'hry', hry10: 'kocka', hry50: 'hry', hryvsetky: 'pohar', pexeso: 'karty', 'pexeso-genius': 'ciapka', hadaj6: 'oko', hadaj8: 'lupa', skladacka: 'karty', 'skladacka-rychlo': 'blesk',
-  opakuj5: 'zvuk', opakuj10: 'zvuk', sova10: 'raketa', sova30: 'raketa', fav1: 'obalka', zberatel: 'srdce', fav10: 'srdce', stylista: 'ceruzka', zvieratko: 'srdce', myticke: 'koruna',
-  misia1: 'lupa', misia5: 'oko', misia15: 'terc', misia30: 'koruna', misiaTypy: 'karty', vyzva1: 'mapa', ang1: 'bublina', ang7: 'bublina', ang20: 'ciapka', ang50: 'koruna', angBezChyby: 'terc' };
+// kresby len pre pečiatky (24 × 24, jedna farba); čo tu nie je, berie sa z ikon ovládania
+const PEC_KR = {
+  hrad: '<path d="M4 20.5V7.5h3v2.3h2.6V7.5h4.8v2.3H17V7.5h3v13z" fill="#fff"/><path d="M9.8 20.5V16.8a2.2 2.2 0 0 1 4.4 0v3.7M12 7.5V3.2l3 1.1-3 1.2"/>',
+  radnica: '<path d="M3 9.5 12 3.8l9 5.7z" fill="#fff"/><path d="M5.8 12v5M10 12v5M14 12v5M18.2 12v5M3.5 20.3h17"/>',
+  minca: '<circle cx="12" cy="12" r="8.8" fill="#fff"/><path d="M15.6 8.9c-2.8-1.9-6-.2-6 3.1s3.2 5 6 3.1M7.6 10.9h5M7.6 13.2h5"/>',
+  salka: '<path d="M5 9.5h11v6.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#fff"/><path d="M16 11.3h1.7a2.5 2.5 0 0 1 0 5H16M8.5 3.2c-1.2 1.3 1.1 2.1 0 3.5M12.5 3.2c-1.2 1.3 1.1 2.1 0 3.5"/>',
+  koliesko: '<path d="M12 2.9v3M12 18.1v3M2.9 12h3M18.1 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke-width="3.6"/><circle cx="12" cy="12" r="6.2" fill="#fff"/><circle cx="12" cy="12" r="2.2" fill="#fff"/>',
+  banka: '<path d="M10.2 3.8v5.9L4.9 18.2a1.6 1.6 0 0 0 1.4 2.4h11.4a1.6 1.6 0 0 0 1.4-2.4L13.8 9.7V3.8" fill="#fff"/><path d="M8.8 3.5h6.4M7.3 15h9.4"/><circle cx="10.5" cy="17.9" r="1.2" fill="var(--ink)" stroke="none"/><circle cx="14" cy="17.7" r="1" fill="var(--ink)" stroke="none"/>',
+  telo: '<circle cx="12" cy="5.3" r="2.7" fill="#fff"/><path d="M8.3 10h7.4l-1 6-.4 5h-4.6l-.4-5z" fill="#fff"/><path d="M8.3 10.2 5 15.5M15.7 10.2l3.3 5.3"/>',
+  hory: '<path d="M2.5 19.5 9 7.5l4 7 2.3-3.3 6.2 8.3z" fill="#fff"/><path d="M6.9 11.5l2.1 1.8 2.1-1.8M9 7.5V3l3.2 1.2L9 5.4"/>',
+  hlava: '<path d="M14.2 20.5v-2.8h2c1.2 0 1.8-.7 1.8-1.8v-2.3l1.9-.6C19 7 16 3.5 11.4 3.5A7.5 7.5 0 0 0 7 17v3.5z" fill="#fff"/><path d="M11.5 13.5c-2.7-1.9-4.3-3.5-4.3-5.3a2.2 2.2 0 0 1 4.3-0.9a2.2 2.2 0 0 1 4.3 0.9c0 1.9-1.6 3.5-4.3 5.3z" fill="#fff"/>',
+  paleta: '<path d="M12 3.5c-5 0-9 3.6-9 8.4s3.8 8.6 8.6 8.6c1.6 0 2.1-1.2 1.5-2.4-.8-1.5.2-2.7 1.8-2.7h2.6c2 0 3.5-1.4 3.5-3.7 0-4.7-4-8.2-9-8.2z" fill="#fff"/><circle cx="7.5" cy="12.5" r="1.4" fill="var(--ink)" stroke="none"/><circle cx="9.7" cy="8.2" r="1.4" fill="var(--ink)" stroke="none"/><circle cx="14.3" cy="8.2" r="1.4" fill="var(--ink)" stroke="none"/><circle cx="17.3" cy="11.5" r="1.4" fill="var(--ink)" stroke="none"/>',
+  abc: '<path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-7l-4.5 3.7V17H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4z" fill="#fff"/><path d="M6.3 13.5l2.3-6.3 2.3 6.3M7.1 11.5h3M14 13.5V7.2h1.8a1.6 1.6 0 0 1 0 3.1H14h2.2a1.6 1.6 0 0 1 0 3.2z" stroke-width="1.7"/>',
+  labka: '<path d="M12 12c-3.2 0-5.8 3.2-5.8 5.7 0 1.9 1.5 2.7 3.2 2.3 1-.2 1.8-.4 2.6-.4s1.6.2 2.6.4c1.7.4 3.2-.4 3.2-2.3 0-2.5-2.6-5.7-5.8-5.7z" fill="#fff"/><ellipse cx="4.9" cy="11" rx="1.7" ry="2.3" fill="#fff"/><ellipse cx="9" cy="6.2" rx="1.7" ry="2.3" fill="#fff"/><ellipse cx="15" cy="6.2" rx="1.7" ry="2.3" fill="#fff"/><ellipse cx="19.1" cy="11" rx="1.7" ry="2.3" fill="#fff"/>',
+  tvary: '<path d="M12 3.2l4.6 7.5H7.4z" fill="#fff"/><path d="M3.5 13.7h7v7h-7z" fill="#fff"/><circle cx="17" cy="17.2" r="3.7" fill="#fff"/>',
+  glob: '<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M4.7 7.3c4.3 1.6 10.3 1.6 14.6 0M4.7 16.7c4.3-1.6 10.3-1.6 14.6 0" stroke-width="1.7"/>',
+  hodiny: '<circle cx="12" cy="12" r="8.8" fill="#fff"/><path d="M12 6.8V12l3.5 2.3"/>',
+  planeta: '<path d="M18 8.7c2.6-.2 4.3.2 4.4 1.2.2 1.7-4.3 4.2-10 5.5S1.8 16.2 1.6 14.5c-.1-1 1.3-2.3 3.9-3.6"/><circle cx="12" cy="11.5" r="6.2" fill="#fff"/><path d="M6.2 14.2c2 .2 4.3 0 6.7-.6 2.5-.6 4.5-1.4 6-2.3"/>',
+  ziarovka: '<path d="M9 17c0-2-3.3-3.3-3.3-7.2a6.3 6.3 0 0 1 12.6 0c0 3.9-3.3 5.2-3.3 7.2z" fill="#fff"/><path d="M9.7 20.4h4.6M9.8 10l2.2 2.3 2.2-2.3M12 12.3V17"/>',
+  pyramidy: '<path d="M2.3 19.5 9.8 6.5l7.5 13z" fill="#fff"/><path d="M9.8 6.5l2.7 13M14.6 14.7l2.2-3.2 5 8h-4.5"/><circle cx="18.6" cy="5.6" r="2" fill="#fff"/>',
+  list: '<path d="M5.3 18.7C3.5 9.8 9 4 20 3.8c.6 11-5.5 16.8-14.7 14.9z" fill="#fff"/><path d="M3.5 20.8c3-5.5 6.5-9 11.5-11.8M9.5 13.7l-.3-3.7M9.5 13.7h4"/>',
+  autobus: '<path d="M7.5 4h9A2.5 2.5 0 0 1 19 6.5V18H5V6.5A2.5 2.5 0 0 1 7.5 4z" fill="#fff"/><path d="M7.7 8h8.6v4.3H7.7zM7.5 18v2.3M16.5 18v2.3M3 9v3M21 9v3"/><circle cx="8.3" cy="15.2" r="1.2" fill="var(--ink)" stroke="none"/><circle cx="15.7" cy="15.2" r="1.2" fill="var(--ink)" stroke="none"/>',
+  pocitac: '<path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15V6a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff"/><path d="M12 16.5v4M8 20.5h8M8.5 8l-2 2.3 2 2.3M15.5 8l2 2.3-2 2.3M13 7.5l-2 5.7"/>',
+  sova: '<path d="M4.8 3c3 .2 4.8 1.2 5.7 2.5h3c.9-1.3 2.7-2.3 5.7-2.5.6 2.3.3 4.3-.3 5.8.8 1.3 1.2 2.8 1.2 4.5 0 4.7-3.3 7.7-8.1 7.7s-8.1-3-8.1-7.7c0-1.7.4-3.2 1.2-4.5C4.5 7.3 4.2 5.3 4.8 3z" fill="#fff"/><circle cx="8.5" cy="11.3" r="1.7" fill="var(--ink)" stroke="none"/><circle cx="15.5" cy="11.3" r="1.7" fill="var(--ink)" stroke="none"/><path d="M12 12.3l1.7 1.7-1.7 2-1.7-2z" fill="var(--ink)" stroke="none"/><path d="M9.5 18.2q2.5 1.2 5 0" stroke-width="1.7"/>',
+  puzzle: '<path d="M4 8.5h4.7a2.5 2.5 0 1 1 4.6 0H18v4.6a2.5 2.5 0 1 1 0 4.6v3H4v-3.7a2.5 2.5 0 1 0 0-4.7z" fill="#fff"/>',
+  saty: '<path d="M7.8 3.3c.6 2.8 2.2 3.7 4.2 3.7s3.6-.9 4.2-3.7l2.5 1.5c-.2 2.7-1.7 4.5-2.7 6.2 1.5 3 3.6 5.7 5 8.3-5.3 2.3-12.7 2.3-18 0 1.4-2.6 3.5-5.3 5-8.3-1-1.7-2.5-3.5-2.7-6.2z" fill="#fff"/><path d="M8 11c2.5 1 5.5 1 8 0M9.3 14.8l-1.2 3.2M14.7 14.8l1.2 3.2"/>',
+  diamant: '<path d="M7 4.5h10l4.2 5L12 20.5 2.8 9.5z" fill="#fff"/><path d="M2.8 9.5h18.4M8.8 9.5l3.2 11 3.2-11M8.8 9.5l1.7-5M15.2 9.5l-1.7-5"/>',
+  jednorozec: '<path d="M7 20.7c-.2-5 .3-7.7 3-10.7l.7-4 2.8 2c3.2.6 5.5 3.5 7 7.2-.4 1.9-1.9 2.6-3.7 2-1.5-.6-2.7-.9-3.8-.8 0 1.8.4 3 1.5 4.3z" fill="#fff"/><path d="M13 7.3l5-5-2 6.7M9.8 9.3c-3.3.4-5.3 3-5.8 7.7M8 12.8c-1.7.8-2.6 2.2-2.9 4.2"/><circle cx="14.7" cy="11.6" r="1.2" fill="var(--ink)" stroke="none"/>',
+  nota: '<path d="M9 17.3V5.7l10-2.2v11.7M9 9.3l10-2.2"/><circle cx="6.5" cy="17.3" r="2.5" fill="#fff"/><circle cx="16.5" cy="15.2" r="2.5" fill="#fff"/>',
+  slon: '<path d="M3.8 20v-5.7a6.3 6.3 0 0 1 6.3-6.3h1.6a4.6 4.6 0 0 1 8.9 1.7v7.6a1.7 1.7 0 0 1-3.4 0v-2.5h-1.7V20h-3.2v-3.3H7.2V20z" fill="#fff"/><path d="M12 8.2c-1.2 2.5-.4 4.7 1.7 5.1"/><circle cx="17.3" cy="9.8" r="1.2" fill="var(--ink)" stroke="none"/>',
+  bublinky: '<circle cx="9" cy="9.5" r="6.3" fill="#fff"/><circle cx="18" cy="17.5" r="3.6" fill="#fff"/><path d="M9 6.7v5.6M6.2 9.5h5.6M16.5 17.5h3"/><circle cx="7" cy="19.5" r="1.7" fill="#fff"/>',
+  pocitadlo: '<path d="M4 3.7h16v16.6H4z" fill="#fff"/><path d="M4 9h16M4 14.7h16"/><circle cx="8" cy="9" r="1.9" fill="var(--ink)" stroke="none"/><circle cx="11.3" cy="9" r="1.9" fill="var(--ink)" stroke="none"/><circle cx="16.3" cy="14.7" r="1.9" fill="var(--ink)" stroke="none"/><circle cx="8" cy="14.7" r="1.9" fill="var(--ink)" stroke="none"/><circle cx="13" cy="14.7" r="1.9" fill="var(--ink)" stroke="none"/>',
+  stopky: '<circle cx="12" cy="13.5" r="7.6" fill="#fff"/><path d="M12 5.9V3M9.5 2.9h5M12 13.5V9.3M12 13.5l2.6 1.7M18.2 6l1.6 1.6"/>',
+  mozog: '<path d="M12 5.3c-1-2.1-4.6-2-5.4.6-2.6.2-3.8 3-2.4 5.1-1.7 1.9-.8 4.9 1.7 5.4.7 2.7 4.6 3.3 6.1 1.2 1.5 2.1 5.4 1.5 6.1-1.2 2.5-.5 3.4-3.5 1.7-5.4 1.4-2.1.2-4.9-2.4-5.1-.8-2.6-4.4-2.7-5.4-.6z" fill="#fff"/><path d="M12 5.3v12.3M7.3 9.3c1.4-.1 2.2.7 2.3 2M16.7 9.3c-1.4-.1-2.2.7-2.3 2M7.3 14.3c1 .4 1.8.1 2.3-.7M16.7 14.3c-1 .4-1.8.1-2.3-.7"/>',
+  vtacik: '<path d="M3.5 19.5c1-1.8.7-3.7.7-6C4.2 9.2 7 6 10.9 6c3.3 0 5.3 1.9 5.8 4.3l3.8 1.5-3.7 1.2c-.5 4.2-3.5 6.5-7.2 6.5z" fill="#fff"/><path d="M7.7 12.3c.8 3 3.6 3.6 5.8 1.8"/><circle cx="13.3" cy="9.7" r="1.2" fill="var(--ink)" stroke="none"/>',
+  balon: '<path d="M12 2.8c3.6 0 6.2 2.7 6.2 6.2 0 3.8-3 6.7-6.2 7.2-3.2-.5-6.2-3.4-6.2-7.2 0-3.5 2.6-6.2 6.2-6.2z" fill="#fff"/><path d="M12 16.2c-1.5 1.8 1.5 3 0 5M8.8 8.5c.1-1.4.9-2.3 2-2.6"/>',
+  paka: '<circle cx="12" cy="6" r="3.4" fill="#fff"/><path d="M12 9.4v6"/><path d="M4.5 20.5v-2a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v2z" fill="#fff"/>',
+  padhviezda: '<path d="M15.5 2.8l1.9 3.9 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6z" fill="#fff"/><path d="M3 13.5l3.5-3M4 19.5l5.5-5M10.5 21l3.5-3.5"/>',
+  srdcia2: '<path d="M9 14.5c-3.8-2.6-6-4.8-6-7.4a3 3 0 0 1 6-1.2a3 3 0 0 1 6 1.2c0 2.6-2.2 4.8-6 7.4z" fill="#fff"/><path d="M17 20.8c-2.7-1.9-4.3-3.5-4.3-5.3a2.2 2.2 0 0 1 4.3-0.9a2.2 2.2 0 0 1 4.3 0.9c0 1.9-1.6 3.5-4.3 5.3z" fill="#fff"/>',
+  srdcia3: '<path d="M12 11.3c-3-2.1-4.8-3.8-4.8-5.9a2.4 2.4 0 0 1 4.8-1a2.4 2.4 0 0 1 4.8 1c0 2.1-1.8 3.8-4.8 5.9z" fill="#fff"/><path d="M6.5 20.6c-2.7-1.9-4.3-3.5-4.3-5.3a2.2 2.2 0 0 1 4.3-0.9a2.2 2.2 0 0 1 4.3 0.9c0 1.9-1.6 3.5-4.3 5.3z" fill="#fff"/><path d="M17.5 20.6c-2.7-1.9-4.3-3.5-4.3-5.3a2.2 2.2 0 0 1 4.3-0.9a2.2 2.2 0 0 1 4.3 0.9c0 1.9-1.6 3.5-4.3 5.3z" fill="#fff"/>',
+  bubliny2: '<path d="M3.5 3.5h11A1.5 1.5 0 0 1 16 5v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5L5 15v-3H3.5A1.5 1.5 0 0 1 2 10.5V5a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff"/><path d="M12 15v1.5a1.5 1.5 0 0 0 1.5 1.5h3l3.5 3v-3h.5a1.5 1.5 0 0 0 1.5-1.5V11A1.5 1.5 0 0 0 20.5 9.5H19" fill="#fff"/><circle cx="6" cy="7.8" r="1.1" fill="var(--ink)" stroke="none"/><circle cx="9" cy="7.8" r="1.1" fill="var(--ink)" stroke="none"/><circle cx="12" cy="7.8" r="1.1" fill="var(--ink)" stroke="none"/>',
+  vlajka: '<path d="M5 21.2V3"/><path d="M5 4.2c4.5-2 7.5 1.8 14.5 0v9.6c-7 1.8-10-2-14.5 0z" fill="#fff"/><path d="M12 4.7v9.5M5 9c4.5-2 7.5 1.7 14.5 0" stroke-width="1.7"/>',
+  kniha: '<path d="M12 6.8C10 5.3 7 4.8 3.5 5.3v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13c-3.5-.5-6.5 0-8.5 1.5z" fill="#fff"/><path d="M12 6.8v13M6.3 9.5c1.1 0 2 .2 3 .6M6.3 12.8c1.1 0 2 .2 3 .6M17.7 9.5c-1.1 0-2 .2-3 .6M17.7 12.8c-1.1 0-2 .2-3 .6"/>',
+  mesiachv: '<path d="M18.3 15.5A8 8 0 0 1 8.2 5.4a8 8 0 1 0 10.1 10.1z" fill="#fff"/><path d="M17 3.2l1.2 2.5 2.7.4-2 1.9.5 2.7L17 9.4l-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="#fff" stroke-width="1.7"/>',
+};
+const PEC_IK = { prva: 'klicok', temy3: 'lupa', temy5: 'raketa', temy10: 'kompas', temy15: 'mapa', temy20: 'ciapka', temy30: 'pohar', temy40: 'sova', vsetky: 'koruna',
+  kat3: 'paleta', katvsetky: 'glob', bezchyby: 'terc', blesk: 'blesk', tazky: 'diamant', vyzva: 'pohar', auto: 'auto', rano: 'vtacik', vecer: 'mesiachv', vikend: 'balon',
+  hra1: 'hry', hry10: 'kocka', hry50: 'paka', hryvsetky: 'pohar', pexeso: 'karty', 'pexeso-genius': 'mozog', hadaj6: 'oko', hadaj8: 'lupa', skladacka: 'puzzle', 'skladacka-rychlo': 'stopky',
+  hviezdy20: 'padhviezda', hviezdy35: 'odznak', bubliny10: 'bublinky', bubliny20: 'pocitadlo', opakuj5: 'nota', opakuj10: 'slon', sova10: 'sova', sova30: 'raketa',
+  fav1: 'srdce', zberatel: 'srdcia2', fav10: 'srdcia3', stylista: 'saty', zvieratko: 'labka', myticke: 'jednorozec',
+  misia1: 'lupa', misia5: 'oko', misia15: 'terc', misia30: 'koruna', misiaTypy: 'ziarovka', vyzva1: 'hory', ang1: 'abc', ang7: 'vlajka', ang20: 'kniha', ang50: 'bubliny2', angBezChyby: 'terc',
+  'kat-historia': 'hrad', 'kat-politika': 'radnica', 'kat-ekonomika': 'minca', 'kat-zivot': 'salka', 'kat-technika': 'koliesko', 'kat-veda': 'banka', 'kat-priroda': 'strom', 'kat-telo': 'telo',
+  'kat-geografia': 'hory', 'kat-psychologia': 'hlava', 'kat-kultura': 'paleta', 'kat-anglictina': 'abc', 'kat-zvieratka': 'labka', 'kat-tvary': 'tvary', 'kat-domacnost': 'domov', 'kat-cas': 'hodiny',
+  'kat-bezpecne': 'stit', 'kat-vesmir': 'planeta', 'kat-vynalezy': 'ziarovka', 'kat-planeta': 'glob', 'kat-dejiny': 'pyramidy', 'kat-biologia': 'list', 'kat-doprava': 'autobus', 'kat-digital': 'pocitac' };
+const PEC_DOLE = { rano: 'RÁNO', vecer: 'VEČER', vikend: 'VÍKEND' }; // na štít sa dlhší text nezmestí
 const pecHash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
 const pecVelke = s => s.toLocaleUpperCase('sk');
 // tvar, farba, ikona alebo číslo v strede, texty po obvode
 function pecInfo(o) {
   const sk = PEC_SKUP[o.g] || PEC_SKUP['Rôzne'], zoz = ODZNAKY.filter(x => x.g === o.g), i = Math.max(0, zoz.indexOf(o));
   const cislo = (o.p.match(/\d+/) || [])[0], seria = /^seria\d/.test(o.id), spolu = /^dni\d/.test(o.id), body = o.g === 'Hviezdy';
-  const dole = seria ? 'SÉRIA' : spolu ? 'SPOLU' : cislo ? pecVelke(o.p.slice(o.p.indexOf(cislo)).split(' ').slice(0, 2).join(' ')) : pecVelke(o.g === 'Majster kategórie' ? 'majster' : o.g);
-  return { tv: sk.tv[i % sk.tv.length], f: sk.f[i % sk.f.length], ik: o.id.startsWith('kat-') ? 'koruna' : PEC_IK[o.id] || sk.ik,
+  const dole = seria ? 'SÉRIA' : spolu ? 'SPOLU' : PEC_DOLE[o.id] ? PEC_DOLE[o.id] : cislo ? pecVelke((o.p.match(/\d+ z \d+/) || [o.p.slice(o.p.indexOf(cislo)).split(' ').slice(0, 2).join(' ')])[0]) : pecVelke(o.g === 'Majster kategórie' ? 'majster' : o.g);
+  return { tv: sk.tv[i % sk.tv.length], f: sk.f[i % sk.f.length], ik: PEC_IK[o.id] || sk.ik,
     cislo: seria || spolu || body ? cislo : '', hore: pecVelke(seria ? 'dni po sebe' : spolu ? 'dni učenia' : o.n.replace(/^Majster: /, '')), dole, rot: pecHash(o.id) % 13 - 6 };
 }
 // jednofarebná ikona: plochy dostanú len jemný nádych atramentu
-const ikPec = n => (IKN[n] || IKN.hviezda).replace(/fill="([^"]*)"/g, (m, v) => v === 'none' ? m : 'fill="currentColor" fill-opacity=".2"').replace(/stroke="#fff"/g, 'stroke="currentColor"');
+const ikPec = n => (PEC_KR[n] || IKN[n] || IKN.hviezda).replace(/fill="([^"]*)"/g, (m, v) => v === 'none' ? m : v === 'var(--ink)' ? 'fill="currentColor"' : 'fill="currentColor" fill-opacity=".2"').replace(/stroke="(#fff|var\([^"]*\))"/g, 'stroke="currentColor"');
 let pecUid = 0;
 // stav: 'nie' (nezískaná), 'ma' (získaná), 'cerstva' (získaná, 2 hviezdičky čakajú na vyzdvihnutie)
 function peciatka(o, stav = 'ma') {
@@ -220,19 +270,20 @@ function peciatka(o, stav = 'ma') {
     kruh: `<circle cx="60" cy="60" r="52" stroke-width="5" stroke-dasharray="${nie ? '5 7' : '96 3 60 2 120 4'}"/><circle cx="60" cy="60" r="43.5" stroke-width="2" stroke-dasharray=".1 5.5"/>`,
     zubky: `<path d="${zub(18)}" stroke-width="4" ${cr}/><circle cx="60" cy="60" r="43" stroke-width="2"/>`,
     osem: `<path d="${roh(8)}" stroke-width="5" stroke-dasharray="${nie ? '5 7' : '110 3 70 2'}"/><circle cx="60" cy="60" r="43" stroke-width="2" stroke-dasharray=".1 5.5"/>`,
-    sest: `<path d="${roh(6)}" stroke-width="5" stroke-dasharray="${nie ? '5 7' : '130 3 90 2'}"/><path d="${roh(6, 43)}" stroke-width="2"/>`,
+    sest: `<path d="${roh(6)}" stroke-width="5" stroke-dasharray="${nie ? '5 7' : '130 3 90 2'}"/><circle cx="60" cy="60" r="42" stroke-width="2"/>`,
     stit: `<path d="M60 6L106 20V60C106 88 86 106 60 115C34 106 14 88 14 60V20Z" stroke-width="5" stroke-dasharray="${nie ? '5 7' : '140 3 80 2'}"/><path d="M60 16L97 27V60C97 82 81 97 60 105C39 97 23 82 23 60V27Z" stroke-width="2" stroke-dasharray=".1 5.5"/>`,
   };
-  const oblu = tv !== 'stit' && tv !== 'sest', T = 'font-family="Grandstander, sans-serif" font-weight="800" fill="currentColor" stroke="none"';
+  const oblu = tv !== 'stit', T = 'font-family="Grandstander, sans-serif" font-weight="800" fill="currentColor" stroke="none"';
   const fs = (s, max, dl) => Math.min(max, +(dl / (s.length * .72 + .5)).toFixed(1));
+  const riad = x.hore.length > 13 && !oblu ? x.hore.split(' ') : [x.hore]; // dlhý názov na štíte ide do dvoch riadkov
   let txt = '';
   if (!nie) {
     txt = oblu ? `<path id="${id}a" d="M27 60a33 33 0 0 1 66 0" fill="none" stroke="none"/><text ${T} font-size="${fs(x.hore, 10.5, 98)}" letter-spacing="1.2"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(x.hore)}</textPath></text>
         <path id="${id}b" d="M20 60a40 40 0 0 0 80 0" fill="none" stroke="none"/><text ${T} font-size="${fs(x.dole, 9.5, 110)}" letter-spacing="1.4"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(x.dole)}</textPath></text>`
-      : `<text x="60" y="${tv === 'stit' ? 38 : 36}" text-anchor="middle" ${T} font-size="${fs(x.hore, 9.5, 66)}" letter-spacing=".8">${esc(x.hore)}</text><text x="60" y="${tv === 'stit' ? 93 : 94}" text-anchor="middle" ${T} font-size="${fs(x.dole, 9, 60)}" letter-spacing=".8">${esc(x.dole)}</text>`;
+      : `${riad.map((t, i) => `<text x="60" y="${riad.length > 1 ? 32.5 + i * 8.5 : 37}" text-anchor="middle" ${T} font-size="${fs(t, riad.length > 1 ? 8 : 9.5, 64)}" letter-spacing=".6">${esc(t)}</text>`).join('')}<text x="60" y="92" text-anchor="middle" ${T} font-size="${fs(x.dole, 9, 44)}" letter-spacing=".8">${esc(x.dole)}</text>`;
   }
   const stred = !nie && x.cislo ? `<text x="60" y="${oblu ? 72 : 73}" text-anchor="middle" ${T} font-weight="900" font-size="${x.cislo.length > 3 ? 21 : x.cislo.length > 2 ? 26 : 32}">${x.cislo}</text>`
-    : `<g transform="translate(39 ${oblu ? 39 : 40}) scale(1.75)" stroke-width="2.1">${nie ? IKN.zamok.replace(/fill="[^"]*"/g, 'fill="none"') : ikPec(x.ik)}</g>`;
+    : `<g transform="translate(39 ${oblu ? 39 : riad.length > 1 ? 43 : 41}) scale(1.75)" stroke-width="2.1">${nie ? IKN.zamok.replace(/fill="[^"]*"/g, 'fill="none"') : ikPec(x.ik)}</g>`;
   return `<svg class="pec-svg pi-${nie ? 'nie' : x.f}" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" transform="rotate(${nie ? 0 : x.rot} 60 60)">${OBR[tv]}${txt}${stred}</g></svg>`;
 }
 const pasStav = o => !st.odznaky.includes(o.id) ? 'nie' : st.vybrate.includes(o.id) ? 'ma' : 'cerstva';
