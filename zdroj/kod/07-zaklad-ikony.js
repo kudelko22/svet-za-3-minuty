@@ -21,9 +21,7 @@ const IK = {
   pohar: IKS(`<path d="M14 11 H8 C7 19 11 23 16 23 M34 11 H40 C41 19 37 23 32 23" fill="none"/><path d="M13 6 H35 V17 C35 25 30 29 24 29 C18 29 13 25 13 17Z" fill="#FFD23F"/>
     <rect x="20" y="29" width="8" height="6" fill="#F0A800"/><rect x="13" y="35" width="22" height="8" rx="2.5" fill="#B36BFF"/>
     <path d="${HV5}" transform="translate(24 17) scale(.55)" fill="#fff" stroke-width="3.5"/>${LESK('M17 10 V17')}`),
-  iskra: IKS(`<path d="M20 5 C21 15 24 18 33 19 C24 20 21 23 20 33 C19 23 16 20 7 19 C16 18 19 15 20 5Z" fill="#FFD23F"/>
-    <path d="M35 26 C35.6 31 37 32.4 42 33 C37 33.6 35.6 35 35 40 C34.4 35 33 33.6 28 33 C33 32.4 34.4 31 35 26Z" fill="#FF9EC7" stroke-width="2.5"/>
-    <path d="M37 4 C37.4 7 38 7.6 41 8 C38 8.4 37.4 9 37 12 C36.6 9 36 8.4 33 8 C36 7.6 36.6 7 37 4Z" fill="#8FD3FF" stroke-width="2"/>`),
+  iskra: IKS(`<path d="M18.5 7 C20.5 18 23.5 21 34.5 23.5 C23.5 26 20.5 29 18.5 40 C16.5 29 13.5 26 2.5 23.5 C13.5 21 16.5 18 18.5 7Z" fill="#FFD23F"/><path d="M12.5 21.2 C15.3 20 16.6 18.5 17.6 15.6" fill="none" stroke="#FFF3C4" stroke-width="2.2"/><g stroke-width="2.4"><path d="M37.5 3 C38.7 8.5 40.3 10.1 45.5 11.3 C40.3 12.5 38.7 14.1 37.5 19.6 C36.3 14.1 34.7 12.5 29.5 11.3 C34.7 10.1 36.3 8.5 37.5 3Z" fill="#7FD0FF"/><path d="M37 28 C38.2 33.5 39.8 35.1 45 36.3 C39.8 37.5 38.2 39.1 37 44.6 C35.8 39.1 34.2 37.5 29 36.3 C34.2 35.1 35.8 33.5 37 28Z" fill="#FF9EC7"/></g>`),
   zamok: IKS(`<path d="M15 22 V15 A9 9 0 0 1 33 15 V22" fill="none" stroke-width="9"/><path d="M15 22 V15 A9 9 0 0 1 33 15 V22" fill="none" stroke="#C9CED8" stroke-width="3.5"/>
     <rect x="9" y="20" width="30" height="23" rx="6" fill="#FFC233"/>${dot(24, 29, 3.2)}<path d="M24 31 V36"/>${LESK('M13 26 V35')}`),
   srdce: IKS(`<path d="${SRDCE_D}" fill="#FF5A5F"/>${LESK('M11 16 C11 13 13 11 16 11')}`),
