@@ -46,7 +46,7 @@ function dsZem(x, y, s, w) {
 // 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
-const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28] };
+const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30] };
 const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk) => {
@@ -86,6 +86,10 @@ const dsVstup = (typ, x, y, s, zrk) => {
     stodola: () => C('M-36 14l6 2M-30 24l7-1M-8 21l6 2M4 25l7-1M17 24l6 1M30 23l6-1M-18 27l5 1M-20 17l4 1', 'var(--sun-d)', 1.700) + tien([[-26, 20, 13, 3], [27, 20, 12, 2.800]]) + I('M-13.500 1H13.500L18.500 12.500V15.500H-18.500V12.500z', 'var(--dv-drevo-d)') + P('M-13 1.800H13L17.500 12H-17.500z', 'var(--dv-drevo)') + C('M-14 5H14M-15.500 8.500H15.500', 'var(--dv-drevo-d)', 1.300)
       + I(el(-26, 8.500, 12, 12), 'var(--sun)') + C('M-26 8.500a2.600 2.600 0 1 1 3 2.600a5 5 0 1 1 1-7.600a8.200 8.200 0 1 1-12 9', 'var(--sun-d)', 1.900) + I('M16 7H37.500V19.500H16z', 'var(--sun)') + C('M22 7.500V19M31.500 7.500V19', 'var(--coral)', 2.200) + C('M24.500 11h4M25 15.500h4M17.500 13h2.500M34 15h2.500', 'var(--sun-d)', 1.400)
       + I('M19.500 24.500q-5-6 0-10.500 3-2 5-1 2-1 5 1 5 4.500 0 10.500-5 2-10 0z', 'var(--coral)') + C('M24.500 13.500v11M20.500 15.500q-2 4 .5 8M28.500 15.500q2 4-.5 8', 'var(--coral-d)', 1.200) + C('M24.500 13q0-3 2.500-4', 'var(--dv-lis-d)', 2.400),
+    // vežička: hradbičky so zúbkami a pri vstupe dve zástavky na žrdi
+    vezicka: () => { const m = z => { const X = v => n(z * v); return I(`M${X(37.500)} 17V4H${X(32)}V8H${X(27.500)}V4H${X(22)}V8H${X(17)}V22z`, 'var(--dv-kamen)') + C(`M${X(37)} 12.500L${X(17)} 14.500M${X(31)} 8.500V12.500M${X(26)} 13.500V19M${X(21)} 9V14`, 'var(--dv-kamen-d)', 1.300)
+        + C(`M${X(15)} 2V-24`, 'var(--ink)', 4) + C(`M${X(15)} 2V-24`, 'var(--sun)', 1.600) + I(`M${X(16)}-24L${X(34)}-18.500L${X(16)}-12z`, z > 0 ? 'var(--teal)' : 'var(--coral)') + I(`M${X(10.500)} 25V4H${X(19.500)}V25z`, 'var(--dv-kamen)') + I(`M${X(9)} 5V1H${X(21)}V5z`, 'var(--dv-kamen-d)') + C(`M${X(11.500)} 11.500H${X(18.500)}M${X(11.500)} 18H${X(18.500)}M${X(15)} 11.500V18`, 'var(--dv-kamen-d)', 1.300); };
+      return tien([[-26, 21, 12, 2.400], [26, 21, 12, 2.400]]) + m(-1) + m(1); },
   };
   return `<g class="ds-vstup" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zrk ? -s : s} ${s})">${V[typ === 'dom' ? 'domov' : typ]()}</g>`;
 };
