@@ -928,7 +928,9 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   if (Dedinka.poloz("jablon", "r2c2").ok) ch("obsadene miesto");
   if (!Dedinka.poloz("jablon", "r1c1", { zrk: 1, farby: "ab" }).ok || Dedinka.d.miesta.r1c1.join() !== "jablon,1,ab") ch("polozenie");
   Dedinka.d.dar += 2000;
-  Dedinka.kup("stodola"); if (!Dedinka.poloz("stodola", "r1c4").ok || Dedinka.poloz("jablon", "r1c5").ok || !Dedinka.obsadene("r1c5") || Dedinka.obsadene("r1c5").kluc !== "r1c4") ch("siroka vec zaberá dva stlpce");
+  Dedinka.kup("stodola"); if (Dedinka.poloz("stodola", "r1c4").ok) ch("5.16: siroka vec na ceste alebo namesti"); if (!Dedinka.poloz("stodola", "r1c3").ok || Dedinka.poloz("jablon", "r1c4").ok || !Dedinka.obsadene("r1c4") || Dedinka.obsadene("r1c4").kluc !== "r1c3") ch("siroka vec zaberá dva stlpce");
+  if (Dedinka.presun("r1c3", "r1c4").ok) ch("5.16: presun sirokej veci na cestu");
+  { const z = Dedinka.cisti({ zem: 5, miesta: { r3c4: ["stodola", 0, ""], r3c1: ["sud", 0, ""] }, batoh: { stodola: 1 } }); if (z.miesta.r3c4 || !z.miesta.r3c1 || z.batoh.stodola !== 2) ch("5.16: siroka vec z namestia sa vrati do batohu " + JSON.stringify([z.miesta, z.batoh])); }
   Dedinka.kup("mostik"); if (Dedinka.poloz("mostik", "r2c8").ok) ch("siroka vec nesmie vycnievat z mriezky");
   if (!Dedinka.presun("r1c1", "r1c7").ok || Dedinka.d.miesta.r1c1 || !Dedinka.d.miesta.r1c7) ch("presun");
   if (Dedinka.presun("r1c7", "r1c4").ok) ch("presun na obsadene"); if (!Dedinka.otoc("r1c7") || Dedinka.d.miesta.r1c7[1] !== 0) ch("otocenie");

@@ -120,9 +120,14 @@ const DedScena = {
     const plocha = (x0, x1, y0, y1, f) => { for (let j = bj(y0); j <= bj(y1); j++) for (let i = bi(x0); i <= bi(x1); i++) { const k = j * C + i; if (cena[k] < f) cena[k] = f; } };
     const elipsa = (cx, cy, rx, ry, f) => { for (let j = bj(cy - ry); j <= bj(cy + ry); j++) for (let i = bi(cx - rx); i <= bi(cx + rx); i++) { const x = i * GX, y = Y0 + j * GY; if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && cena[j * C + i] < f) cena[j * C + i] = f; } };
     DS_POLIA.forEach(([x0, x1, y0, y1]) => plocha(x0, x1, y0 - 4, y1 + 2, 3));
-    prek.forEach(o => { if (o.typ === 'kamen_cesta') return; const s = Math.max(.45, o.s);
-      plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 40); plocha(o.l + 1, o.p - 1, o.y - 10 * s, o.y + 4 * s, Infinity); });
+    // 5.16: zakázaný je pôdorys (päta) veci; za vecou je chodník drahší len mierne (krátky kúsok skrytý za domom vyzerá prirodzene, veľká slučka okolo neho nie)
+    const pody = [];
+    prek.forEach(o => { if (o.typ === 'kamen_cesta') return; const s = Math.max(.45, o.s), r = [o.l - 2, o.p + 2, o.y - 11 * s, o.y + 5 * s];
+      plocha(o.l - 9, o.p + 9, o.y - 15 * s, o.y + 9 * s, 2); plocha(o.l, o.p, o.y + o.h * .85, o.y - 9 * s, 5); plocha(r[0], r[1], r[2], r[3], Infinity); if (o.typ !== 'luka') pody.push(r); });
     const jx = Math.round(dsSx(140)); elipsa(jx, 318, 90, 30, Infinity);
+    const blizko = new Uint8Array(N), okolie = (x0, x1, y0, y1) => { const i0 = bi(x0 - 24), i1 = bi(x1 + 24); for (let j = bj(y0 - 22); j <= bj(y1 + 22); j++) blizko.fill(1, j * C + i0, j * C + i1 + 1); }; // rýchly odhad: ďaleko od vecí sa presné obdĺžniky neskúšajú
+    pody.forEach(r => okolie(...r)); okolie(jx - 80, jx + 80, 293, 343);
+    const zakaz = (x, y, m = 0) => { if (!blizko[bj(y) * C + bi(x)]) return false; if (((x - jx) / (80 + m)) ** 2 + ((y - 318) / (25 + m)) ** 2 < 1) return true; for (const r of pody) if (x > r[0] - m && x < r[1] + m && y > r[2] - m && y < r[3] + m) return true; return false; };
     for (let j = 0; j < RW; j++) { cena[j * C] = cena[j * C + C - 1] = Infinity; if (Y0 + j * GY < 226) for (let i = 0; i < C; i++) if (Math.abs(i * GX - dsCx(226)) > 26) cena[j * C + i] = Infinity; /* za obzorom len pri konci cesty (hra na jej konci) */ }
     // ciele: hlavná cesta, predná polovica námestia; za korunou stromu cesta nie je cieľ (chodník by tam nebolo vidieť)
     for (let j = 0; j < RW; j++) { const y = Y0 + j * GY; if (y < 222) continue; const cx = dsCx(y), hw = dsCw(y) / 2 - 1.5;
@@ -140,18 +145,31 @@ const DedScena = {
       while (H.length) { const [k, v] = vyber(); if (v > dist[k]) continue; if (ciel[k]) { const out = []; for (let q = k; q >= 0; q = odkial[q]) out.push(q); return out.reverse(); }
         const i = k % C, j = (k - i) / C;
         for (const [a, b, l] of SUS) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= C || jj >= RW) continue; const kk = jj * C + ii, c = cena[kk]; if (c === Infinity) continue;
+          if (a && b && (Math.abs(a) === 2 ? cena[j * C + i + a / 2] === Infinity || cena[jj * C + i + a / 2] === Infinity : cena[j * C + ii] === Infinity && cena[jj * C + i] === Infinity)) continue; // 5.16: krok nesmie preskočiť roh veci
           const nv = v + l * c; if (nv < dist[kk]) { dist[kk] = nv; odkial[kk] = k; vloz(kk, nv); } } }
       return null;
     };
-    // body mriežky → menej bodov (Ramer–Douglas–Peucker) → hladká krivka (Chaikin), začiatok a koniec ostanú
-    const rdp = (b, e) => { if (b.length < 3) return b; let mx = 0, mi = 0; const [a, c] = [b[0], b[b.length - 1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
-      for (let i = 1; i < b.length - 1; i++) { const dd = Math.abs((c[0] - a[0]) * (a[1] - b[i][1]) - (a[0] - b[i][0]) * (c[1] - a[1])) / L; if (dd > mx) { mx = dd; mi = i; } }
-      return mx > e ? rdp(b.slice(0, mi + 1), e).slice(0, -1).concat(rdp(b.slice(mi), e)) : [a, c]; };
-    const hlad = b => { for (let n = 0; n < 3; n++) { const o = [b[0]]; for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]]; o.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } o.push(b[b.length - 1]); b = o; } return b; };
+    // 5.16: body mriežky → rovnomerné body po 6 jednotkách → postupné vyhladzovanie. Bod sa pohne, len ak ani on, ani úsečky k susedom nezasiahnu pôdorys veci alebo jazierko,
+    // takže hladký chodník nikdy nevojde do domu a nikdy sa nevracia k hranatej ceste po políčkach. Začiatok a koniec sú pevné.
+    const rovnaj = (b, d) => { const o = [b[0]]; let zv = 0; for (let i = 1; i < b.length; i++) { const p = b[i - 1], q = b[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]); let t = d - zv; for (; t < L; t += d) o.push([p[0] + (q[0] - p[0]) * t / L, p[1] + (q[1] - p[1]) * t / L]); zv = L - (t - d); }
+      const k = b[b.length - 1], z = o[o.length - 1]; if (o.length > 1 && Math.hypot(k[0] - z[0], k[1] - z[1]) < d * .6) o.pop(); o.push(k); return o; };
+    const volny = (p, a, c, m) => !zakaz(p[0], p[1], m) && !zakaz((p[0] + a[0]) / 2, (p[1] + a[1]) / 2, m) && !zakaz((p[0] + c[0]) / 2, (p[1] + c[1]) / 2, m);
+    const hlad = (b, n, m) => { for (let k = 0; k < n; k++) for (let i = 1; i < b.length - 1; i++) { const a = b[i - 1], c = b[i + 1], p = [(a[0] + 2 * b[i][0] + c[0]) / 4, (a[1] + 2 * b[i][1] + c[1]) / 4]; if (volny(p, a, c, m)) b[i] = p; } return b; };
     // dlhý chodník cez voľnú lúku sa jemne vlní (nie ako pod pravítkom); pri koncoch vlna slabne, aby chodník presne trafil dvere aj cieľ
-    const vlna = b => { const n = b.length; if (n < 6) return b; let L = 0; const s = b.map((p, i) => (L += i ? Math.hypot(p[0] - b[i - 1][0], p[1] - b[i - 1][1]) : 0)); if (L < 120) return b;
-      const fz = (b[0][0] * 13 + b[0][1] * 7) % 6.28; return b.map((p, i) => { if (!i || i === n - 1) return p; const a = b[i - 1], c = b[i + 1], dx = c[0] - a[0], dy = c[1] - a[1], q = Math.hypot(dx, dy) || 1, t = s[i] / L;
-        const o = 4.2 * dsMier(p[1]) * Math.sin(s[i] / 150 * 6.28 + fz) * Math.min(1, t * 5, (1 - t) * 5); return [p[0] - dy / q * o, p[1] + dx / q * o]; }); };
+    const vlna = b => { const n = b.length, L = n * 6; if (L < 120) return b; const fz = (b[0][0] * 13 + b[0][1] * 7) % 6.28;
+      const o = b.map((p, i) => { if (!i || i === n - 1) return p; const a = b[i - 1], c = b[i + 1], dx = c[0] - a[0], dy = c[1] - a[1], q = Math.hypot(dx, dy) || 1, t = i / n, v = 4.2 * dsMier(p[1]) * Math.sin(i * 6 / 150 * 6.28 + fz) * Math.min(1, t * 5, (1 - t) * 5); return [p[0] - dy / q * v, p[1] + dx / q * v]; });
+      for (let i = 1; i < n - 1; i++) if (!volny(o[i], o[i - 1], o[i + 1])) return b; return o; };
+    // napojenie: koniec chodníka sa pritiahne presne na stred chodníka, ku ktorému prišiel (inak končil vedľa neho guľatým výbežkom)
+    const pritiahni = (p, ch) => { let m = 1e9, z = null; ch.forEach(({ b }) => { for (let i = 0; i < b.length - 1; i++) { const a = b[i], c = b[i + 1], dx = c[0] - a[0], dy = c[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))), x = a[0] + dx * t, y = a[1] + dy * t, v = Math.hypot(p[0] - x, p[1] - y); if (v < m) { m = v; z = [x, y]; } } }); return m < 16 ? z : null; };
+    // najostrejší zlom krivky (uhol medzi úsekmi dlhými aspoň 4 jednotky)
+    const ostrost = b => { let z = b[0], u = null, m = 0; for (let i = 1; i < b.length; i++) { const p = b[i], dx = p[0] - z[0], dy = p[1] - z[1]; if (dx * dx + dy * dy < 16) continue; const a = Math.atan2(dy, dx); if (u !== null) { const r = Math.abs(a - u); m = Math.max(m, r > Math.PI ? 2 * Math.PI - r : r); } u = a; z = p; } return m; };
+    // východ z dverí: kúsok rovno dole (ako schodík) a mäkký oblúk do chodníka; z oblúkov, ktoré sa zmestia, ten najmenej ostrý
+    const vychod = (z, b, s) => { let naj = [z].concat(b), nu = ostrost([[z[0], z[1] - 4]].concat(naj.slice(0, 14))); if (b.length < 2) return naj;
+      for (const D of [44, 34, 26, 20, 14]) for (const h of [0, 5, 10]) { let L = 0, m = 0; while (m < b.length - 1 && L < D * s) { m++; L += Math.hypot(b[m][0] - b[m - 1][0], b[m][1] - b[m - 1][1]); }
+        const k = b[m], o = Array.from({ length: 11 }, (_, i) => { const t = i / 10, u = 1 - t, y = b[0][1] + h * s; return [u * u * z[0] + 2 * u * t * b[0][0] + t * t * k[0], u * u * z[1] + 2 * u * t * y + t * t * k[1]]; });
+        if (o.some((p, i) => i > 3 && zakaz(p[0], p[1]))) continue; const c = o.concat(b.slice(m + 1)), q = ostrost([[z[0], z[1] - 4]].concat(c.slice(0, 24))); if (q < nu - .08) { nu = q; naj = c; } if (nu < .6) return naj; }
+      return naj; };
+    const hlavna = new Uint8Array(ciel); // hlavná cesta a námestie (bez chodníkov)
     const oznac = b => { for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
       for (let t = 0; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n, ci = bi(x), cj = bj(y);
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = ci + di, jj = cj + dj; if (ii > 0 && jj >= 0 && ii < C - 1 && jj < RW) { const k = jj * C + ii; ciel[k] = 1; if (cena[k] !== Infinity) cena[k] = 1; } } } } };
@@ -159,13 +177,18 @@ const DedScena = {
     const kCeste = v => Math.abs(v.x - dsCx(v.y)) / Math.max(.4, v.s);
     const uzly = dvere.sort((a, b) => kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
     uzly.forEach(v => {
-      const st0 = v.kamen ? [v.x, v.y] : [v.x, Math.min(DS_H + 6, v.y + 9 * v.s)], cesta = hladaj(st0[0], st0[1]); if (!cesta) return;
-      let b = cesta.map(k => { const i = k % C; return [i * GX, Y0 + (k - i) / C * GY]; }); b[0] = st0;
-      // 5.15: vyhladená krivka nesmie zasiahnuť zakázané miesto (dom, hra, jazierko); ak áno, skúsi sa menej zjednodušená a bez vlnenia, nakoniec surová cesta po mriežke
-      const cista = c => { for (let i = 0; i < c.length - 1; i++) { const [p, q] = [c[i], c[i + 1]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2);
-        for (let t = i ? 0 : 1; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n; if (cena[bj(y) * C + bi(x)] === Infinity) return false; } } return true; };
-      const rov = hlad(rdp(b, 6)), mozne = [vlna(rov), rov, hlad(rdp(b, 3)), hlad(b)], ok = mozne.find(cista);
-      b = ok || b; if (!v.kamen) b.unshift([v.x, v.y - 1]);
+      // 5.16: začiatok = prvé voľné políčko pod dverami (v zadnom rade padalo na zakázané políčko vlastnej päty a chodník ostal hranatý)
+      let sy = v.kamen ? v.y : Math.min(DS_H + 6, v.y + Math.max(11, 13 * v.s)); for (let i = 0; i < 5 && !v.kamen && cena[bj(sy) * C + bi(v.x)] === Infinity && sy < DS_H; i++) sy += GY;
+      const cesta = hladaj(v.x, sy); if (!cesta) return;
+      let b = cesta.map(k => { const i = k % C; return [i * GX, Y0 + (k - i) / C * GY]; }); b[0] = [v.x, sy];
+      const kon = cesta[cesta.length - 1]; if (!hlavna[kon]) { const z = pritiahni(b[b.length - 1], out); if (z) { if (b.length > 1) b[b.length - 1] = z; else b.push(z); } }
+      if (!v.kamen && cesta.length < 4 && hlavna[kon]) { const y = v.y + 26; out.push({ b: [[v.x, v.y - 1], [v.x, v.y + 8], [(v.x + dsCx(y)) / 2, v.y + 17], [dsCx(y), y]], dvere: true }); return; } // dvere rovno pri hlavnej ceste (hra na jej konci): len krátky rovný kúsok
+      // najprv s odstupom od vecí, potom doladiť: okolo rohu ostane oblúk, nie hrana. Keď je kdesi ostrý zlom, skúsia sa ďalšie odstupy a vyberie sa najhladší výsledok
+      const sur = b; let nu = 9;
+      for (const [m, n, k] of [[7, 30, 6], [4, 12, 8], [12, 40, 10], [2, 60, 14], [0, 20, 0], [16, 20, 24], [7, 60, 40], [3, 6, 3], [9, 16, 16], [0, 4, 2], [5, 4, 20], [0, 120, 60]]) {
+        let c = hlad(rovnaj(hlad(vlna(hlad(rovnaj(sur, 6), n, m)), 6, m / 2), 6), k); if (!v.kamen) c = [[v.x, v.y - 1]].concat(vychod([v.x, v.y + 3 * v.s], c, v.s));
+        for (const d of [0, 3, 6]) { if (d) c = hlad(c.slice(), 3); const q = ostrost(c); if (q < nu - .02) { nu = q; b = c; } if (nu < 1) break; }
+        if (nu < 1) break; }
       if (b.length > 1 || v.kamen) out.push({ b, dvere: !v.kamen }); oznac(b);
     });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
