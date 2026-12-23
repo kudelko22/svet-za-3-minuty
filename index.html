@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-ZljKctEe7U26OJw4FqDbAi8BZ0DQA3hUckaole7+gM8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-X2LzHEvpVEp8ksqKWrk+9HICufmPMrvk6OQUskATsIc=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3062,6 +3062,10 @@ body:has(> .novinky) > .dz-sova { visibility: hidden; }
 /* farby krajiny scény (deň, noc v Mesačnom režime) */
 :root { --ds-nebo-h: #7EC3F2; --ds-nebo-t: #FFE6C2; --ds-hora-d: #E3EFF8; --ds-hora-t: #A9C6DE; --ds-tien: #2A2356; --ds-voda: #7CC8F0; --ds-voda-l: #A8DDF7; --ds-hora: #CBE3F0; --ds-les: #72BE84; --ds-les-d: #4E9C62; --ds-cesta-d: #D9B77E; --ds-cesta-l: #FFF1CF; --ds-kamen-l: #ECE6F8; }
 :root[data-rezim="mesacny"] { --ds-nebo-h: #14113A; --ds-nebo-t: #5A3F96; --ds-hora-d: #34308A; --ds-hora-t: #15123F; --ds-tien: #0B0824; --ds-voda: #2D3F86; --ds-voda-l: #3A52A0; --ds-hora: #2B2862; --ds-les: #2A4C70; --ds-les-d: #223C5E; --ds-cesta-d: #34345E; --ds-cesta-l: #5A5A8E; --ds-kamen-l: #9F99C8; }
+/* 5.16 noc: tabuľky a karty na domčekoch hier (čísla, písmená) sú aj v noci svetlé; --card je v Mesačnom režime tmavá a nápis na nej zanikol */
+:root[data-rezim="mesacny"] .ds-svg .dv { --card: #D8D0F4; }
+/* 5.16 nízky telefón (360×640): slnko a mesiac boli celé pod tlačidlami Cesta mesiaca a Stavať; prejdú doľava na miesto balóna, balóny sa skryjú */
+@media (max-width: 599px) and (max-height: 700px) { .ds-nebo .ds-balon { display: none; } .ds-nebo .ds-slm { transform: translate(-82px, 6px); } }
 body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
@@ -3648,7 +3652,9 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-noc .ct-tr .ct-med { width: 78px; height: 78px; margin-block: -6px; }
 .ct-noc .ct-n { top: -10px; translate: -44px 0; color: #1B1640; background: #FFE38A; border-color: #120F33; }
 .ct-noc .ct-nazov { max-width: 136px; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; color: #F6F2FF; background: #1A1650; border: 2px solid rgba(214, 207, 255, .35); padding: 2px 9px; font-size: .78rem; }
-.ct-tu { white-space: nowrap; padding: 2px 9px; border-radius: 999px; border: 2px solid #120F33; background: #FFE38A; color: #1B1640; font: 800 .74rem/1.2 var(--fb); box-shadow: 0 2px 0 #120F33; }
+.ct-tu { position: absolute; top: 21px; left: calc(50% + 45px); z-index: 1; white-space: nowrap; padding: 2px 9px; border-radius: 999px; border: 2px solid #120F33; background: #FFE38A; color: #1B1640; font: 800 .74rem/1.2 var(--fb); box-shadow: 0 2px 0 #120F33; }
+.ct-stop.vpravo .ct-tu { left: auto; right: calc(50% + 45px); } /* vedľa medailónu do stredu: pod názvom zakrývala číslo nižšej zastávky */
+.ct-noc .ct-stop.nasl { z-index: 3; }
 .ct-noc .ct-stop.vzate .ct-med { background: radial-gradient(circle at 50% 30%, #FFFBE8, #FFE9A6 60%, #F2C75A); }
 .ct-noc .ct-stop.vzate .ct-ik { opacity: .6; }
 .ct-noc .ct-ok { border-color: #120F33; }
@@ -3660,7 +3666,7 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 
 /* dole pod dedinkou: úlohy týždňa a Späť */
 /* zem pokračuje pod scénou až na koniec stránky */
-.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: 0 calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--dv-zem); }
+.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: -2px calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--dv-zem); }
 .ct-noc .ct-ulohy { background: linear-gradient(rgba(44, 36, 108, .94), rgba(28, 23, 74, .94)); border: 2.5px solid #0E0B2C; box-shadow: 0 3px 0 #0E0B2C, inset 0 2px 0 rgba(255, 255, 255, .12); }
 .ct-noc .ct-h2, .ct-noc .ct-ul { color: #F6F2FF; }
 .ct-noc .ct-ul.hotovo .ct-ul-n { opacity: .75; }
@@ -3672,27 +3678,19 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-noc .ct-pozn { margin: 0; text-align: center; color: #E2DCFF; opacity: 1; }
 .ct-spat-dole { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
-/* pohyb: žiara mesiaca dýcha, hviezdy blikajú, lampáše sa vznášajú, svetlušky lietajú, oblaky sa pomaly posúvajú */
-.ct-mes-zar, .ct-mes-krh, .ct-let, .ct-sv, .ct-mrak { transform-box: fill-box; transform-origin: 50% 50%; }
+/* pohyb (5.16): len dve veci, žiara za mesiacom dýcha a pár hviezd bliká; samostatné prvky za kresbou, mení sa len priehľadnosť (bez prekresľovania).
+   Vnútri .ct-scena-svg sa nesmie nič stále hýbať (ani dym domčekov): prekreslila by sa celá kresba 60-krát za sekundu. */
+.ct-dych, .ct-iskra { position: absolute; display: block; pointer-events: none; translate: -50% -50%; }
+.ct-dych { width: 170%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 240 196 / .5) 28%, rgb(196 168 255 / .2) 55%, transparent); opacity: .35; }
+.ct-dych.cil { width: 260%; background: radial-gradient(closest-side, rgb(255 236 176 / .6) 18%, rgb(214 178 255 / .26) 50%, transparent); }
+.ct-iskra { width: var(--v); height: var(--v); }
+.ct-scena-svg .dv-dym circle, .ct-scena-svg .vrtula { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .ct-mes-zar { animation: ctZiara 5.5s ease-in-out infinite; }
-  .ct-mes-krh { animation: ctKruh 5.5s ease-in-out infinite; }
-  .ct-tw { animation: ctTrblet 3.4s ease-in-out var(--d, 0s) infinite; }
-  .ct-let { animation: ctVznasa 6s ease-in-out var(--d, 0s) infinite; }
-  .ct-sv { animation: ctSvetluska 7s ease-in-out var(--d, 0s) infinite; }
-  .ct-mrak { animation: ctMrak 26s ease-in-out var(--d, 0s) infinite alternate; }
-  .ct-plam { animation: ctPlamen 2.8s ease-in-out infinite; }
-  .ct-noc .ct-stop.dost .ct-med { animation: ctDost 2.2s ease-in-out infinite; }
-  .ds-cv-hv { animation: ctTrblet 2.6s ease-in-out infinite; } .ds-cv-hv.b { animation-delay: 1.3s; }
+  .ct-dych { animation: ctZiara 7s ease-in-out infinite; }
+  .ct-iskra { animation: ctTrblet 4.6s ease-in-out var(--d, 0s) infinite; }
 }
-@keyframes ctZiara { 50% { transform: scale(1.07); opacity: .78; } }
-@keyframes ctKruh { 50% { transform: scale(1.04); opacity: .6; } }
-@keyframes ctTrblet { 50% { opacity: .25; } }
-@keyframes ctVznasa { 50% { transform: translateY(-7px) rotate(2deg); } }
-@keyframes ctSvetluska { 0%, 100% { transform: translate(0, 0); opacity: .9; } 30% { transform: translate(9px, -12px); opacity: .25; } 60% { transform: translate(-6px, -20px); opacity: 1; } }
-@keyframes ctMrak { to { transform: translateX(16px); } }
-@keyframes ctPlamen { 50% { opacity: .72; } }
-@keyframes ctDost { 50% { transform: scale(1.06); } }
+@keyframes ctZiara { 50% { opacity: 1; } }
+@keyframes ctTrblet { 50% { opacity: .2; } }
 
 /* vstup v dedinke: nočné tlačidlo s mesiačikom (poloha ostáva z 62-dedinka-cesta.css) */
 .ds-cesta-vstup { color: #FFF4CF; background: linear-gradient(#3B3092, #241D66); box-shadow: inset 0 -4px 0 #1A1550, 0 4px 0 var(--ink), 0 0 14px rgba(255, 226, 140, .35); }
@@ -3711,6 +3709,7 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-prechod.hore .ctp-mes { transform: none; opacity: 1; }
 .ct-prechod.hore .ctp-n { opacity: 1; }
 .ct-prechod.prec .ctp-noc { opacity: 0; transition: opacity .6s ease; }
+.ct-prechod.prec .ctp-mes, .ct-prechod.prec .ctp-n { opacity: 0; transition: opacity .22s ease; } /* nápis a mesiac zmiznú prv, než sa ukáže cesta (inak presvitali cez zastávky) */
 main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform .82s cubic-bezier(.62, 0, .3, 1), opacity .82s ease; }
 .ct-prechod.tiche .ctp-noc { transform: none; opacity: 0; transition: opacity .18s; }
 .ct-prechod.tiche.hore .ctp-noc { opacity: 1; } .ct-prechod.tiche.prec .ctp-noc { opacity: 0; }
@@ -3718,13 +3717,22 @@ main.ct-odchod { transform: translateY(26vh); opacity: .6; transition: transform
 @media (prefers-reduced-motion: reduce) { main.ct-odchod { transform: none; transition: none; } }
 
 /* 5.16 tlačidlo „K mesiacu“: pevne nad spodnou lištou vpravo, svetlý štítok s tmavým textom; pri dosiahnutí mesiaca šípka ukazuje späť */
-.ct-viest { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px 11px 12px; font-size: .98rem;
+.ct-viest { position: fixed; right: max(14px, calc(50% - 250px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px 11px 12px; font-size: .98rem;
   color: #1B1640; background: #FFF4D2; border: 2.5px solid #120F33; box-shadow: inset 0 -5px 0 #EBD49A, 0 4px 0 #120F33, 0 0 0 5px rgba(255, 240, 190, .16); }
 .ct-viest-ik { width: 22px; height: 22px; flex: none; transition: transform .25s ease; }
 .ct-viest.dole .ct-viest-ik { transform: rotate(180deg); }
 .ct-viest:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
 .ct-cil .ct-tx { color: #FFE9A6; }
 .ct-noc { animation-fill-mode: backwards; } /* po vstupe nesmie ostať transform: fixed tlačidlo K mesiacu by sa viazalo na scénu */
+
+/* 5.16 odmena zo zastávky: nočná obloha so žiarou za vecou (predtým prázdna žltá plocha); na tablete zväčšená ako ostatné okná */
+.os-stredna.ct-oslava, :root[data-rezim="mesacny"] .os-stredna.ct-oslava { background:
+  radial-gradient(1.5px 1.5px at 12% 18%, #FFF8DE 90%, transparent), radial-gradient(2px 2px at 84% 12%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 68% 24%, #D9D3FF 90%, transparent), radial-gradient(2px 2px at 24% 76%, #D9D3FF 90%, transparent),
+  radial-gradient(1.5px 1.5px at 90% 70%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 40% 9%, #FFF8DE 90%, transparent), radial-gradient(2px 2px at 8% 52%, #FFF8DE 90%, transparent), radial-gradient(1.5px 1.5px at 74% 90%, #FFF8DE 90%, transparent),
+  radial-gradient(circle min(88vw, 620px) at 50% 40%, #FFEDB8, #D9B4E8 26%, #7A62C4 52%, transparent 100%), linear-gradient(#1A1448, #262566); }
+.os-stredna.ct-velka, :root[data-rezim="mesacny"] .os-stredna.ct-velka { background: radial-gradient(circle min(130vw, 900px) at 50% 40%, #FFF3C8, #FFD98A 20%, #C79BE6 42%, #5B48A8 68%, transparent 100%), linear-gradient(#1A1448, #262566); }
+.ct-oslava .osr-obsah { zoom: var(--tz, 1); }
+body.ct-noc-on .blobs { display: none; } /* v Mesačnom režime by za cestou svietil druhý mesiac */
 /* 5.2 truhlička: farby podľa druhu (deň a noc), okno otvárania. Kód: 27b-dedinka-truhla.js. Pohyb len transform a opacity. */
 .tr-k-drevo, .tr-k-vitaj { --tr-dr: var(--dv-drevo); --tr-dr-d: var(--dv-drevo-d); --tr-dr-l: color-mix(in srgb, var(--dv-drevo) 55%, #FFE2B8);
   --tr-kov: #A29DB3; --tr-kov-d: #6B6680; --tr-kov-l: #E2DFEC; --tr-zamok: var(--sun); --tr-zamok-d: #C98A06; }
@@ -12480,9 +12488,9 @@ document.addEventListener('click', e => {
     if (st.view === 'temy' && !f) fillTemy(); else go('temy');
   } else if (d.rezim) {
     // bez prekreslenia obrazovky: prepne sa len atribút na koreni a karta s prepínačom
-    Zvuk.play('pop'); Rezim.zvol(d.rezim);
-    const k = document.querySelector('.rez-karta');
-    if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); }
+    Zvuk.play('pop');
+    const prepni = () => { Rezim.zvol(d.rezim); const k = document.querySelector('.rez-karta'); if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); } };
+    if (document.startViewTransition && !tiche) document.startViewTransition(prepni); else prepni(); // 5.16: deň a noc sa jemne prelínajú
   } else if (d.vek) {
     Zvuk.play('pop'); st.vek = d.vek; S.set('vek', d.vek); render(true);
   } else if (d.citaj !== undefined && f) {
@@ -13091,6 +13099,9 @@ const dsCx = y => DS_X + 26 * (y - 200) / 460 * Math.sin((660 - y) / 70);
 const dsCw = y => 8 + 64 * Math.pow(Math.max(0, (y - 205) / 455), 1.1);
 const dsMier = y => Math.max(.4, .6 + (y - 262) * .00155); // mierka krajiny v danej hĺbke
 // mäkký tieň a kúsok trávy pod vecou (svetlo zľava zhora ako slnko, tieň trochu doprava); w = polovica šírky pri mierke 1
+// 5.16 noc: teplé svetlo na tráve pod lampou a pred domčekom (okná svietia, preto má svietiť aj zem); len v noci, bez pohybu a bez filtrov
+const DS_SVIETI = new Set(['lampa', 'lucerny', 'lampas', 'lampiony', 'majak']);
+const dsSvetlo = (x, y, r) => `<ellipse class="dv-noc" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * .3).toFixed(1)}" fill="url(#ds-svetlo)" stroke="none"/>`;
 function dsZem(x, y, s, w) {
   const rx = w * s, t = (a, z) => `<path transform="translate(${(x + a * rx).toFixed(1)} ${(y + 1).toFixed(1)}) scale(${(s * z).toFixed(2)})" d="M-4 0q-1-5-4-7M0 0q0-6 1-10M4 0q1-4 4-6" fill="none" stroke="var(--dv-lis-d)" stroke-width="2"/>`;
   return `<g class="ds-pod"><ellipse cx="${(x + rx * .12).toFixed(1)}" cy="${(y + 1.5).toFixed(1)}" rx="${(rx * 1.08).toFixed(1)}" ry="${(rx * .2 + 2).toFixed(1)}" fill="var(--ds-tien)" opacity=".2" stroke="none"/>
@@ -13363,15 +13374,17 @@ const DedScena = {
     const dalka = hory.map(([x, y], i) => [x + 70 + (i % 3) * 25, Math.max(226, y - 10 - (i % 4) * 5)]); let dd = `M${dalka[0][0] - 160} 290`; dalka.forEach(([x, y], i) => { const [x0, y0] = i ? dalka[i - 1] : [dalka[0][0] - 160, 290]; dd += ` Q${(x0 + x) / 2} ${Math.min(y0, y) - 8} ${x} ${y}`; });
     const hv = [[-180, 150], [-60, 190], [60, 170], [140, 120], [230, 200], [300, 150], [350, 106], [420, 176], [470, 130], [540, 160], [640, 120], [700, 182], [760, 140], [830, 196], [900, 150], [960, 110], [1080, 170], [1180, 140], [380, 216], [610, 206], [250, 240], [800, 226], [690, 100], [560, 84]]
       .map(([x, y], i) => `<circle class="ds-hv" cx="${x}" cy="${y}" r="${i % 3 ? 1.6 : 2.3}" fill="var(--dv-svetlo)" style="--d:${(i % 5) * 1.3}s"/>`).join('');
+    let hv2 = '', q = 41; const rn = () => (q = q * 16807 % 2147483647) / 2147483647; // 5.16: drobné hviezdy po celej oblohe (tablet na výšku mal nad horami prázdno); stoja
+    for (let i = 0; i < 150; i++) { const x = -420 + rn() * 1840, y = -60 + rn() * 268, v = rn(); hv2 += i % 17 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${(.5 + v * .8).toFixed(1)}" opacity="${(.35 + v * .5).toFixed(2)}"/>` : `<path transform="translate(${f1(x)} ${f1(y)}) scale(${(.5 + v * .4).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z"/>`; }
     const sx = 466, sy = 190; // slnko a mesiac
     return `<div class="ds-nebo" aria-hidden="true"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><g stroke-linejoin="round" stroke-linecap="round">
       <defs><linearGradient id="ds-nebo-g" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="262"><stop offset="0" stop-color="var(--ds-nebo-h)"/><stop offset=".55" stop-color="var(--ds-nebo-h)" stop-opacity="0"/><stop offset="1" stop-color="var(--ds-nebo-t)" stop-opacity=".85"/></linearGradient><radialGradient id="ds-mesiac-g"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset=".4" stop-color="#FFE9A8" stop-opacity=".2"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient><clipPath id="ds-hc"><path d="${hd} V320 H-500Z"/></clipPath><linearGradient id="ds-obzor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dv-oblak)" stop-opacity="0"/><stop offset="1" stop-color="var(--dv-oblak)" stop-opacity=".55"/></linearGradient></defs>
-      <rect x="-1500" y="-1500" width="4000" height="1810" fill="var(--dv-nebo)"/><rect x="-1500" y="-1500" width="4000" height="1810" fill="url(#ds-nebo-g)"/><rect x="-1500" y="170" width="4000" height="140" fill="url(#ds-obzor)"/><g class="dv-noc">${hv}</g>
-      <g class="dv-den"><circle cx="${sx}" cy="${sy}" r="19" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${sx}" cy="${sy}" r="27" fill="none" stroke="var(--sun)" stroke-width="5" stroke-dasharray=".1 10.5" stroke-linecap="round" opacity=".8"/></g>
-      <g class="dv-noc"><circle cx="${sx}" cy="${sy}" r="74" fill="url(#ds-mesiac-g)"/><path transform="translate(${sx} ${sy}) scale(.9)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2.2"/><circle cx="${sx - 9}" cy="${sy + 6}" r="2.6" fill="#E9C46A" opacity=".6"/><circle cx="${sx - 4}" cy="${sy - 8}" r="1.8" fill="#E9C46A" opacity=".6"/></g>
+      <rect x="-1500" y="-1500" width="4000" height="1810" fill="var(--dv-nebo)"/><rect x="-1500" y="-1500" width="4000" height="1810" fill="url(#ds-nebo-g)"/><rect x="-1500" y="170" width="4000" height="140" fill="url(#ds-obzor)"/><g class="dv-noc"><g fill="#EDE8FF" stroke="none">${hv2}</g>${hv}</g>
+      <g class="dv-den ds-slm"><circle cx="${sx}" cy="${sy}" r="19" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${sx}" cy="${sy}" r="27" fill="none" stroke="var(--sun)" stroke-width="5" stroke-dasharray=".1 10.5" stroke-linecap="round" opacity=".8"/></g>
+      <g class="dv-noc ds-slm"><circle cx="${sx}" cy="${sy}" r="74" fill="url(#ds-mesiac-g)"/><path transform="translate(${sx} ${sy}) scale(.9)" d="M11 -24a26 26 0 1 0 14 44a21 21 0 0 1-14-44z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2.2"/><circle cx="${sx - 9}" cy="${sy + 6}" r="2.6" fill="#E9C46A" opacity=".6"/><circle cx="${sx - 4}" cy="${sy - 8}" r="1.8" fill="#E9C46A" opacity=".6"/></g>
       <path d="${dd} V320 H-900Z" fill="var(--ds-hora-d)"/><path d="${hd} V320 H-500Z" fill="var(--ds-hora)"/><g clip-path="url(#ds-hc)">${svah}</g>${sneh}
       <g class="ds-mrak" style="--t:46s">${dedinkaVec('oblak1', { x: 150, y: 196, s: .7 })}</g><g class="ds-mrak ds-mrak2" style="--t:58s">${dedinkaVec('oblak3', { x: 790, y: 150, s: .62 })}</g><g class="ds-mrak" style="--t:64s">${dedinkaVec('oblak2', { x: 600, y: 246, s: .42 })}</g>
-      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(396, 166, .78, 0)}${this.balon(548, 184, .56, 1)}</g></svg></div>`;
+      ${typeof DedZivot !== 'undefined' ? DedZivot.vtaky() : ''}${this.balon(392, 182, .64, 0)}${this.balon(548, 184, .56, 1)}</g></svg></div>`;
   },
   // 5.4 farby. Spoločné svetlo zľava zhora: svetlý odlesk vľavo, tieň vpravo dole; obrys ako všetky kresby; noc dostane vlastné svetlá.
   // teplovzdušný balón: pruhy (gule), pás, odlesk, tieň, košík s lanami; v noci svieti horák
@@ -13406,8 +13419,8 @@ const DedScena = {
       <g class="ds-kr"><path d="M0 0C-4 -9 -13 -11 -12 -4C-11 0 -5 1 0 0ZM0 0C-3 5 -10 8 -9 3C-8 0 -4 0 0 0Z" fill="${a}"/><path d="M0 0C4 -9 13 -11 12 -4C11 0 5 1 0 0ZM0 0C3 5 10 8 9 3C8 0 4 0 0 0Z" fill="${a}"/>
       <circle cx="-7" cy="-5" r="1.8" fill="${b}" stroke="none"/><circle cx="7" cy="-5" r="1.8" fill="${b}" stroke="none"/></g><path d="M0 -4v7" stroke-width="2.4"/><path d="M0 -4l-2-4M0 -4l2-4" stroke-width="1" fill="none"/></g></g>`).join('');
     const sv = [[dsSx(120), 470], [dsSx(240), 520], [dsSx(380), 440], [dsSx(520), 590], [dsSx(610), 480], [dsSx(760), 560], [dsSx(880), 470], [dsSx(980), 530], [dsSx(1040), 600], [dsSx(80), 600], [dsSx(330), 610], [dsSx(800), 410]]
-      .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="7" fill="var(--sun)" opacity=".28"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2.4" fill="var(--sun-l)"/></g>`).join('');
-    return `<g class="dv-den" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${mot}</g><g class="dv-noc" stroke="none">${sv}</g>`;
+      .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="13" fill="url(#ds-svetluska)"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2" fill="#FBFFD9"/></g>`).join('');
+    return `<g class="dv-den" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${mot}</g><g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".5" stop-color="#FFC95E" stop-opacity=".24"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
   },
   // vlajočky medzi lampami námestia (oblúk nad kamenným kruhom); v noci medzi nimi svietia žiarovky
   // v58: šnúra je priviazaná na stĺpoch lámp tesne pod tienidlom (lampa x ± 100, päta 418, mierka .58, tienidlo od -44), s uzlíkom; nevisí vo vzduchu
@@ -13448,7 +13461,7 @@ const DedScena = {
       const { kl, typ, zrk, volby, vec, kres, m } = p;
       let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, ...dedVolby(kres, volby) }), zem = dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
       const zv = this.zviera(typ, kres, m, !!zrk, kl, prek);
-      if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
+      if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } if (DS_SVIETI.has(typ) || vec.sk === 'domcek') zem += dsSvetlo(m.x, m.y + 2, (vec.sk === 'domcek' ? 62 : 74) * m.s * (vec.sirka === 2 ? 1.35 : 1)); // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
       if (ziv && !DedStav.zap) telo = `<g class="ds-ziv" data-ziv="${kl}">${telo}</g>`;
       v.push({ y: m.y, html: zem + DedStav.obal(kl, telo, m, typ, !!zrk) }); // 27-dedinka-stavanie.js: pri stavaní sa dá ťuknúť
     });
@@ -13457,16 +13470,16 @@ const DedScena = {
     if (rady < 5 && !DedStav.zap) { const r = rady + 1, [y, s, g] = DS_RADY[r];
       [-1, 1].forEach(z => v.push({ y, html: this.tuk('zem', 'Ďalšia zem: pribudne, keď strom múdrosti vyrastie', this.tabulka(DS_X + z * (g + 2.1 * DS_RADY[r][3]), y, s), ' ds-zem') })); }
     // hlavný dom
-    { const [dx, y, s] = DS_DOM; v.push({ y, html: dsZem(DS_X + dx, y, s, 76) + this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s }), ' ds-dom') }); }
+    { const [dx, y, s] = DS_DOM; v.push({ y, html: dsZem(DS_X + dx, y, s, 76) + dsSvetlo(DS_X + dx + 6 * s, y + 3, 92 * s) + this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s }), ' ds-dom') }); }
     v.push({ y: DS_STROM[1] + .5, html: this.girlanda() }); // vlajočky medzi lampami nad námestím
     // lampy pri námestí
-    [-1, 1].forEach(z => v.push({ y: 420, html: dsZem(DS_X + z * 100, 418, .58, 14) + dedinkaVec('lampa', { x: DS_X + z * 100, y: 418, s: .58, zrkadlo: z > 0 }) }));
+    [-1, 1].forEach(z => v.push({ y: 420, html: dsZem(DS_X + z * 100, 418, .58, 14) + dsSvetlo(DS_X + z * 100, 418, 52) + dedinkaVec('lampa', { x: DS_X + z * 100, y: 418, s: .58, zrkadlo: z > 0 }) }));
     // miesta hier
     this.miestaHier().forEach(m => {
       const r = S.get(rekordKluc(m.h.id), null);
       const popis = m.stav === 'stavba' ? `${m.h.n}: stavia sa, odomkne sa pri ${m.h.cena} hviezdach` : m.stav === 'spi' ? `${m.h.n} spí, kým strom vädne` : `${m.h.n}${r != null ? ', rekord ' + rekordText(m.h.id, r) : ''}. Hrať`;
       const telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s }) + this.cenovka(m.x + 30 * m.s, m.y + 2, m.h.cena) : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s });
-      v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, 58) + this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
+      v.push({ y: m.y, html: dsZem(m.x, m.y, m.s, 58) + (m.stav === 'stavba' ? '' : dsSvetlo(m.x, m.y + 3, 66 * m.s)) + this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
       if (m.stav !== 'stavba' && !(dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id) != null)) v.push({ y: m.y + 6 * m.s, html: this.tuk('hra:' + m.h.id, popis, this.brana(m.x, m.y + 7 * m.s, m.s), ' ds-hra ds-brana') });
     });
     if (typeof DedCesta !== 'undefined') DedCesta.scena().forEach(x => v.push(x)); // smerovník Cesta mesiaca a čakajúca truhlička (27-dedinka-cesta.js)
@@ -14296,13 +14309,13 @@ const DedCesta = {
     return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}${cil ? ' ct-cil' : ''}" aria-label="Cesta mesiaca">${spat}<button class="btn ct-viest" data-cesta-viest aria-label="Prejsť po ceste k mesiacu"><svg class="ct-viest-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>K mesiacu</span></button>
       <header class="ct-hlava"><h1 class="ct-nadpis">${esc(s.n)}</h1><p class="ct-mes">${this.nazovMesiaca(s.mes)}</p>
         <div class="ct-pas"><span class="ct-pas-v" style="width:${Math.round(proc * 100)}%"></span></div>
-        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Dorazil si k mesiacu. Cesta je prejdená!'}</p>
+        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Si pri mesiaci! Cesta je prejdená.'}</p>
         ${s.dostupne > 0 ? `<button class="btn wide ct-vezmi" data-cesta-vezmi>${s.dostupne === 1 ? 'Vyzdvihnúť odmenu' : 'Vyzdvihnúť odmenu (' + s.dostupne + ')'}${ikn('sipka', 'za')}</button>` : ''}
         ${cak.length && tento ? `<button class="btn wide dve ct-truhla" data-cesta-truhla><span class="ct-truhla-ik">${this.truhlaSvg(cak.includes('zlato') ? 'zlato' : cak.includes('striebro') ? 'striebro' : cak[0])}</span>Otvoriť truhličku${cak.length > 1 ? ' (' + cak.length + ')' : ''}</button>` : ''}
         ${staremesiace.map(m => { const t = Dedinka.cestaStav(m); return t && t.dostupne > 0 ? `<button class="btn wide dve" data-cesta-mes="${m}">Z minulého mesiaca ti čakajú odmeny: ${esc(t.n)} (${t.dostupne})</button>` : ''; }).join('')}
         ${!tento ? `<button class="btn wide dve" data-cesta-mes="">Späť na tento mesiac</button>` : ''}
       </header>
-      <div class="ct-scena"><div class="ct-cesta" style="aspect-ratio:${DedCestaNoc.W} / ${sc.H}">${DedCestaNoc.svg(sc, plne)}${stopy}</div></div>
+      <div class="ct-scena"><div class="ct-cesta" style="aspect-ratio:${DedCestaNoc.W} / ${sc.H}">${DedCestaNoc.svetla(sc)}${DedCestaNoc.svg(sc, plne)}${stopy}</div></div>
       <footer class="ct-dole">
         ${ul.length ? `<section class="ct-ulohy" aria-label="Úlohy týždňa"><h2 class="ct-h2">Úlohy týždňa</h2><ul>${ul.map(uloha).join('')}</ul></section>` : ''}
         <p class="ct-pozn">Každá získaná hviezda a každá splnená úloha je jeden krok. Nič nepadá, odmeny počkajú.</p>
@@ -14313,7 +14326,7 @@ const DedCesta = {
   prisiel: false, // po príchode na Cestu sa pohľad zdola (od dedinky) posunie na aktuálnu zastávku; pri ďalšom prekreslení ostane, kde je
   po() {
     try { document.body.classList.add('ct-noc-on'); } catch (x) { /* test */ }
-    this.viestStav(); if (!this.prisiel) return; this.prisiel = false;
+    this.viestStav(); setTimeout(() => this.viestStav(), 500); if (!this.prisiel) return; this.prisiel = false;
     try {
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type'); if (!e || !e.getBoundingClientRect) return;
       const ciel = () => Math.max(0, e.getBoundingClientRect().top + window.pageYOffset - innerHeight * .5);
@@ -14327,6 +14340,7 @@ const DedCesta = {
     try {
       const b = document.querySelector('[data-cesta-viest]'), m = document.querySelector('.ct-mesiac'); if (!b || !m) return;
       const r = m.getBoundingClientRect(), hore = r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight * .88;
+      const nove = hore ? 'dole' : 'hore'; if (b.dataset.stav === nove) return; b.dataset.stav = nove; // text sa prepíše len pri zmene, nie pri každom posune
       b.classList.toggle('dole', hore); b.querySelector('span').textContent = hore ? 'Moja zastávka' : 'K mesiacu'; b.setAttribute('aria-label', hore ? 'Vrátiť sa na moju zastávku' : 'Prejsť po ceste k mesiacu');
     } catch (x) { /* test */ }
   },
@@ -14335,7 +14349,7 @@ const DedCesta = {
       const m = document.querySelector('.ct-mesiac'); if (!m) return; Zvuk.play('whoosh');
       const hore = document.querySelector('[data-cesta-viest]').classList.contains('dole');
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type');
-      const cielHore = () => Math.max(0, m.getBoundingClientRect().top + m.getBoundingClientRect().height / 2 + pageYOffset - innerHeight * .4);
+      const hl = document.querySelector('.ct-hlava'), cielHore = () => { const r = m.getBoundingClientRect(); return Math.max(0, r.top + r.height / 2 + pageYOffset - innerHeight * .4, hl ? hl.getBoundingClientRect().bottom + pageYOffset + 6 : 0); }; // karta s postupom je už mimo, Späť ju neprekrýva
       const cielDole = () => e ? Math.max(0, e.getBoundingClientRect().top + pageYOffset - innerHeight * .5) : 0;
       const cil = hore ? cielDole() : cielHore(), od = pageYOffset, d = cil - od;
       if (tiche || Math.abs(d) < 8) { scrollTo(0, cil); this.viestStav(); return; }
@@ -14428,30 +14442,36 @@ const DedCestaNoc = {
     return `M${f(p1[0])} ${f(p1[1])}C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
   },
   rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; },
-  // ---------- mesiac: svätožiara, krúžky žiary, krátery so svetlým okrajom ----------
-  mesiac([x, y], cil) {
+  // ---------- mesiac: teplý žiarivý kotúč s krátermi, bez tmavého obrysu a tieňa (5.16: s tmavým okrajom a cestou až po spodok vyzeral ako panvica) ----------
+  mesiac([x, y]) {
     const kr = [[-40, -30, 19], [30, -50, 11], [42, 10, 23], [-18, 42, 14], [-58, 18, 8], [8, -8, 7], [66, -18, 6], [-2, 76, 9], [-70, -12, 5], [22, 60, 6]];
-    const krater = ([a, b, r]) => `<g transform="translate(${a} ${b})"><ellipse rx="${r}" ry="${(r * .86).toFixed(1)}" fill="#EDCB78" opacity=".8"/>
-      <path d="M${-r * .9} ${-r * .1}a${r} ${r * .86} 0 0 1 ${r * 1.7} ${-r * .48}" fill="none" stroke="#C99E45" stroke-width="${Math.max(1.4, r * .16).toFixed(1)}" stroke-linecap="round" opacity=".55"/>
+    const krater = ([a, b, r]) => `<g transform="translate(${a} ${b})"><ellipse rx="${r}" ry="${(r * .86).toFixed(1)}" fill="#F0D48C" opacity=".75"/>
+      <path d="M${-r * .9} ${-r * .1}a${r} ${r * .86} 0 0 1 ${r * 1.7} ${-r * .48}" fill="none" stroke="#D2A851" stroke-width="${Math.max(1.4, r * .16).toFixed(1)}" stroke-linecap="round" opacity=".5"/>
       <path d="M${r * .85} ${r * .22}a${r} ${r * .86} 0 0 1 ${-r * 1.55} ${r * .52}" fill="none" stroke="#FFFBE8" stroke-width="${Math.max(1.2, r * .13).toFixed(1)}" stroke-linecap="round" opacity=".9"/></g>`;
-    const iskra = (a, b, r, d) => `<path class="ct-tw" style="--d:${d}s" transform="translate(${a} ${b})" d="M0 ${-r}Q${r * .18} ${-r * .18} ${r} 0Q${r * .18} ${r * .18} 0 ${r}Q${-r * .18} ${r * .18} ${-r} 0Q${-r * .18} ${-r * .18} 0 ${-r}z" fill="#FFF6D2"/>`;
     return `<g class="ct-mesiac" transform="translate(${x} ${y})">
-      <g class="ct-mes-zar">${cil ? '<circle r="560" fill="url(#ctn-halo)" opacity=".8"/>' : ''}<circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/></g>
-      <g class="ct-mes-krh" fill="none" stroke="#FFF0BC"><circle r="132" stroke-width="7" opacity=".22"/><circle r="156" stroke-width="3" opacity=".14" stroke-dasharray="2 13" stroke-linecap="round"/><circle r="184" stroke-width="2" opacity=".1"/></g>
-      <circle r="108" fill="#0E0B2C" opacity=".35" transform="translate(4 7)"/>
-      <circle r="106" fill="url(#ctn-mes)" stroke="#120F33" stroke-width="4.5"/>
-      <path d="M-92 40a100 100 0 0 0 150 50" fill="none" stroke="#E2B95A" stroke-width="9" stroke-linecap="round" opacity=".35"/>
+      <circle r="106" fill="url(#ctn-mes)" stroke="#FFF9E2" stroke-width="3"/>
       ${kr.map(krater).join('')}
       <g fill="#E6C06A" opacity=".5"><circle cx="-30" cy="8" r="2.2"/><circle cx="-8" cy="-62" r="1.8"/><circle cx="54" cy="-60" r="2"/><circle cx="-44" cy="62" r="1.6"/><circle cx="70" cy="40" r="1.8"/><circle cx="-80" cy="-40" r="1.5"/><circle cx="12" cy="26" r="1.6"/></g>
-      <path d="M-84 -40a96 96 0 0 1 58 -58" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".75"/>
-      <path d="M-14 -94a96 96 0 0 1 14 -2" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-      ${iskra(-150, -70, 11, 0)}${iskra(146, -96, 8, 1.3)}${iskra(160, 60, 12, .6)}${iskra(-140, 96, 7, 2.1)}${iskra(-46, -166, 6, 1.7)}${iskra(90, 150, 6, 2.6)}
-    </g>`;
+      <path d="M-84 -40a96 96 0 0 1 58 -58" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+      <path d="M-14 -94a96 96 0 0 1 14 -2" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".75"/></g>`;
+  },
+  // žiara za mesiacom (kreslí sa pred cestou, mesiac až po nej); keď je cesta prejdená, svieti ďalej do noci
+  ziara([x, y], cil) {
+    return `<g transform="translate(${x} ${y})">${cil ? '<circle r="560" fill="url(#ctn-halo)"/>' : ''}<circle r="360" fill="url(#ctn-halo)"/><circle r="190" fill="url(#ctn-halo2)"/>
+      <g fill="none" stroke="#EFE6FF"><circle r="152" stroke-width="2.5" opacity=".22" stroke-dasharray="1 14" stroke-linecap="round"/><circle r="184" stroke-width="1.5" opacity=".12"/></g></g>`;
+  },
+  // ---------- jemný pohyb (5.16): dýchajúca žiara a pár blikajúcich hviezd sú samostatné prvky ZA kresbou. Mení sa len priehľadnosť, preto sa nič
+  // neprekresľuje. V samotnej kresbe (SVG) sa nesmie nič stále hýbať: jediný pohyb ju prekreslí celú 60-krát za sekundu (predtým 189 pohybov, 19 snímok/s). ----------
+  svetla(sc) {
+    const p = (x, y) => `left:${(x / this.W * 100).toFixed(1)}%;top:${(y / sc.H * 100).toFixed(2)}%`, [mx, my] = sc.mes, r = this.rnd(23);
+    const bod = [[-150, -70, 22], [146, -96, 17], [160, 60, 24], [-140, 96, 15]].map(([a, b, v]) => [mx + a, my + b, v]);
+    for (let i = 0; i < 9; i++) { const y = 720 + i * 330 + r() * 120, st = this.cestaX(sc.body, y) > 200 ? -1 : 1; bod.push([200 + st * (105 + r() * 70), y, 13 + r() * 9]); }
+    return `<i class="ct-dych${sc.cil ? ' cil' : ''}" style="${p(mx, my)}" aria-hidden="true"></i>` + bod.map(([x, y, v], i) => `<svg class="ct-iskra" style="${p(x, y)};--v:${v.toFixed(0)}px;--d:-${(i * 1.13).toFixed(1)}s" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="#FFF6D2"/></svg>`).join('');
   },
   // papierový lampáš, ktorý sa vznáša (hore na oblohe)
   lampas(x, y, s, farba, d) {
     const [f, t] = farba;
-    return `<g class="ct-let" style="--d:${d}s"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})">
+    return `<g><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})">
       <circle cy="-4" r="34" fill="url(#ctn-lamp)"/>
       <path d="M0 -40v-12" stroke="#120F33" stroke-width="1.6" fill="none"/>
       <rect x="-7" y="-26" width="14" height="5" rx="1.5" fill="#3A2F5E" stroke="#120F33" stroke-width="2"/>
@@ -14465,9 +14485,9 @@ const DedCestaNoc = {
   // stojaci lampáš pri ceste dole na kopcoch (kresba lampy z dedinky) so žiarou a svetelnou škvrnou na zemi
   lampaZem(x, y, s, smer) {
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="${(-smer * 16 * s).toFixed(1)}" cy="2" rx="${(46 * s).toFixed(1)}" ry="${(12 * s).toFixed(1)}" fill="#FFD873" opacity=".22"/>
-      <circle cy="${(-58 * s).toFixed(1)}" r="${(40 * s).toFixed(1)}" fill="url(#ctn-lamp)" class="ct-plam"/></g>${dedinkaVec('lampa', { x: +x.toFixed(1), y: +y.toFixed(1), s, zrkadlo: smer > 0 })}`;
+      <circle cy="${(-58 * s).toFixed(1)}" r="${(40 * s).toFixed(1)}" fill="url(#ctn-lamp)"/></g>${dedinkaVec('lampa', { x: +x.toFixed(1), y: +y.toFixed(1), s, zrkadlo: smer > 0 })}`;
   },
-  svetluska(x, y, d) { return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="ct-sv" style="--d:${d}s"><circle r="6" fill="#EFFFA0" opacity=".28"/><circle r="2" fill="#F6FFC8"/></g></g>`; },
+  svetluska(x, y) { return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><circle r="11" fill="url(#ctn-sv)"/><circle r="1.9" fill="#FBFFD9"/></g>`; },
   // kopec: mäkký vlnitý hrebeň cez celú šírku (aj mimo stĺpca, na počítači); horná hrana osvetlená mesiacom, na svahu tmavšie škvrny a steblá
   kopec(y, amp, f, seed, hrana) {
     const v = x => y - amp * (.55 * Math.sin(x / 190 + seed) + .3 * Math.sin(x / 77 + seed * 1.7) + .15 * Math.sin(x / 33 + seed * 2.9));
@@ -14496,7 +14516,7 @@ const DedCestaNoc = {
     for (let i = 0; i < 360; i++) {
       const y = 20 + r() * (G - 560), x = i % 3 ? -120 + r() * 640 : -700 + r() * 1800, dm = Math.hypot(x - sc.mes[0], y - sc.mes[1]); if (dm < 150) continue;
       const v = r(), c = v < .7 ? '#FFF8DE' : '#D9D3FF';
-      hv += i % 11 === 0 ? `<path class="ct-tw" style="--d:${(r() * 4).toFixed(1)}s" transform="translate(${f1(x)} ${f1(y)}) scale(${(.6 + v * .7).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="${c}"/>`
+      hv += i % 11 === 0 ? `<path transform="translate(${f1(x)} ${f1(y)}) scale(${(.6 + v * .7).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="${c}"/>`
         : `<circle cx="${f1(x)}" cy="${f1(y)}" r="${(.6 + v * 1.6).toFixed(1)}" fill="${c}" opacity="${(.4 + v * .55).toFixed(2)}"/>`;
     }
     const suhv = (x0, y0, s, pts) => `<g transform="translate(${x0} ${y0}) scale(${s})"><path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="#CFC8FF" stroke-width="1.2" stroke-dasharray="3 4" opacity=".45"/>${pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 2.6 : 3.3}" fill="#FFF8DE"/><circle cx="${x}" cy="${y}" r="7" fill="#FFF8DE" opacity=".15"/>`).join('')}</g>`;
@@ -14509,10 +14529,10 @@ const DedCestaNoc = {
     let ob = '';
     for (let y = 820, k = 0; y < G - 760; y += 410, k++) {
       const vlavo = k % 2 === 0, x = vlavo ? 20 + r() * 50 : 320 + r() * 60, s = .95 + r() * .45;
-      ob += `<g class="ct-mrak" style="--d:${(k * 1.7).toFixed(1)}s">${this.oblak(x, y, s, k)}</g>`;
-      ob += `<g class="ct-mrak ct-mrak2" style="--d:${k}s" opacity=".75">${this.oblak(vlavo ? 600 + r() * 120 : -220 - r() * 120, y - 160, 1.3, k + 1)}</g>`;
+      ob += `<g>${this.oblak(x, y, s, k)}</g>`;
+      ob += `<g opacity=".75">${this.oblak(vlavo ? 600 + r() * 120 : -220 - r() * 120, y - 160, 1.3, k + 1)}</g>`;
     }
-    [9, 16, 23].forEach((i, k) => { const [x, y] = b[i]; ob += `<g class="ct-mrak" style="--d:${k * 2}s">${this.oblak(x + 6, y + 62, 1.15 - k * .08, k + 2)}</g>`; });
+    [9, 16, 23].forEach((i, k) => { const [x, y] = b[i]; ob += `<g>${this.oblak(x + 6, y + 62, 1.15 - k * .08, k + 2)}</g>`; });
     // vznášajúce sa lampáše: na strane oproti ohybu cesty
     const FARBY = [['#FF9E6B', '#E0603A'], ['#FFC85A', '#D9990B'], ['#FF8FB1', '#D9577F'], ['#9FD3FF', '#4C7DFF']];
     let let_ = '';
@@ -14531,10 +14551,10 @@ const DedCestaNoc = {
       + dedinkaVec('chalupka', { x: 46, y: G + 92, s: .92 }) + dedinkaVec('domov', { x: 356, y: G + 104, s: .72, zrkadlo: true }) + dedinkaVec('smrek', { x: -46, y: G + 70, s: 1.05 }) + dedinkaVec('smrek', { x: 458, y: G + 64, s: 1.1, zrkadlo: true })
       + dedinkaVec('kvety', { x: 138, y: G + 120, s: .7 }) + dedinkaVec('ker', { x: 266, y: G + 128, s: .74, zrkadlo: true }) + dedinkaVec('tulipany', { x: 150, y: G + 176, s: .66 }) + dedinkaVec('kvety', { x: 262, y: G + 184, s: .62, zrkadlo: true });
     const lampy = [1, 2, 3].map(i => { const [x, y] = b[i], st = x > 200 ? -1 : 1; return this.lampaZem(x + st * (42 - i * 2), y + 16, .62 - i * .04, st); }).join('') + this.lampaZem(150, G + 40, .72, 1) + this.lampaZem(250, G + 40, .72, -1);
-    let sv = ''; for (let i = 0; i < 26; i++) { const y = G - 600 + r() * 780, x = -60 + r() * 520; sv += this.svetluska(x, y, (r() * 5).toFixed(1)); }
-    for (let i = 4; i < 12; i++) { const [x, y] = b[i]; sv += this.svetluska(x + (r() - .5) * 150, y + (r() - .5) * 70, (r() * 5).toFixed(1)); }
+    let sv = ''; for (let i = 0; i < 26; i++) { const y = G - 600 + r() * 780, x = -60 + r() * 520; sv += this.svetluska(x, y); }
+    for (let i = 4; i < 12; i++) { const [x, y] = b[i]; sv += this.svetluska(x + (r() - .5) * 150, y + (r() - .5) * 70); }
     // cesta: tieň, obrys, kameň, svetlá hrana zhora, dlažba; prejdená časť zlatá so žiarou
-    const U = [{ d: `M200 ${G + 108}L${b[0][0]} ${b[0][1]}`, w: 50, p: 1 }].concat(Array.from({ length: n + 1 }, (_, k) => ({ d: this.usek(b, k), w: this.sirka(k), p: plne(k) })));
+    const U = [{ d: `M200 ${G + 108}L${b[0][0]} ${b[0][1]}`, w: 50, p: plne(0) > 0 ? 1 : 0 }].concat(Array.from({ length: n + 1 }, (_, k) => ({ d: this.usek(b, k), w: this.sirka(k), p: plne(k) })));
     const vrstva = (fn) => U.map(u => fn(u.d, u.w, u.p)).join('');
     const zlata = (d, w, p, sir, farba, op, pos = '') => { return p > 0 ? `<path d="${d}"${pos} pathLength="1" stroke-dasharray="${p >= 1 ? '1 0' : p.toFixed(3) + ' 1'}" stroke="${farba}" stroke-width="${f1(sir)}" opacity="${op}"/>` : ''; };
     const cesta = `<g fill="none" stroke-linecap="round">
@@ -14543,18 +14563,18 @@ const DedCestaNoc = {
       ${vrstva((d, w) => `<path d="${d}" stroke="#120F33" stroke-width="${f1(w + 6)}"/>`)}
       ${vrstva((d, w) => `<path d="${d}" stroke="#5C579E" stroke-width="${f1(w)}"/>`)}
       ${vrstva((d, w) => `<path d="${d}" stroke="#8F8AD8" stroke-width="${f1(w * .42)}" opacity=".6" transform="translate(-2 -3)"/>`)}
-      ${vrstva((d, w) => `<path d="${d}" stroke="#48438A" stroke-width="${f1(w * .5)}" stroke-dasharray="2 ${f1(w * .42)}" opacity=".75" transform="translate(1.5 2)"/>`)}
       ${vrstva((d, w, k) => zlata(d, w, k, w + 24, '#FFD873', .14))}
       ${vrstva((d, w, k) => zlata(d, w, k, w + 12, '#FFD873', .22))}
       ${vrstva((d, w, k) => zlata(d, w, k, w - 4, '#F5BE3C', 1))}
       ${vrstva((d, w, k) => zlata(d, w, k, w * .4, '#FFF0B0', .8, ' transform="translate(-2 -3)"'))}
+      <g stroke-linecap="butt">${vrstva((d, w) => `<path d="${d}" stroke="#0E0B2C" stroke-width="${f1(w - 3)}" stroke-dasharray="2 ${f1(15 - w * .05)}" opacity=".2"/>`)}</g>
     </g>`;
-    let isk = ''; for (let i = 6; i < n; i++) { const [x, y] = b[i], [x2, y2] = b[i + 1]; for (let j = 0; j < 3; j++) { const t = r(), st = r() > .5 ? 1 : -1, w = this.sirka(i) / 2 + 8 + r() * 14; isk += `<path class="ct-tw" style="--d:${(r() * 4).toFixed(1)}s" transform="translate(${f1(x + (x2 - x) * t + st * w)} ${f1(y + (y2 - y) * t)}) scale(${(.35 + r() * .35).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="#FFF6D2"/>`; } }
+    let isk = ''; for (let i = 6; i < n; i++) { const [x, y] = b[i], [x2, y2] = b[i + 1]; for (let j = 0; j < 3; j++) { const t = r(), st = r() > .5 ? 1 : -1, w = this.sirka(i) / 2 + 8 + r() * 14; isk += `<path transform="translate(${f1(x + (x2 - x) * t + st * w)} ${f1(y + (y2 - y) * t)}) scale(${(.35 + r() * .35).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="#FFF6D2"/>`; } }
     const brana = dedinkaVec('obluk', { x: b[0][0], y: b[0][1] + 6, s: 1.15 });
     return `<svg class="ct-scena-svg dv-nocny" viewBox="0 0 ${this.W} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
       <defs>
-        <radialGradient id="ctn-halo"><stop offset="0" stop-color="#FFF1C4" stop-opacity=".55"/><stop offset=".32" stop-color="#FFE29A" stop-opacity=".22"/><stop offset=".62" stop-color="#B7A6FF" stop-opacity=".1"/><stop offset="1" stop-color="#7E6FE0" stop-opacity="0"/></radialGradient>
-        <radialGradient id="ctn-halo2"><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6D6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ctn-halo"><stop offset=".26" stop-color="#FFF3CF" stop-opacity=".62"/><stop offset=".4" stop-color="#E3CBFF" stop-opacity=".36"/><stop offset=".68" stop-color="#A48CFF" stop-opacity=".14"/><stop offset="1" stop-color="#7E6FE0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ctn-halo2"><stop offset=".5" stop-color="#FFF8E0" stop-opacity=".62"/><stop offset="1" stop-color="#F3E4FF" stop-opacity="0"/></radialGradient><radialGradient id="ctn-sv"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient>
         <radialGradient id="ctn-mes" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#FFFEF4"/><stop offset=".55" stop-color="#FFF2C6"/><stop offset="1" stop-color="#F3D27E"/></radialGradient>
         <radialGradient id="ctn-opar"><stop offset="0" stop-color="#9A8CFF" stop-opacity=".2"/><stop offset=".6" stop-color="#7C9CFF" stop-opacity=".07"/><stop offset="1" stop-color="#7C9CFF" stop-opacity="0"/></radialGradient>
         <linearGradient id="ctn-chvost" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-70" y2="0"><stop offset="0" stop-color="#FFF8DE"/><stop offset="1" stop-color="#FFF8DE" stop-opacity="0"/></linearGradient>
@@ -14562,11 +14582,13 @@ const DedCestaNoc = {
         <radialGradient id="ctn-lamp"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD873" stop-opacity=".28"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>
       </defs>
       <g class="ct-opar">${opar}</g><g class="ct-hviezdy">${hv}</g>
-      ${this.mesiac(sc.mes, sc.cil)}
+      ${this.ziara(sc.mes, sc.cil)}
       ${ob}
       <g stroke-linejoin="round" stroke-linecap="round">${krajina}${Z.svg}</g>
       ${let_}
-      ${cesta}<g class="ct-isk">${isk}</g>
+      ${cesta}<g>${isk}</g>
+      ${this.mesiac(sc.mes)}<circle cx="${sc.mes[0]}" cy="${sc.mes[1] + 124}" r="86" fill="url(#ctn-halo2)" opacity=".8"/>
+      ${this.oblak(sc.mes[0] - 78, sc.mes[1] + 122, 1.02, 0)}${this.oblak(sc.mes[0] + 84, sc.mes[1] + 126, .96, 2)}${this.oblak(sc.mes[0] + 4, sc.mes[1] + 146, .72, 1)}
       <g stroke-linejoin="round" stroke-linecap="round"><g transform="translate(200 ${G + 120})"><ellipse rx="78" ry="24" fill="#0B0926" opacity=".3" transform="translate(0 6)"/><circle r="60" fill="url(#ctn-lamp)" opacity=".7" transform="scale(1.3 .5)"/><ellipse rx="74" ry="22" fill="#A9A2DE" stroke="#120F33" stroke-width="3"/><ellipse rx="30" ry="8" fill="#F5BE3C" stroke="#120F33" stroke-width="2.4"/><path d="M-22 -3a30 8 0 0 1 24 -5" fill="none" stroke="#FFF0B0" stroke-width="2.4" stroke-linecap="round"/><ellipse rx="56" ry="15" fill="none" stroke="#6E68B0" stroke-width="2" stroke-dasharray="10 6" opacity=".7"/><path d="M-66 -8a74 22 0 0 1 70 -14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>${popredie}${brana}${lampy}</g>
       <g class="ct-svetlusky">${sv}</g>
     </svg>`;
@@ -14577,7 +14599,7 @@ const DedCestaNoc = {
     if (Prechod.bezi) return; Prechod.bezi = true;
     let e; try {
       e = document.createElement('div'); e.className = 'ct-prechod'; e.setAttribute('aria-hidden', 'true');
-      e.innerHTML = `<div class="ctp-noc"><svg class="ctp-hv" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">${this.prechodHviezdy()}</svg><div class="ctp-mes"><svg viewBox="-120 -120 240 240"><defs><radialGradient id="ctp-zar"><stop offset=".45" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#B7A6FF" stop-opacity="0"/></radialGradient></defs><circle r="118" fill="url(#ctp-zar)"/><circle r="80" fill="none" stroke="#FFF0BC" stroke-width="4" opacity=".3"/><circle r="62" fill="#FFF3CF" stroke="#120F33" stroke-width="4"/><ellipse cx="-20" cy="-16" rx="12" ry="10" fill="#EDCB78" opacity=".8"/><ellipse cx="24" cy="8" rx="15" ry="13" fill="#EDCB78" opacity=".8"/><ellipse cx="-6" cy="30" rx="8" ry="7" fill="#EDCB78" opacity=".8"/><path d="M-50 -22a54 54 0 0 1 34 -34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg></div><b class="ctp-n">Cesta mesiaca</b></div>`;
+      e.innerHTML = `<div class="ctp-noc"><svg class="ctp-hv" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">${this.prechodHviezdy()}</svg><div class="ctp-mes"><svg viewBox="-120 -120 240 240"><defs><radialGradient id="ctp-zar"><stop offset=".45" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#B7A6FF" stop-opacity="0"/></radialGradient></defs><circle r="118" fill="url(#ctp-zar)"/><circle r="62" fill="#FFF3CF" stroke="#FFF9E2" stroke-width="3"/><ellipse cx="-20" cy="-16" rx="12" ry="10" fill="#EDCB78" opacity=".8"/><ellipse cx="24" cy="8" rx="15" ry="13" fill="#EDCB78" opacity=".8"/><ellipse cx="-6" cy="30" rx="8" ry="7" fill="#EDCB78" opacity=".8"/><path d="M-50 -22a54 54 0 0 1 34 -34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg></div><b class="ctp-n">Cesta mesiaca</b></div>`;
       if (tiche) e.classList.add('tiche'); document.body.appendChild(e);
     } catch (x) { Prechod.bezi = false; akcia(); return; } // test bez prehliadača
     const [tz, tr] = tiche ? [180, 260] : [820, 650];

@@ -1224,5 +1224,9 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
 { const css = fs.readFileSync(path.join(__dirname, 'styly', '59-mudra.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const zle = [...css.matchAll(/(\.mz-(?:zije|spi)[^{}]*)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim());
   if (zle.length) { console.log('CHYBY pohyb: stála animácia vnútri Múdrej', zle); process.exit(1); } }
+// 5.16: Cesta mesiaca je jedna veľká kresba; stály pohyb v nej ju prekresľoval celú (189 pohybov, 134 % jadra). Hýbať sa smú len prvky mimo kresby (.ct-dych, .ct-iskra)
+{ const css = fs.readFileSync(path.join(__dirname, 'styly', '62c-dedinka-cesta-noc.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const zle = [...css.matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim()).filter(x => !/^(\.ct-dych|\.ct-iskra|\.ds-cv-hv)/.test(x));
+  if (zle.length || !/\.ct-scena-svg \.dv-dym circle[^{]*\{ animation: none/.test(css)) { console.log('CHYBY pohyb: stála animácia v kresbe Cesty mesiaca', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

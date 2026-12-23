@@ -62,13 +62,13 @@ const DedCesta = {
     return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}${cil ? ' ct-cil' : ''}" aria-label="Cesta mesiaca">${spat}<button class="btn ct-viest" data-cesta-viest aria-label="Prejsť po ceste k mesiacu"><svg class="ct-viest-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>K mesiacu</span></button>
       <header class="ct-hlava"><h1 class="ct-nadpis">${esc(s.n)}</h1><p class="ct-mes">${this.nazovMesiaca(s.mes)}</p>
         <div class="ct-pas"><span class="ct-pas-v" style="width:${Math.round(proc * 100)}%"></span></div>
-        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Dorazil si k mesiacu. Cesta je prejdená!'}</p>
+        <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Si pri mesiaci! Cesta je prejdená.'}</p>
         ${s.dostupne > 0 ? `<button class="btn wide ct-vezmi" data-cesta-vezmi>${s.dostupne === 1 ? 'Vyzdvihnúť odmenu' : 'Vyzdvihnúť odmenu (' + s.dostupne + ')'}${ikn('sipka', 'za')}</button>` : ''}
         ${cak.length && tento ? `<button class="btn wide dve ct-truhla" data-cesta-truhla><span class="ct-truhla-ik">${this.truhlaSvg(cak.includes('zlato') ? 'zlato' : cak.includes('striebro') ? 'striebro' : cak[0])}</span>Otvoriť truhličku${cak.length > 1 ? ' (' + cak.length + ')' : ''}</button>` : ''}
         ${staremesiace.map(m => { const t = Dedinka.cestaStav(m); return t && t.dostupne > 0 ? `<button class="btn wide dve" data-cesta-mes="${m}">Z minulého mesiaca ti čakajú odmeny: ${esc(t.n)} (${t.dostupne})</button>` : ''; }).join('')}
         ${!tento ? `<button class="btn wide dve" data-cesta-mes="">Späť na tento mesiac</button>` : ''}
       </header>
-      <div class="ct-scena"><div class="ct-cesta" style="aspect-ratio:${DedCestaNoc.W} / ${sc.H}">${DedCestaNoc.svg(sc, plne)}${stopy}</div></div>
+      <div class="ct-scena"><div class="ct-cesta" style="aspect-ratio:${DedCestaNoc.W} / ${sc.H}">${DedCestaNoc.svetla(sc)}${DedCestaNoc.svg(sc, plne)}${stopy}</div></div>
       <footer class="ct-dole">
         ${ul.length ? `<section class="ct-ulohy" aria-label="Úlohy týždňa"><h2 class="ct-h2">Úlohy týždňa</h2><ul>${ul.map(uloha).join('')}</ul></section>` : ''}
         <p class="ct-pozn">Každá získaná hviezda a každá splnená úloha je jeden krok. Nič nepadá, odmeny počkajú.</p>
@@ -79,7 +79,7 @@ const DedCesta = {
   prisiel: false, // po príchode na Cestu sa pohľad zdola (od dedinky) posunie na aktuálnu zastávku; pri ďalšom prekreslení ostane, kde je
   po() {
     try { document.body.classList.add('ct-noc-on'); } catch (x) { /* test */ }
-    this.viestStav(); if (!this.prisiel) return; this.prisiel = false;
+    this.viestStav(); setTimeout(() => this.viestStav(), 500); if (!this.prisiel) return; this.prisiel = false;
     try {
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type'); if (!e || !e.getBoundingClientRect) return;
       const ciel = () => Math.max(0, e.getBoundingClientRect().top + window.pageYOffset - innerHeight * .5);
@@ -93,6 +93,7 @@ const DedCesta = {
     try {
       const b = document.querySelector('[data-cesta-viest]'), m = document.querySelector('.ct-mesiac'); if (!b || !m) return;
       const r = m.getBoundingClientRect(), hore = r.top + r.height / 2 > 0 && r.top + r.height / 2 < innerHeight * .88;
+      const nove = hore ? 'dole' : 'hore'; if (b.dataset.stav === nove) return; b.dataset.stav = nove; // text sa prepíše len pri zmene, nie pri každom posune
       b.classList.toggle('dole', hore); b.querySelector('span').textContent = hore ? 'Moja zastávka' : 'K mesiacu'; b.setAttribute('aria-label', hore ? 'Vrátiť sa na moju zastávku' : 'Prejsť po ceste k mesiacu');
     } catch (x) { /* test */ }
   },
@@ -101,7 +102,7 @@ const DedCesta = {
       const m = document.querySelector('.ct-mesiac'); if (!m) return; Zvuk.play('whoosh');
       const hore = document.querySelector('[data-cesta-viest]').classList.contains('dole');
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type');
-      const cielHore = () => Math.max(0, m.getBoundingClientRect().top + m.getBoundingClientRect().height / 2 + pageYOffset - innerHeight * .4);
+      const hl = document.querySelector('.ct-hlava'), cielHore = () => { const r = m.getBoundingClientRect(); return Math.max(0, r.top + r.height / 2 + pageYOffset - innerHeight * .4, hl ? hl.getBoundingClientRect().bottom + pageYOffset + 6 : 0); }; // karta s postupom je už mimo, Späť ju neprekrýva
       const cielDole = () => e ? Math.max(0, e.getBoundingClientRect().top + pageYOffset - innerHeight * .5) : 0;
       const cil = hore ? cielDole() : cielHore(), od = pageYOffset, d = cil - od;
       if (tiche || Math.abs(d) < 8) { scrollTo(0, cil); this.viestStav(); return; }

@@ -164,9 +164,9 @@ document.addEventListener('click', e => {
     if (st.view === 'temy' && !f) fillTemy(); else go('temy');
   } else if (d.rezim) {
     // bez prekreslenia obrazovky: prepne sa len atribút na koreni a karta s prepínačom
-    Zvuk.play('pop'); Rezim.zvol(d.rezim);
-    const k = document.querySelector('.rez-karta');
-    if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); }
+    Zvuk.play('pop');
+    const prepni = () => { Rezim.zvol(d.rezim); const k = document.querySelector('.rez-karta'); if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); } };
+    if (document.startViewTransition && !tiche) document.startViewTransition(prepni); else prepni(); // 5.16: deň a noc sa jemne prelínajú
   } else if (d.vek) {
     Zvuk.play('pop'); st.vek = d.vek; S.set('vek', d.vek); render(true);
   } else if (d.citaj !== undefined && f) {
