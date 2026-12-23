@@ -46,7 +46,7 @@ function dsZem(x, y, s, w) {
 // 5.17: tieň (a v noci svetlo) domčeka, hlavného domu a hry leží v tráve POD chodníkom: kreslí ho cestaKresba() pred cestami, nie veci(). Chodník má tak od prahu po celej dĺžke rovnakú farbu aj okraj.
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
-const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30] };
+const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28] };
 const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk) => {
@@ -90,6 +90,10 @@ const dsVstup = (typ, x, y, s, zrk) => {
     vezicka: () => { const m = z => { const X = v => n(z * v); return I(`M${X(37.500)} 17V4H${X(32)}V8H${X(27.500)}V4H${X(22)}V8H${X(17)}V22z`, 'var(--dv-kamen)') + C(`M${X(37)} 12.500L${X(17)} 14.500M${X(31)} 8.500V12.500M${X(26)} 13.500V19M${X(21)} 9V14`, 'var(--dv-kamen-d)', 1.300)
         + C(`M${X(15)} 2V-24`, 'var(--ink)', 4) + C(`M${X(15)} 2V-24`, 'var(--sun)', 1.600) + I(`M${X(16)}-24L${X(34)}-18.500L${X(16)}-12z`, z > 0 ? 'var(--teal)' : 'var(--coral)') + I(`M${X(10.500)} 25V4H${X(19.500)}V25z`, 'var(--dv-kamen)') + I(`M${X(9)} 5V1H${X(21)}V5z`, 'var(--dv-kamen-d)') + C(`M${X(11.500)} 11.500H${X(18.500)}M${X(11.500)} 18H${X(18.500)}M${X(15)} 11.500V18`, 'var(--dv-kamen-d)', 1.300); };
       return tien([[-26, 21, 12, 2.400], [26, 21, 12, 2.400]]) + m(-1) + m(1); },
+    // mlyn: vrecia múky, opretý mlynský kameň a doskový chodník
+    mlyn: () => { const vr = (a, b) => I(`M${n(a - 6.500)} ${b}q-3.500-7.500 1-13h11q4.500 5.500 1 13-6.500 2-13 0z`, 'var(--dv-krem)') + I(`M${n(a - 4.500)} ${b - 13}l-2-4.500h13l-2 4.500z`, 'var(--dv-kamen-p)') + C(`M${n(a)} ${n(b - 2.500)}v-6.500m0 3l-2.800-2.400m2.800 2.400l2.800-2.400m-2.800 5.200l-2.800-2.400m2.800 2.400l2.800-2.400`, 'var(--sun-d)', 1.700), ds = [[8, 10], [14.500, 12], [21.500, 14]];
+      return P(ds.map(([b, w]) => `M${-w} ${b}H${w}v5.500H${-w}z`).join(''), 'var(--dv-drevo-d)') + P(ds.map(([b, w]) => `M${-w} ${b}H${w}v4H${-w}z`).join(''), 'var(--dv-drevo)') + tien([[-24, 21, 15, 3], [26, 20, 12, 2.800]]) + vr(-31, 17) + vr(-20, 5) + vr(-19, 21)
+        + I(el(27.500, 8, 11, 12), 'var(--dv-kamen-d)') + I(el(25.500, 8, 11, 12), 'var(--dv-kamen)') + C('M25.500-1.500V3.500M25.500 12.500V17.500M16.500 8H21M30 8H34.500M19 1.500l3.200 3.200M28.800 11.300l3.200 3.200M32 1.500l-3.200 3.200M22.200 11.300l-3.200 3.200', 'var(--dv-kamen-d)', 1.600) + I(el(25.500, 8, 3, 3.300), 'var(--ink)'); },
   };
   return `<g class="ds-vstup" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zrk ? -s : s} ${s})">${V[typ === 'dom' ? 'domov' : typ]()}</g>`;
 };
