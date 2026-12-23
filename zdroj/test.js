@@ -1006,6 +1006,23 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   { const p = Dedinka.cisti({ miesta: { r2d1: ["jablon", 0, ""], r2d2: ["stodola", 0, ""], r2c3: ["ker", 0, ""] } }).miesta; if (!p.r2d1 || p.r2d2 || !p.r2c3) ch("cistenie doplnkovych miest"); }
   DED_VECI.forEach(v => { const k = dedKresba(v.id); if (!k || !dedinkaVec(k, {})) ch("vec bez kresby " + v.id); });
   const o = dedVolby("chalupka", "21"); if (o.farby.stena !== DEDINKA_VOLBY.chalupka["farby.stena"][1] || o.farby.strecha !== DEDINKA_VOLBY.chalupka["farby.strecha"][0] || Object.keys(dedVolby("chalupka", "000")).length || Object.keys(dedVolby("sud", "zz")).length) ch("volby z retazca");
+  // 5.17 život: dym len z komína nakresleného v kresbe, každý domček má vlastnú reakciu, malá vec pred domom sa dá trafiť
+  { const vsetky = DED_VECI.filter(v => v.sk !== "nabytok"), domy = vsetky.filter(v => v.sk === "domcek"), R = DED_REAKCIE, podpis = r => JSON.stringify([r.t || "", (r.c || []).map(c => c[0]), (r.e || []).map(e => e.slice(0, 1).concat(e[0] === "okna" ? e[1] || 0 : []))]);
+    vsetky.forEach(v => { const r = R[v.id]; if (!r || !(r.t || r.c || r.e)) { ch("5.17: vec bez reakcie " + v.id); return; } if (r.t && !DED_POHYBY[r.t]) ch("5.17: neznamy pohyb " + r.t); (r.e || []).forEach(e => { if (typeof DedZivot.efekty[e[0]] !== "function") ch("5.17: neznamy efekt " + e[0]); });
+      const k = dedinkaVec(dedKresba(v.id), {}); (r.c || []).forEach(([c, p]) => { if (!DED_POHYBY[p] || !new RegExp('class="' + (c === "vrtula" ? "" : "dv-") + c + '"').test(k)) ch("5.17: kresba nema cast " + v.id + " " + c); });
+      if ((r.e || []).some(e => e[0] === "dym") !== k.includes('class="dv-usti"')) ch("5.17: dym a komin nesedia " + v.id); });
+    if (new Set(domy.map(v => podpis(R[v.id]))).size !== domy.length) ch("5.17: dva domceky maju rovnaku reakciu");
+    if (vsetky.filter(v => v.sk === "ozdoba" || v.sk === "plot").filter(v => { const r = R[v.id]; return !r.e && !r.c && r.t === "kyv"; }).length) ch("5.17: ozdoba sa len kyvne");
+    const usti = k => { const s = typeof k === "string" ? k : "", a = /<(?:rect|path) class="dv-usti"[^>]*?(?: x="([-\\d.]+)" y="([-\\d.]+)" width="([-\\d.]+)"| d="M([-\\d.]+) ([-\\d.]+)h([-\\d.]+))/.exec(s); return a && (a[1] != null ? [+a[1] + +a[3] / 2, +a[2]] : [+a[4] + +a[6] / 2, +a[5]]); }, kresby = Object.values(DEDINKA_ZOZNAM).flat();
+    kresby.forEach(k => { const s = dedinkaVec(k, {}), u = usti(s), d = /class="dv-dym0" cx="([-\\d.]+)" cy="([-\\d.]+)"/.exec(s); if (d && (!u || Math.abs(u[0] - d[1]) > .6 || u[1] - d[2] < 0 || u[1] - d[2] > 4)) ch("5.17: dym nie je nad kominom " + k + " " + u); if (u && !/komin|^(chalupka|domov|hrib|slabiky)$/.test(k)) ch("5.17: komin navyse " + k); });
+    [["chalupka", 15, -69], ["hrib", 12, -61], ["domov", 24.5, -103]].forEach(([k, x, y]) => { const u = usti(dedinkaVec(k, {})); if (!u || Math.abs(u[0] - x) > .1 || Math.abs(u[1] - y) > .1) ch("5.17: ustie komina " + k + " " + u); });
+    ["chalupka", "domov"].forEach(k => { if (/dv-usti|dv-dym/.test(dedinkaVec(k, { komin: "ziadny" }))) ch("5.17: bez komina a dymi " + k); });
+    const cast = []; const F = { usti: () => null, castica: (b, x, y) => cast.push([x, y]) }; DedZivot.efekty.dym.call(F, {}, null, {}); if (cast.length) ch("5.17: dym bez komina"); F.usti = () => ({ x: 7, y: 9, s: 1 }); DedZivot.efekty.dym.call(F, {}, null, {}); if (cast.length !== 3 || cast.some(c => c[0] !== 7 || c[1] !== 9)) ch("5.17: dym nejde z ustia");
+    if (DedZivot.LIMIT > 6) ch("5.17: privela zivych vrstiev"); if (/<animate|ds-motyl|ds-vt-k|ds-ryba/.test(DedScena.html())) ch("5.17: pohyb vo velkej kresbe");
+    const m0 = Dedinka.d.miesta, z0 = Dedinka.d.zem, plot = dedMiesto("r5d8"), dom = Dedinka.kluceMiest().filter(k => k[2] === "c").map(k => [k, dedMiesto(k)]).filter(([, m]) => m.y < plot.y && m.rad === plot.rad).sort((a, b) => Math.abs(a[1].x - plot.x) - Math.abs(b[1].x - plot.x))[0];
+    Dedinka.d.miesta = { r5d8: ["plot", 0, ""] }; Dedinka.d.zem = 5; const rd = Dedinka.rady; Dedinka.rady = () => 5; if (dom) Dedinka.d.miesta[dom[0]] = ["chalupka", 0, ""];
+    if (dom && DedZivot.trafil(plot.x, plot.y - 12, dom[0]) !== "r5d8") ch("5.17: plot pred domom sa neda tuknut"); if (dom && DedZivot.trafil(dom[1].x, dom[1].y - 60, dom[0]) !== dom[0]) ch("5.17: tuk na dom trafil nieco ine");
+    Dedinka.d.miesta = { r5d8: ["plot", 0, ""] }; if (DedZivot.trafil(plot.x, plot.y - 38 * plot.s, null) !== "r5d8" || DedZivot.trafil(plot.x, plot.y - 200, null) !== null) ch("5.17: tuk vedla veci"); Dedinka.d.miesta = m0; Dedinka.d.zem = z0; Dedinka.rady = rd; }
   st.view = "izba"; render(); if (!main.innerHTML.includes("data-izba-spat")) ch("izba bez cesty spat");
   st.view = "domov"; render(); if (!main.innerHTML.includes('class="dom-smer" data-go="dedinka"')) ch("smerovnik na Domove");
   st.body = b0; st.view = v0; render(); }
@@ -1229,7 +1246,12 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   for (const f of poradie) if (!POVOLENE_SUBORY.test(f)) for (const r of pravidla(f))
     if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo) || /animation-iteration-count:\s*infinite/.test(r.telo))
       for (const s of r.sel) if (!VYNIMKY.test(s) && !vypnute.has(s) && ![...vypnute].some(v => v.startsWith(s + ':not('))) zle.push(f + ': ' + s);
-  if (zle.length) { console.log('CHYBY pohyb: nekonečná animácia mimo Múdry a Dedinky (vypnúť v 80-pokoj-bez-pohybu.css)', zle); process.exit(1); } }
+  if (zle.length) { console.log('CHYBY pohyb: nekonečná animácia mimo Múdry a Dedinky (vypnúť v 80-pokoj-bez-pohybu.css)', zle); process.exit(1); }
+  // 5.17: vo veľkej kresbe Dedinky nesmie nič bežať stále (každý snímok by poskladal celú dedinku, sekala aj Múdra). Trieda s nekonečnou animáciou
+  // v štýloch scény musí mať v 80-pokoj-bez-pohybu.css vypnutie s predponou .ds; život je v 26b-dedinka-zivot.js vo vlastných vrstvách.
+  const posl = s => (s.match(/\.[\w-]+(?=[^.]*$)/) || [s])[0], vyp = new Set([...vypnute].map(posl)), stale = [];
+  for (const f of ['60-dedinka-kresby.css', '61-dedinka-scena.css', '61b-dedinka-zivot.css']) for (const r of pravidla(f)) if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo)) for (const s of r.sel) if (!vyp.has(posl(s))) stale.push(f + ': ' + s);
+  if (stale.length) { console.log('CHYBY pohyb: stála animácia vo veľkej kresbe Dedinky', stale); process.exit(1); } }
 // 5.13: v pokoji nesmie vnútri kresby Múdrej bežať nekonečná animácia (prekresľovala stránku 60-krát za sekundu, appka sekala)
 { const css = fs.readFileSync(path.join(__dirname, 'styly', '59-mudra.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const zle = [...css.matchAll(/(\.mz-(?:zije|spi)[^{}]*)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim());

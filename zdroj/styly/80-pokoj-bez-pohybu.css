@@ -43,9 +43,10 @@ svg .krid2 { animation: none; }
 .ds-cv-hv, .ct-noc .ct-stop.dost .ct-med { animation: none; }
 
 /* 5.11.8 (18. 12., vlastník: „neuveriteľne to seká“): každý stály pohyb vnútri veľkej kresby Dedinky prekresľuje celú kresbu 60-krát za sekundu
-   (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, motýle, vtáky, ryba a dym preto stoja;
-   aj stále prechádzky zvieratiek stoja; namiesto nich občas jedno zvieratko krátko poskočí (26b-dedinka-zivot.js). Múdra a pohyby po ťuknutí ostávajú. */
-.ds .ds-hv, .ds .ds-svet, .ds .ds-motyl, .ds .ds-motyl .ds-kr, .ds .ds-vt-k, .ds .ds-kdl, .ds .ds-kdl2, .ds .ds-ryba:not(.ds-skace), .ds .ds-crr:not(.ds-skace), .ds .dv .dv-dym circle, .ds .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
+   (naraz ich bežalo vyše 60, na slabšom zariadení okolo 20 snímok za sekundu). Hviezdy, svetlá, dym aj prechádzky zvieratiek vnútri kresby preto stoja. */
+/* 5.17: dym, motýľ, vtáky, svetlušky, vlajky, mlyn aj zvieratká sa hýbu v samostatných malých vrstvách nad kresbou (.ds-zivot, 26b-dedinka-zivot.js), naraz asi šesť.
+   Vo veľkej kresbe ostáva zákaz: stála animácia v nej sa nesmie objaviť (stráži zdroj/test.js). */
+.ds .ds-hv, .ds .dv .dv-dym circle, .ds .dv .vrtula, .ds .ds-zv, .ds .ds-zv-p { animation: none; }
 
 /* 5.12 (18. 12., vlastník: „hrozná animácia, brutálne veľa textu a kamienkov“): strom v okne aj v oslave je hneď celý a nehýbe sa;
    v oslave sa rozvinie len nový list a plod (a strom povyrastie, keď postúpil o stupeň) */

@@ -135,7 +135,7 @@ function chipKontrast(root = document) {
     if (1.05 / (.2126 * c[0] + .7152 * c[1] + .0722 * c[2] + .05) < 3.6) el.classList.add('tmavy');
   });
 }
-try { if (typeof MutationObserver === 'function' && document.body && document.body.nodeType) { let pl = 0; new MutationObserver(z => { if (pl || z.every(m => m.target.closest && m.target.closest('#dz-sova, svg.mudra'))) return; pl = requestAnimationFrame(() => { pl = 0; chipKontrast(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* bez kontrastu štítkov */ }
+try { if (typeof MutationObserver === 'function' && document.body && document.body.nodeType) { let pl = 0; new MutationObserver(z => { if (pl || z.every(m => m.target.closest && m.target.closest('#dz-sova, svg.mudra, #ds-scena'))) return; pl = requestAnimationFrame(() => { pl = 0; chipKontrast(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* bez kontrastu štítkov */ }
 const Render = { nova: false, pocet: 0 }; // pocet: počítadlo prekreslení (na meranie v konzole)
 function render(tichy) {
   Uvod.skontroluj();
@@ -153,7 +153,7 @@ function render(tichy) {
   document.body.classList.toggle('ded-v', !brana && !auto && !hra && !flow && (st.view === 'dedinka' || st.view === 'izba')); // 5.1: dedinka na celú obrazovku
   if (DedStav && st.view !== 'dedinka' && st.view !== 'izba') DedStav.zap = false; // 5.1: stavanie sa končí odchodom z dedinky
   document.body.classList.toggle('ded-stav', !brana && !auto && !hra && !flow && (st.view === 'dedinka' || st.view === 'izba') && !!DedStav && DedStav.zap); // pri stavaní bez hornej lišty a menu
-  if (brana || auto || hra || flow) document.body.classList.remove('domov-v'); // 5.0: trieda Domova nesmie ostať v téme, kvíze, hre a aute
+  if (brana || auto || hra || flow || st.view !== 'domov') document.body.classList.remove('domov-v'); // 5.17: hneď tu, nie až v paintHead po vykreslení (zmena triedy na body prepočítava celú stránku). Od 5.0 nesmie ostať ani v téme, kvíze, hre a aute
   if (brana) { renderBrana(); return; }
   if (auto) { renderAuto(); return; }
   if (hra) { renderHra(); return; }
@@ -176,7 +176,8 @@ function render(tichy) {
   else { main.classList.add('anim'); main.innerHTML = html; }
   if (main.firstElementChild) main.firstElementChild._rk = kluc;
   ocisluj();
-  const navEl = document.getElementById('nav'); if (navEl && navEl.offsetHeight) document.documentElement.style.setProperty('--nav-v', navEl.offsetHeight + 'px');
+  // 5.17: premenná na <html> sa zapíše, len keď sa zmenila: každý zápis prepočíta štýly celej stránky (v Dedinke 4600 prvkov, pri vstupe sa to dialo dvakrát)
+  const navEl = document.getElementById('nav'), navV = navEl && navEl.offsetHeight; if (navV && render.navV !== navV) { render.navV = navV; document.documentElement.style.setProperty('--nav-v', navV + 'px'); }
   if (st.view === 'domov' && !document.querySelector('.oslava')) Novinky.skontroluj();
   if (st.view === 'domov' && !document.querySelector('.oslava')) RodicVyzva.skontroluj();
   if (st.view === 'priatel') { const ch = document.getElementById('chat'); if (ch && chatDole) ch.scrollTop = ch.scrollHeight; const So = socC(); if (So && So.precitaj) So.precitaj(st.priatel); }
