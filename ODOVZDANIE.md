@@ -3195,3 +3195,13 @@ Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna 
 - `26-dedinka-scena.js` `nebo()`: farebný prechod neba (zohriaty obzor cez deň, fialový v noci; premenné `--ds-nebo-h/-t`, `--ds-hora-d/-t` v `61-dedinka-scena.css`), druhý vzdialenejší rad hôr, tieň na pravých svahoch, snehové čiapky orezané podľa štítu (už nelevitujú), mesiac svetlý polmesiac s mäkkým žiarom (radiálny prechod, bez filtrov), slnko/mesiac o niečo vyššie.
 - Bez nových animácií, počet prvkov takmer rovnaký (výkon nezhoršený).
 - Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
+
+## 5.16 Cesta mesiaca, noc a pohyb (vetva `claude/v516-mesiac-noc-2c06e4`, NENASADENÉ, verzia nezmenená)
+- **Sekanie na Ceste:** v kresbe Cesty (jedno veľké SVG) bežalo 189 stálych pohybov a každý ju prekresľoval celú. Teraz sa v nej nehýbe nič; dýchajúca žiara a 13 hviezd sú samostatné prvky ZA kresbou (`DedCestaNoc.svetla()`, `.ct-dych`, `.ct-iskra`), mení sa len priehľadnosť. Do `.ct-scena-svg` nepridávať stály pohyb (stráži `test.js`).
+- **Mesiac:** bez tmavého obrysu a tieňa (vyzeral ako panvica), silnejšia žiara, cesta vchádza do oblakov pod ním; prejdená cesta má väčšiu žiaru a text „Si pri mesiaci!“. Dlažba cesty prekreslená, na začiatku (0 krokov) už nie je kus cesty zlatý.
+- **Tlačidlo „K mesiacu“ / „Moja zastávka“** (`DedCesta.viest()`): pomaly prevedie hore k mesiacu a späť; dotyk jazdu zastaví. Kvôli `position: fixed` má `.ct-noc` `animation-fill-mode: backwards`.
+- **Štítky:** „Ešte N krokov“ je vedľa medailónu (zakrýval číslo pod ním), názvy sa neskracujú. Okno odmeny je nočná obloha namiesto prázdnej žltej, na tablete zväčšené. V Mesačnom režime už na Ceste nesvieti druhý mesiac.
+- **Noc v Dedinke:** teplé svetlo na zemi pod lampami a pred domčekmi (`dsSvetlo`), viac hviezd, žiariace svetlušky, čitateľné tabuľky hier (1 2 3, MA LA; `--card` v `.ds-svg .dv`). Prepnutie dňa a noci sa prelína (`.rez-prelin`).
+- **Obloha a tlačidlá:** na 360×640 mesiac a slnko už nie sú pod tlačidlami, balón nie je pod Múdrou na tablete, na telefóne sú Cesta a Stavať vždy v druhom riadku.
+- **Zlúčenie:** zmeny v `26-dedinka-scena.js` sú lokálne (`dsSvetlo`, `nebo()`, `motyle()`, `dsSvetlo(...)` v `veci()`).
+- Merania, snímky a skript `skus.js`: `dedinka-516/mesiac-noc/` v poznámkach hlavnej session. Neoverené: skutočný telefón a tablet, meranie s grafickou kartou.

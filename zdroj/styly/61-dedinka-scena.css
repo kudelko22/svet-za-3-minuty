@@ -7,6 +7,10 @@
 :root[data-rezim="mesacny"] .ds-svg .dv { --card: #D8D0F4; }
 /* 5.16 nízky telefón (360×640): slnko a mesiac boli celé pod tlačidlami Cesta mesiaca a Stavať; prejdú doľava na miesto balóna, balóny sa skryjú */
 @media (max-width: 599px) and (max-height: 700px) { .ds-nebo .ds-balon { display: none; } .ds-nebo .ds-slm { transform: translate(-82px, 6px); } }
+/* 5.16 telefón: Cesta mesiaca a Stavať sú vždy v druhom riadku; keď nečakala odmena, užšie tlačidlo sa zmestilo hore a Múdra ho prekrývala */
+@media (max-width: 480px) { .ds-hore .ds-prava { flex-basis: 100%; } }
+.rez-prelin { position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: rezPrelin .55s ease-out both; } /* prepnutie dňa a noci (22-zaklad-udalosti.js) */
+@keyframes rezPrelin { from { opacity: .85; } to { opacity: 0; } }
 body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }

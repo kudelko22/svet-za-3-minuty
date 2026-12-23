@@ -165,8 +165,11 @@ document.addEventListener('click', e => {
   } else if (d.rezim) {
     // bez prekreslenia obrazovky: prepne sa len atribút na koreni a karta s prepínačom
     Zvuk.play('pop');
-    const prepni = () => { Rezim.zvol(d.rezim); const k = document.querySelector('.rez-karta'); if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); } };
-    if (document.startViewTransition && !tiche) document.startViewTransition(prepni); else prepni(); // 5.16: deň a noc sa jemne prelínajú
+    // 5.16: deň a noc sa jemne prelínajú: farba starého pozadia sa rozplynie (prepne sa hneď, mení sa len priehľadnosť jednej plochy)
+    if (!tiche && document.body) { const z = document.createElement('div'); z.className = 'rez-prelin'; z.setAttribute('aria-hidden', 'true'); z.style.background = getComputedStyle(document.body).backgroundColor; document.body.appendChild(z); setTimeout(() => z.remove(), 600); }
+    Rezim.zvol(d.rezim);
+    const k = document.querySelector('.rez-karta');
+    if (k) { k.outerHTML = Rezim.karta(); const n = document.querySelector('.rez-sw'); if (n) n.focus(); }
   } else if (d.vek) {
     Zvuk.play('pop'); st.vek = d.vek; S.set('vek', d.vek); render(true);
   } else if (d.citaj !== undefined && f) {
