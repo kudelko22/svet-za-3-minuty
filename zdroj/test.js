@@ -1230,5 +1230,49 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
 { const css = fs.readFileSync(path.join(__dirname, 'styly', '62c-dedinka-cesta-noc.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const zle = [...css.matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim()).filter(x => !/^(\.ct-dych|\.ct-iskra|\.ds-cv-hv)/.test(x));
   if (zle.length || !/\.ct-scena-svg \.dv-dym circle[^{]*\{ animation: none/.test(css)) { console.log('CHYBY pohyb: stála animácia v kresbe Cesty mesiaca', zle); process.exit(1); } }
+// 5.17 A3: zlučovanie postupu z dvoch zariadení (Zluc v kod/03): nič sa nestratí, nech sa zmeny stretnú akokoľvek
+new Function(src + `
+{ const zle = [], ch = t => { if (zle.length < 12) zle.push(t); }, J = JSON.stringify;
+  // pokrok dieťaťa
+  const z = { meno: 'Ema', vek: 'mladsi', avatar: { vlasy: 'a', oci: 'b' }, body: 100, done: ['t1'], fav: ['t1'], dni: ['2026-12-20'], odznaky: ['o1'], kedy: { t1: '2026-12-20' }, chyby: ['t1:0'], vybrate: [] };
+  const k = o => ({ ...Zluc.kopia(z), ...o });
+  if (Zluc.rozdiel(z, z) !== null || Zluc.rozdiel(z, k({ avatar: { oci: 'b', vlasy: 'a' } })) !== null) ch('bez zmeny nema byt rozdiel');
+  const a = k({ body: 130, done: ['t1', 't2'], dni: ['2026-12-20', '2026-12-22'], kedy: { t1: '2026-12-20', t2: '2026-12-22' }, fav: [] }), b = k({ body: 107, done: ['t1', 't3'], dni: ['2026-12-20', '2026-12-21'], fav: ['t1', 't3'], chyby: [], meno: 'Emka' });
+  const ra = Zluc.rozdiel(z, a), rb = Zluc.rozdiel(z, b), x = Zluc.pouzi(Zluc.pouzi(z, ra), rb), y = Zluc.pouzi(Zluc.pouzi(z, rb), ra);
+  for (const v of [x, y]) if (v.body !== 137 || J([...v.done].sort()) !== J(['t1', 't2', 't3']) || v.dni.length !== 3 || v.kedy.t2 !== '2026-12-22' || J(v.fav) !== J(['t3']) || v.meno !== 'Emka' || v.chyby.length) ch('dve zariadenia ' + J(v));
+  if (ra.nastav.meno !== undefined) ch('nezmenene meno sa posiela');
+  if (Zluc.jeV(z, ra, a) || !Zluc.jeV(x, ra, a) || !Zluc.jeV(k({ body: 108 }), Zluc.rozdiel(z, k({ body: 105 })), k({ body: 105 }))) ch('jeV');
+  const plne = Array.from({ length: 400 }, (_, i) => key(new Date(2025, 0, 1 + i))), rd = Zluc.rozdiel(k({ dni: plne }), k({ dni: [...plne, '2027-01-01'] }));
+  if (!rd.nastav.dni || rd.nastav.dni.length !== 400 || rd.nastav.dni[399] !== '2027-01-01' || rd.pridaj.dni) ch('400 dni');
+  // dedinka: nahodne ukony na dvoch zariadeniach od spolocneho zakladu
+  let sm = 7; const ri = n => (sm = (sm * 1103515245 + 12345) % 2147483648) % n, D0 = Dedinka.d, I0 = Dedinka.id, st0 = { ...st }, C0 = window.Cloud; window.Cloud = undefined;
+  Object.assign(st, { dietaId: 'zluc01', body: 5000, dni: [] });
+  const kup = DED_VECI.filter(v => !v.nekupne && v.cena > 0), miesta = Dedinka.kluceMiest().filter(x => /^r[12]c/.test(x)), mam = (d, id) => { Dedinka.id = 'zluc01'; Dedinka.d = d; return Dedinka.vlastni(id); };
+  const ukony = (d, n) => { Dedinka.id = 'zluc01'; Dedinka.d = d; for (let i = 0; i < n; i++) { const u = ri(9), b = Object.keys(d.batoh), m = Object.keys(d.miesta), iz = Object.keys(d.izba);
+    if (u < 2) Dedinka.kup(kup[ri(kup.length)].id); else if (u < 4 && b.length) { const id = b[ri(b.length)]; if (DED_VEC[id].sk === 'nabytok') Dedinka.polozIzba(id, 's' + (1 + ri(8))); else Dedinka.poloz(id, miesta[ri(miesta.length)]); }
+    else if (u === 4 && m.length) Dedinka.odober(m[ri(m.length)]); else if (u === 5 && m.length) Dedinka.presun(m[ri(m.length)], miesta[ri(miesta.length)]); else if (u === 6 && m.length) Dedinka.otoc(m[ri(m.length)]);
+    else if (u === 7) Dedinka.krok(1 + ri(60)); else if (u === 8 && d.truhly.cakaju.length) { const t = d.truhly.cakaju[0]; Dedinka.truhlaOtvor(t, Dedinka.truhlaNabidka(t)[0]); }
+    if (i % 5 === 4 && iz.length) Dedinka.odoberIzba(iz[ri(iz.length)]); if (i % 7 === 6 && b.length) Dedinka.predaj(b[0]); } return Dedinka.cisti(Zluc.kopia(d)); };
+  for (let i = 0; i < 400; i++) {
+    const Z = ukony(Object.assign(Dedinka.zalozNovy(0), { zem: 2, dar: 5000, truhly: { temy: 0, cakaju: ["drevo", "zlato", "drevo"], otv: 0, stupen: 0 } }), 20), L = ukony(Zluc.kopia(Z), ri(20)), R = ukony(Zluc.kopia(Z), ri(20)), V = Zluc.dedinka(Z, L, R), W = Zluc.dedinka(Z, R, L);
+    let vrat = 0;
+    for (const v of DED_VECI) { const n = Math.max(0, mam(L, v.id) + mam(R, v.id) - mam(Z, v.id)), m = mam(V, v.id), dvaRaz = !v.viac && mam(L, v.id) > mam(Z, v.id) && mam(R, v.id) > mam(Z, v.id);
+      if (m !== (dvaRaz ? 1 : n)) ch('pocet kusov ' + v.id + ' ' + [mam(Z, v.id), mam(L, v.id), mam(R, v.id), m]); if (m !== mam(W, v.id)) ch('zalezi na poradi ' + v.id); if (dvaRaz) vrat += v.cena; }
+    if (V.minute > Math.max(0, L.minute + R.minute - Z.minute) || V.minute < L.minute + R.minute - Z.minute - vrat || V.minute !== W.minute) ch('minute ' + [Z.minute, L.minute, R.minute, V.minute]);
+    if (V.dar !== L.dar + R.dar - Z.dar || V.start !== Z.start) ch('dar');
+    if (V.cesta.kroky < Math.max(L.cesta.kroky, R.cesta.kroky)) ch('kroky'); if (V.truhly.otv !== L.truhly.otv + R.truhly.otv - Z.truhly.otv) ch('truhly');
+    const plneM = {}; for (const m of Object.keys(V.miesta)) { const q = DED_KLUC.exec(m), s = DED_VEC[V.miesta[m][0]].sirka === 2 ? [m, 'r' + q[1] + 'c' + (+q[2] + 1)] : [m]; for (const c of s) { if (plneM[c]) ch('dve veci na mieste ' + c); plneM[c] = 1; } }
+    if (Object.values(V.batoh).some(n => !(n > 0)) || J(Dedinka.cisti(V)) !== J(V)) ch('neplatna dedinka');
+    const poradie = d => { const f = q => q && typeof q === 'object' && !Array.isArray(q) ? Object.fromEntries(Object.keys(q).sort().map(n => [n, f(q[n])])) : q; return J(f(d)); };
+    if (poradie(Zluc.dedinka(Z, L, Z)) !== poradie(L)) ch('zmena len u mna sa ma zachovat cela ' + poradie(Zluc.dedinka(Z, L, Z)) + poradie(L)); if (poradie(Zluc.dedinka(Z, Z, R)) !== poradie(R)) ch('zmena len v cloude sa ma zachovat cela');
+  }
+  { const Z = Dedinka.zalozNovy(0); Z.cesta.mes = '2026-11'; Z.cesta.kroky = 100; Z.truhly.temy = 1; Z.truhly.cakaju = []; const L = Zluc.kopia(Z), R = Zluc.kopia(Z);
+    L.cesta.kroky = 130; L.cesta.vzate = [1]; L.truhly.temy = 2; R.cesta = { mes: '2026-12', kroky: 10, vzate: [], min: { '2026-11': { s: 100, v: [] } } }; R.truhly.temy = 2; const V = Zluc.dedinka(Z, L, R);
+    if (V.cesta.mes !== '2026-12' || V.cesta.kroky !== 10 || V.cesta.min['2026-11'].s !== 130 || J(V.cesta.min['2026-11'].v) !== '[1]') ch('mesiace cesty ' + J(V.cesta));
+    if (V.truhly.temy !== 3 || J(V.truhly.cakaju) !== '["drevo"]') ch('trojka tem spocitana z dvoch zariadeni ' + J(V.truhly)); }
+  // pamat zariadenia je plna alebo vypnuta: hodnota plati aspon do zatvorenia
+  { const p = localStorage.setItem; localStorage.setItem = () => { throw new Error('QuotaExceededError'); }; S.set('skuska517', { a: 1 }); if ((S.get('skuska517', null) || {}).a !== 1) ch('plna pamat'); localStorage.setItem = p; S.set('skuska517', { a: 2 }); if (S.get('skuska517', null).a !== 2 || Object.keys(S.mem).length) ch('pamat po uvolneni'); localStorage.removeItem('svet3:skuska517'); }
+  Object.assign(st, st0); Dedinka.d = D0; Dedinka.id = I0; window.Cloud = C0;
+  if (zle.length) { console.log('CHYBY zlucovanie', zle); process.exit(1); } }`)();
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

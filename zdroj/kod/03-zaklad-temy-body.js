@@ -6,6 +6,107 @@ const STARY = { meno: S.get('meno', ''), vek: S.get('vek', 'mladsi'), body: S.ge
 const zakladPokroku = (u, id, stare) => id === st.dietaId ? st : stare || (u.prve && staryOk() && (STARY.body || STARY.done.length || STARY.odznaky.length) ? STARY : { body: 0, done: [], fav: [], dni: [] });
 const pokrokDieta = z => ({ body: Math.max(0, Math.round(z.body || 0)), done: [...(z.done || [])], fav: [...(z.fav || [])], dni: (z.dni || []).slice(-400), odznaky: [...(z.odznaky || [])],
   kedy: { ...(z.kedy || {}) }, chyby: [...(z.chyby || [])], vybrate: [...(z.vybrate || [])] });
+/* 5.17: jedno dieťa na dvoch zariadeniach. Do cloudu nejde celý profil (posledný zápis by zmazal postup z druhého zariadenia), ale len to,
+   čo sa na tomto zariadení zmenilo od spoločného základu; cloud zmeny z oboch zariadení spočíta (32-cloud-ukladanie.js).
+   Tu sú len výpočty bez databázy, skúša ich test.js. */
+const ZLUC_ZOZNAMY = { done: 500, fav: 500, odznaky: 200, vybrate: 200, dni: 400 }; // pole: najviac koľko (firestore.rules)
+const ZLUC_DNI = 380; // dlhší zoznam dní sa zapíše celý, pridávaním po jednom by prekročil 400 a cloud by odmietol celý zápis
+const Zluc = {
+  kopia: x => JSON.parse(JSON.stringify(x)),
+  odtlac: d => Zluc.kopia({ meno: d.meno || '', vek: d.vek, avatar: d.avatar || {}, ...pokrokDieta(d) }),
+  // čo pribudlo medzi základom z a stavom d; null = nič
+  rozdiel(z, d) {
+    z = Zluc.odtlac(z); d = Zluc.odtlac(d); const r = { nastav: {}, body: d.body - z.body, pridaj: {}, uber: {}, kedy: {} };
+    for (const k of ['meno', 'vek']) if (d[k] !== z[k]) r.nastav[k] = d[k];
+    const av = a => JSON.stringify(Object.keys(a).sort().map(k => [k, a[k]]));
+    if (av(d.avatar) !== av(z.avatar)) r.nastav.avatar = d.avatar;
+    if (JSON.stringify(d.chyby) !== JSON.stringify(z.chyby)) r.nastav.chyby = d.chyby.slice(-60); // otázky na zopakovanie: platí posledný zoznam
+    for (const [k, max] of Object.entries(ZLUC_ZOZNAMY)) {
+      const nove = [...new Set(d[k])].filter(x => !z[k].includes(x)), prec = k === 'fav' ? z[k].filter(x => !d[k].includes(x)) : [];
+      if (k === 'dni') { if (nove.length && z.dni.length + nove.length > ZLUC_DNI) r.nastav.dni = [...new Set([...z.dni, ...nove])].sort().slice(-400); else if (nove.length) r.pridaj.dni = nove; continue; }
+      if (nove.length && prec.length) r.nastav[k] = d[k].slice(0, max); // pridané aj odobrané naraz: celý zoznam
+      else if (nove.length) { const n = nove.slice(0, Math.max(0, max - z[k].length)); if (n.length) r.pridaj[k] = n; }
+      else if (prec.length) r.uber[k] = prec;
+    }
+    for (const k of Object.keys(d.kedy)) if (d.kedy[k] !== z.kedy[k]) r.kedy[k] = d.kedy[k];
+    return r.body || [r.nastav, r.pridaj, r.uber, r.kedy].some(x => Object.keys(x).length) ? r : null;
+  },
+  // rozdiel r pripočítaný k stavu s (to isté spraví cloud)
+  pouzi(s, r) {
+    const v = { ...Zluc.kopia(s), ...Zluc.odtlac(s), ...Zluc.kopia(r.nastav) }; v.body = Math.max(0, v.body + r.body); Object.assign(v.kedy, r.kedy);
+    for (const k of Object.keys(r.pridaj)) v[k] = [...new Set([...v[k], ...r.pridaj[k]])];
+    for (const k of Object.keys(r.uber)) v[k] = v[k].filter(x => !r.uber[k].includes(x));
+    v.dni = [...v.dni].sort().slice(-400); for (const k of Object.keys(ZLUC_ZOZNAMY)) v[k] = v[k].slice(k === 'dni' ? -400 : 0, k === 'dni' ? undefined : ZLUC_ZOZNAMY[k]);
+    return v;
+  },
+  // je rozdiel r (od stavu "ciel") už v stave s? Zápis je celý alebo žiadny, preto stačí nájsť jednu chýbajúcu vec.
+  jeV(s, r, ciel) {
+    s = Zluc.odtlac(s); const p = Object.entries(r.pridaj);
+    if (p.length) return p.every(([k, v]) => v.every(x => s[k].includes(x)));
+    if (r.body > 0) return s.body >= ciel.body;
+    return Object.entries(r.kedy).every(([k, v]) => s.kedy[k] === v) && Object.entries(r.uber).every(([k, v]) => !v.some(x => s[k].includes(x))) && Object.entries(r.nastav).every(([k, v]) => JSON.stringify(s[k]) === JSON.stringify(v));
+  },
+  /* Dedinka: z = spoločný základ, m = moja, s = v cloude. Pravidlo: žiadna vec ani hviezda sa nestratí. Počty kusov, minuté a darované hviezdy,
+     kroky a truhličky sa spočítajú; keď obe zariadenia postavili niečo na to isté miesto, moja vec ide do batohu. */
+  dedinka(z, m, s) {
+    const C = x => Dedinka.cisti(x), B = C(z), L = C(m), R = C(s), v = C(s), plus = (l, b, r) => Math.max(0, (r || 0) + (l || 0) - (b || 0)), obe = (a, b) => [...new Set([...a, ...b])];
+    v.minute = plus(L.minute, B.minute, R.minute); v.dar = plus(L.dar, B.dar, R.dar); v.zem = Math.max(L.zem, R.zem);
+    const kusy = (d, batoh) => { const o = batoh ? { ...d.batoh } : {}; for (const x of [...Object.values(d.miesta), ...Object.values(d.izba)]) o[x[0]] = (o[x[0]] || 0) + 1; return o; };
+    const kb = kusy(B, true), kl = kusy(L, true), kr = kusy(R, true), mam = {};
+    for (const id of obe(Object.keys(kl), Object.keys(kr))) {
+      let n = plus(kl[id], kb[id], kr[id]); const dl = (L.dary[id] || 0) - (B.dary[id] || 0), dr = (R.dary[id] || 0) - (B.dary[id] || 0);
+      // vec, ktorá sa dá mať len raz, kúpená na oboch zariadeniach: ostane jedna a cena druhej sa vráti
+      if (!DED_VEC[id].viac && n > 1 && (kl[id] || 0) > (kb[id] || 0) && (kr[id] || 0) > (kb[id] || 0)) { n = 1; if (dl + dr < 2) v.minute = Math.max(0, v.minute - DED_VEC[id].cena); }
+      mam[id] = n; const g = Math.min(n, plus(L.dary[id], B.dary[id], R.dary[id])); if (g > 0) v.dary[id] = g; else delete v.dary[id];
+    }
+    // miesta: najprv to, čo som ja odobral alebo zmenil a druhý nechal tak, potom moje nové, kým sú voľné a kým ich mám čím obsadiť
+    const rovn = (a, b) => JSON.stringify(a) === JSON.stringify(b), bunky = (k, id) => { const x = DED_KLUC.exec(k); return x && x[2] && DED_VEC[id].sirka === 2 ? [k, 'r' + x[1] + 'c' + (+x[2] + 1)] : [k]; }, nove = [];
+    for (const cast of ['miesta', 'izba']) {
+      for (const k of Object.keys(B[cast])) if (!rovn(L[cast][k], B[cast][k]) && rovn(R[cast][k], B[cast][k])) { if (L[cast][k] && L[cast][k][0] === B[cast][k][0]) v[cast][k] = L[cast][k]; else delete v[cast][k]; }
+      for (const k of Object.keys(L[cast])) if (!B[cast][k] || B[cast][k][0] !== L[cast][k][0]) nove.push([cast, k]);
+    }
+    for (const [cast, k] of nove) {
+      const x = L[cast][k], plne = new Set(Object.keys(v[cast]).flatMap(q => bunky(q, v[cast][q][0])));
+      if ((kusy(v)[x[0]] || 0) < (mam[x[0]] || 0) && !bunky(k, x[0]).some(q => plne.has(q))) v[cast][k] = x;
+    }
+    const polozene = kusy(v); v.batoh = {};
+    for (const id of obe(Object.keys(mam), Object.keys(polozene))) {
+      const n = mam[id] || 0;
+      for (const cast of ['miesta', 'izba']) for (const k of Object.keys(v[cast])) if (v[cast][k][0] === id && polozene[id] > n) { delete v[cast][k]; polozene[id]--; } // predané na druhom zariadení
+      if (n > (polozene[id] || 0)) v.batoh[id] = n - (polozene[id] || 0);
+    }
+    // cesta: každý mesiac zvlášť
+    const mesiace = d => { const o = { ...(d.cesta.min || {}) }; if (d.cesta.mes) o[d.cesta.mes] = { s: d.cesta.kroky, v: d.cesta.vzate }; return o; };
+    const mb = mesiace(B), ml = mesiace(L), mr = mesiace(R), mm = {}, posl = [L.cesta.mes, R.cesta.mes].sort()[1];
+    for (const k of obe(Object.keys(ml), Object.keys(mr))) {
+      const b = mb[k] || { s: 0, v: [] }, l = ml[k], r = mr[k];
+      if (l && r) mm[k] = { s: plus(l.s, b.s, r.s), v: obe(r.v || [], l.v || []) }; else if (!mb[k] || (l || r).s !== b.s || k === posl) mm[k] = l || r; // chýba len na jednom: tam je už celý vyzdvihnutý
+    }
+    const ul = [L, R].map(d => d.cesta.ul).filter(Boolean).sort((a, b) => a.t < b.t ? -1 : 1).pop(), h = mm[posl] || { s: 0, v: [] };
+    v.cesta = { mes: posl, kroky: Math.min(1e5, h.s), vzate: h.v.slice(0, DED_ZASTAVOK) };
+    const stare = Object.keys(mm).filter(k => k !== posl && Math.floor(mm[k].s / DED_KROKOV) > (mm[k].v || []).length).sort().slice(-6);
+    if (stare.length) v.cesta.min = Object.fromEntries(stare.map(k => [k, mm[k]]));
+    if (ul) {
+      const w = d => d.cesta.ul && d.cesta.ul.t === ul.t ? d.cesta.ul : { p: {}, h: [], hry: [] }, a = w(L), b = w(B), c = w(R);
+      const u = { t: ul.t, p: {}, h: obe(c.h, a.h), hry: obe(c.hry || [], a.hry || []).slice(0, 20) };
+      for (const x of DED_ULOHY) { const n = plus(a.p[x.id], b.p[x.id], c.p[x.id]); if (n) u.p[x.id] = n; if (n >= x.ciel && !u.h.includes(x.id)) { u.h.push(x.id); v.cesta.kroky = Math.min(1e5, v.cesta.kroky + x.kroky); } }
+      v.cesta.ul = u;
+    }
+    // truhličky: čakajúce podľa druhu; za každé 3 témy dňa drevená, aj keď trojka vznikla až spočítaním; zlatá za ten istý stupeň stromu len raz
+    const pocet = (d, t) => d.truhly.cakaju.filter(x => x === t).length, tri = d => Math.floor(d.truhly.temy / 3), t = v.truhly;
+    t.temy = plus(L.truhly.temy, B.truhly.temy, R.truhly.temy); t.otv = plus(L.truhly.otv, B.truhly.otv, R.truhly.otv); t.stupen = Math.max(L.truhly.stupen, R.truhly.stupen);
+    const den = [L.truhly.den, R.truhly.den].filter(Boolean).sort().pop(); if (den) t.den = den;
+    for (const typ of Object.keys(DED_TRUHLY)) {
+      let n = plus(pocet(L, typ), pocet(B, typ), pocet(R, typ));
+      if (typ === 'drevo') n += Math.max(0, Math.floor(t.temy / 3) - tri(R) - tri(L) + tri(B));
+      if (typ === 'zlato') for (let i = Math.max(2, B.truhly.stupen + 1); i <= Math.min(L.truhly.stupen, R.truhly.stupen); i++) n = Math.max(0, n - 1);
+      for (let i = pocet(R, typ); i < n && t.cakaju.length < 50; i++) t.cakaju.push(typ);
+      for (let i = pocet(R, typ); i > n; i--) t.cakaju.splice(t.cakaju.indexOf(typ), 1);
+    }
+    v.hryDen = [L.hryDen, R.hryDen].sort()[1]; const hv = d => d.hryDen === v.hryDen ? d.hryHv : 0; v.hryHv = Math.min(1000, plus(hv(L), hv(B), hv(R)));
+    return v;
+  },
+};
 const st = {
   meno: '', vek: 'mladsi', fav: [], done: [], dni: [], body: 0, odznaky: [], kedy: {}, chyby: [], vybrate: [], dietaId: null, avatar: null,
   faza: 'nacitava', upravuje: null, view: 'domov', kat: '', skupina: '', q: '', flow: null, priatel: null, socTab: 'spravy', socTemy: false,

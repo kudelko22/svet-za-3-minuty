@@ -7,7 +7,8 @@ import {
   EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
-  initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache,
+  initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
+  increment, arrayUnion, arrayRemove, FieldPath, runTransaction,
   terminate, clearIndexedDbPersistence, waitForPendingWrites,
   collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -26,7 +27,8 @@ const app = initializeApp({
 const auth = getAuth(app);
 auth.languageCode = 'sk';
 let db;
-try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
+// viac kariet naraz (appka z plochy a karta v prehliadači majú spoločnú pamäť): bez toho druhá karta nič nezapíše do zariadenia
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { db = getFirestore(app); }
 if (lokalne) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8180);
@@ -68,7 +70,8 @@ const noveId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).
 const zoradene = o => o ? Object.keys(o).sort().map(k => k + '=' + o[k]).join(',') : '';
 const otlacok = d => JSON.stringify([d.meno, d.vek, zoradene({ ...AV_ZAKLAD, ...d.avatar }), d.body || 0, d.done || [], d.fav || [], d.dni || [], d.odznaky || [], zoradene(d.kedy), d.chyby || [], d.vybrate || []]);
 let odber = null, odberRodic = null, casovac = null;
-let odberDedinky = null, dedinkaId = null, casovacDedinky = null, dedinkaCaka = null; // dedinka aktívneho dieťaťa
+let zaklad = null; // stav aktívneho dieťaťa, od ktorého sa ráta, čo treba poslať do cloudu (32-cloud-ukladanie.js)
+let odberDedinky = null, dedinkaId = null, casovacDedinky = null; // dedinka aktívneho dieťaťa
 // prihlásenie cez Google v appke na ploche odchádza na stránku Googlu a vracia sa späť (do 3 minút)
 let dokoncujeGoogle = Date.now() - (S.get('presmerovanie', 0) || 0) < 180000;
 
@@ -159,13 +162,14 @@ const Cloud = {
     clearTimeout(casovac);
     this.stavUlozenia = 'Ukladá sa…'; obnovStav();
     casovac = setTimeout(ulozAktivne, 800);
+    if (zaklad) S.set('pokrok-caka-' + st.dietaId, { z: zaklad, d: Zluc.odtlac(st) }); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne uložiť
   },
   ulozHned() { if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
   // dedinka dieťaťa (rodiny/<uid>/deti/<id>/hra/dedinka): zmena sa uloží o chvíľu; pred zápisom sa uloží aj pokrok (pravidlá porovnávajú minuté hviezdy s `body`)
   naplanujDedinku(id) {
-    if (!this.pouzivatel || !id) return;
-    clearTimeout(casovacDedinky); dedinkaCaka = id;
-    casovacDedinky = setTimeout(ulozDedinkuHned, 800);
+    if (!this.pouzivatel || !id || Dedinka.id !== id || !Dedinka.d) return;
+    dedinkaOznac(id);
+    clearTimeout(casovacDedinky); casovacDedinky = setTimeout(ulozDedinkuHned, 800);
   },
   async akcia(co, email, heslo, heslo2) {
     const prihlasuje = ['google', 'prihlas', 'registruj'].includes(co);
@@ -207,11 +211,14 @@ const Cloud = {
         Rodic.zamkni();
         // po odhlásení nič z účtu neostane v prehliadači: kópia databázy (mená, správy, PIN v podobe hashu) a údaje detí v pamäti zariadenia.
         // Len keď sa všetko stihlo uložiť; bez internetu kópiu necháme, aby sa neuložený pokrok nestratil.
-        const ulozene = await Promise.race([waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000))]);
+        const uid = this.pouzivatel ? this.pouzivatel.uid : '', ulozene = await Promise.race([vsetkoUlozene(), new Promise(r => setTimeout(() => r(false), 5000))]);
+        if (uid && !ulozene) S.set('neulozene-' + uid, this.deti.map(x => x.id)); else if (uid) zabudni(k => k === 'neulozene-' + uid);
         await signOut(auth);
         if (ulozene) {
-          try { Object.keys(localStorage).filter(k => /^svet3:(aktivne$|dedinka-|soc-caka-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-          try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
+          // iný účet v tomto zariadení ešte čaká na odoslanie: jeho postup je len tu, kópia databázy preto ostane, kým sa neodošle
+          const caka = kluceZariadenia().filter(k => k.startsWith('neulozene-')), ich = caka.flatMap(k => [].concat(S.get(k, [])));
+          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-)/.test(k) && !ich.some(id => k.endsWith(id)));
+          if (!caka.length) try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
           location.reload(); // nová, prázdna databáza pre ďalšie prihlásenie
           return;
         }
@@ -241,6 +248,7 @@ const Cloud = {
   },
   // uloženie z tvorby postavičky (nové dieťa alebo úprava existujúceho)
   ulozDieta(u) {
+    this.ulozHned(); // rozrobený pokrok najprv, nech ho úprava profilu neprepíše
     const id = u.id || noveId(), stare = this.deti.find(x => x.id === id);
     if (stare && maRodica() && !Rodic.jeOdomknute()) u.vek = stare.vek; // vek mení len odomknutý rodič
     const zaklad = zakladPokroku(u, id, stare);
@@ -251,8 +259,10 @@ const Cloud = {
       ...pokrokDieta(zaklad),
       poradie: stare ? stare.poradie : Date.now(),
     };
-    if (stare) Object.assign(stare, d); else this.deti.push({ id, ...d });
-    zapis(id, d); zapisStat();
+    // existujúcemu dieťaťu sa mení len meno, vek a postavička, pokrok v cloude ostáva (mohol medzitým pribudnúť inde)
+    if (stare) { const r = Zluc.rozdiel({ ...d, meno: stare.meno, vek: stare.vek, avatar: stare.avatar || {} }, d); Object.assign(stare, d); if (r) zapisRozdiel(id, r); }
+    else { this.deti.push({ id, ...d }); zapis(id, d); }
+    zapisStat();
     this.vyber(id, stare ? 'ja' : 'domov');
     // nové dieťa: Sovička ukáže appku; pri úplne novom účte rodičovi celú prehliadku
     if (!stare) { S.set('videl-verziu', VERZIA_APPKY); if (typeof Novinky !== 'undefined') Novinky.bolo = true; const rodic = this.novyUcet; this.novyUcet = false; setTimeout(() => Sprievodca.start(rodic ? SPR_RODIC : SPR_KROKY), 1500); }
@@ -260,10 +270,11 @@ const Cloud = {
   zmazDieta(id) {
     Rodic.zamkni();
     if (dedinkaId === id) dedinkaStop();
-    deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id, 'hra', 'dedinka')).catch(() => {});
+    delete dedCaka[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
     S.set('pokrok-hotovo-' + this.pouzivatel.uid, true);
     this.deti = this.deti.filter(x => x.id !== id);
-    deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id)).catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
+    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(kde); // naraz, aby po dieťati neostala dedinka
+    zm.commit().catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
     // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže
     if (this.deti.length && statPovolene()) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
