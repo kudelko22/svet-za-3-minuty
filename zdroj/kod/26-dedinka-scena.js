@@ -47,10 +47,10 @@ function dsZem(x, y, s, w) {
 const dsTienDomu = (x, y, s, w, sv, dx = 0) => `${dsZem(x, y, s, w)}<ellipse cx="${(x + 3 * s).toFixed(1)}" cy="${(y + 1).toFixed(1)}" rx="${(w * .8 * s).toFixed(1)}" ry="${(w * .16 * s).toFixed(1)}" fill="var(--ink)" opacity=".14" stroke="none"/>${dsSvetlo(x + dx * s, y + 3, sv * s)}`;
 // 5.17 dvorček pred dverami domčeka: chodník sa od prahu lievikovito rozšíri a mäkko vtečie do cesty; [polovica šírky, hĺbka] v jednotkách kresby
 const DS_DVOR = { domov: [27, 30], chalupka: [23, 31], zamocek: [25, 34], stan: [34, 28], hrib: [24, 30], stodola: [35, 28], vezicka: [26, 30], mlyn: [33, 28], iglu: [34, 29], sklenik: [17, 30], zvonica: [25, 30] };
-const dsDvor = typ => DS_DVOR[typ === 'dom' ? 'domov' : typ] || null;
+const dsDvor = typ => { const q = DS_DVOR[typ === 'dom' ? 'domov' : typ]; return q ? [q[0], q[1], typ === 'dom' ? 50 : typ === 'zamocek' ? 53 : 39] : null; }; // tretie číslo: polovica šírky aj s predmetmi
 // predmety dvorčeka: kreslia sa s domom, takže sa s ním presunú aj zrkadlia. Obrys atramentom majú len stojace veci, dlažba len tón v tóne.
 const dsVstup = (typ, x, y, s, zrk, k = 1) => {
-  if (!dsDvor(typ)) return '';
+  if (!k || !dsDvor(typ)) return '';
   const n = v => +v.toFixed(1), P = (d, f, a = '') => `<path d="${d}" fill="${f}" stroke="none"${a}/>`, I = (d, f, w = 1.7) => `<path d="${d}" fill="${f}" stroke-width="${w}"/>`, C = (d, f, w, a = '') => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}"${a}/>`;
   const el = (a, b, p, q) => `M${n(a - p)} ${n(b)}a${p} ${q} 0 1 1 ${2 * p} 0a${p} ${q} 0 1 1 ${-2 * p} 0z`, tien = z => P(z.map(k => el(...k)).join(''), 'var(--ink)', ' opacity=".18"');
   const kruhy = (z, f) => I(z.map(k => el(...k)).join(''), f, 1.500);
@@ -197,12 +197,12 @@ const DedScena = {
     const dedDx = (k, zrk) => { const c = this._dvere || (this._dvere = {}); if (!(k in c)) c[k] = (K && K.dvereX ? K.dvereX(k) : null) || 0; return zrk ? -c[k] : c[k]; };
     const sir = k => K && K.dvereX && K.dvereX(k) != null ? K.dvereSirka(k) : 9; // polovica šírky dverí; vstup hry bez dverí (brana) má 9
     const dvere = [], kamene = [];
-    { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s, dvor: dsDvor('dom') }); }
+    { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s, dvor: dsDvor('dom'), vx: DS_X + dx, typ: 'dom' }); }
     this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
-      if (vec.sk === 'domcek') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s, w: sir(dedKresba(typ) || typ) * m.s, dvor: dsDvor(typ) && dsDvor(typ).map(q => q * this.vstupK(typ, m.x, m.y, m.s)) });
+      if (vec.sk === 'domcek') dvere.push({ x: m.x + dedDx(dedKresba(typ) || typ, !!zrk) * m.s, y: m.y, s: m.s, w: sir(dedKresba(typ) || typ) * m.s, dvor: dsDvor(typ), vx: m.x, typ });
       if (typ === 'kamen_cesta') kamene.push({ x: m.x, y: m.y - 2 * m.s, s: m.s, kamen: 1 });
     });
     // mriežka: bunka 7 × 4 jednotky scény (výška je v perspektíve stlačená)
@@ -219,7 +219,6 @@ const DedScena = {
     // 5.17: pás pred budovou je drahý, aby cesta nešla popod dom; vlastný chodník ním prejde rovno od dverí (začiatok hľadania je až pod ním)
     prek.forEach(o => { if (o.typ === 'dom' || o.typ === 'hra' || (DED_VEC[o.typ] || {}).sk === 'domcek') plocha(o.l - 4, o.p + 4, o.y + 5 * o.s, o.y + 22 * o.s, 3); plocha(o.l - 2, o.p + 2, o.y + 5 * o.s, o.y + 13 * o.s, 10); });
     dvere.forEach(v => plocha(v.x - v.w - 10 * v.s, v.x + v.w + 10 * v.s, v.y + 5 * v.s, v.y + 20 * v.s + (v.h || 0), 8)); // cudzí chodník nevojde do dvora pred dverami
-    dvere.forEach(v => { if (v.dvor) plocha(v.x - v.dvor[0] * v.s, v.x + v.dvor[0] * v.s, v.y + 5 * v.s, v.y + v.dvor[1] * v.s, 8); }); // ani do dvorčeka s vecami
     const [jx, jy] = DS_JAZERO; elipsa(jx, jy, 90, 30, Infinity);
     // veci po veľkých štvorcoch 64 × 32, aby sa pre bod skúšali len blízke (rýchlosť)
     const KX = 24, blok = [], doBloku = (zoz, okr) => { const B = Array.from({ length: KX * 24 }, () => []); zoz.forEach(r => { for (let y = Math.max(0, (r[2] - okr) >> 5); y <= Math.min(23, (r[3] + okr) >> 5); y++) for (let x = Math.max(0, (r[0] - okr) >> 6); x <= Math.min(KX - 1, (r[1] + okr) >> 6); x++) B[y * KX + x].push(r); }); return B; };
@@ -296,6 +295,10 @@ const DedScena = {
     uzly.forEach(v => {
       const c = trasa(v); if (!c) return; if (c.b.length > 1 || v.kamen) out.push(c); oznac(c.b, v.kamen || c.b.length < 5 ? 0 : c.F);
     });
+    // 5.17 dvorčeky: zmenšia sa, aby cez ne neviedol chodník (ani cudzí, ani vlastný, ktorý sa vracia hore popri dome)
+    this._vstupy = {}; dvere.forEach(v => { if (!v.dvor) return; const c = out.find(q => q.b[0][0] === v.x && Math.abs(q.b[0][1] - v.y + 1) < .01), W = v.dvor[2] * v.s; let k = Math.min(1, this.vstupMiesto(v.typ, v.vx, v.y, v.s));
+      out.forEach(q => { let L = 0; for (let i = 0; i < q.b.length; i++) { const p = q.b[i]; if (i) L += Math.hypot(p[0] - q.b[i - 1][0], p[1] - q.b[i - 1][1]); if ((q === c && L < q.F * 1.050) || p[1] < v.y - 4 * v.s || p[1] > v.y + 17 * v.s) continue; k = Math.min(k, (Math.abs(p[0] - v.vx) - 7.500 * dsMier(p[1])) / W); } });
+      if (k < .6 || !c) k = 0; this._vstupy[Math.round(v.vx) + ' ' + Math.round(v.y)] = k; v.dvor = k ? v.dvor.map(q => q * k) : null; if (c) c.dvor = v.dvor; });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
     // 5.17: aj miesto pred dverami je obsadené, aby krík ani záhon krajiny nezakryl vchod
     out.maska = (x, y) => { if (dvere.some(v => Math.abs(x - v.x) < (v.dvor ? Math.max(38, v.dvor[0]) * v.s : v.w) + 9 * v.s && y > v.y && y < v.y + 64 * v.s)) return true; const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
@@ -375,13 +378,14 @@ const DedScena = {
       <path d="${kam.map(k => el(...k)).join('')}" fill="var(--dv-kamen)"/><path d="${kam.map(([a, b, p, q]) => el(a - p * .15, b - q * .3, +(p * .62).toFixed(1), +(q * .5).toFixed(1))).join('')}" fill="#fff" opacity=".42"/><path d="${tr}" fill="var(--ds-trava)"/>${typeof DedZivot !== 'undefined' ? DedZivot.jazero(x, y) : ''}</g>`;
   },
   // hlavná cesta a chodníky: mäkký hnedý okraj namiesto atramentu, vyjazdený svetlý stred, trsy trávy cez okraj, kamienky po skupinkách
-  // koľko miesta má dvorček: pri hre v tom istom rade a pri jazierku sa zmenší, aby sa nedotkol suseda ani vody (1 = plná veľkosť)
-  vstupK(typ, x, y, s) {
-    if (!dsDvor(typ)) return 1; const W = typ === 'zamocek' ? 53 : 39, [jx, jy] = DS_JAZERO; let v = W * s;
+  // koľko miesta má dvorček: najprv susedia a jazierko (vstupMiesto), potom chodníky (volá chodniky() po ich nájdení). Kde miesto nie je, dvorček sa zmenší až na .6, menší sa nekreslí a ostane len prah.
+  vstupMiesto(typ, x, y, s) {
+    const W = dsDvor(typ)[2], [jx, jy] = DS_JAZERO; let v = W * s;
     if (typ !== 'dom') this.miestaHier().forEach(m => { const r = dedinkaKresby.RAMCEK[m.h.id]; if (!r || Math.abs(m.y - y) > 16 * s) return; v = Math.min(v, x < m.x ? m.x + r[0] * m.s - x : x - m.x - (r[0] + r[2]) * m.s); });
     for (let q = y; q < y + 30 * s; q += 3) { const t = 1 - ((q - jy) / 29) ** 2; if (t > 0) v = Math.min(v, Math.abs(x - jx) - 86 * Math.sqrt(t)); }
-    return Math.max(.6, Math.min(1, v / (W * s)));
+    return v / (W * s);
   },
+  vstupK(x, y) { return (this._vstupy || {})[Math.round(x) + ' ' + Math.round(y)] || 0; },
   // tiene budov s chodníkom (hlavný dom, hry, domčeky dieťaťa), pozri dsTienDomu
   tieneDomov() {
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2, [dx, y, s] = DS_DOM;
@@ -606,6 +610,7 @@ const DedScena = {
   // všetky veci zoradené zozadu dopredu (päta vyššie = ďalej), aby sa prekrývali ako v krajine
   // ziv (v59, len scéna dedinky, nie úvod): veci dieťaťa reagujú na ťuk (26b-dedinka-zivot.js)
   veci(ziv = false) {
+    this.krajinaTrv(); // veľkosť dvorčekov závisí od chodníkov (kľúč krajiny); keď sa nič nezmenilo, nič sa nepočíta
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2, v = [];
     // položené veci dieťaťa (z dát Dedinky, s farbami a zrkadlom)
     const R = dedinkaKresby.RAMCEK, polozene = Object.entries((d && d.miesta) || {}).map(([kl, [typ, zrk, volby]]) => {
@@ -616,7 +621,7 @@ const DedScena = {
     const prek = this.prekazky().map(o => [o.l, o.p, o.y]); prek.push([DS_X - 92, DS_X + 92, DS_STROM[1]]);
     polozene.forEach(p => {
       const { kl, typ, zrk, volby, vec, kres, m } = p;
-      let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, tien: vec.sk !== 'domcek', ...dedVolby(kres, volby) }) + dsVstup(typ, m.x, m.y, m.s, !!zrk, this.vstupK(typ, m.x, m.y, m.s)), zem = vec.sk === 'domcek' ? '' : dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
+      let telo = dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, miesto: kl, tien: vec.sk !== 'domcek', ...dedVolby(kres, volby) }) + dsVstup(typ, m.x, m.y, m.s, !!zrk, this.vstupK(m.x, m.y)), zem = vec.sk === 'domcek' ? '' : dsZem(m.x, m.y, m.s, (DS_ZEM_SK[vec.sk] || 24) * (vec.sirka === 2 ? 1.35 : 1));
       const zv = this.zviera(typ, kres, m, !!zrk, kl, prek);
       if (zv) { telo = zv[0] + telo + zv[1]; if (zv[2]) zem = ''; } if (DS_SVIETI.has(typ)) zem += dsSvetlo(m.x, m.y + 2, 74 * m.s * (vec.sirka === 2 ? 1.35 : 1)); // zvieratko, ktoré sa prechádza, nesie svoj tieň so sebou
       if (ziv && !DedStav.zap) telo = `<g class="ds-ziv" data-ziv="${kl}">${telo}</g>`;
@@ -627,7 +632,7 @@ const DedScena = {
     if (rady < 5 && !DedStav.zap) { const r = rady + 1, [y, s, g] = DS_RADY[r];
       [-1, 1].forEach(z => v.push({ y, html: this.tuk('zem', 'Ďalšia zem: pribudne, keď strom múdrosti vyrastie', this.tabulka(DS_X + z * (g + 2.1 * DS_RADY[r][3]), y, s), ' ds-zem') })); }
     // hlavný dom
-    { const [dx, y, s] = DS_DOM; v.push({ y, html: this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s, tien: false }) + dsVstup('dom', DS_X + dx, y, s, false), ' ds-dom') }); }
+    { const [dx, y, s] = DS_DOM; v.push({ y, html: this.tuk('dom', 'Môj domček. Vojsť dnu', dedinkaVec('domov', { x: DS_X + dx, y, s, tien: false }) + dsVstup('dom', DS_X + dx, y, s, false, this.vstupK(DS_X + dx, y)), ' ds-dom') }); }
     // lampy pri námestí
     [-1, 1].forEach(z => v.push({ y: 420, html: dsZem(DS_X + z * 100, 418, .58, 14) + dsSvetlo(DS_X + z * 100, 418, 52) + dedinkaVec('lampa', { x: DS_X + z * 100, y: 418, s: .58, zrkadlo: z > 0 }) }));
     // miesta hier
