@@ -249,6 +249,50 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('zmazanie: zablokovaný účet zmaže svoj profil priateľov', deleteDoc(doc(ff, 'profily', F)), true);
     await t('zmazanie: zablokovaný účet zmaže svoje dieťa', deleteDoc(doc(ff, 'rodiny', 'uf', 'deti', F)), true); }
 
+  // ---- 5.17: žiadosti, zoznamy a značky zápisov ----
+  { const G = 'gggg44', H = 'hhhh55', r = [G, H].sort().join('_'), fg = env.authenticatedContext('ug').firestore(), fh = env.authenticatedContext('uh').firestore();
+    const zapis = (f, k, d) => env.withSecurityRulesDisabled(c => d ? setDoc(doc(c.firestore(), ...k), d) : deleteDoc(doc(c.firestore(), ...k)));
+    for (const [u, id] of [['ug', G], ['uh', H]]) await zapis(0, ['rodiny', u, 'deti', id], { meno: 'X', body: 5 });
+    await t('5.17: G zapne priateľov', zapni(fg, 'ug', G, 'SOVA-GGGG'), true);
+    await t('5.17: H zapne priateľov', zapni(fh, 'uh', H, 'SOVA-HHHH'), true);
+    const prijmi = (f, ja, on, zmaz) => { const b = writeBatch(f); b.set(doc(f, 'profily', ja, 'priatelia', on), { kedy }); b.set(doc(f, 'profily', on, 'priatelia', ja), { kedy }); if (zmaz) b.delete(doc(f, 'profily', ja, 'ziadosti', on)); return b.commit(); };
+    await t('5.17: H pošle žiadosť G', ziadost(fh, 'uh', H, G), true);
+    await t('5.17: H si svoju žiadosť prečíta', getDoc(doc(fh, 'profily', G, 'ziadosti', H)), true);
+    await t('5.17: prijatie bez uzavretia žiadosti neprejde', prijmi(fg, G, H, false), false);
+    await zapis(0, ['blokovani', 'ug'], { email: '' });
+    await t('5.17: zablokovaný účet neprijme žiadosť', prijmi(fg, G, H, true), false);
+    await zapis(0, ['blokovani', 'ug']);
+    await t('5.17: prijatie s uzavretím žiadosti prejde', prijmi(fg, G, H, true), true);
+    await t('5.17: vybavená žiadosť sa už nedá prečítať', getDoc(doc(fh, 'profily', G, 'ziadosti', H)), false);
+    const m = await addDoc(collection(fh, 'rozhovory', r, 'spravy'), { od: H, n: 'sova', kedy });
+    await zapis(0, ['blokovani', 'ug'], { email: '' });
+    await t('5.17: zablokovaný účet nedá srdiečko', updateDoc(doc(fg, 'rozhovory', r, 'spravy', m.id), { r: 'srdce' }), false);
+    await t('5.17: zablokovaný účet nezapíše Videné', setDoc(doc(fg, 'rozhovory', r, 'citane', G), { kedy }), false);
+    await zapis(0, ['blokovani', 'ug']);
+    await t('5.17: po odblokovaní srdiečko prejde', updateDoc(doc(fg, 'rozhovory', r, 'spravy', m.id), { r: 'srdce' }), true);
+    { const b = writeBatch(fh); b.delete(doc(fh, 'profily', G, 'priatelia', H)); b.delete(doc(fh, 'profily', H, 'priatelia', G)); await t('5.17: H odoberie G', b.commit(), true); }
+    await t('5.17: po odobratí treba novú žiadosť', prijmi(fg, G, H, true), false);
+    const p5 = Array.from({ length: 5 }, (_, i) => 'velmi-dlhy-odznak-cislo-000' + i);
+    await t('5.17: profil s piatimi odznakmi prejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: p5 }), true);
+    await t('5.17: profil bez odznakov prejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: [] }), true);
+    await t('5.17: profil s dlhým textom v odznakoch neprejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: ['a'.repeat(201)] }), false);
+    await t('5.17: profil s mapou v odznakoch neprejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: [{ a: 1 }] }), false);
+    const od = (f, u = 'ug', id = G) => doc(f, 'rodiny', u, 'deti', id, 'hra', 'ziadosti'), o = (z = {}) => ({ komu: { [H]: 'Ema' }, upravene: serverTimestamp(), ...z });
+    await t('5.17: odoslané žiadosti: rodič zapíše svoje', setDoc(od(fg), o(), { merge: true }), true);
+    await t('5.17: odoslané žiadosti: rodič jednu uberie', setDoc(od(fg), { komu: { [H]: deleteField() }, upravene: serverTimestamp() }, { merge: true }), true);
+    await t('5.17: odoslané žiadosti: cudzí ich nečíta', getDoc(od(fh)), false);
+    await t('5.17: odoslané žiadosti: cudzí ich nezapíše', setDoc(od(fh), o()), false);
+    await t('5.17: odoslané žiadosti: neznámy kľúč neprejde', setDoc(od(fg), o({ hocico: 1 })), false);
+    await t('5.17: odoslané žiadosti: nad 60 neprejde', setDoc(od(fg), o({ komu: Object.fromEntries(Array.from({ length: 61 }, (_, i) => ['d' + i, 'x'])) })), false);
+    await t('5.17: odoslané žiadosti: pod neexistujúcim dieťaťom neprejdú', setDoc(od(fg, 'ug', 'nieje001'), o()), false);
+    await t('5.17: odoslané žiadosti: rodič ich zmaže', deleteDoc(od(fg)), true);
+    // najväčší profil a dedinka, aké appka vie poslať, aj so značkami zápisov (kedy._ a cesta.z)
+    const zn = Array.from({ length: 20 }, (_, i) => 'abcdef.zz' + i).join(' '), ids = (n, d = 28) => Array.from({ length: n }, (_, i) => ('tema-' + i + '-').padEnd(d, 'x'));
+    const dt = { meno: 'Ema', vek: 'starsi', avatar: { vlasy: 'kratke', koza: '#FFE0C7' }, body: 1000000, done: ids(500), fav: ids(500), dni: Array.from({ length: 400 }, () => '2026-12-24'), odznaky: ids(200), vybrate: ids(200),
+      kedy: { ...Object.fromEntries(ids(499).map(x => [x, '2026-12-24'])), _: zn }, chyby: ids(60), poradie: Date.now(), verzia: 5, upravene: serverTimestamp() };
+    await t('5.17: najväčší profil dieťaťa so značkami prejde', setDoc(doc(fg, 'rodiny', 'ug', 'deti', G), dt), true);
+    await t('5.17: dedinka so značkami prejde', setDoc(doc(fg, 'rodiny', 'ug', 'deti', G, 'hra', 'dedinka'), { v: 1, start: 0, dar: 100, minute: 0, zem: 2, miesta: {}, batoh: {}, dary: {}, izba: {}, cesta: { mes: '2026-12', kroky: 5, vzate: [], z: zn }, truhly: { cakaju: [] }, hryDen: '', hryHv: 0, upravene: serverTimestamp() }), true); }
+
   await env.clearFirestore(); await env.cleanup();
   console.log('Pravidlá: prešlo', ok.length, 'z', ok.length + zle.length);
   if (zle.length) { console.log('ZLYHALO:\n- ' + zle.join('\n- ')); process.exit(1); }
