@@ -1205,7 +1205,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   { const m = html.match(/dnes = key\(new Date\(\)\), D = \/(.+?)\/;/); // od 4.5 chýbali spätné lomky, súhrn sa nikdy neodoslal
     if (!m || !new RegExp(m[1]).test('2026-11-27')) zle.push('súhrn o používaní: vzor dátumu nesedí'); }
   if (!html.includes('Pravne.brana(() => { if (navigator.share)')) zle.push('zdieľanie kódu nejde cez rodičovskú bránu');
-  for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id, true)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
+  for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
   if (zle.length) { console.log('CHYBY sukromie', zle); process.exit(1); } }
 // staršie telefóny: lookbehind (?<= (?<! v regulárnom výraze Safari pred iOS 16.4 nepozná, celý skript appky by na ňom spadol
 { const zle = [...html.matchAll(/\(\?<[=!]/g)].map(m => html.slice(m.index - 40, m.index + 20)); if (zle.length) { console.log('CHYBY starsie telefony: lookbehind', zle); process.exit(1); } }

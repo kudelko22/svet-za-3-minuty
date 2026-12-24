@@ -27,35 +27,70 @@ const sLimitom = (slub, ms) => Promise.race([slub, new Promise((_, nie) => setTi
 
 // rozhovor dvoch detí: správy a „Videné“
 async function zmazRozhovor(a, b) {
-  const rid = rozhovor(a, b), sp = await getDocs(collection(db, 'rozhovory', rid, 'spravy'));
+  const rid = rozhovor(a, b), sp = await getDocsFromServer(collection(db, 'rozhovory', rid, 'spravy'));
   await Promise.all(sp.docs.map(x => deleteDoc(x.ref)));
   await Promise.all([a, b].map(p => deleteDoc(doc(db, 'rozhovory', rid, 'citane', p))));
 }
-// všetko z Priateľov za jedno dieťa: rozhovory, priateľstvá na oboch stranách, žiadosti, kód a verejný profil.
-// prisne = pri zmazaní účtu: prvá chyba mazanie zastaví, aby po zmazanom účte nič neostalo. Inak sa zmaže, čo sa dá.
-async function zmazPriatelov(pid, prisne) {
-  const mozno = slub => prisne ? slub : slub.catch(() => {});
-  const sn = await getDoc(doc(db, 'profily', pid));
-  if (!sn.exists()) return;
-  await mozno((async () => {
-    // poradie: kým profil existuje, pravidlá dovolia mazať jeho priateľstvá, žiadosti aj rozhovory
-    for (const x of (await getDocs(collection(db, 'profily', pid, 'priatelia'))).docs) {
-      await mozno(zmazRozhovor(pid, x.id));
+// všetko z Priateľov za jedno dieťa: rozhovory, priateľstvá na oboch stranách, prijaté aj odoslané žiadosti, kód a verejný profil.
+// Prvá chyba mazanie zastaví: profil sa maže posledný, lebo bez neho by pravidlá zvyšok zmazať nedovolili.
+async function zmazPriatelov(pid) {
+  const [sn, od] = [await getDocFromServer(doc(db, 'profily', pid)), await getDocFromServer(cakaDoc(pid))];
+  const komu = new Set([...cakaZoznam(pid).map(x => x.pid), ...Object.keys((od.exists() && od.data().komu) || {})]);
+  // vybavená žiadosť už neexistuje a cloud ju zmazať nedá (permission-denied), to je v poriadku
+  await Promise.all([...komu].map(x => deleteDoc(doc(db, 'profily', x, 'ziadosti', pid)).catch(e => { if (!e || e.code !== 'permission-denied') throw e; })));
+  if (sn.exists()) {
+    for (const x of zmazFronta().filter(x => x.d === pid && x.f)) await zmazRozhovor(pid, x.f);
+    for (const x of (await getDocsFromServer(collection(db, 'profily', pid, 'priatelia'))).docs) {
+      await zmazRozhovor(pid, x.id);
       const b = writeBatch(db); b.delete(doc(db, 'profily', pid, 'priatelia', x.id)); b.delete(doc(db, 'profily', x.id, 'priatelia', pid));
-      await mozno(b.commit());
+      await b.commit();
     }
-    for (const x of (await getDocs(collection(db, 'profily', pid, 'ziadosti'))).docs) await mozno(deleteDoc(x.ref));
-  })());
-  // odoslané žiadosti, ktoré ešte nikto neprijal (appka si ich pamätá v zariadení)
-  await Promise.allSettled(S.get('soc-caka-' + pid, []).map(x => deleteDoc(doc(db, 'profily', x.pid, 'ziadosti', pid))));
-  const b = writeBatch(db); b.delete(doc(db, 'profily', pid)); if (sn.data().kod) b.delete(doc(db, 'kody', sn.data().kod));
-  await b.commit();
+    for (const x of (await getDocsFromServer(collection(db, 'profily', pid, 'ziadosti'))).docs) await deleteDoc(x.ref);
+    const b = writeBatch(db); b.delete(doc(db, 'profily', pid)); if (sn.data().kod) b.delete(doc(db, 'kody', sn.data().kod));
+    await b.commit();
+  }
+  await deleteDoc(cakaDoc(pid));
+  zabudni(k => k === 'soc-caka-' + pid);
 }
+/* Čo sa má zmazať, ostáva zapísané v zariadení (zmazat-<uid>), kým to cloud nepotvrdí: { d: dieťa } všetko z jeho Priateľov, { d, f } rozhovor s odobratým priateľom.
+   Bez internetu alebo po zavretí appky uprostred mazania sa pokračuje pri ďalšom otvorení. */
+const zmazFronta = () => Cloud.pouzivatel ? S.get('zmazat-' + Cloud.pouzivatel.uid, []) : [];
+let zmazBezi = null;
+function zmazNeskor(x) { S.set('zmazat-' + Cloud.pouzivatel.uid, [...zmazFronta(), x]); zmazDokonci().catch(() => {}); }
+function zmazDokonci() {
+  if (!zmazBezi) zmazBezi = (async () => {
+    const u = Cloud.pouzivatel, bolo = new Set(); let chyba = null;
+    if (!zmazFronta().length) return;
+    await waitForPendingWrites(db);
+    for (let x; Cloud.pouzivatel === u && (x = zmazFronta().find(y => !bolo.has(y.d + ':' + y.f)));) {
+      const ta = y => y.d === x.d && y.f === x.f; bolo.add(x.d + ':' + x.f);
+      try {
+        if (!x.f) await zmazPriatelov(x.d);
+        else if (!(await getDocFromServer(doc(db, 'profily', x.d, 'priatelia', x.f))).exists()) await zmazRozhovor(x.d, x.f); // medzitým môžu byť znova priatelia
+      } catch (e) { if (!(x.f && e && e.code === 'permission-denied')) { chyba = e; continue; } } // profil dieťaťa už nie je: rozhovor zmazal zmazPriatelov
+      if (Cloud.pouzivatel === u) S.set('zmazat-' + u.uid, zmazFronta().filter(y => !ta(y)));
+    }
+    if (chyba) throw chyba;
+  })().finally(() => { zmazBezi = null; });
+  return zmazBezi;
+}
+const zmazSkus = () => { if (Cloud.pouzivatel && !Cloud.zmazRozrobene) zmazDokonci().catch(() => {}); };
+onAuthStateChanged(auth, u => { if (u) setTimeout(zmazSkus, 4000); });
+addEventListener('online', () => setTimeout(zmazSkus, 3000));
 
-// údaje v tomto zariadení: databáza Firestore a všetky kľúče appky
-async function zmazZariadenie() {
-  try { await sLimitom((async () => { await terminate(db); await clearIndexedDbPersistence(db); })(), 5000); } catch (e) { /* ostane najviac pamäť prehliadača */ }
-  try { Object.keys(localStorage).filter(k => k.startsWith('svet3:')).forEach(k => localStorage.removeItem(k)); S.set('ucet-zmazany', true); } catch (e) { /* bez úložiska niet čo mazať */ }
+// Na zariadení môže čakať neodoslaný postup iného účtu (neulozene-<uid> = zoznam jeho detí, 30-cloud-ucet.js)
+function ineUcty(uid) {
+  const kl = kluceZariadenia(), uids = kl.filter(k => /^(neulozene|zmazat)-/.test(k)).map(k => k.replace(/^\w+-/, '')).filter(u => u !== uid);
+  const deti = uids.flatMap(u => [].concat(S.get('neulozene-' + u, [])));
+  return { caka: deti.length > 0, patri: k => uids.some(u => k.endsWith('-' + u)) || deti.some(id => k.includes('-' + id)) };
+}
+// kľúč, v ktorom je id iného účtu alebo cudzieho dieťaťa (do stiahnutých údajov nepatrí)
+const cudziKluc = (k, uid, deti) => !k.includes(uid) && !deti.some(id => k.includes(id)) && k.split('-').some(x => /^[A-Za-z0-9]{28}$/.test(x) || (/^d[a-z0-9]{9,13}$/.test(x) && /\d/.test(x)));
+// údaje v tomto zariadení: databáza Firestore a kľúče appky, okrem toho, čo čaká na odoslanie do iného účtu
+async function zmazZariadenie(uid) {
+  const ine = ineUcty(uid);
+  if (!ine.caka) try { await sLimitom((async () => { await terminate(db); await clearIndexedDbPersistence(db); })(), 5000); } catch (e) { /* ostane najviac pamäť prehliadača */ }
+  zabudni(k => !ine.patri(k)); S.set('ucet-zmazany', true);
 }
 
 Object.assign(Cloud, {
@@ -85,15 +120,16 @@ Object.assign(Cloud, {
     if (odberRodic) { odberRodic(); odberRodic = null; }
     socZastav(); dedinkaStop(); st.dietaId = null; Dedinka.id = null; Dedinka.d = null;
     await sLimitom((async () => {
+      await zmazDokonci(); // čo ostalo po skôr odstránených deťoch
       for (const d of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        await zmazPriatelov(d.id, true);
+        await zmazPriatelov(d.id);
         await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'dedinka'));
         await deleteDoc(d.ref);
       }
       for (const c of [['rodiny', uid, 'rodic', 'profil'], ['rodiny', uid, 'rodic', 'suhlas'], ['pokrok', uid], ['statistiky', uid]]) await deleteDoc(doc(db, ...c));
     })(), 90000);
     await deleteUser(u);
-    await zmazZariadenie();
+    await zmazZariadenie(uid);
     location.reload();
   },
   // všetky údaje účtu ako text JSON (právo na prístup a prenosnosť); PIN sa nedáva, je to len odtlačok
@@ -107,7 +143,7 @@ Object.assign(Cloud, {
       const rodic = await jeden('rodiny', uid, 'rodic', 'profil'); if (rodic) delete rodic.pin;
       const deti = [];
       for (const x of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), profilPrePriatelov: await jeden('profily', x.id) };
+        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
         if (d.profilPrePriatelov) {
           d.ziadostiOPriatelstvo = await zoznam('profily', x.id, 'ziadosti');
           d.priatelia = [];
@@ -119,7 +155,7 @@ Object.assign(Cloud, {
         deti.push(d);
       }
       const vZariadeni = {};
-      Object.keys(localStorage).filter(k => k.startsWith('svet3:')).forEach(k => { vZariadeni[k.slice(6)] = S.get(k.slice(6), null); });
+      kluceZariadenia().filter(k => !cudziKluc(k, uid, deti.map(d => d.id))).forEach(k => { vZariadeni[k] = S.get(k, null); });
       return {
         vytvorene: new Date().toISOString(),
         ucet: { email: u.email, id: uid, prihlasenie: u.providerData.map(x => ({ sposob: x.providerId, meno: x.displayName, email: x.email, fotka: x.photoURL })), vytvoreny: u.metadata.creationTime, naposledyPrihlaseny: u.metadata.lastSignInTime },
