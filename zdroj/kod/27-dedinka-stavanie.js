@@ -15,6 +15,7 @@ const dstStupen = v => v.cena <= 60 ? 0 : v.cena <= 150 ? 1 : v.cena <= 300 ? 2 
 // miesta v izbe (súradnice izby 800 × 480): [x, päta y, mierka, 'p' podlaha alebo 's' stena]; na stenu ide len obraz
 const DST_IZBA = { s1: [180, 352, 1.7, 'p'], s2: [292, 352, 1.7, 'p'], s3: [404, 352, 1.7, 'p'], s4: [516, 352, 1.7, 'p'],
   s5: [245, 452, 2.1, 'p'], s6: [500, 456, 2.1, 'p'], s7: [222, 196, 2.2, 's'], s8: [557, 198, 2.2, 's'] };
+const DST_NA_STENU = new Set(['obraz', 'kukucka']); // 5.17: kukučkové hodiny visia, na podlahe vyzerali zle (skôr položené ostanú, kde sú)
 // mená volieb a ich hodnôt pre šuflík (farby sa ukazujú ako krúžky)
 const DST_VOLBA_N = { 'farby.stena': 'Stena', 'farby.strecha': 'Strecha', 'farby.dvere': 'Dvere', okna: 'Okná', komin: 'Komín', sezona: 'Ročné obdobie', plod: 'Plody', farba: 'Farba', material: 'Materiál' };
 const DST_HODNOTA_N = { stvorec: 'Štvorcové', okruhle: 'Okrúhle', oblukove: 'Oblúkové', maly: 'Malý', siroky: 'Široký', ziadny: 'Žiadny', jar: 'Jar', leto: 'Leto', jesen: 'Jeseň', zima: 'Zima',
@@ -44,13 +45,14 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   zacni() { this.zap = true; this.reset(); this.spat = []; this.sk = this.vBatohu().length ? 'batoh' : this.skObchod; Zvuk.hraj('karta'); Render.nova = true; render(); },
   hotovo() { this.zap = false; this.reset(); this.spat = []; Zvuk.hraj('ok'); Render.nova = true; render(); },
   // vec patrí do práve otvoreného miesta: nábytok do izby, ostatné von
+  kam() { return this.izba() ? 'svetlé miesto' : 'záhon s kvietkami'; }, // ako sa volá miesto, kam sa dá položiť
   patriSem(id) { const v = DED_VEC[id]; return !!v && (v.sk === 'nabytok') === this.izba(); },
   odomknute(v) { return stromStupen() >= dstStupen(v); },
   // vybraná vec (z batohu, z obchodu, alebo položená vec, ktorá sa práve presúva)
   aktivId() { if (this.vyber) return this.vyber.id; const v = this.posun && this.oznac && Dedinka.vec(this.oznac); return v ? v[0] : null; },
   mozeNa(id, kl, okrem) {
     const v = DED_VEC[id], d = Dedinka.ziskaj(); if (!v || !d) return false;
-    if (DED_SLOT.test(kl)) return v.sk === 'nabytok' && !!DST_IZBA[kl] && (id === 'obraz') === (DST_IZBA[kl][3] === 's') && (!d.izba[kl] || kl === okrem);
+    if (DED_SLOT.test(kl)) return v.sk === 'nabytok' && !!DST_IZBA[kl] && DST_NA_STENU.has(id) === (DST_IZBA[kl][3] === 's') && (!d.izba[kl] || kl === okrem);
     if (v.sirka === 2 && /c4$/.test(kl)) return false; // široká vec by preskočila cestu
     return Dedinka.mozeNa(id, kl, okrem);
   },
@@ -101,7 +103,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     }
     if (!this.mozeNa(id, kl, this.posun ? this.oznac : null)) {
       Zvuk.hraj('bad'); DedScena.tras(el);
-      toast(izba ? (id === 'obraz' ? 'Obraz patrí na stenu.' : 'Sem sa zmestí len obraz na stenu.') : DED_VEC[id].sirka === 2 ? 'Táto vec je široká, potrebuje dve voľné miesta vedľa seba.' : 'Sem sa to nezmestí.');
+      toast(izba ? (DST_NA_STENU.has(id) ? 'Toto patrí na stenu.' : 'Na stenu patria obrazy a hodiny.') : DED_VEC[id].sirka === 2 ? 'Táto vec je široká, potrebuje dve voľné miesta vedľa seba.' : 'Sem sa to nezmestí.');
       return;
     }
     if (this.posun) {
@@ -121,7 +123,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     this.vyber = null; this.oznac = kl; this.novy = kl; this.prekresli();
   },
   naVec(kl, el) {
-    if (this.vyber) { Zvuk.hraj('bad'); DedScena.tras(el); toast('Tu už niečo stojí. Ťukni na žlté miesto.'); return; }
+    if (this.vyber) { Zvuk.hraj('bad'); DedScena.tras(el); toast(`Tu už niečo stojí. Ťukni na ${this.kam()}.`); return; }
     // ťuk na vec ju zdvihne (žlté miesta ukážu, kam sa dá presunúť); druhý ťuk na ňu ju pustí
     Zvuk.hraj('tap'); if (this.oznac === kl && this.posun) this.reset(); else { this.oznac = kl; this.posun = true; this.istota = null; } this.prekresli();
   },
@@ -146,7 +148,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (a === 'otoc') { Dedinka.otoc(kl); this.krok({ t: 'otoc', kl }); this.otocene = kl; Zvuk.hraj('karta'); return this.prekresli(); }
     if (a === 'uschovaj') {
       const v = [...vec], r = DED_SLOT.test(kl) ? Dedinka.odoberIzba(kl) : Dedinka.odober(kl); if (!r.ok) return;
-      this.krok({ t: 'uschovaj', kl, v }); this.reset(); Zvuk.hraj('zavri'); toast(`${DED_VEC[v[0]].n} je v batohu.`); return this.prekresli();
+      this.krok({ t: 'uschovaj', kl, v }); this.reset(); Zvuk.hraj('zavri'); toast(doBatohuText(v[0])); return this.prekresli();
     }
     if (a === 'predaj') {
       if (this.istota !== kl) { this.istota = kl; Zvuk.hraj('tap'); return this.prekresli(); } // raz sa opýta
@@ -166,7 +168,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const v = DED_VEC[id]; if (!v) return;
     if (this.vyber && this.vyber.id === id && this.vyber.z === z) { this.vyber = null; Zvuk.hraj('tap'); return this.prekresli(); }
     if (z === 'obchod') {
-      if (!this.odomknute(v)) { Zvuk.hraj('zamok'); DedScena.tras(el); return toast(`Odomkne sa, keď bude strom múdrosti ${STROM_STUPNE[dstStupen(v)].n.toLowerCase()}.`); }
+      if (!this.odomknute(v)) { Zvuk.hraj('zamok'); DedScena.tras(el); return toast(`Odomkne sa, keď vyrastie ${STROM_STUPNE[dstStupen(v)].n.toLowerCase()}.`); }
       if (!v.viac && Dedinka.vlastni(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(Dedinka.batoh()[id] ? 'Túto vec už máš v batohu.' : 'Túto vec už máš postavenú.'); }
       if (Dedinka.mesec() < v.cena) { Zvuk.hraj('bad'); DedScena.tras(el); return toast(chybaHviezd(v.cena - Dedinka.mesec())); }
     }
@@ -201,39 +203,72 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   obal(kl, html, m, typ, zrk) {
     if (!this.zap) return this.izba() ? `<g class="ds-tuk dst-vec" data-ded="vec:${kl}" aria-label="${esc(DED_VEC[typ].n)}">${html}</g>` : html;
     const sel = this.oznac === kl, kres = dedKresba(typ), r = dedinkaKresby.RAMCEK[kres] || [-25, -50, 50, 52];
-    const x0 = zrk ? m.x - (r[0] + r[2]) * m.s : m.x + r[0] * m.s, ram = sel ? `<rect class="dst-ram" x="${(x0 - 7).toFixed(1)}" y="${(m.y + r[1] * m.s - 7).toFixed(1)}" width="${(r[2] * m.s + 14).toFixed(1)}" height="${(r[3] * m.s + 12).toFixed(1)}" rx="10"/>` : '';
-    const tr = (sel ? ' dst-oznac' : '') + (sel && this.posun ? ' dst-zdvih' : '') + (this.novy === kl ? ' dst-dopad' : '') + (this.otocene === kl ? ' dst-otoc' : '');
+    const x0 = zrk ? m.x - (r[0] + r[2]) * m.s : m.x + r[0] * m.s, stena = DST_IZBA[kl] && DST_IZBA[kl][3] === 's', // 5.17: vec v ruke svieti pri zemi (na stene okolo seba), nie je v čiarkovanom rámiku
+      ram = !sel ? '' : stena ? `<rect class="dst-ram" x="${(x0 - 9).toFixed(1)}" y="${(m.y + r[1] * m.s - 9).toFixed(1)}" width="${(r[2] * m.s + 18).toFixed(1)}" height="${(r[3] * m.s + 16).toFixed(1)}" rx="16"/>` : `<ellipse class="dst-ram" cx="${(x0 + r[2] * m.s / 2).toFixed(1)}" cy="${(m.y - 1).toFixed(1)}" rx="${(r[2] * m.s * .5 + 9).toFixed(1)}" ry="${(Math.min(16, r[2] * .16 + 5) * m.s).toFixed(1)}"/>`;
+    const tr = (sel ? ' dst-oznac' : '') + (sel && this.posun ? ' dst-zdvih' : '') + (this.novy === kl ? ' dst-dopad' : '') + (this.otocene === kl ? ' dst-otoc' : '') + (!this.izba() && this.plan().prie.has(kl) ? ' dst-prie' : '');
     const prach = this.novy === kl ? `<g class="dst-prach">${[-1, 1].map(z => [0, 1].map(i => `<circle cx="${(m.x + z * (14 + i * 10) * m.s).toFixed(1)}" cy="${(m.y - 3 - i * 4).toFixed(1)}" r="${(5 - i) * m.s}" style="--dx:${z * (8 + i * 6)}px"/>`).join('')).join('')}</g>` : '';
     const FI = ['var(--sun)', 'var(--coral)', 'var(--sky)', 'var(--teal)', 'var(--violet)', 'var(--dv-ruzova)'], yh = m.y + r[1] * m.s * .7;
     const iskry = this.novy === kl ? `<g transform="translate(${m.x.toFixed(1)} ${yh.toFixed(1)})"><g class="dst-iskry">${FI.map((f, i) => { const a = -Math.PI * (.08 + i * .168), d = 46 * m.s + 10; return `<path d="M0 -7l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8z" fill="${f}" stroke="var(--ink)" stroke-width="1.3" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .8).toFixed(0)}px;--d:${(i % 3) * 60}ms"/>`; }).join('')}</g></g>` : ''; // obal s posunom: CSS animácia by inak prepísala atribút transform
-    return `<g class="ds-tuk dst-vec${tr}" data-ded="vec:${kl}" role="button" tabindex="0" aria-label="${esc(DED_VEC[typ].n)}${sel ? ', vybraná' : ''}">${ram}<g class="dst-pad">${html}</g>${iskry}${prach}</g>`;
+    return `<g class="ds-tuk dst-vec${tr}" data-ded="vec:${kl}" role="button" tabindex="0" aria-label="${esc(DED_VEC[typ].n)}${sel ? ', v ruke' : ''}">${ram}${['domcek', 'strom'].includes(DED_VEC[typ].sk) ? '' : `<rect x="${x0.toFixed(1)}" y="${(m.y + r[1] * m.s).toFixed(1)}" width="${(r[2] * m.s).toFixed(1)}" height="${(r[3] * m.s).toFixed(1)}" fill="transparent" stroke="none"/>`}<g class="dst-pad">${html}</g>${iskry}${prach}</g>`;
   },
-  // krúžok miesta: voľné (biele), môže sem (žlté s plusom), nemôže (bledé), zamknutý rad (sivé so zámkom)
-  kruzok(kl, x, y, s, stav, w = 26, hit = 46) {
-    const popis = { volne: 'Voľné miesto', ok: 'Položiť sem', nie: 'Sem sa nezmestí', zam: 'Zamknutá zem' }[stav];
+  // 5.17: miesto na lúke je kreslené, nie technická značka. Bez veci v ruke je to len pokojná kôpka zeme (dá sa ťuknúť), s vecou v ruke nakyprený záhon
+  // s vencom kvietkov. Zamknutý rad nemá na zemi nič, len tabuľku ako mimo stavania. Nič sa nehýbe stále. Vzadu nie je záhon menší, ako treba pre detský prst.
+  // Prvok .dst-el je práve jeden a je taký veľký ako záhon: počíta sa podľa neho ťuk vedľa (blizko), ťahanie aj posun scény.
+  // za = miesto zakrýva hra alebo dom: záhon sa ukáže priesvitne navrchu
+  kruzok(kl, x, y, s, stav, w = 26, hit = 46, za = false) {
+    const f = v => v.toFixed(1), iz = this.izba(), box = (a, b) => `<rect x="${f(x - hit / 2)}" y="${f(y - a)}" width="${f(hit)}" height="${f(a + b)}" fill="transparent" stroke="none"/>`;
+    if (stav === 'zam') return `<g class="ds-tuk dst-m dst-zam" data-ded="zam:${kl}">${box(34 * s, 12 * s)}</g>`;
+    const popis = { volne: 'Voľné miesto', ok: 'Položiť sem' }[stav];
     if (this.miesto === kl) stav = 'ok tu'; // ťuknuté miesto: svieti, kým dieťa vyberá, čo tu postaví
-    const plus = stav !== 'nie' && stav !== 'zam' ? `<path d="M${x - 6 * s} ${y - 4 * s}h${12 * s}M${x} ${y - 10 * s}v${12 * s}" class="dst-plus"/>` : stav === 'zam' ? `<g transform="translate(${x - 7 * s} ${y - 15 * s}) scale(${.58 * s})">${IKN.zamok}</g>` : '';
-    const halo = stav === 'ok' ? `<ellipse cx="${x}" cy="${y - 3 * s}" rx="${(w + 9) * s}" ry="${(w + 9) * s * .36}" class="dst-halo"/>` : '';
-    return `<g class="ds-tuk dst-m dst-${stav}" data-ded="${stav === 'zam' ? 'zam' : 'miesto'}:${kl}" role="button" tabindex="0" aria-label="${popis}">
-      <rect x="${x - hit / 2}" y="${y - 56 * s}" width="${hit}" height="${68 * s}" fill="transparent" stroke="none"/>
-      ${halo}<ellipse cx="${x}" cy="${y - 3 * s}" rx="${w * s}" ry="${w * s * .34}" class="dst-el"/>${plus}</g>`;
+    const ok = stav.startsWith('ok'), k = Math.max(s, .74), rx = Math.min((ok ? w : w * .8) * k, hit * .43), ry = rx * .36, cy = y - 3 * s, bod = rx * .25, C = `cx="${f(x)}" cy="${f(cy)}"`, E = `${C} rx="${f(rx)}" ry="${f(ry)}"`, H = `class="dst-hrudy" stroke-width="${f(rx * .09)}"`;
+    const telo = ok ? `<ellipse ${C} rx="${f(rx * 1.27)}" ry="${f(ry * 1.55)}" class="dst-halo"/><ellipse ${E} class="dst-el"/><path d="M${f(x - rx * .62)} ${f(cy - ry * .12)}q${f(rx * .3)} ${f(-ry * .5)} ${f(rx * .62)} ${f(-ry * .1)}M${f(x + rx * .08)} ${f(cy - ry * .3)}q${f(rx * .28)} ${f(-ry * .3)} ${f(rx * .5)} ${f(ry * .16)}M${f(x - rx * .4)} ${f(cy + ry * .42)}q${f(rx * .36)} ${f(-ry * .5)} ${f(rx * .8)} ${f(-ry * .06)}" ${H}/>`
+      + `<ellipse ${E} pathLength="14" class="dst-ven dst-ven-o" stroke-width="${f(bod + 2.4)}"/><ellipse ${E} pathLength="14" class="dst-ven" stroke-width="${f(bod)}"/><ellipse ${E} pathLength="14" class="dst-ven dst-ven-b" stroke-width="${f(bod)}"/>`
+      : `<ellipse ${E} class="dst-el"/><path d="M${f(x - rx * .5)} ${f(cy - ry * .1)}q${f(rx * .5)} ${f(-ry * .7)} ${f(rx)} 0" ${H}/>${iz ? '' : `<path d="${dsTrs(x - rx * .92, cy + ry * .5, .55 * k)}${dsTrs(x + rx * .9, cy + ry * .3, .45 * k)}" class="dst-trs"/>`}`;
+    return `<g class="ds-tuk dst-m dst-${stav}${za ? ' za' : ''}" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${popis}">${box(26 * s, 12 * s)}${telo}</g>`;
+  },
+  // ---------- čo je schované za domom (5.17) ----------
+  // podiel obdĺžnika o = { l, p, v (vrch), d (spodok), y (päta) }, ktorý zakrýva vec q stojaca bližšie (rámček kresby je širší než kresba, preto o kúsok užšie)
+  zakryte(o, q) {
+    if (q.y <= o.y) return 0; const w = (q.p - q.l) * .1;
+    return Math.max(0, Math.min(q.p - w, o.p) - Math.max(q.l + w, o.l)) * Math.max(0, Math.min(q.y, o.d) - Math.max(q.y + q.h, o.v)) / Math.max(1, (o.p - o.l) * (o.d - o.v));
+  },
+  // plán pre dnešný stav: prie = veci dieťaťa, ktoré spriesvitnejú, lebo zakrývajú vec v ruke alebo miesto pre ňu;
+  // skryte = veci celé schované za inou (dostanú kukátko); navrch = vec v ruke stojí za hrou alebo hlavným domom (tie nespriesvitnejú, vec sa ukáže pred nimi); zaPevnym = miesta schované za hrou alebo hlavným domom (záhon sa ukáže navrchu)
+  _pl: null,
+  plan() {
+    const d = Dedinka.ziskaj(), id = this.aktivId(), okrem = this.posun ? this.oznac : null, kluc = JSON.stringify([d.miesta, d.zem, id, okrem, this.oznac, this.miesto, bodyHry(), st.body, st.vek]);
+    if (this._pl && this._pl.kluc === kluc) return this._pl;
+    const P = DedScena.prekazky().filter(q => q.typ !== 'luka'), prie = new Set(), zaPevnym = new Set(), skryte = []; let navrch = false; const cele = q => ({ l: q.l, p: q.p, v: q.y + q.h, d: q.y, y: q.y }), ciele = P.filter(q => q.kl && q.kl === this.oznac).map(cele);
+    Dedinka.kluceMiest().forEach(kl => {
+      if (id ? !this.mozeNa(id, kl, okrem) : this.miesto !== kl) return; const m = dedMiesto(kl, id ? DED_VEC[id].sirka : 1), o = { l: m.x - 22 * m.s, p: m.x + 22 * m.s, v: m.y - 11 * m.s, d: m.y + 5 * m.s, y: m.y };
+      ciele.push(o); if (P.some(q => !q.kl && this.zakryte(o, q) > .55)) zaPevnym.add(kl); });
+    ciele.forEach(o => P.forEach(q => { if (q.kl && q.kl !== this.oznac && this.zakryte(o, q) > .4) prie.add(q.kl); }));
+    if (this.oznac) { const o = P.filter(q => q.kl === this.oznac).map(cele)[0]; navrch = !!o && P.some(q => !q.kl && this.zakryte(o, q) > .4); }
+    if (!id && !this.oznac && !this.miesto) P.forEach(q => { if (!q.kl) return; const [k, c] = P.map(x => [this.zakryte(cele(q), x), x]).sort((a, b) => b[0] - a[0])[0]; if (k > .6) skryte.push([q, c]); });
+    return this._pl = { kluc, prie, zaPevnym, skryte, navrch };
+  },
+  // kukátko: vec celá schovaná za domom vykukne vedľa neho v bublinke; ťuk ju vezme do ruky a dom pred ňou spriesvitnie
+  kukatko([q, c]) {
+    const [id, zrk, volby] = Dedinka.vec(q.kl), kres = dedKresba(id), r = dedinkaKresby.RAMCEK[kres], R = 21, vpravo = q.l + q.p > c.l + c.p, x = Math.round(vpravo ? Math.min(DS_W - R - 4, c.p + 8) : Math.max(R + 4, c.l - 8)), y = Math.round(q.y - 14), z = vpravo ? -1 : 1, s = 29 / Math.max(r[2], r[3]);
+    return `<g class="ds-tuk dst-vec dst-kuk" data-ded="vec:${q.kl}" role="button" tabindex="0" aria-label="${esc(DED_VEC[id].n)}, schované"><path d="M${x + z * 13} ${y - 10}L${x + z * 31} ${y + 2}L${x + z * 12} ${y + 11}z" class="dst-kuk-b"/><circle cx="${x}" cy="${y}" r="${R}" class="dst-kuk-b"/><path d="M${x + z * 12} ${y - 9}L${x + z * 27} ${y + 1.5}L${x + z * 11} ${y + 9.5}z" class="dst-kuk-v"/>`
+      + dedinkaVec(kres, { x: +(x - (r[0] + r[2] / 2) * s * (zrk ? -1 : 1)).toFixed(1), y: +(y - (r[1] + r[3] / 2) * s).toFixed(1), s: +s.toFixed(3), zrkadlo: !!zrk, tien: false, ...dedVolby(kres, volby) }) + '</g>';
   },
   // vrstva miest pre scénu vonku: [{y, html}]
   miesta() {
     if (!this.zap || this.izba() || typeof Dedinka === 'undefined') return [];
-    const rady = Dedinka.rady(), id = this.aktivId(), v = id && DED_VEC[id], okrem = this.posun ? this.oznac : null, out = [];
+    const rady = Dedinka.rady(), id = this.aktivId(), v = id && DED_VEC[id], okrem = this.posun ? this.oznac : null, out = [], { zaPevnym, skryte, navrch } = this.plan();
     Dedinka.kluceMiest().forEach(kl => {
       const r = +kl[1], [, , , k] = DS_RADY[r]; if (r > rady + 1) return;
       if (r === rady + 1) { const m = dedMiesto(kl); out.push({ y: m.y - .2, html: this.kruzok(kl, m.x, m.y, m.s, 'zam', 22, k - 6) }); return; }
-      if (v && v.sirka === 2) { // široká vec: len miesta, kde sa zmestí, krúžok medzi dvoma stĺpcami
-        if (this.mozeNa(id, kl, okrem)) { const m = dedMiesto(kl, 2); out.push({ y: m.y - .2, html: this.kruzok(kl, m.x, m.y, m.s, 'ok', 46, k * 2 - 8) }); }
-        return;
-      }
-      const o = Dedinka.obsadene(kl); if (o && o.kluc !== okrem) return;
-      if (o && o.kluc === okrem) return; // presúvaná vec stojí na svojom mieste
-      const m = dedMiesto(kl), stav = !id ? 'volne' : this.mozeNa(id, kl, okrem) ? 'ok' : 'nie';
-      if (stav !== 'nie') out.push({ y: m.y - .2, html: this.kruzok(kl, m.x, m.y, m.s, stav, stav === 'ok' ? 30 : 24, k - 2) }); // kam sa nedá, nesvieti nič (menej zmätku)
+      const siroka = !!v && v.sirka === 2, o = siroka ? null : Dedinka.obsadene(kl); if (o) return; // široká vec: len miesta, kde sa zmestí, záhon medzi dvoma stĺpcami
+      if (id && !this.mozeNa(id, kl, okrem)) return; // kam sa nedá, nesvieti nič (menej zmätku)
+      const m = dedMiesto(kl, siroka ? 2 : 1), za = zaPevnym.has(kl);
+      out.push({ y: za ? 9000 : m.y - .2, html: this.kruzok(kl, m.x, m.y, m.s, id ? 'ok' : 'volne', siroka ? 40 : 30, siroka ? k * 2 - 8 : k - 2, za) });
     });
+    if (rady < 5) { const r = rady + 1, [y, s, g, k] = DS_RADY[r]; // zamknutá zem je pokojná: dve tabuľky so stromčekom ako mimo stavania
+      [-1, 1].forEach(z => out.push({ y, html: `<g class="ds-tuk ds-zem" data-ded="zam:r${r}c${z < 0 ? 2 : 7}" role="button" tabindex="0" aria-label="Zamknutá zem">${DedScena.tabulka(DS_X + z * (g + 2.1 * k), y, s)}</g>` })); }
+    if (navrch) { const [typ, zrk, volby] = Dedinka.vec(this.oznac), kres = dedKresba(typ), m = dedMiesto(this.oznac, DED_VEC[typ].sirka); out.push({ y: 9050, html: this.obal(this.oznac, dedinkaVec(kres, { x: m.x, y: m.y, s: m.s, zrkadlo: !!zrk, tien: false, ...dedVolby(kres, volby) }), m, typ, !!zrk) }); }
+    skryte.forEach(s => out.push({ y: 9100, html: this.kukatko(s) }));
     return out;
   },
   // nábytok v izbe a pri stavaní jej miesta
@@ -244,8 +279,8 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       const [x, y, s, typ] = DST_IZBA[kl], vec = d.izba[kl];
       if (vec) { const kres = dedKresba(vec[0]); if (kres) v.push({ y, html: this.obal(kl, dedinkaVec(kres, { x, y, s, zrkadlo: !!vec[1], ...dedVolby(kres, vec[2]) }), { x, y, s }, vec[0], !!vec[1]) }); return; }
       if (!this.zap) return;
-      const stav = !id ? 'volne' : this.mozeNa(id, kl, okrem) ? 'ok' : 'nie';
-      if (typ === 's') v.push({ y: 0, html: `<g class="ds-tuk dst-m dst-${stav} dst-st" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${stav === 'ok' ? 'Zavesiť sem' : 'Miesto na stene'}"><rect x="${x - 40}" y="${y - 34}" width="80" height="62" rx="12" class="dst-el"/>${stav === 'ok' ? `<path d="M${x - 10} ${y - 3}h20M${x} ${y - 13}v20" class="dst-plus"/>` : ''}</g>` });
+      const stav = !id ? 'volne' : this.mozeNa(id, kl, okrem) ? 'ok' : null; if (!stav) return; // 5.17: kam sa nedá, nesvieti nič (ako vonku)
+      if (typ === 's') v.push({ y: 0, html: `<g class="ds-tuk dst-m dst-${this.miesto === kl ? 'ok tu' : stav} dst-st" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${stav === 'ok' ? 'Zavesiť sem' : 'Miesto na stene'}">${stav === 'ok' || this.miesto === kl ? `<rect x="${x - 45}" y="${y - 39}" width="90" height="72" rx="17" class="dst-halo"/>` : ''}<rect x="${x - 36}" y="${y - 30}" width="72" height="54" rx="10" class="dst-el"/><path d="M${x} ${y - 24}v7" class="dst-klinec"/>${stav === 'ok' || this.miesto === kl ? ['dst-ven dst-ven-o" stroke-width="11.4', 'dst-ven" stroke-width="9'].map(c => `<rect x="${x - 36}" y="${y - 30}" width="72" height="54" rx="10" pathLength="18" class="${c}"/>`).join('') : ''}</g>` });
       else v.push({ y: y - .2, html: this.kruzok(kl, x, y, s, stav, 30, 120) });
     });
     return v.sort((a, b) => a.y - b.y).map(x => x.html).join('');
@@ -258,7 +293,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     return `<div class="ds-hore dst-hore">
       <button class="btn kruh dve" data-dst="spat" aria-label="Späť o krok"${this.spat.length ? '' : ' disabled'}>${ikn('vratit')}</button>
       <h1 class="ds-n dst-n">${nazov}</h1>
-      <span class="dst-mesec${zm}" role="status" aria-label="Máš ${esc(hviezdText(m))}">${ikn('hviezda')}<b>${m}</b></span>
+      <span class="dst-mesec${zm}" role="status" aria-label="Hviezdy: ${m}">${ikn('hviezda')}<b>${m}</b></span>
       <button class="btn maly dst-hotovo" data-dst="hotovo">${ikn('check')}Hotovo</button></div>`;
   },
   nahlad(id, trieda = '') { const k = dedKresba(id); return `<span class="dst-obr${trieda}">${k ? dedinkaKresby.svg(k, { popis: '' }) : ''}</span>`; },
@@ -286,13 +321,13 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       : DED_VECI.filter(v => skup.find(g => g.id === sk).sk.includes(v.sk) && !v.nekupne && sedi(v)).sort((a, c) => a.cena - c.cena).map(v => this.kartaVeci(v, 'obchod')).join('');
     if (tu) return `<div class="dst-suflik s-tu" id="dst-suflik" role="region" aria-label="Čo tu postavíme"><div class="dst-tu"><span class="dst-tu-ik">${ikn('stavat')}</span><div><b>Čo tu postavíme?</b><small>Ťukni na vec a hneď tu bude stáť.</small></div>
       <button class="btn maly dst-zrus" data-dst="zrus">${ikn('zavriet')}Zrušiť</button></div>${chips}<div class="dst-pas" id="dst-pas">${obsah || `<p class="dst-prazdny">Sem sa z tejto skupiny nič nezmestí. Skús inú.</p>`}</div></div>`;
-    const kde = izba ? 'v izbe' : 'v dedinke', rada = this.vyber ? `Ťukni na žlté miesto ${kde}, alebo vec potiahni prstom.` : sk === 'batoh' ? `Vec z batohu je zadarmo. Vyber ju alebo ju potiahni ${izba ? 'do izby' : 'do dedinky'}.` : `Ťukni na biele miesto ${kde}, alebo vyber vec tu dole.`;
+    const rada = this.vyber ? `Ťukni na ${this.kam()}.` : sk === 'batoh' ? 'Veci z batohu sú zadarmo.' : 'Vyber si, čo postavíš.';
     return `<div class="dst-suflik${this.vyber ? ' s-vyb' : ''}" id="dst-suflik" role="region" aria-label="Stavanie">${chips}${this.vyber ? this.pasikVyberu() : ''}<p class="dst-rada">${rada}</p><div class="dst-pas" id="dst-pas">${obsah}</div></div>`;
   },
   // pásik vybranej veci: cena a koľko ostane (pred kúpou), z batohu zadarmo, veľké Zrušiť
   pasikVyberu() {
     const { id, z } = this.vyber, v = DED_VEC[id], m = Dedinka.mesec(), predaj = z === 'batoh' && Dedinka.predajne(id);
-    const info = z === 'obchod' ? `<span class="dst-cena">${ikn('hviezda')}<b>${v.cena}</b></span><span>ostane ti ${esc(hviezdText(m - v.cena))}</span>`
+    const info = z === 'obchod' ? `<span class="dst-cena">${ikn('hviezda')}<b>${v.cena}</b></span><span>${esc(ostaneText(m - v.cena))}</span>`
       : `<span class="dst-cena dst-pocet">${ikn('batoh')}<b>zadarmo</b></span>${predaj ? `<button class="dst-odkaz" data-dst="predajB">${this.istota === 'b:' + id ? `Naozaj predať? +${Math.floor(v.cena / 2)}` : `Predať za ${Math.floor(v.cena / 2)}`}</button>` : ''}`;
     return `<div class="dst-vyb" role="status">${this.nahlad(id)}<div><b>${esc(v.n)}</b><small>${info}</small></div><button class="btn maly dst-zrus" data-dst="zrus">${ikn('zavriet')}Zrušiť</button></div>`;
   },
@@ -308,7 +343,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
           return `<button class="dst-v${f ? '' : ' tx'}" data-dst="volba" data-i="${i}" data-h="${j + 1}" aria-pressed="${cur === j + 1}" aria-label="${esc(n)}"${f ? ` style="--f:${f}"` : ''}>${f ? '' : esc(n)}</button>`; }));
       return `<div class="dst-riadok"><span>${DST_VOLBA_N[dim] || dim}</span><div class="dst-volby">${btns.join('')}</div></div>`;
     }).join('');
-    const rada = this.posun ? !(DED_SLOT.test(kl) ? Object.keys(DST_IZBA) : Dedinka.kluceMiest()).some(k => k !== kl && this.mozeNa(id, k, kl)) ? 'Inde teraz nie je dosť miesta.' : 'Ťukni na žlté miesto alebo ju potiahni.' : 'Chceš ju inam? Ťukni na ňu.'; // 5.16: vec sa presúva ťuknutím alebo ťahom, tlačidlo Presunúť netreba
+    const rada = this.posun ? !(DED_SLOT.test(kl) ? Object.keys(DST_IZBA) : Dedinka.kluceMiest()).some(k => k !== kl && this.mozeNa(id, k, kl)) ? 'Inde teraz nie je dosť miesta.' : `Ťukni na ${this.kam()}.` : (this.izba() ? 'Inam? Ťukni na vec v izbe.' : 'Inam? Ťukni na vec v dedinke.'); // 5.16: vec sa presúva ťuknutím alebo ťahom, tlačidlo Presunúť netreba
     return `<div class="dst-vh">${this.nahlad(id)}<div><b>${esc(v.n)}</b><small>${rada}</small></div><button class="btn kruh dve" data-dst="zrus" aria-label="Zavrieť">${ikn('zavriet')}</button></div>
       <div class="dst-akcie">${akc}</div>${volby}`;
   },
@@ -327,10 +362,21 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       this._prst = 0; // 5.16: po vykreslení posúva scénu appka (ukaz, rozmer). Ráta sa len posun prstom, myšou alebo kolieskom; predtým sa rýchly ťuk na žlté miesto hneď po výbere veci potichu zahodil
       if (sc && !sc._dst) { sc._dst = 1; const prst = () => { this._prst = Date.now(); }; ['touchmove', 'wheel'].forEach(u => sc.addEventListener(u, prst, { passive: true })); sc.addEventListener('pointermove', e => { if (e.buttons) prst(); }, { passive: true });
         sc.addEventListener('scroll', () => { if (Date.now() - this._prst < 2500) this._skrol = Date.now(); }, { passive: true });
-        sc.addEventListener('click', e => { if (!this.zap || !e.target.closest || e.target.closest('[data-ded]') || Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return; const g = this.blizko(40); if (g) this.naMiesto(g.dataset.ded.slice(7), g); }); }
-      const zd = sc && this.zap && sc.querySelector('.dst-zdvih'); if (zd) zd.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // ťah zdvihnutej veci neposúva mapu (touch-action v SVG všade nefunguje)
+        sc.addEventListener('click', e => { if (!this.zap || !e.target.closest || e.target.closest('[data-ded]') || Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return; const p = this._xy ? [...sc.querySelectorAll('.dst-prie')].reverse().find(n => { const q = n.getBoundingClientRect(); return this._xy[0] > q.left && this._xy[0] < q.right && this._xy[1] > q.top && this._xy[1] < q.bottom; }) : null, g = this.blizko(p ? 22 : 40);
+            if (g) this.naMiesto(g.dataset.ded.slice(7), g); else if (p) this.naVec(p.dataset.ded.slice(4), p); /* 5.17: priesvitný dom ťuky nechytá, aby sa dalo ťuknúť na to za ním; vedľa záhona sa vezme on */ }); }
+      this.uchop();
       const bl = this._bublina; this._bublina = null; if (bl && sc) setTimeout(() => this.bublina(bl.kl, bl.n), tiche ? 0 : 280);
     } catch (e) { /* test bez prehliadača */ }
+  },
+  // 5.17: priehľadný úchop nad vecou v ruke. touch-action na prvku vnútri SVG ani poslucháč dotyku tam v Chrome neplatí, ťah do strany preto po prvom kúsku
+  // zobral posun mapy a vec sa nepohla. Obyčajný prvok nad kresbou to vyrieši; ťuk naň vec pustí, ťuk na záhon pod ním platí záhonu.
+  uchop() {
+    const sc = document.getElementById('ds-scena'); if (!sc) return; sc.querySelectorAll('.dst-uchop').forEach(n => n.remove());
+    const l = this.zap && this.posun ? sc.querySelectorAll('.dst-zdvih .dst-pad') : [], g = l[l.length - 1]; if (!g) return;
+    const r = g.getBoundingClientRect(), s = sc.getBoundingClientRect(), d = document.createElement('div'), w = Math.max(44, r.width), h = Math.max(44, r.height); d.className = 'dst-uchop'; d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = `left:${(r.left + r.width / 2 - w / 2 - s.left + sc.scrollLeft).toFixed(1)}px;top:${(r.bottom - h - s.top).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`;
+    d.addEventListener('click', e => { e.stopPropagation(); if (Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return; const b = this.blizko(2); if (b) this.naMiesto(b.dataset.ded.slice(7), b); else if (this.oznac) this.naVec(this.oznac, g); });
+    sc.appendChild(d);
   },
   // po kúpe vyletí nad vecou „−cena“ s hviezdou (rovnaký štítok ako hviezdy za hru)
   bublina(kl, n) {
@@ -348,7 +394,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   tahZacni(e) {
     if (!this.zap || (e.button || 0) > 0 || !e.target || !e.target.closest) return;
     // 5.16: zdvihnutá vec sa dá prstom potiahnuť rovno v dedinke
-    const zd = e.target.closest('.dst-zdvih'), v = zd && this.posun && this.oznac && Dedinka.vec(this.oznac); if (v) { this.tah = { id: v[0], x: e.clientX, y: e.clientY, pid: e.pointerId, ide: false, presun: true, cil: null }; return; }
+    const zd = e.target.closest('.dst-uchop, .dst-zdvih'), v = zd && this.posun && this.oznac && Dedinka.vec(this.oznac); if (v) { this.tah = { id: v[0], x: e.clientX, y: e.clientY, pid: e.pointerId, ide: false, presun: true, cil: null }; return; }
     const k = e.target.closest('.dst-k'); if (!k) return;
     this.tah = { id: k.dataset.id, z: k.dataset.z, x: e.clientX, y: e.clientY, pid: e.pointerId, ide: false, bok: this.bokom(), cil: null, karta: k };
   },
@@ -397,6 +443,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   },
 };
 
+try { window.addEventListener('resize', () => { if (DedStav.zap && DedStav.posun) setTimeout(() => DedStav.uchop(), 450); }); } catch (e) { /* test bez prehliadača */ }
 document.addEventListener('pointerdown', e => { DedStav._xy = [e.clientX, e.clientY]; DedStav.tahZacni(e); });
 document.addEventListener('pointermove', e => DedStav.tahPohyb(e), { passive: true });
 document.addEventListener('pointerup', e => DedStav.tahKoniec(e, true));

@@ -33,6 +33,9 @@ const DED_VECI = [
 ].map(([id, n, sk, cena, z, k, p]) => { const f = [].concat(p || []); return { id, n, sk, cena, kresba: f.includes('z') ? null : [z, k || id], sirka: f.includes(2) ? 2 : 1, viac: f.includes('v'), nekupne: f.includes('n') }; });
 // texty s počtom hviezd: 1 hviezda, 2 až 4 hviezdy, inak hviezd
 const hviezdText = n => n + (n === 1 ? ' hviezda' : n >= 2 && n <= 4 ? ' hviezdy' : ' hviezd');
+// 5.17: vety s menom veci a s počtom sú bez zhody, aby sedeli pre každú vec (Huby, Kvietky, Plot…) aj každé číslo; test prejde všetky veci
+const ostaneText = n => (n >= 2 && n <= 4 ? 'ostanú ti ' : 'ostane ti ') + hviezdText(n);
+const doBatohuText = id => `Do batohu: ${DED_VEC[id].n}.`;
 const chybaHviezd = n => (n >= 2 && n <= 4 ? 'Ešte ti chýbajú ' : 'Ešte ti chýba ') + hviezdText(n) + '. Získaš ich za tému dňa.';
 const DED_VEC = Object.fromEntries(DED_VECI.map(v => [v.id, v]));
 const DED_RADY = 5, DED_STLPCE = 8, DED_IZBA = 8, DED_ZEM_START = 2, DED_MAX_MIEST = 120, DED_MAX_BATOH = 200;

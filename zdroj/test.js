@@ -1082,6 +1082,26 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   akc("hotovo"); if (D.zap || main.innerHTML.includes("dst-suflik") || !DedIzba.html().includes("dv-postel")) ch("Hotovo");
   { const z = Dedinka.cisti({ izba: { s1: "stol", s2: ["kreslo", 1, "3"], s3: ["sud", 0, ""] } }).izba; if (z.s1.join() !== "stol,0," || z.s2.join() !== "kreslo,1,3" || z.s3) ch("cistenie izby"); }
   Object.assign(st, { dietaId: stare.id, body: stare.body, dni: stare.dni, view: stare.view }); window.Cloud = stare.Cloud; Dedinka.id = null; Dedinka.d = null; D.reset(); D.zap = false; D.spat = []; render(); }
+/* DEDINKA 5.17: vety pri stavaní sedia pre každú vec a každé číslo; miesta, schované veci, nič nebeží stále */
+{ const ch = t => chyby.push("5.17 stavanie: " + t), stare = { id: st.dietaId, body: st.body, dni: st.dni, view: st.view, Cloud: window.Cloud }, D = DedStav, tEl = document.getElementById("toast"), akc = (dst, o = {}) => D.akcia({ dataset: { dst, ...o } });
+  window.Cloud = undefined; Object.assign(st, { dietaId: "dstav517", body: 0, dni: Array.from({ length: 31 }, (_, i) => "2026-01-" + String(i % 31 + 1).padStart(2, "0")), view: "dedinka" }); Dedinka.id = null; Dedinka.d = null; const d = Dedinka.ziskaj(); d.dar = 90000; d.zem = 5; D.zacni();
+  // za menom veci nesmie ísť sloveso, prídavné meno ani zámeno (Huby je, Kvietky vybraná…); počty hviezd sa skloňujú
+  const zhoda = (v, x) => new RegExp(v.n.replace(/[()]/g, "\\\\$&") + "[,:]?\\\\s+(je|sú|bol\\\\S*|ho|ju|ich|sa|už|vybran\\\\S*|ostan\\\\S*|patr\\\\S*|stoj\\\\S*)(?![\\\\p{L}])", "u").test(x);
+  if (!zhoda(DED_VEC.huby, "Huby je v batohu.")) ch("skúška viet nechytí starú chybu");
+  for (const v of DED_VECI) { const iz = v.sk === "nabytok", kl = iz ? (DST_NA_STENU.has(v.id) ? "s7" : "s1") : "r2c1"; st.view = iz ? "izba" : "dedinka"; d.miesta = {}; d.izba = {}; d.batoh = { [v.id]: 1 }; D.reset(); D.kde = ""; const vety = [], zober = () => { const h = main.innerHTML; vety.push(h.replace(/<svg[\\s\\S]*?<\\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\\s+/g, " "), ...[...h.matchAll(/aria-label="([^"]*)"/g)].map(m => m[1])); };
+    render(); akc("sk", { k: "batoh" }); akc("vec", { id: v.id, z: "batoh" }); zober(); if (!main.innerHTML.includes('class="ds-tuk dst-m dst-ok')) ch("vec nemá kam ísť: " + v.id); D.naMiesto(kl, { dataset: {} }); if (!Dedinka.vec(kl)) ch("vec sa nepoloží: " + v.id); zober(); D.naVec(kl, null); zober(); D.naVec(kl, null); D.oznac = kl; akc("uschovaj"); if (tEl.textContent !== "Do batohu: " + v.n + ".") ch("hláška pri uschovaní: " + tEl.textContent); vety.push(tEl.textContent); zober();
+    const zla = vety.find(x => zhoda(v, x)); if (zla) ch("zhoda pri veci " + v.n + ": " + zla.slice(Math.max(0, zla.indexOf(v.n) - 10), zla.indexOf(v.n) + 60)); }
+  for (const [n, a, b] of [[0, "ostane ti 0 hviezd", "Ešte ti chýba 0 hviezd"], [1, "ostane ti 1 hviezda", "Ešte ti chýba 1 hviezda"], [2, "ostanú ti 2 hviezdy", "Ešte ti chýbajú 2 hviezdy"], [4, "ostanú ti 4 hviezdy", "Ešte ti chýbajú 4 hviezdy"], [5, "ostane ti 5 hviezd", "Ešte ti chýba 5 hviezd"], [22, "ostane ti 22 hviezd", "Ešte ti chýba 22 hviezd"]]) if (ostaneText(n) !== a || !chybaHviezd(n).startsWith(b + ".")) ch("počet hviezd " + n);
+  // miesta: nič v ruke = kôpky bez kvietkov, vec v ruke = záhony; zamknutý rad nič neukazuje, len dve tabuľky; každé miesto má práve jeden .dst-el
+  st.view = "dedinka"; d.miesta = {}; d.batoh = {}; d.zem = 3; st.dni = []; D.reset(); D.kde = ""; render(); let h = main.innerHTML; const kusy = c => h.match(new RegExp('<g class="ds-tuk dst-m ' + c + '[^]*?</g>', "g")) || [];
+  if (h.includes("dst-ven") || kusy("dst-volne").length !== 43 || kusy("dst-volne").some(x => x.split('class="dst-el"').length !== 2)) ch("pokojné miesta " + kusy("dst-volne").length);
+  if (!kusy("dst-zam").length || kusy("dst-zam").some(x => /<(path|ellipse)|role=/.test(x)) || (h.match(/ds-zem" data-ded="zam:r4c/g) || []).length !== 2) ch("zamknutá zem má byť pokojná");
+  D.vyber = { id: "huby", z: "obchod" }; render(); h = main.innerHTML; if (h.includes("dst-volne") || kusy("dst-ok").length !== 43 || kusy("dst-ok").some(x => x.split('class="dst-el"').length !== 2 || !x.includes("dst-ven"))) ch("záhony pre vec v ruke");
+  // schované za domom: kukátko bez veci v ruke, priesvitný dom s vecou v ruke; dom, ktorý nič nezakrýva, ostane plný
+  d.zem = 5; d.miesta = { r5c3: ["chalupka", 0, ""], r5d3: ["vlajocky", 0, ""], r5c7: ["hrib", 0, ""] }; D.reset(); render(); h = main.innerHTML; if ((h.match(/dst-kuk"/g) || []).length !== 1 || !/dst-kuk" data-ded="vec:r5d3"/.test(h) || h.includes("dst-prie")) ch("kukátko pre schovanú vec");
+  D.naVec("r5d3", null); h = main.innerHTML; if (h.includes("dst-kuk") || !/dst-vec dst-prie" data-ded="vec:r5c3"/.test(h) || /dst-prie" data-ded="vec:r5c7"/.test(h)) ch("dom pred vecou v ruke má byť priesvitný");
+  { const m0 = JSON.stringify(d.miesta); D.plan(); D.kukatko([{ kl: "r5d3", l: 0, p: 9, y: 9, h: -9 }, { l: 0, p: 9 }]); if (JSON.stringify(d.miesta) !== m0) ch("kreslenie zmenilo dáta"); }
+  Object.assign(st, { dietaId: stare.id, body: stare.body, dni: stare.dni, view: stare.view }); window.Cloud = stare.Cloud; Dedinka.id = null; Dedinka.d = null; D.reset(); D.zap = false; D.spat = []; render(); }
 /* DEDINKA 5.1: Cesta mesiaca (obrazovka, zimné odmeny, úlohy týždňa dávajú kroky, truhličky na výber) */
 { const stare = { Cloud: window.Cloud, id: st.dietaId, body: st.body, view: st.view, dni: st.dni }, ch = t => chyby.push("cesta: " + t);
   window.Cloud = undefined; Object.assign(st, { dietaId: "dtest9", body: 0, dni: [] }); Dedinka.id = null; Dedinka.d = null; const d = Dedinka.ziskaj();
@@ -1250,8 +1270,10 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   // 5.17: vo veľkej kresbe Dedinky nesmie nič bežať stále (každý snímok by poskladal celú dedinku, sekala aj Múdra). Trieda s nekonečnou animáciou
   // v štýloch scény musí mať v 80-pokoj-bez-pohybu.css vypnutie s predponou .ds; život je v 26b-dedinka-zivot.js vo vlastných vrstvách.
   const posl = s => (s.match(/\.[\w-]+(?=[^.]*$)/) || [s])[0], vyp = new Set([...vypnute].map(posl)), stale = [];
-  for (const f of ['60-dedinka-kresby.css', '61-dedinka-scena.css', '61b-dedinka-zivot.css']) for (const r of pravidla(f)) if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo)) for (const s of r.sel) if (!vyp.has(posl(s))) stale.push(f + ': ' + s);
+  for (const f of ['60-dedinka-kresby.css', '61-dedinka-scena.css', '61b-dedinka-zivot.css', '62-dedinka-stavanie.css']) for (const r of pravidla(f)) if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo)) for (const s of r.sel) if (!vyp.has(posl(s))) stale.push(f + ': ' + s);
   if (stale.length) { console.log('CHYBY pohyb: stála animácia vo veľkej kresbe Dedinky', stale); process.exit(1); } }
+// 5.17: miesta v dedinke majú vlastný vzhľad, veta pre dieťa ich nesmie volať podľa starej farby
+{ const kod = html.slice(html.indexOf('var DedStav'), html.indexOf("document.addEventListener('pointerdown', e => { DedStav._xy")).replace(/\/\/ [^\n]*/g, ''); if (!kod || /(žlté|biele) miest/i.test(kod)) { console.log('CHYBY stavanie: veta s farbou miesta'); process.exit(1); } }
 // 5.13: v pokoji nesmie vnútri kresby Múdrej bežať nekonečná animácia (prekresľovala stránku 60-krát za sekundu, appka sekala)
 { const css = fs.readFileSync(path.join(__dirname, 'styly', '59-mudra.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const zle = [...css.matchAll(/(\.mz-(?:zije|spi)[^{}]*)\{([^{}]*\binfinite\b[^{}]*)\}/g)].map(m => m[1].trim());

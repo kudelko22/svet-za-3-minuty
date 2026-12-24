@@ -1,5 +1,5 @@
 /* 5.1 Moja dedinka: režim stavania (27-dedinka-stavanie.js). Šuflík dole má pevnú výšku, scéna nad ním sa zmenší, aby bolo vidieť všetky rady.
-   Pohyb len s dôvodom: vec dopadne a zvíri prach, voľné miesto pre vybranú vec jemne dýcha. Pri obmedzení pohybu nič. */
+   Pohyb len s dôvodom: vec dopadne a zvíri prach, miesta pre vybranú vec sa raz vynoria (nič nebeží stále). Pri obmedzení pohybu nič. */
 body.ded-stav #top, body.ded-stav #nav { display: none; }
 .dst-stavat { position: absolute; right: max(16px, calc(50% - 50vw + 16px)); bottom: 16px; z-index: 2; padding-inline: 18px 22px; }
 .dst-stavat .ikn { width: 26px; height: 26px; }
@@ -16,36 +16,45 @@ body.ded-stav #top, body.ded-stav #nav { display: none; }
 
 /* položené veci a miesta v scéne */
 .dst-vec { cursor: pointer; }
-.dst-ram { fill: var(--sun); fill-opacity: .16; stroke: var(--sun-d); stroke-width: 3; stroke-dasharray: 7 5; }
+.dst-ram { fill: var(--dst-ziar); fill-opacity: .85; stroke: var(--dst-kvet); stroke-width: 3.4; }
 .dst-pad { transform-box: fill-box; transform-origin: 50% 100%; }
 .dst-zdvih .dst-pad { transform: translateY(-9px); opacity: .88; }
-.dst-el { fill: var(--dv-biela); fill-opacity: .5; stroke: var(--dv-biela); stroke-width: 2.4; stroke-dasharray: 6 4; }
-.dst-ok .dst-el { fill: var(--sun); fill-opacity: .8; stroke: var(--sun-d); stroke-width: 3; }
-.dst-halo { fill: var(--sun); fill-opacity: .22; stroke: none; transform-box: fill-box; transform-origin: 50% 50%; }
-/* miesto, ku ktorému sa práve prichytí ťahaná vec */
-.dst-cil .dst-el { fill-opacity: 1; stroke-width: 3.8; }
-.dst-cil .dst-halo { fill-opacity: .55; }
-.dst-cil .dst-plus { stroke-width: 3.6; }
-.dst-plus { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linecap: round; }
-.dst-nie { opacity: .35; }
-.dst-zam .dst-el { fill: var(--ink); fill-opacity: .08; stroke: var(--ink); stroke-opacity: .35; }
-.dst-zam .ikn, .dst-zam g { opacity: .8; }
-.dst-zam g { fill: none; stroke: var(--ink); stroke-width: 2; }
-.dst-st .dst-el { fill-opacity: .35; }
-.ds-izba .dst-el { stroke: var(--dv-drevo-d); fill: var(--card); }
-.ds-izba .dst-ok .dst-el { fill: var(--sun); stroke: var(--sun-d); }
+/* 5.17: miesta sú kreslené. Voľné (nič v ruke) = nízka kôpka zeme v tónoch lúky; kam sa dá položiť = nakyprený záhon s vencom kvietkov, svetlou žiarou a obrysom.
+   Farby majú deň aj noc zvlášť, aby záhon svietil na zelenej, na zlatom poli aj v noci. V izbe je to svetlá podložka. Nič sa nehýbe stále. */
+:root { --dst-hlina: #9C6B45; --dst-hlina-l: #C08C5E; --dst-ziar: #FFF9DC; --dst-kvet: #FFC83D; --dst-kvet2: #FF9DB0; --dst-obrys: #2A2356; --dst-kopka: #B98F5C; --dst-kopka-l: #D9B77E; }
+:root[data-rezim="mesacny"] { --dst-hlina: #6A4A55; --dst-hlina-l: #96707A; --dst-ziar: #FFE9A8; --dst-kvet: #FFDD7A; --dst-kvet2: #FFA9BC; --dst-obrys: #15102F; --dst-kopka: #56527E; --dst-kopka-l: #7A75A6; }
+.ds-izba { --dst-hlina: #FFF6E2; --dst-hlina-l: #E8D3AE; --dst-kopka: #E9CDA4; --dst-kopka-l: #FFF1D6; }
+:root[data-rezim="mesacny"] .ds-izba { --dst-hlina: #D9CFF2; --dst-hlina-l: #A79CCB; --dst-kopka: #9C8A92; --dst-kopka-l: #C3B2BA; }
+.dst-el { fill: var(--dst-kopka); fill-opacity: .8; stroke: none; }
+.dst-hrudy { fill: none; stroke: var(--dst-kopka-l); }
+.dst-trs { fill: var(--ds-trava); stroke: none; }
+.dst-ok .dst-el { fill: var(--dst-hlina); fill-opacity: 1; stroke: var(--dst-obrys); stroke-width: 2.4; }
+.dst-ok .dst-hrudy { stroke: var(--dst-hlina-l); }
+.dst-halo { fill: var(--dst-ziar); fill-opacity: .72; stroke: none; }
+/* veniec: zaoblené bodky na obvode; obrys je tá istá čiara, len hrubšia (dva prvky na celý veniec) */
+.dst-ven { fill: none; stroke: var(--dst-kvet); stroke-linecap: round; stroke-dasharray: .01 .99; }
+.dst-ven-o { stroke: var(--dst-obrys); }
+.dst-ven-b { stroke: var(--dst-kvet2); stroke-dasharray: .01 1.99; } /* každý druhý kvietok je ružový */
+.dst-klinec { fill: none; stroke: var(--dv-kamen-d); stroke-width: 4; }
+/* miesto, ku ktorému sa práve prichytí ťahaná vec, a ťuknuté miesto, pre ktoré sa vyberá */
+.dst-cil .dst-halo, .dst-m.tu .dst-halo { fill-opacity: 1; stroke: var(--dst-kvet); stroke-width: 3; }
+.dst-cil .dst-el, .dst-m.tu .dst-el { fill: var(--dst-kvet); }
+/* miesto za hrou alebo hlavným domom: záhon presvitá navrchu */
+.dst-ok.za { opacity: .8; }
+/* 5.17: dom, ktorý zakrýva vec v ruke alebo miesto pre ňu, spriesvitnie a ťuk cez neho prejde na to, čo je za ním */
+.dst-prie { opacity: .36; pointer-events: none; }
+/* kukátko: vec celá schovaná za domom vykukne vedľa neho */
+.dst-kuk-b { fill: var(--dv-karta); stroke: var(--ink); stroke-width: 2.4; } .dst-kuk-v { fill: var(--dv-karta); stroke: none; }
+:root[data-rezim="mesacny"] .dst-kuk-b { stroke: var(--dst-obrys); }
 .dst-prach circle { fill: var(--dv-biela); stroke: none; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .dst-ok .dst-el { animation: dstDych 1.6s ease-in-out infinite; }
-  .dst-ok .dst-halo { animation: dstHalo 1.6s ease-in-out infinite; }
-  .dst-cil .dst-el, .dst-cil .dst-halo { animation: none; }
+  .dst-ok:not(.za) { transform-origin: 50% 80%; animation: dstVyrast .32s cubic-bezier(.3, 1.4, .5, 1) backwards; } /* raz, keď dieťa vezme vec do ruky */
   .dst-dopad .dst-pad { animation: dstDopad .6s cubic-bezier(.3, .8, .35, 1) both; }
   .dst-dopad .dst-prach circle { transform-box: fill-box; transform-origin: 50% 50%; animation: dstPrach .7s ease-out .3s both; }
   .dst-otoc .dst-pad { animation: dstOtoc .35s ease-out; }
   .dst-zdvih .dst-pad { transition: transform .2s ease-out; }
 }
-@keyframes dstDych { 0%, 100% { fill-opacity: .6; } 50% { fill-opacity: .95; } }
-@keyframes dstHalo { 0%, 100% { transform: scale(.9); fill-opacity: .12; } 50% { transform: scale(1.08); fill-opacity: .3; } }
+@keyframes dstVyrast { from { transform: scale(.55); opacity: 0; } }
 @keyframes dstDopad { 0% { transform: translateY(-46px); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 60% { transform: scale(1.07, .9); } 80% { transform: scale(.98, 1.03); } 100% { transform: none; } }
 @keyframes dstPrach { 0% { opacity: .9; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(var(--dx), -6px) scale(1.6); } }
 @keyframes dstOtoc { 0% { transform: scaleX(1); } 50% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
@@ -151,7 +160,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 @keyframes dstViac { 30% { transform: scale(1.12); background: var(--sun); } }
 /* na šírku (telefón aj tablet) je šuflík panel vpravo: scéna ostane na celú výšku a vidno ju celú */
 @media (orientation: landscape) and (min-width: 560px) {
-  .dst-zap { --dst-pw: min(46vw, 360px); }
+  .dst-zap, body.ded-stav { --dst-pw: min(46vw, 360px); }
   .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; max-height: none; min-height: 0; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
     padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 12px; box-shadow: -4px 0 0 color-mix(in srgb, var(--ink) 12%, transparent); }
   .dst-suflik::before { display: none; }
@@ -165,19 +174,10 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 }
 @media (orientation: landscape) and (max-width: 900px) { .dst-zap .dst-n { display: none; } .dst-zap .dst-hore { justify-content: space-between; } }
 
-/* 5.4: voľné miesta pri stavaní sú jasne vidieť (biele s plusom, pomaly dýchajú); ťuknuté miesto svieti, kým dieťa vyberá */
-.dst-volne .dst-el { fill: var(--dv-biela); fill-opacity: .72; stroke: var(--ink); stroke-opacity: .55; stroke-width: 2.2; stroke-dasharray: 6 4; }
-.dst-volne .dst-plus { stroke: var(--ink); stroke-opacity: .7; stroke-width: 2.6; }
-.dst-m.tu .dst-el { fill: var(--sun); fill-opacity: 1; stroke: var(--ink); stroke-width: 3.4; stroke-dasharray: none; }
-.dst-m.tu .dst-plus { stroke-width: 3.6; }
 @media (prefers-reduced-motion: no-preference) {
-  .dst-volne .dst-el { animation: dstVolne 2.4s ease-in-out infinite; }
-  .dst-m.tu { animation: dstTu 1s ease-in-out infinite; }
   .dst-iskry path { transform-box: fill-box; transform-origin: 50% 50%; animation: dstIskra .9s cubic-bezier(.2, .8, .3, 1) var(--d, 0s) both; }
 }
 .dst-iskry path { opacity: 0; }
-@keyframes dstVolne { 0%, 100% { fill-opacity: .55; } 50% { fill-opacity: .9; } }
-@keyframes dstTu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes dstIskra { 0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(90deg); } }
 /* hlavička výberu pre ťuknuté miesto */
 .dst-tu { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 8px 7px 8px; border-radius: 18px; border: 2.5px solid var(--ink); background: var(--sun-l); box-shadow: 0 3px 0 var(--ink); color: var(--text); }
@@ -201,7 +201,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 @media (orientation: landscape) and (min-width: 560px) {
   .dst-pas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .dst-k, .s-tu .dst-k { width: auto; max-width: none; }
-  .dst-zap { --dst-pw: min(46vw, 400px); }
+  .dst-zap, body.ded-stav { --dst-pw: min(46vw, 400px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .dst-sk { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding-inline: 12px; }
@@ -216,9 +216,12 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
   .dst-sk button { min-height: 44px; } .dst-vyb { padding-block: 5px; }
 }
 
-/* 5.16 stavanie: zdvihnutá vec sa dá ťahať prstom; tri veľké akcie (presun je ťuk alebo ťah); v noci vidno voľné miesta; meno stupňa stromu na zamknutej karte sa neoreže */
-.dst-zdvih, .dst-zdvih * { touch-action: none; cursor: grab; }
+/* 5.16 stavanie: zdvihnutá vec sa dá ťahať prstom; tri veľké akcie (presun je ťuk alebo ťah); meno stupňa stromu na zamknutej karte sa neoreže */
+.dst-uchop { position: absolute; z-index: 1; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .dst-akcie { grid-template-columns: repeat(3, 1fr); }
 .dst-cena.dst-zam { font-size: .68rem; gap: 2px; padding-inline: 4px 6px; letter-spacing: -.01em; } .dst-cena.dst-zam .ikn { width: 13px; height: 13px; flex: none; }
-:root[data-rezim="mesacny"] .ds:not(.ds-izba) .dst-volne .dst-el { fill: #F4F1FF; stroke: #2A2356; stroke-opacity: .9; }
-:root[data-rezim="mesacny"] .ds:not(.ds-izba) .dst-volne .dst-plus { stroke: #2A2356; stroke-opacity: 1; }
+/* 5.17: hlášky pri stavaní sú pod hornou lištou nad oblohou (v izbe nad stenou), nikdy cez karty v šuflíku; pri bočnom šuflíku v strede scény, nie obrazovky.
+   Ťuk cez ne prejde, takže nezavadzajú ani miestu na lúke. */
+body.ded-stav .toast { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: auto; left: 0; right: 0; translate: none; width: -moz-fit-content; width: fit-content; max-width: min(440px, calc(100% - 32px)); margin-inline: auto; text-align: center; border-radius: 18px; pointer-events: none; zoom: 1; }
+@media (min-width: 600px) and (orientation: portrait) { body.ded-stav .toast { font-size: 1.2rem; } }
+@media (orientation: landscape) and (min-width: 560px) { body.ded-stav .toast { right: var(--dst-pw); max-width: min(440px, calc(100% - var(--dst-pw) - 32px)); } }
