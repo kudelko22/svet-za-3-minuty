@@ -1322,5 +1322,15 @@ new Function(src + `
   Rodic.do = Date.now() - 1; if (RodicPanel.views.rodic() !== '' || Rodic.odomknute) zle.push('panel sa po čase nezamkol');
   Rodic.zamkni(); window.Cloud = C0; Object.assign(st, s0);
   if (zle.length) { console.log('CHYBY 5.17 A4', zle); process.exit(1); } })()`)();
+// 5.17 A5: okná sa zatvárajú animáciou (prechod by nástupná animácia s `both` prebila), pri obmedzenom pohybe nič nečaká na vypnutú animáciu
+{ const zle = [], P = path.join(__dirname, 'styly'), css = Object.fromEntries(fs.readdirSync(P).filter(f => f.endsWith('.css')).map(f => [f, fs.readFileSync(path.join(P, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')])), vsetko = Object.values(css).join('\n');
+  if (!/\.toast \{[^}]*pointer-events: none/.test(css['01-zaklad.css'])) zle.push('bublina so správou chytá ťuknutia');
+  for (const o of ['strom-okno', 'okruh-okno']) if (!new RegExp('\\.' + o + '\\.pryc \\{[^}]*animation: zavojOut').test(vsetko)) zle.push('okno sa nezatvára animáciou: ' + o);
+  if (!/@keyframes zavojOut/.test(vsetko)) zle.push('chýba zavojOut');
+  const red = vsetko.match(/:is\(([^)]*)\)\.pryc \{ opacity: 0; \}/); for (const o of ['.oslava', '.os-stredna', '.novinky', '.strom-okno', '.okruh-okno', '.spr', '.akt']) if (!red || !red[1].split(',').map(x => x.trim()).includes(o)) zle.push('pri obmedzenom pohybe ostane zatvorené okno visieť: ' + o);
+  if (!/prefers-reduced-motion: reduce\) \{ \.pr-neskoro \{ animation: prNeskoro[^}]*!important/.test(css['60-pokoj.css'])) zle.push('dôvod dlhého načítavania sa pri obmedzenom pohybe neukáže');
+  if (/max-height: 460px\) \{\s*\.dm-nalepky, \.dm-vety \{ display: none/.test(css['54-priatelia.css'])) zle.push('rozhovor na šírku telefónu nemá čím odpovedať');
+  if (!/max-height: 520px\) and \(orientation: landscape\) \{\s*\.hra \.luka/.test(css['74-hry-rozlozenie.css'])) zle.push('krtkovia sa na šírku telefónu nezmestia');
+  if (zle.length) { console.log('CHYBY 5.17 A5', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
