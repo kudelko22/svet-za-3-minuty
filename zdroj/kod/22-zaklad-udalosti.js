@@ -204,19 +204,69 @@ document.addEventListener('click', e => {
     Zvuk.play('start'); renderFlow(); window.scrollTo(0, 0);
   } else if (d.dalej !== undefined && f) {
     if (document.querySelector('.oslava')) return; // pod oslavou sa „Ďalej“ nesmie spustiť druhýkrát (Enter)
+    if (Date.now() - (f.dalejO || 0) < 400) return; // rýchle dvojité ťuknutie nesmie preskočiť krok, ktorý dieťa ešte nevidelo
+    f.dalejO = Date.now();
     Hlas.stop(); f.prave = false;
     if (f.prehra) { f.i = f.kroky.length - 1; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec' && vsetkoZle(f)) { f.zle = true; f.i++; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec') {
       const oslava = Oslava.treba(f); dokonci(f);
       // téma dňa: najprv veľká oslava, výsledok až po ťuknutí na Pokračovať
-      if (oslava) { Oslava.ukaz(() => { f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
+      if (oslava) { let raz = false; Oslava.ukaz(() => { if (raz || st.flow !== f) return; raz = true; f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
     } else Zvuk.play(f.kroky[f.i + 1].t === 'q' && f.kroky[f.i].t !== 'q' ? 'start' : 'whoosh'); // začiatok kvízu: lístok
     f.i++; renderFlow(); window.scrollTo(0, 0);
   } else {
     Zvuk.play('tap');
   }
 });
+
+/* Späť (tlačidlo a gesto telefónu, 34-nativne.js): najprv zavrie okno navrchu, potom ide o krok späť na obrazovke, až z Domova odíde z appky.
+   Vždy ťukne na to isté tlačidlo, na ktoré by ťuklo dieťa, takže PIN rodiča ani zatváranie okien sa neobíde. */
+const Spat = {
+  // [okno, čím sa zavrie]; prázdne = okno sa zavrieť nedá (povinný účet rodiča), Späť len ostane v appke
+  OKNA: [['.strom-okno', '[data-strom-zavri]'], ['.okruh-vyber', '[data-okruh-zavri]'], ['.tyz-okno', '[data-tp-zavri]'], ['.zk-okno', '[data-pr-zavri]'], ['.plocha-okno', '[data-pl="zavri"]'],
+    ['.nov-50', '[data-novinky-ok]'], ['.rodic-okno', ''], ['.os-stredna', '[data-osr="zavri"], [data-ct-os="zavri"]'], ['.oslava', '[data-oslava-dalej]'], ['.akt', '[data-akt="zavri"]'],
+    ['.pm', '[data-pm-ok], [data-pm-preskoc]'], ['.ud', '[data-ud-ok], [data-ud-preskoc]'], ['.tr-okno', '[data-tr="zavri"], [data-tr="super"]']],
+  BEZ_ESC: '.zk-okno, .plocha-okno, .nov-50, .oslava', // okná bez vlastného Escape
+  // obrazovky: prvé viditeľné tlačidlo z prvého výberu, ktorý sedí
+  APPKA: ['[data-auto="stop"]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-dst="zrus"]', '[data-dst="hotovo"]', '[data-izba-spat]', '[data-cesta-spat]', '#main button[aria-label^="Späť"]:not([data-dst])'],
+  BRANA: ['[data-tvorba-spat]', '[data-spat]', '[data-uvod="volba"]', '[data-rodic-spat]', '[data-pr-zmaz-spat]', '[data-rp-panel]', '[data-rp-vyber]'],
+  vidno: el => !!el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
+  najdi(vyber, kde = document) { return [...kde.querySelectorAll(vyber)].find(this.vidno) || null; },
+  // okno navrchu (podľa z-index, potom podľa poradia), ktoré sa práve nezatvára
+  okno() {
+    const z = el => +getComputedStyle(el).zIndex || 0, v = [...document.querySelectorAll(this.OKNA.map(o => o[0]).join(','))].filter(x => !x.classList.contains('pryc')).sort((a, b) => z(a) - z(b)), el = v[v.length - 1];
+    return el ? { el, tl: this.OKNA.find(o => el.matches(o[0]))[1] } : null;
+  },
+  zavriOkno(o) { const b = o.tl && this.najdi(o.tl, o.el); if (b) b.click(); },
+  // vráti true, keď Späť niečo urobilo (alebo má ostať v appke); false = odísť z appky
+  krok() {
+    if (Prechod.bezi) return true; // obláčiky dedinky práve menia obrazovku, inak by sa hra spustila až po odchode na Domov
+    if (Sprievodca.el) { Sprievodca.zavri(); return true; }
+    const o = this.okno(); if (o) { this.zavriOkno(o); return true; }
+    if (st.faza === 'appka' && DedScena.menu) { DedScena.menuPrepni(false); return true; }
+    for (const s of st.faza === 'appka' ? this.APPKA : this.BRANA) { const b = this.najdi(s); if (b) { b.click(); return true; } }
+    if (st.faza === 'appka' && st.view !== 'domov') { go('domov'); return true; }
+    // výber dieťaťa otvorený z appky: Späť sa vráti k tomu istému dieťaťu (iné dieťa ďalej chráni PIN)
+    const d = st.faza === 'vyber' && st.dietaId && [...document.querySelectorAll('[data-dieta]')].find(x => x.dataset.dieta === st.dietaId); if (d) { d.click(); return true; }
+    return false;
+  },
+};
+// Rýchle druhé ťuknutie na to isté miesto patrí prvému: keď prvé zmenilo obrazovku alebo okno, druhé by trafilo tlačidlo,
+// ktoré sa tam práve objavilo (zavrieť tému → profil → výber dieťaťa). Na tej istej obrazovke (hry, PIN) sa neruší nič.
+const Dvojtuk = {
+  posl: null,
+  kde() { const o = Spat.okno(); return [st.faza, st.view, !!st.flow, !!st.hra, !!st.ang, !!st.misia, !!st.auto, o ? o.tl : ''].join('/'); },
+  druhe(x, y, t) { const p = this.posl, k = this.kde(); if (p && t - p.t < 350 && Math.hypot(x - p.x, y - p.y) < 24 && k !== p.k) return true; this.posl = { x, y, t, k }; return false; },
+};
+if (typeof addEventListener === 'function') addEventListener('click', e => { if (e.isTrusted && e.detail && Dvojtuk.druhe(e.clientX, e.clientY, e.timeStamp)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; const o = Spat.okno(); if (o && o.el.matches(Spat.BEZ_ESC)) { e.preventDefault(); Spat.zavriOkno(o); } });
+// klávesnica pod otvoreným oknom: Enter, medzerník a Tab najprv presunú fokus do okna (druhý Enter by otvoril to isté okno ešte raz)
+document.addEventListener('keydown', e => {
+  if (!['Enter', ' ', 'Tab'].includes(e.key) || Sprievodca.el) return;
+  const o = Spat.okno(); if (!o || o.el.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation(); const b = Spat.najdi('button, input, [tabindex]', o.el); if (b) b.focus();
+}, true);
 
 document.getElementById('av').innerHTML = owl('hi');
 document.getElementById('star-ico').innerHTML = ikn('hviezda');

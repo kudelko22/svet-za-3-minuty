@@ -19,17 +19,12 @@
     if (!history || !history.pushState) return;
     history.replaceState({ svetom: 0 }, '');
     history.pushState({ svetom: 1 }, '');
-    const zatvor = ['.oslava [data-zavri], .oslava [data-oslava-dalej]', '.okno [data-zavri], .okno [data-zavriet]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-izba-spat]', '[data-cesta-spat]', '[data-spat]'];
-    const viditelne = el => el && el.offsetParent !== null || (el && el.getClientRects && el.getClientRects().length);
-    function spat() {
-      if (typeof st === 'undefined' || st.faza !== 'appka') return false; // brána, výber, prihlásenie: nechá appku odísť
-      for (const s of zatvor) { const el = document.querySelector(s); if (el && viditelne(el)) { el.click(); return true; } }
-      if (st.view && st.view !== 'domov') { go('domov'); return true; }
-      return false;
-    }
+    let zarazka = true;
     addEventListener('popstate', () => {
-      if (spat()) history.pushState({ svetom: 1 }, ''); // ostať v appke
-      else history.back(); // na Domove: odísť z appky
+      if (Spat.krok()) { history.pushState({ svetom: 1 }, ''); zarazka = true; return; } // ostať v appke (čo sa zavrie, vie Spat v 22-zaklad-udalosti.js)
+      zarazka = false; history.back(); // na Domove: odísť z appky
     });
+    // appka na ploche nemá kam odísť, prvé Späť z Domova ju nechá otvorenú: ďalšie ťuknutie zarážku vráti, inak by Späť z hry appku zavrelo
+    addEventListener('click', e => { if (!zarazka && e.isTrusted) { zarazka = true; history.pushState({ svetom: 1 }, ''); } }, true);
   } catch (e) { /* bez natívneho správania appka funguje ďalej */ }
 })();

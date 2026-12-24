@@ -1280,5 +1280,37 @@ new Function(src + `
   { const p = localStorage.setItem; localStorage.setItem = () => { throw new Error('QuotaExceededError'); }; S.set('skuska517', { a: 1 }); if ((S.get('skuska517', null) || {}).a !== 1) ch('plna pamat'); localStorage.setItem = p; S.set('skuska517', { a: 2 }); if (S.get('skuska517', null).a !== 2 || Object.keys(S.mem).length) ch('pamat po uvolneni'); localStorage.removeItem('svet3:skuska517'); }
   Object.assign(st, st0); Dedinka.d = D0; Dedinka.id = I0; window.Cloud = C0;
   if (zle.length) { console.log('CHYBY zlucovanie', zle); process.exit(1); } }`)();
+// 5.17 A1
+// tlačidlo Späť a Escape: každé okno appky (role dialog) pozná Spat.OKNA a jeho zatváracie tlačidlo v kóde naozaj je
+{ const zle = [], K = path.join(__dirname, 'kod'), kod = Object.fromEntries(fs.readdirSync(K).map(f => [f, fs.readFileSync(path.join(K, f), 'utf8')])), vsetko = Object.values(kod).join('\n');
+  const m = kod['22-zaklad-udalosti.js'].match(/^const Spat = \{[\s\S]*?^\};/m), prvky = [];
+  const st = { faza: 'appka', view: 'domov', dietaId: 'd1' }, Sprievodca = { el: null, zavri() { this.el = null; kroky.push('spr'); } }, DedScena = { menu: false, menuPrepni(v) { this.menu = v; kroky.push('menu'); } }, kroky = [], Prechod = { bezi: false };
+  const go = v => { st.view = v; kroky.push('go ' + v); };
+  // falošné prvky: sel = výbery, ktorým vyhovujú; okno má zIndex a vnútri tlačidlo
+  const prvok = (sel, o = {}) => ({ sel, z: 0, trieda: '', dataset: {}, disabled: false, getClientRects: () => [1], classList: { contains: x => x === o.trieda }, matches(v) { return v.split(',').some(x => sel.includes(x.trim())); }, querySelectorAll: v => (o.deti || []).filter(d => d.matches(v)), click() { kroky.push(sel[0]); if (o.po) o.po(); }, ...o });
+  const document = { querySelectorAll: v => prvky.filter(p => p.matches(v)) }, getComputedStyle = el => ({ zIndex: el.z, visibility: 'visible' });
+  if (!m) zle.push('chýba Spat'); else {
+    const Spat = new Function('document', 'getComputedStyle', 'st', 'Sprievodca', 'DedScena', 'go', 'Prechod', m[0].replace('const Spat =', 'return'))(document, getComputedStyle, st, Sprievodca, DedScena, go, Prechod);
+    for (const f in kod) for (const x of kod[f].matchAll(/el\.className = '([^']+)'[^;]*;\s*el\.setAttribute\('role', 'dialog'\)/g)) if (!x[1].split(' ').some(t => t === 'spr' || Spat.OKNA.some(o => o[0] === '.' + t))) zle.push('okno ' + x[1] + ' v ' + f + ' nemá Späť');
+    for (const [o, tl] of Spat.OKNA) for (const a of tl.matchAll(/\[(data-[\w-]+)/g)) if (!vsetko.replace(m[0], '').includes(a[1])) zle.push(o + ': tlačidlo ' + a[1] + ' neexistuje');
+    const cakaj = (n, vysl, co) => { kroky.length = 0; const r = Spat.krok(); if (r !== vysl || kroky.join() !== co) zle.push('Späť, ' + n + ': ' + r + ' ' + kroky.join()); };
+    cakaj('Domov', false, '');
+    prvky.push(prvok(['.okruh-vyber'], { z: 90, deti: [prvok(['[data-okruh-zavri]'])] }), prvok(['.strom-okno'], { z: 80, deti: [prvok(['[data-strom-zavri]'])] }));
+    cakaj('okruh nad stromom', true, '[data-okruh-zavri]'); prvky[0].classList = { contains: x => x === 'pryc' }; cakaj('zatvárajúce sa okno sa preskočí', true, '[data-strom-zavri]');
+    Sprievodca.el = {}; cakaj('sprievodca nad stromom', true, 'spr'); prvky.length = 0;
+    prvky.push(prvok(['.rodic-okno'], { z: 54 })); cakaj('povinný účet rodiča', true, ''); prvky.length = 0;
+    st.view = 'ja'; Prechod.bezi = true; cakaj('počas obláčikov', true, ''); Prechod.bezi = false; cakaj('Ja', true, 'go domov'); st.faza = 'rodic'; prvky.push(prvok(['[data-rp-vyber]'])); cakaj('panel rodiča', true, '[data-rp-vyber]'); prvky.length = 0;
+    st.faza = 'vyber'; prvky.push(prvok(['[data-dieta]'], { dataset: { dieta: 'd2' } }), prvok(['[data-dieta]', 'x'], { dataset: { dieta: 'd1' }, click() { kroky.push('d1'); } })); cakaj('výber detí', true, 'd1');
+    st.dietaId = null; cakaj('výber detí po prihlásení', false, ''); prvky.length = 0; st.faza = 'prihlasenie'; cakaj('úvod prihlásenia', false, ''); }
+  // rýchle druhé ťuknutie na tom istom mieste po zmene obrazovky sa zahodí, na tej istej obrazovke a inde nie
+  const md = kod['22-zaklad-udalosti.js'].match(/^const Dvojtuk = \{[\s\S]*?^\};/m);
+  if (!md) zle.push('chýba Dvojtuk'); else { const s2 = { faza: 'appka', view: 'domov', flow: {} }, D = new Function('st', 'Spat', md[0].replace('const Dvojtuk =', 'return'))(s2, { okno: () => null });
+    const d = (n, v, x, y, cas) => { if (D.druhe(x, y, cas) !== v) zle.push('dvojité ťuknutie: ' + n); };
+    d('prvé', false, 20, 30, 1000); d('tá istá obrazovka', false, 20, 30, 1080); s2.flow = null; d('po zmene obrazovky', true, 21, 30, 1160); d('po zmene inde', false, 200, 600, 1200); s2.view = 'ja'; d('neskôr', false, 200, 600, 1600); }
+  if (!/f\.dalejO/.test(vsetko)) zle.push('Ďalej v téme nemá poistku proti dvojitému ťuknutiu');
+  // sprievodca: vec v zbalenom riadku karty Ja musí mať otv, inak svieti na prázdne miesto
+  for (const x of vsetko.matchAll(/\{ v: 'ja',[^\n]*(?:plocha-karta|\[data-deti\])[^\n]*/g)) if (!x[0].includes("otv: 'rodina'")) zle.push('sprievodca neotvorí riadok: ' + x[0].slice(0, 80));
+  const ico = fs.existsSync(path.join(R, 'favicon.ico')) && fs.readFileSync(path.join(R, 'favicon.ico')); if (!ico || ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) < 1) zle.push('favicon.ico chýba alebo nie je ikona');
+  if (zle.length) { console.log('CHYBY 5.17 A1', zle); process.exit(1); } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
