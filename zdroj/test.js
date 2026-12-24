@@ -1252,6 +1252,12 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
     st.view = 'ja'; Prechod.bezi = true; cakaj('počas obláčikov', true, ''); Prechod.bezi = false; cakaj('Ja', true, 'go domov'); st.faza = 'rodic'; prvky.push(prvok(['[data-rp-vyber]'])); cakaj('panel rodiča', true, '[data-rp-vyber]'); prvky.length = 0;
     st.faza = 'vyber'; prvky.push(prvok(['[data-dieta]'], { dataset: { dieta: 'd2' } }), prvok(['[data-dieta]', 'x'], { dataset: { dieta: 'd1' }, click() { kroky.push('d1'); } })); cakaj('výber detí', true, 'd1');
     st.dietaId = null; cakaj('výber detí po prihlásení', false, ''); prvky.length = 0; st.faza = 'prihlasenie'; cakaj('úvod prihlásenia', false, ''); }
+  // rýchle druhé ťuknutie na tom istom mieste po zmene obrazovky sa zahodí, na tej istej obrazovke a inde nie
+  const md = kod['22-zaklad-udalosti.js'].match(/^const Dvojtuk = \{[\s\S]*?^\};/m);
+  if (!md) zle.push('chýba Dvojtuk'); else { const s2 = { faza: 'appka', view: 'domov', flow: {} }, D = new Function('st', 'Spat', md[0].replace('const Dvojtuk =', 'return'))(s2, { okno: () => null });
+    const d = (n, v, x, y, cas) => { if (D.druhe(x, y, cas) !== v) zle.push('dvojité ťuknutie: ' + n); };
+    d('prvé', false, 20, 30, 1000); d('tá istá obrazovka', false, 20, 30, 1080); s2.flow = null; d('po zmene obrazovky', true, 21, 30, 1160); d('po zmene inde', false, 200, 600, 1200); s2.view = 'ja'; d('neskôr', false, 200, 600, 1600); }
+  if (!/f\.dalejO/.test(vsetko)) zle.push('Ďalej v téme nemá poistku proti dvojitému ťuknutiu');
   // sprievodca: vec v zbalenom riadku karty Ja musí mať otv, inak svieti na prázdne miesto
   for (const x of vsetko.matchAll(/\{ v: 'ja',[^\n]*(?:plocha-karta|\[data-deti\])[^\n]*/g)) if (!x[0].includes("otv: 'rodina'")) zle.push('sprievodca neotvorí riadok: ' + x[0].slice(0, 80));
   const ico = fs.existsSync(path.join(R, 'favicon.ico')) && fs.readFileSync(path.join(R, 'favicon.ico')); if (!ico || ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) < 1) zle.push('favicon.ico chýba alebo nie je ikona');

@@ -252,6 +252,14 @@ const Spat = {
     return false;
   },
 };
+// Rýchle druhé ťuknutie na to isté miesto patrí prvému: keď prvé zmenilo obrazovku alebo okno, druhé by trafilo tlačidlo,
+// ktoré sa tam práve objavilo (zavrieť tému → profil → výber dieťaťa). Na tej istej obrazovke (hry, PIN) sa neruší nič.
+const Dvojtuk = {
+  posl: null,
+  kde() { const o = Spat.okno(); return [st.faza, st.view, !!st.flow, !!st.hra, !!st.ang, !!st.misia, !!st.auto, o ? o.tl : ''].join('/'); },
+  druhe(x, y, t) { const p = this.posl, k = this.kde(); if (p && t - p.t < 350 && Math.hypot(x - p.x, y - p.y) < 24 && k !== p.k) return true; this.posl = { x, y, t, k }; return false; },
+};
+if (typeof addEventListener === 'function') addEventListener('click', e => { if (e.isTrusted && e.detail && Dvojtuk.druhe(e.clientX, e.clientY, e.timeStamp)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; const o = Spat.okno(); if (o && o.el.matches(Spat.BEZ_ESC)) { e.preventDefault(); Spat.zavriOkno(o); } });
 // klávesnica pod otvoreným oknom: Enter, medzerník a Tab najprv presunú fokus do okna (druhý Enter by otvoril to isté okno ešte raz)
 document.addEventListener('keydown', e => {
