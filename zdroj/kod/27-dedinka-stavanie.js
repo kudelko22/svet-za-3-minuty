@@ -79,12 +79,12 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (d.startsWith('miesto:')) { this.naMiesto(d.slice(7), el); return true; }
     const bl = d !== 'vec:' + this.oznac && this.blizko(26); if (bl) { this.naMiesto(bl.dataset.ded.slice(7), bl); return true; }
     if (d.startsWith('vec:')) { this.naVec(d.slice(4), el); return true; }
-    if (d.startsWith('zam:')) { Zvuk.hraj('zamok'); DedScena.tras(el); toast('Tento kúsok zeme sa odomkne, keď strom múdrosti vyrastie.'); return true; }
+    if (d.startsWith('zam:')) { Zvuk.hraj('zamok'); DedScena.tras(el); toast('Zem sa odomkne, keď strom vyrastie.'); return true; }
     if (d === 'dom') return false; // do izby sa dá ísť aj pri stavaní (stavanie ostane zapnuté)
     if (this.vyber || this.oznac) { Zvuk.hraj('tap'); this.reset(); this.prekresli(); }
     return true; // hry a strom sa pri stavaní nespúšťajú
   },
-  // 5.16: malý prst sa netrafí presne: s vecou v ruke platí ťuk aj kúsok vedľa žltého miesta (vráti najbližšie, najviac r bodov)
+  // 5.16: malý prst sa netrafí presne: s vecou v ruke platí ťuk aj kúsok vedľa záhona (vráti najbližšie, najviac r bodov)
   _xy: null,
   blizko(r) {
     if (!this._xy || !this.aktivId() || !document.querySelectorAll) return null; let n = null, m = r;
@@ -103,7 +103,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     }
     if (!this.mozeNa(id, kl, this.posun ? this.oznac : null)) {
       Zvuk.hraj('bad'); DedScena.tras(el);
-      toast(izba ? (DST_NA_STENU.has(id) ? 'Toto patrí na stenu.' : 'Na stenu patria obrazy a hodiny.') : DED_VEC[id].sirka === 2 ? 'Táto vec je široká, potrebuje dve voľné miesta vedľa seba.' : 'Sem sa to nezmestí.');
+      toast(izba ? (DST_NA_STENU.has(id) ? 'Toto patrí na stenu.' : 'Na stenu patria obrazy a hodiny.') : DED_VEC[id].sirka === 2 ? 'Treba dve miesta vedľa seba.' : 'Sem sa to nezmestí.');
       return;
     }
     if (this.posun) {
@@ -123,7 +123,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     this.vyber = null; this.oznac = kl; this.novy = kl; this.prekresli();
   },
   naVec(kl, el) {
-    if (this.vyber) { Zvuk.hraj('bad'); DedScena.tras(el); toast(`Tu už niečo stojí. Ťukni na ${this.kam()}.`); return; }
+    if (this.vyber) { Zvuk.hraj('bad'); DedScena.tras(el); toast('Tu už niečo stojí. Skús inde.'); return; }
     // ťuk na vec ju zdvihne (žlté miesta ukážu, kam sa dá presunúť); druhý ťuk na ňu ju pustí
     Zvuk.hraj('tap'); if (this.oznac === kl && this.posun) this.reset(); else { this.oznac = kl; this.posun = true; this.istota = null; } this.prekresli();
   },
@@ -172,7 +172,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       if (!v.viac && Dedinka.vlastni(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(Dedinka.batoh()[id] ? 'Túto vec už máš v batohu.' : 'Túto vec už máš postavenú.'); }
       if (Dedinka.mesec() < v.cena) { Zvuk.hraj('bad'); DedScena.tras(el); return toast(chybaHviezd(v.cena - Dedinka.mesec())); }
     }
-    if (!this.patriSem(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(this.izba() ? 'Táto vec patrí von do dedinky.' : 'Nábytok patrí do domčeka. Ťukni na svoj domček.'); }
+    if (!this.patriSem(id)) { Zvuk.hraj('tap'); DedScena.tras(el); return toast(this.izba() ? 'Táto vec patrí von do dedinky.' : 'Nábytok patrí do domčeka.'); }
     this.vyber = { id, z }; this.oznac = null; this.posun = false; this.istota = null;
     if (this.miesto) { const kl = this.miesto; this.miesto = null; const m = document.querySelector && document.querySelector(`[data-ded="miesto:${kl}"]`); this.naMiesto(kl, m || { dataset: {} }); return; } // vec hneď stojí na ťuknutom mieste
     Zvuk.hraj('tap'); this.prekresli();

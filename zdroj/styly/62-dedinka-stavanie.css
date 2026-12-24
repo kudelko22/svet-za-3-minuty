@@ -264,3 +264,5 @@ body.ded-v .ds-izba .ds-scena, .ds-izba.dst-zap .ds-scena { background: linear-g
 @media (orientation: landscape) and (max-width: 540px) { .dst-vyb > .dst-obr { display: none; } .dst-vyb { gap: 6px; } }
 /* 5.17: svetlo na zemi v noci (okolo okien a lámp) nesmie brať ťuk veci, ktorá leží v ňom */
 .ds-svg [fill="url(#ds-svetlo)"] { pointer-events: none; }
+/* 5.17: na nízkej obrazovke je hláška menšia a tesne pod lištou, aby nezakryla prvý rad záhonov */
+@media (max-height: 700px) { body.ded-stav .toast { top: calc(57px + env(safe-area-inset-top, 0px)); padding: 5px 13px; font-size: .86rem; line-height: 1.2; } }
