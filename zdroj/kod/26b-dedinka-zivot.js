@@ -58,7 +58,7 @@ const DED_REAKCIE = {
 
 // malé kresby častíc (stred 0, 0)
 const DED_CASTICE = {
-  dym: '<path d="M-5.4 3.2a3.5 3.5 0 0 1 .2-7a4.6 4.6 0 0 1 8.6-1a4 4 0 0 1 2 8z" fill="var(--dv-oblak)" stroke-width="1.3"/>',
+  dym: '<path d="M-5.4 3.2a3.5 3.5 0 0 1 .2-7a4.6 4.6 0 0 1 8.6-1a4 4 0 0 1 2 8z" fill="var(--dv-dym)" stroke-width="1.3"/>',
   srdce: '<path d="M0 6c-5-3.4-7-6-7-8.4a3.5 3.5 0 0 1 7-1.4a3.5 3.5 0 0 1 7 1.4c0 2.4-2 5-7 8.4z" fill="var(--coral)" stroke-width="1.3"/>',
   kvapka: '<path d="M0 -4.4c2.6 3.2 3.4 4.6 3.4 6a3.4 3.4 0 0 1-6.800 0c0-1.400.8-2.800 3.400-6z" fill="var(--ds-voda-l)" stroke-width="1.2"/>',
   vlocka: '<g fill="none"><path d="M0 -4V4M-3.500 -2L3.500 2M-3.500 2L3.500 -2" stroke-width="3.400" opacity=".55"/><path d="M0 -4V4M-3.500 -2L3.500 2M-3.500 2L3.500 -2" stroke="#fff" stroke-width="1.700"/></g>',

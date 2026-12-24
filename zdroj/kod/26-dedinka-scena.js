@@ -57,7 +57,7 @@ const dsVstup = (typ, x, y, s, zrk, k = 1, bok = 0, mal = null) => { // bok: 0 c
   const el = (a, b, p, q) => `M${n(a - p)} ${n(b)}a${p} ${q} 0 1 1 ${2 * p} 0a${p} ${q} 0 1 1 ${-2 * p} 0z`, tien = z => z.length ? P(z.map(k => el(...k)).join(''), 'var(--dv-zem2)', ' opacity=".26"') : '';
   const kruhy = (z, f) => I(z.map(k => el(...k)).join(''), f, 1.500);
   // kvety: guľaté hlávky s obrysom a stredom, z = [x, y, farba 0–2]
-  const FK = ['var(--coral)', 'var(--sun)', 'var(--dv-ruzova)'], bod = z => z.map(([a, b]) => `M${n(a)} ${n(b)}h.01`).join('');
+  const FK = ['var(--dv-fk1)', 'var(--dv-fk2)', 'var(--dv-fk3)'], bod = z => z.map(([a, b]) => `M${n(a)} ${n(b)}h.01`).join('');
   const kvety = (z, r = 6) => C(bod(z), 'var(--ink)', r + 2.6) + FK.map((f, i) => { const q = z.filter(k => k[2] === i); return q.length ? C(bod(q), f, r) : ''; }).join('') + C(bod(z), 'var(--dv-krem)', r * .34);
   // oblý krík s obrysom, svetlejší vrch
   const krik = (a, b, p, q) => I(`M${a - p} ${b}q${n(-p * .22)} ${n(-q * .75)} ${n(p * .42)} ${n(-q * .82)}q${n(p * .58)} ${n(-q * .5)} ${n(p * 1.16)} 0q${n(p * .64)} ${n(q * .07)} ${n(p * .42)} ${n(q * .82)}z`, 'var(--dv-lis)') + C(`M${n(a - p * .6)} ${n(b - q * .72)}q${n(p * .5)} ${n(-q * .4)} ${n(p)} ${n(-q * .06)}`, 'var(--dv-lis-l)', 2);
@@ -613,7 +613,7 @@ const DedScena = {
   motyle() {
     const sv = [[dsSx(120), 470], [dsSx(240), 520], [dsSx(380), 440], [dsSx(520), 590], [dsSx(610), 480], [dsSx(760), 560], [dsSx(880), 470], [dsSx(980), 530], [dsSx(1040), 600], [dsSx(80), 600], [dsSx(330), 610], [dsSx(800), 410]]
       .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="13" fill="url(#ds-svetluska)"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2" fill="#FBFFD9"/></g>`).join('');
-    return `<g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".5" stop-color="#FFC95E" stop-opacity=".24"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
+    return `<g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".78"/><stop offset=".5" stop-color="#FFBE55" stop-opacity=".3"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
   },
   // vlajočky medzi lampami námestia; v noci medzi nimi svietia žiarovky. Šnúra je priviazaná na stĺpoch lámp tesne pod tienidlom (lampa x ± 100, päta 418, mierka .58).
   // 5.17: visí ZA stromom (kreslí ju namestie() pred stromom) a v strede nemá vlajočky, aby nezakrývala kmeň ani semienko

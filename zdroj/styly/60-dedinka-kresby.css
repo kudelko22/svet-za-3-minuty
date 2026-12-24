@@ -5,6 +5,7 @@
   --dv-breza: #B5E27F; --dv-zem2: #7A5238; --dv-kamen-m: #B9CBE8; --dv-kamen-p: #EBD8BE; --dv-kamen-d: #A79FCB; --dv-lis: var(--leaf); --dv-lis-d: var(--leaf-d); --dv-lis-l: var(--leaf-l);
   --dv-oblak: #FFFFFF; --dv-cesta: #F5E0B0; --dv-nebo: #BFE3FF; --dv-kopec1: #AEDDB0; --dv-kopec2: #8FCF8C; --dv-kopec3: #74C077; --dv-kopec4: #62B56B; --dv-zem: #54AA61;
   --dv-karta: var(--card); --dv-j-sun: var(--sun-l); --dv-j-coral: var(--coral-l); --dv-j-teal: var(--teal-l); --dv-j-sky: var(--sky-l); --dv-j-violet: var(--violet-l); --dv-j-leaf: var(--leaf-l); --dv-j-sand: var(--sand);
+  --dv-dym: #FFFFFF; --dv-zaves: var(--dv-biela); --dv-fk1: var(--coral); --dv-fk2: var(--sun); --dv-fk3: var(--dv-ruzova); /* dym, závesy v oknách, kvety pri dverách */
   --dv-okno: var(--sky-l); --dv-svetlo: var(--sun-l); --dv-lesenie: var(--sand);
   /* 5.2 farby: sýtejšie omietky stien (obrazky.js stF) a farebné polia na kopcoch (26-dedinka-scena.js) */
   --dv-st-sun: #FFD98C; --dv-st-coral: #FFB79C; --dv-st-sky: #A3D5FF; --dv-st-teal: #8FE3D2; --dv-st-leaf: #B9E89E; --dv-st-violet: #CBB9FF; --dv-st-krem: #FFF0D4;
@@ -15,7 +16,9 @@
   --dv-breza: #6FBE78; --dv-zem2: #4A3446; --dv-kamen-m: #6F86B8; --dv-kamen-p: #9C8A92; --dv-kamen-d: #625C92; --dv-lis: #3FA36A; --dv-lis-d: #2A7A55; --dv-lis-l: #9AD4B0;
   --dv-oblak: #5B55A6; --dv-cesta: #4A4A7A; --dv-nebo: #211C4E; --dv-kopec1: #2E3C73; --dv-kopec2: #2A4A6E; --dv-kopec3: #245566; --dv-kopec4: #1F5F5A; --dv-zem: #1C5A50;
   --dv-karta: #DCD4F4; --dv-j-sun: #F3DB9A; --dv-j-coral: #F4AA9C; --dv-j-teal: #93D9CB; --dv-j-sky: #A8CBF0; --dv-j-violet: #BDB0F2; --dv-j-leaf: #A6D8A6; --dv-j-sand: #CDB99C;
-  --dv-okno: #FFD766; --dv-svetlo: #FFD766; --dv-lesenie: #3A3570;
+  /* 5.17 noc: závesy presvitajú svetlom izby, kvety pri dverách sú tlmené, aby najviac svietili okná; dym je v mesačnom svetle bledý */
+  --dv-dym: #C3BCEE; --dv-zaves: #F5AE58; --dv-fk1: #C76073; --dv-fk2: #C09852; --dv-fk3: #A87F9E;
+  --dv-okno: #FFDB70; --dv-svetlo: #FFD766; --dv-lesenie: #3A3570;
   --dv-st-sun: #8C7752; --dv-st-coral: #8C5466; --dv-st-sky: #41619E; --dv-st-teal: #2E706C; --dv-st-leaf: #4B7A50; --dv-st-violet: #5E50A6; --dv-st-krem: #5C5182;
   --ds-pole1: #5E6A4C; --ds-pole2: #4A4790; --ds-pole3: #5E5560; --ds-pole4: #2F6458; --ds-pole5: #5E4670; --ds-pole-d: #0B0824;
 }
