@@ -1326,6 +1326,8 @@ new Function(src + `
   { const holé = w => w.replace(/[{}]/g, ''), ine = { i: 'y', y: 'i', í: 'ý', ý: 'í' }, vs = YPS_SL.flatMap(z => [...z.y, ...z.i]), V = new Set([...vs.map(holé), 'být', 'biť', 'byť', 'byt', 'bit', 'vyť', 'viť', 'výr', 'vír', 'my', 'mi', 'lyže', 'liže', 'ryť', 'riť']);
     for (const w of vs) ok(!V.has(w.replace(/\\{(.)\\}/, (x, p) => ine[p])), 'dvojznačné slovo ' + w);
     for (const w of ['citrón', 'cibuľa', 'nábytok', 'pýcha']) ok(vs.map(holé).includes(w), 'chýba ' + w); for (const z of YPS_SL) ok(z.y.length >= 4 && z.i.length >= 4, 'málo slov I/Y'); }
+  // Kto sa skryl?: „Nájdi všetky:“ sa pojí s tvarom psíky, nie psíkov
+  for (const k in SKR_MENA) ok(!/ov$/.test(SKR_MENA[k][1]), 'skryté: zlý tvar ' + SKR_MENA[k][1]);
   // Cestička: po pokazenom pláne a rýchlom Choď sa Múdra uprostred cesty nevráti na štart
   { st.hra = Hra51.novy('cesticka', false); const h = st.hra; Object.assign(h, { faza: 'hra', i: 0, uroven: 2 }); const m = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
     h.kola = [{ n: 4, m, s: [0, 0], g: [3, 0], hv: null, plan: true, min: false, opt: 3 }]; h.plan = ['p']; h.poz = [0, 0]; h.hv = true;

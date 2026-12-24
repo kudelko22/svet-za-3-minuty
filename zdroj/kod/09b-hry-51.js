@@ -392,8 +392,8 @@ const HRY51 = {
 };
 
 /* Kto sa skryl?: ciele (kresby Dedinky) a ich mená (koho hľadáme / všetky) */
-const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježkov'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíkov'],
-  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiakov'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
+const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježky'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíky'],
+  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiaky'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
 const SKR_CIELE = Object.keys(SKR_MENA).filter(k => k !== 'huby');
 const SKR_INE = ['sliepka', 'kacka', 'zajac', 'jez', 'macka', 'ovca', 'pes', 'studna', 'strasiak', 'sud', 'hojdacka', 'slnecnica', 'kvety', 'kamene', 'seno', 'lavicka', 'tulipany', 'huby', 'schranka'];
 const SKR_STROMY = ['gulaty', 'smrek', 'breza', 'jablon', 'ceresna'];
