@@ -206,10 +206,11 @@ function fillTemy() {
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
   if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
 }
-// 5.17: obrázky ďalších tém po troch na snímku, odhora nadol
+// 5.17: už zložené obrázky sa doplnia hneď (nebliknú), ostatné po troch na snímku, odhora nadol
 function doplnObrazky(z) {
-  const cakaju = [...z.querySelectorAll('.thumb[data-obr]')];
-  const dalej = () => { cakaju.splice(0, 3).forEach(o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t && o.isConnected) o.innerHTML = svg(t); }); if (cakaju.length && cakaju[0].isConnected) requestAnimationFrame(dalej); };
+  const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t && o.isConnected) o.innerHTML = svg(t); };
+  const cakaju = [...z.querySelectorAll('.thumb[data-obr]')].filter(o => !SVG_PAMAT[o.dataset.obr] || napln(o));
+  const dalej = () => { cakaju.splice(0, 3).forEach(napln); if (cakaju.length && cakaju[0].isConnected) requestAnimationFrame(dalej); };
   if (cakaju.length) requestAnimationFrame(dalej);
 }
 
