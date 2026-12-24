@@ -413,7 +413,7 @@ const Nahravky = {
 };
 Nahravky.nacitaj();
 const Hlas = {
-  hovori: false,
+  hovori: false, gen: 0, poistka: null,
   citaj(text, btn) {
     if (this.hovori) { this.stop(); return; }
     const casti = (Array.isArray(text) ? text : vetyZ(normVeta(text))).filter(Boolean);
@@ -428,18 +428,25 @@ const Hlas = {
     try {
       const s = window.speechSynthesis;
       if (!s) { toast('Tento telefón nevie čítať nahlas.'); return; }
-      const u = new SpeechSynthesisUtterance(text), v = hlasSk();
+      const u = new SpeechSynthesisUtterance(text), v = hlasSk(), g = ++this.gen, moj = () => g === this.gen; // koniec staršieho čítania nesmie zhasnúť novšie
+      const nejde = () => { if (!moj()) return; this.hotovo(); toast('Čítanie nahlas sa nepodarilo spustiť.'); };
+      let zacal = false;
       u.lang = 'sk-SK'; u.rate = .95; if (v) u.voice = v;
       if (!v && s.getVoices().length) toast('Slovenský hlas v telefóne chýba, číta sa iným hlasom.');
-      u.onend = u.onerror = () => this.hotovo();
+      u.onstart = () => { zacal = true; };
+      u.onend = () => { if (moj()) this.hotovo(); };
+      u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) { if (moj()) this.hotovo(); } else nejde(); };
+      // niektoré telefóny koniec ani chybu neohlásia: tlačidlo by ostalo svietiť a zvuky stíšené
+      clearTimeout(this.poistka);
+      this.poistka = setTimeout(() => { if (!moj()) return; if (zacal || s.speaking) this.hotovo(); else nejde(); }, 3000 + text.length * 160);
       this.hovori = true; if (btn) btn.classList.add('on');
       // Safari na iPhone niekedy nič neprečíta, keď sa cancel() zavolá tesne pred speak()
       if (s.speaking || s.pending) s.cancel();
       s.speak(u);
     } catch (e) { toast('Čítanie nahlas sa nepodarilo spustiť.'); }
   },
-  hotovo() { this.hovori = false; document.querySelectorAll('.read.on').forEach(b => b.classList.remove('on')); },
-  stop() { Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
+  hotovo() { this.hovori = false; clearTimeout(this.poistka); document.querySelectorAll('.citaj.on, .spr-citaj.on').forEach(b => b.classList.remove('on')); },
+  stop() { this.gen++; Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
 };
 
 /* Efekty: jemné hviezdičky (iskričky) a srdiečka na plátne cez celú obrazovku. Konfety v appke nie sú (vlastník ich nechce, 12/2026):

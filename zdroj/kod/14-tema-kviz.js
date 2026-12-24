@@ -13,7 +13,8 @@ const KVIZY = {
 };
 const druhKvizu = f => f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'rychly';
 const kvizKluc = d => 'kviz-zamok-' + d + '-' + (st.dietaId || 'x');
-const kvizMinuty = d => Math.max(0, Math.ceil((S.get(kvizKluc(d), 0) - Date.now()) / 60000));
+// prestávka nikdy netrvá dlhšie ako má (posunuté hodiny v telefóne by ju predĺžili aj na dni)
+const kvizMinuty = d => { const m = Math.ceil((S.get(kvizKluc(d), 0) - Date.now()) / 60000); return m > 0 && m <= KVIZY[d].min ? m : 0; };
 const kvizZamkni = d => S.set(kvizKluc(d), Date.now() + KVIZY[d].min * 60000);
 const kvizPopis = (d, text) => kvizMinuty(d) ? `Znova o ${kvizMinuty(d)} min. Medzitým skús niečo iné!` : text;
 // téma bez jedinej správnej odpovede sa nezapíše a strom múdrosti nenarastie: treba skúsiť otázky ešte raz
@@ -33,7 +34,9 @@ function startKviz(druh = '') {
   const navyse = u => KVIZ_SADY.filter(s => u.includes(s.u) && TV().some(t => t.id === s.tid)).flatMap(s => s.z.map(q => ({ t: 'q', q, tid: s.tid })));
   const vsetky = vyzva ? [...VYZVA.filter(x => byId(x.tid)).map(q => ({ t: 'q', q, tid: q.tid })), ...navyse([3])]
     : [...TV().flatMap(t => t.z.filter(q => tazky ? q.v === 's' : pre(q)).map(naVek).map(q => ({ t: 'q', q, tid: t.id }))), ...navyse(tazky ? [2] : st.vek === 'starsi' ? [1, 2] : [1])];
-  const qs = mix(vsetky.length).slice(0, vyzva ? 10 : tazky ? 8 : 5).map(i => ({ ...vsetky[i], poradie: mix(vsetky[i].q.a.length) }));
+  // tá istá otázka je v niektorých témach aj sadách, v jednom kvíze má byť raz
+  const bolo = new Set(), rozne = mix(vsetky.length).filter(i => !bolo.has(vsetky[i].q.q) && bolo.add(vsetky[i].q.q));
+  const qs = rozne.slice(0, vyzva ? 10 : tazky ? 8 : 5).map(i => ({ ...vsetky[i], poradie: mix(vsetky[i].q.a.length) }));
   st.flow = { typ: 'kviz', tazky, vyzva, zivoty: KVIZY[d].zivoty, maxZivoty: KVIZY[d].zivoty, i: 0, odp: {}, from: st.view, kroky: [...qs, { t: 'koniec' }] };
   Zvuk.play('start'); render(); window.scrollTo(0, 0);
 }

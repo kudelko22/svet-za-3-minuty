@@ -1322,5 +1322,45 @@ new Function(src + `
   Rodic.do = Date.now() - 1; if (RodicPanel.views.rodic() !== '' || Rodic.odomknute) zle.push('panel sa po čase nezamkol');
   Rodic.zamkni(); window.Cloud = C0; Object.assign(st, s0);
   if (zle.length) { console.log('CHYBY 5.17 A4', zle); process.exit(1); } })()`)();
+// 5.17 A2: hry, kvízy, angličtina, hlas a Režim do auta
+{ let cas = 0, por = 0; const rad = new Map(), nast = (fn, ms, op) => { rad.set(++por, { fn, na: cas + (ms || 0), op }); return por; }, zrus = i => rad.delete(i);
+  const tik = ms => { const do_ = cas + ms; for (;;) { const [i, x] = [...rad].filter(([, y]) => y.na <= do_).sort((a, b) => a[1].na - b[1].na)[0] || []; if (!x) break; cas = Math.max(cas, x.na); if (x.op) x.na = cas + x.op; else rad.delete(i); x.fn(); } cas = do_; };
+  const TTS = { druh: 'ok', speaking: false, pending: false, reci: 0, getVoices: () => [], cancel() { this.speaking = false; }, addEventListener() {},
+    speak(u) { this.reci++; if (this.druh === 'chyba') nast(() => u.onerror && u.onerror({ error: 'synthesis-failed' }), 5); if (this.druh === 'ok') nast(() => { if (u.onstart) u.onstart(); nast(() => u.onend && u.onend(), 50); }, 5); } };
+  const okno = global.window; global.window = { ...okno, Cloud: null, speechSynthesis: TTS };
+  try { new Function('setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'speechSynthesis', 'SpeechSynthesisUtterance', 'tik', src + `
+{ const zle = [], ok = (v, t) => { if (!v) zle.push(t); };
+  // tá istá slovná hra nesmie byť hotová hneď na začiatku (opakované písmená)
+  st.vek = 'starsi'; for (let i = 0; i < 400; i++) for (const k of KV_HRY.slovo(false)) ok(k.moz.map(m => m.z).join() !== k.sprav.join(), 'slovo je poskladané hneď: ' + k.sprav.join(''));
+  // I alebo Y?: slovo, ktoré platí s oboma písmenami, sa nedá pýtať; pravopis známych chýb
+  { const holé = w => w.replace(/[{}]/g, ''), ine = { i: 'y', y: 'i', í: 'ý', ý: 'í' }, vs = YPS_SL.flatMap(z => [...z.y, ...z.i]), V = new Set([...vs.map(holé), 'být', 'biť', 'byť', 'byt', 'bit', 'vyť', 'viť', 'výr', 'vír', 'my', 'mi', 'lyže', 'liže', 'ryť', 'riť']);
+    for (const w of vs) ok(!V.has(w.replace(/\\{(.)\\}/, (x, p) => ine[p])), 'dvojznačné slovo ' + w);
+    for (const w of ['citrón', 'cibuľa', 'nábytok', 'pýcha']) ok(vs.map(holé).includes(w), 'chýba ' + w); for (const z of YPS_SL) ok(z.y.length >= 4 && z.i.length >= 4, 'málo slov I/Y'); }
+  // Kto sa skryl?: „Nájdi všetky:“ sa pojí s tvarom psíky, nie psíkov
+  for (const k in SKR_MENA) ok(!/ov$/.test(SKR_MENA[k][1]), 'skryté: zlý tvar ' + SKR_MENA[k][1]);
+  // Cestička: po pokazenom pláne a rýchlom Choď sa Múdra uprostred cesty nevráti na štart
+  { st.hra = Hra51.novy('cesticka', false); const h = st.hra; Object.assign(h, { faza: 'hra', i: 0, uroven: 2 }); const m = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+    h.kola = [{ n: 4, m, s: [0, 0], g: [3, 0], hv: null, plan: true, min: false, opt: 3 }]; h.plan = ['p']; h.poz = [0, 0]; h.hv = true;
+    HRY51.cesticka.klik(h, { h51: 'chod' }); tik(300 + 380 + 10); ok(!h.ide && h.chyba, 'cestička: plán sa mal pokaziť'); h.plan = ['p', 'p', 'p']; HRY51.cesticka.klik(h, { h51: 'chod' }); tik(300 + 380 + 60); ok(h.poz[0] === 2, 'cestička: Múdra skočila na štart uprostred cesty ' + h.poz); tik(800); ok(h.odp && h.poz[0] === 3, 'cestička: nedošla'); Hra.zrus(); tik(3000); ok(!st.hra, 'cestička: časovač po odchode'); }
+  // angličtina: v možnostiach nie sú dva preklady, ktoré by mohli byť obidva správne; medzera má preklad
+  for (const vek of ['mladsi', 'starsi']) { st.vek = vek; for (let d = 0; d < 700; d++) for (const o of Ang.otazky(20000 + d)) { const naj = x => ANG_SLOVA.find(w => w.en === x || w.sk === x), s = naj(o.o[o.s]);
+    if (o.t === 'Čo znamená veta') continue; o.o.forEach((x, i) => { const w = naj(x); if (i !== o.s && s && w) ok(!Ang.podobne(w, s), 'angličtina: dve možné odpovede ' + o.slovo + ' ' + o.o.join('/')); });
+    if (o.slovo.includes('_____')) ok(/^Doplň chýbajúce slovo: ./.test(o.t), 'angličtina: medzera bez prekladu'); } }
+  // prestávka kvízu nikdy nie je dlhšia ako má (posunuté hodiny) a po čase skončí
+  for (const d of Object.keys(KVIZY)) { kvizZamkni(d); ok(kvizMinuty(d) === KVIZY[d].min, 'prestávka ' + d); S.set(kvizKluc(d), Date.now() + 3 * 864e5); ok(kvizMinuty(d) === 0, 'prestávka po posunutí hodín ' + d); S.set(kvizKluc(d), Date.now() - 1000); ok(kvizMinuty(d) === 0, 'prestávka neskončila ' + d); S.del ? S.del(kvizKluc(d)) : S.set(kvizKluc(d), 0); }
+  for (let i = 0; i < 60; i++) for (const d of ['', 'tazky', 'vyzva']) { startKviz(d); const q = st.flow.kroky.filter(k => k.t === 'q').map(k => k.q.q); ok(new Set(q).size === q.length && q.length === (d === 'vyzva' ? 10 : d ? 8 : 5), 'kvíz má otázku dvakrát ' + d); } st.flow = null;
+  // radová číslovka vetu nekončí
+  ok(vetyZ('Bolo to 17. novembra 1989. V 19. storočí nie. Koniec v roku 1868. Svietil.').length === 4, 'vety: radová číslovka'); ok(vetyZ('Ahoj! Ako? Tak.').length === 3, 'vety');
+  // hlas: po dočítaní, chybe aj tichu tlačidlo zhasne; koniec staršieho čítania nezhasne novšie
+  { const bol = document.querySelectorAll; let sel = ''; document.querySelectorAll = s => { sel = s; return []; };
+    Nahravky.zoznam = null; Hlas.citaj('Skúška hlasu.'); ok(Hlas.hovori, 'hlas nezačal'); tik(200); ok(!Hlas.hovori && sel.includes('.citaj.on'), 'hlas: tlačidlo po dočítaní svieti');
+    speechSynthesis.druh = 'ticho'; Hlas.citaj('Skúška hlasu.'); tik(200); ok(Hlas.hovori, 'hlas: skončil priskoro'); tik(30000); ok(!Hlas.hovori, 'hlas: bez udalostí neskončí');
+    speechSynthesis.druh = 'chyba'; Hlas.citaj('Skúška hlasu.'); tik(200); ok(!Hlas.hovori, 'hlas: chyba'); speechSynthesis.druh = 'ok'; document.querySelectorAll = bol; }
+  // Režim do auta: s hlasom prejde celý, bez hlasu sa sám nepreskáče po hviezdy a v pozadí nespustí ďalšiu tému
+  const T0 = TV().find(t => !st.done.includes(t.id)).id; S.set('auto-pokracovat', true);
+  for (const druh of ['chyba', 'ticho']) { speechSynthesis.druh = druh; Auto.start(T0); tik(600000); ok(st.auto && st.auto.stav === 'rucne' && st.auto.tid === T0 && !st.done.includes(T0), 'auto: ' + druh + ' preskákal tému'); Auto.stop(false); }
+  speechSynthesis.druh = 'ok'; Auto.start(T0); const a = st.auto; for (let i = 0; i < 400 && a.stav !== 'koniec'; i++) tik(1000); ok(a.stav === 'koniec' && st.done.includes(T0), 'auto: neprešiel do konca');
+  document.hidden = true; tik(60000); ok(st.auto === a, 'auto: ďalšia téma sa spustila v pozadí'); document.hidden = false; tik(20000); ok(st.auto && st.auto !== a, 'auto: po návrate nepokračuje'); Auto.ovladaj('pauza'); { const k = st.auto.k; tik(60000); ok(st.auto.k === k, 'auto: pauza nestojí'); } Auto.stop(false); const r = speechSynthesis.reci; tik(60000); ok(!st.auto && speechSynthesis.reci === r, 'auto: hovorí aj po zastavení');
+  if (zle.length) { console.log('CHYBY 5.17 A2', [...new Set(zle)].slice(0, 20)); process.exit(1); } }`)(nast, zrus, (fn, ms) => nast(fn, ms, ms), zrus, TTS, class { constructor(t) { this.text = t; } }, tik); } finally { global.window = okno; } }
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
