@@ -233,16 +233,16 @@ const DedScena = {
     plocha(DS_X - 118, DS_X + 118, DS_STROM[1] - 172, DS_STROM[1] - 8, 6);
     for (let j = bj(DS_STROM[1]); j <= bj(DS_STROM[1] + 21); j++) for (let i = bi(DS_X - 82); i <= bi(DS_X + 82); i++) { const x = i * GX, y = Y0 + j * GY; if (((x - DS_X) / 80) ** 2 + ((y - DS_STROM[1]) / 20) ** 2 < 1) ciel[j * C + i] = 1; }
     // hľadanie (Dijkstra s binárnou haldou), skončí pri prvom cieli
-    const dist = new Float64Array(N), odkial = new Int32Array(N), H = [], HD = [];
-    const vloz = (k, v) => { let i = H.length; H.push(k); HD.push(v); while (i) { const r = (i - 1) >> 1; if (HD[r] <= v) break; H[i] = H[r]; HD[i] = HD[r]; i = r; } H[i] = k; HD[i] = v; };
-    const vyber = () => { const k = H[0], v = HD[0], lk = H.pop(), lv = HD.pop(); if (H.length) { let i = 0; for (;;) { let a = 2 * i + 1; if (a >= H.length) break; if (a + 1 < H.length && HD[a + 1] < HD[a]) a++; if (HD[a] >= lv) break; H[i] = H[a]; HD[i] = HD[a]; i = a; } H[i] = lk; HD[i] = lv; } return [k, v]; };
-    const SUS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [-2, 1], [2, -1], [-2, -1]].map(([a, b]) => [a, b, Math.hypot(a * GX, b * GY * 1.5)]);
+    const dist = new Float64Array(N), odkial = new Int32Array(N), H = new Int32Array(N * 12), HD = new Float64Array(N * 12); let nH = 0, minV = 0; // typové polia, aby hľadanie nerobilo smeti
+    const vloz = (k, v) => { let i = nH++; while (i) { const r = (i - 1) >> 1; if (HD[r] <= v) break; H[i] = H[r]; HD[i] = HD[r]; i = r; } H[i] = k; HD[i] = v; };
+    const vyber = () => { const k = H[0]; minV = HD[0]; nH--; const lk = H[nH], lv = HD[nH]; if (nH) { let i = 0; for (;;) { let a = 2 * i + 1; if (a >= nH) break; if (a + 1 < nH && HD[a + 1] < HD[a]) a++; if (HD[a] >= lv) break; H[i] = H[a]; HD[i] = HD[a]; i = a; } H[i] = lk; HD[i] = lv; } return k; };
+    const SUS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [-2, 1], [2, -1], [-2, -1]].map(([a, b]) => [a, b, Math.hypot(a * GX, b * GY * 1.5)]), SA = SUS.map(q => q[0]), SB = SUS.map(q => q[1]), SL = SUS.map(q => q[2]);
     const hladaj = (x, y) => {
       const z = bj(y) * C + bi(x); if (ciel[z]) return [z];
-      dist.fill(Infinity); dist[z] = 0; odkial[z] = -1; H.length = HD.length = 0; vloz(z, 0);
-      while (H.length) { const [k, v] = vyber(); if (v > dist[k]) continue; if (ciel[k]) { const out = []; for (let q = k; q >= 0; q = odkial[q]) out.push(q); return out.reverse(); }
+      dist.fill(Infinity); dist[z] = 0; odkial[z] = -1; nH = 0; vloz(z, 0);
+      while (nH) { const k = vyber(), v = minV; if (v > dist[k]) continue; if (ciel[k]) { const out = []; for (let q = k; q >= 0; q = odkial[q]) out.push(q); return out.reverse(); }
         const i = k % C, j = (k - i) / C;
-        for (const [a, b, l] of SUS) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= C || jj >= RW) continue; const kk = jj * C + ii, c = cena[kk]; if (c === Infinity) continue;
+        for (let s = 0; s < 12; s++) { const a = SA[s], b = SB[s], l = SL[s], ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= C || jj >= RW) continue; const kk = jj * C + ii, c = cena[kk]; if (c === Infinity) continue;
           if (a && b && (Math.abs(a) === 2 ? cena[j * C + i + a / 2] === Infinity || cena[jj * C + i + a / 2] === Infinity : cena[j * C + ii] === Infinity && cena[jj * C + i] === Infinity)) continue; // 5.16: krok nesmie preskočiť roh veci
           const nv = v + l * c; if (nv < dist[kk]) { dist[kk] = nv; odkial[kk] = k; vloz(kk, nv); } } }
       return null;
