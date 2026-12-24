@@ -4,13 +4,18 @@
 const VERZIA = 'svet3-v66';
 const JADRO = ['./', 'index.html', 'temy.js', 'obrazky.js', 'misie.js', 'kvizy.js', 'tyzden.js', 'anglictina.js', 'rodic-brana.js', 'rodic-panel.js', 'manifest.webmanifest', 'sukromie.html', 'podmienky.html', 'cookies.html', 'licencie.html', 'pravne.css', 'pisma/grandstander-latin.woff2', 'pisma/grandstander-latin-ext.woff2', 'pisma/atkinson-next-latin.woff2', 'pisma/atkinson-next-latin-ext.woff2', 'pisma/mali-400-latin.woff2', 'pisma/mali-400-latin-ext.woff2', 'pisma/mali-600-latin.woff2', 'pisma/mali-600-latin-ext.woff2', 'pisma/mali-700-latin.woff2', 'pisma/mali-700-latin-ext.woff2', 'ikony/ikona-192.png', 'ikony/ikona-512.png', 'z/listok.wav', 'z/strana.wav', 'z/peciatka.wav', 'z/mudra.wav'];
 
+// Veci, ktoré sa medzi verziami nemenia (knižnice Firebase, písma, emoji), majú vlastnú pamäť: nová verzia appky ich nezmaže.
+const TRVALE = 'svet3-trvale', FIREBASE = ['app', 'auth', 'firestore'].map(x => 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + x + '.js');
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERZIA).then(c => c.addAll(JADRO)).then(() => self.skipWaiting()));
+  // knižnice hneď pri inštalácii, inak sa po prvom otvorení bez internetu nedá dostať k postupu; keď sa nestiahnu, appka sa nainštaluje aj tak
+  const trvale = caches.open(TRVALE).then(c => Promise.all(FIREBASE.map(async u => (await c.match(u)) || c.add(u).catch(() => {}))));
+  e.waitUntil(Promise.all([caches.open(VERZIA).then(c => c.addAll(JADRO)), trvale.catch(() => {})]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(k => Promise.all(k.filter(x => x !== VERZIA).map(x => caches.delete(x))))
+    .then(k => Promise.all(k.filter(x => x !== VERZIA && x !== TRVALE).map(x => caches.delete(x))))
     .then(() => self.clients.claim()));
 });
 
@@ -35,7 +40,7 @@ self.addEventListener('fetch', e => {
       return Promise.race([zo_siete.catch(zaloha), pomaly]);
     }));
   } else if (stale) {
-    e.respondWith(caches.open(VERZIA).then(async c => {
+    e.respondWith(caches.open(TRVALE).then(async c => {
       const ulozene = await c.match(r);
       return ulozene || fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; });
     }));
