@@ -12,9 +12,12 @@ const RodicPanel = (() => {
   function brana() {
     const C = cloud();
     if (!C || !C.rodic.profil) { setTimeout(() => Rodic.chod('vyber')); return true; }
-    if (!Rodic.jeOdomknute()) { if (C.rodicDietaZavri) C.rodicDietaZavri(); setTimeout(() => Rodic.chod('rodicPin')); return true; }
+    if (!platiZamok()) { if (C.rodicDietaZavri) C.rodicDietaZavri(); setTimeout(() => Rodic.chod('rodicPin')); return true; }
     return false;
   }
+  // Prekreslenie (napríklad nová správa z cloudu) čas do zamknutia nepredlžuje, predlžuje ho len dotyk, kláves alebo posúvanie
+  function platiZamok() { if (Rodic.odomknute && Date.now() <= Rodic.do) return true; Rodic.zamkni(); return false; }
+  if (typeof addEventListener === 'function') ['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, () => { if (Rodic.odomknute && /^rodic/.test(st.faza)) Rodic.jeOdomknute(); }, { capture: true, passive: true }));
   const serieDni = dni => {
     let n = 0; const d = new Date();
     if (!dni.includes(key(d))) d.setDate(d.getDate() - 1);
@@ -137,7 +140,9 @@ const RodicPanel = (() => {
     else if (d.rpZmenPin !== undefined) {
       const s = (document.getElementById('rp-pin-star') || {}).value || '', n = (document.getElementById('rp-pin-nov') || {}).value || '';
       if (!/^\d{4}$/.test(s) || !/^\d{4}$/.test(n)) { Zvuk.play('bad'); toast('PIN má mať 4 číslice.'); return true; }
-      C.rodicZmenPin(s, n).then(() => { Zvuk.play('ok'); toast('PIN je zmenený.'); rp.pin = false; render(); }, e => { Zvuk.play('bad'); toast(chyba(e)); });
+      if (rp.meniPin) return true; // druhé rýchle ťuknutie: prvá zmena ešte beží
+      rp.meniPin = true;
+      C.rodicZmenPin(s, n).then(() => { Zvuk.play('ok'); toast('PIN je zmenený.'); rp.pin = false; render(); }, e => { Zvuk.play('bad'); toast(chyba(e)); }).finally(() => { rp.meniPin = false; });
     }
     else if (d.rpOdhlas !== undefined) { Zvuk.play('whoosh'); zavri(); C.akcia('odhlas', '', ''); }
     else if (d.rpUprav) {
