@@ -19,7 +19,13 @@ body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
 /* nástup scény nesmie po skončení nechať transform: inak sa pevný šuflík stavania ráta od scény a na šírku (alebo po otočení) je mimo obrazovky */
-.anim > .ds { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
+/* 5.17: veľká kresba sa prvýkrát maľuje aj pol sekundy a dovtedy vidno farbu stránky (v noci čierne, cez deň krémové bliknutie medzi Domovom a dedinkou).
+   Stránka má preto v dedinke hneď farbu trávy a prelína sa len kresba. */
+body.ded-kraj { background-image: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); } /* obrázok, nie farba: tá sa na stránke prelína 0,35 s */
+body.ded-kraj .blobs { display: none; }
+.ds:not(.ds-izba) { background: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); }
+.anim > .ds:not(.ds-izba) :is(.ds-svg, .ds-nebo) { animation: dsIn .3s ease-out backwards; }
+.anim > .ds-izba { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
 @keyframes dsIn { from { opacity: 0; } }
 .ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100vh - 160px); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
