@@ -110,7 +110,7 @@ const Misie = {
     return `${m.vys ? `<div class="card misia-vys"><small class="lbl-mala">Vysvetlenie</small><p>${esc(m.vys)}</p></div>` : ''}
       <div class="card misia-fakt"><small class="lbl-mala">Zaujímavosť</small><p>${ikn('hviezda')} ${esc(m.fakt)}</p></div>
       <div class="card misia-rodic"><span class="misia-rodic-ik">${IK.rodina}</span><div><small class="lbl-mala">Pre rodiča</small><p>${esc(m.rodic)}</p></div></div>
-      ${k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : '<p class="muted">Hviezdy za dnes už máš. Tu ide hlavne o objavovanie.</p>'}
+      ${k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : `<p class="muted">${this.data().bodyDen === key(new Date()) ? 'Hviezdy za dnes už máš.' : 'Táto misia bola bez hviezd. Tie čakajú v misii dňa.'} Tu ide hlavne o objavovanie.</p>`}
       ${odmenyHtml(k)}
       <div class="card misia-von"><small class="lbl-mala">Mimo appky</small><p>${esc(m.von || T.von)}</p></div>
       <button class="btn wide cta" data-go="domov">Hotovo, idem objavovať</button>`;
