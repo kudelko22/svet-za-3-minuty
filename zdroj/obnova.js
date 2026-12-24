@@ -77,6 +77,6 @@ async function obnova(argy, io = {}) {
 
 if (require.main === module) {
   process.on('SIGINT', () => { console.error('\nPrerušené. OBNOVA NIE JE DOKONČENÁ.'); process.exit(130); });
-  obnova(process.argv.slice(2)).catch(e => { console.error('\nOBNOVA SA NEPODARILA.\n' + J.vysvetli(e)); process.exitCode = 1; });
+  obnova(process.argv.slice(2)).catch(e => { console.error('\nOBNOVA SA NEPODARILA.\n' + J.vysvetli(e)); process.exitCode = 1; }).finally(() => console.log('\nOkno zavrieš stlačením ľubovoľného klávesu.'));
 }
 module.exports = { obnova, presun, davky };

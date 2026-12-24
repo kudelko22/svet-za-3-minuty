@@ -88,16 +88,20 @@ async function zaloha(argy, io = {}) {
     const r = J.zmazStare(priecinok, projekt, meno); zmazane = r.zmazane;
     hlas(`Záloh v priečinku: ${r.ostalo}` + (zmazane.length ? `, starých zmazaných: ${zmazane.length}` : ''));
   } catch (e) { hlas('Nová záloha je v poriadku, len staré sa nepodarilo zmazať: ' + e.message); }
+  try { upozorni(priecinok, projekt, teraz, hlas); } catch (e) {}   // nová záloha už platí, upozornenie ju nesmie zhodiť
+  return { cesta: u.cesta, opis, citani: f.citani, zmazane };
+}
+
+function upozorni(priecinok, projekt, teraz, hlas) {
   const hranica = teraz - J.STARE_DNI * 864e5, stare = J.zoznamZaloh(priecinok, projekt).filter(z => z.cas < hranica);
   if (stare.length) hlas(`\nTieto zálohy majú viac než ${J.STARE_DNI} dní a môžu v nich byť aj zmazané účty. Zmaž ich ručne:\n` + stare.map(z => '  ' + z.meno).join('\n'));
   const nedokoncene = fs.readdirSync(priecinok).filter(m => /^NEDOKONCENE_svetom-zaloha_.*\.tmp$/.test(m));
   if (nedokoncene.length) hlas('\nV priečinku ostal nedokončený súbor, nie je to záloha, môžeš ho zmazať:\n' + nedokoncene.map(m => '  ' + m).join('\n'));
-  return { cesta: u.cesta, opis, citani: f.citani, zmazane };
 }
 
 const NEUPLNA = 'ZÁLOHA NIE JE ÚPLNÁ. Nič som neuložil a staré zálohy ostali.';
 if (require.main === module) {
   process.on('SIGINT', () => { console.error('\nPrerušené. ' + NEUPLNA); process.exit(130); });
-  zaloha(process.argv.slice(2)).catch(e => { console.error('\n' + NEUPLNA + '\n' + J.vysvetli(e)); process.exitCode = 1; });
+  zaloha(process.argv.slice(2)).catch(e => { console.error('\n' + NEUPLNA + '\n' + J.vysvetli(e)); process.exitCode = 1; }).finally(() => console.log('\nOkno zavrieš stlačením ľubovoľného klávesu.'));
 }
 module.exports = { zaloha, nastavenie, SUBOR_NASTAVENI, PREDVOLENY, NEUPLNA };

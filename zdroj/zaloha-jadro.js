@@ -172,7 +172,7 @@ function zoznamZaloh(priecinok, projekt) {
       if (!fs.lstatSync(c).isFile()) continue;
       const { hlavicka } = rozober(fs.readFileSync(c)), cas = Date.parse(hlavicka.vytvorene);
       if (hlavicka.nazov === meno && hlavicka.projekt === projekt && cas) von.push({ meno, cesta: c, cas, dokumentov: hlavicka.dokumentov });
-    } catch (e) { if (!(e instanceof Zlyhanie)) throw e; }
+    } catch (e) {}   // súbor, ktorý sa nedá overiť, nie je úplná záloha a nikdy sa nemaže
   }
   return von.sort((a, b) => b.cas - a.cas || (a.meno < b.meno ? 1 : -1));
 }
@@ -310,7 +310,7 @@ async function precitajFirestore({ zaklad, projekt, hlavicky, najviac = 25000, s
     hlas('Rýchly spôsob server neprijal, čítam kolekciu po kolekcii (stojí to viac čítaní).');
   }
   if (spolu !== null) {
-    hlas(`V databáze je ${spolu} dokumentov, čítam…`);
+    hlas(`Dokumentov v databáze: ${spolu}. Čítam…`);
     if (spolu + cit.pocet > najviac) throw new Zlyhanie(`Databáza má ${spolu} dokumentov a záloha smie minúť najviac ${najviac} čítaní z dennej kvóty 50 000.\nTú istú kvótu používa appka, deťom by dnes mohla prestať fungovať. Ak to chceš aj tak, pridaj --najviac-citani 45000 a spusti to ráno pred 9:00.`);
     const dokumenty = [];
     for (let posledny = null; ;) {
