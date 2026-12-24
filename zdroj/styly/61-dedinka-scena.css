@@ -24,6 +24,7 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
 body.ded-kraj { background-image: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); } /* obrázok, nie farba: tá sa na stránke prelína 0,35 s */
 body.ded-kraj .blobs { display: none; }
 .ds:not(.ds-izba) { background: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); }
+.anim > .ds:not(.ds-izba) { animation: none; } /* nie rise: posun by pokazil meranie výšky scény */
 .anim > .ds:not(.ds-izba) :is(.ds-svg, .ds-nebo) { animation: dsIn .3s ease-out backwards; }
 .anim > .ds-izba { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
 @keyframes dsIn { from { opacity: 0; } }
