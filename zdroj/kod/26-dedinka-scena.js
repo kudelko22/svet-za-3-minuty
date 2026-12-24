@@ -67,7 +67,7 @@ const dsVstup = (typ, x, y, s, zrk, k = 1, bok = 0, mal = null) => { // bok: 0 c
   const vrece = (a, b) => I(`M${n(a - 6.500)} ${b}q-3.500-7.500 1-13h11q4.500 5.500 1 13-6.500 2-13 0z`, 'var(--dv-krem)') + I(`M${n(a - 4.500)} ${b - 13}l-2-4.500h13l-2 4.500z`, 'var(--dv-kamen-p)') + C(`M${n(a)} ${n(b - 2.500)}v-6.500m0 3l-2.800-2.400m2.800 2.400l2.800-2.400m-2.800 5.200l-2.800-2.400m2.800 2.400l2.800-2.400`, 'var(--sun-d)', 1.700), tekvica = () => I('M19.500 24.500q-5-6 0-10.500 3-2 5-1 2-1 5 1 5 4.500 0 10.500-5 2-10 0z', 'var(--coral)') + C('M24.500 13.500v11M20.500 15.500q-2 4 .5 8M28.500 15.500q2 4-.5 8', 'var(--coral-d)', 1.200) + C('M24.500 13q0-3 2.500-4', 'var(--dv-lis-d)', 2.400);
   const tesnyPlot = () => { const N = [[-1, m[0]], [1, m[1]]], X = (q, i) => q * (19.500 + 6 * i), d = 4 * m[2] - 4, Y = i => 11.500 - 1.500 * i - d, lat = (p, q) => `M${n(p - 2.700)} ${n(q)}v-12l2.700-3.200 2.700 3.200v12z`;
     return N.map(([q, i]) => { const e = 19.500 + 6 * (i - 1) + 3.500, r = v => `M${n(q * e)} ${n(Y(i - 1) - v)}L${n(q * 13)} ${n(13 - d - v)}`;
-      return (i ? (i > 1 ? krik(q * 25, n(6 - d), 9, 11) : '') + kvety([[q * 18.500, -1 - d, 2], [q * 25, -3.500 - d, 0], [q * 31.500, -.5 - d, 1]].slice(0, i), 6.500) + C(r(3) + r(9), 'var(--ink)', 4.400) + C(r(3) + r(9), 'var(--dv-kamen-p)', 2) + I(Array.from({ length: i }, (_, j) => lat(X(q, j), Y(j))).join(''), 'var(--dv-biela)', 1.500) : '')
+      return (i ? (i > 1 ? krik(q * 24.500 - 2, n(6 - d), 7.500, 10) : '') + kvety([[q * 18.500, -1 - d, 2], [q * 25, -3.500 - d, 0], [q * 31.500, -.5 - d, 1]].slice(0, i), 6.500) + C(r(3) + r(9), 'var(--ink)', 4.400) + C(r(3) + r(9), 'var(--dv-kamen-p)', 2) + I(Array.from({ length: i }, (_, j) => lat(X(q, j), Y(j))).join(''), 'var(--dv-biela)', 1.500) : '')
         + I(`M${q * 13} ${14 - d}l${q * 7} 5v-10.500q${-q * 3}-5 ${-q * 7}-5z`, 'var(--teal)') + C(`M${q * 15.400} ${14.500 - d}v-8M${q * 17.800} ${16 - d}v-8`, 'var(--teal-d)', 1.400) + I(`M${q * 13 - 2.800} ${15.500 - d}v-18h5.600v18z`, 'var(--dv-drevo)') + I(el(q * 13, -4 - d, 3.700, 3.700), 'var(--coral)'); }).join(''); };
   // malá vec pri stene na strane, kde pre chodník nie je miesto na celý dvorček: patrí k tomu istému domčeku, päta najviac 10
   const mala = q => ({
@@ -319,9 +319,9 @@ const DedScena = {
     this._vstupy = {}; dvere.forEach(v => { if (!v.dvor) return; const c = out.find(q => q.b[0][0] === v.x && Math.abs(q.b[0][1] - v.y + 1) < .01), W = v.dvor[2] * v.s, m0 = this.vstupMiesto(v.typ, v.vx, v.y, v.s), MZ = [1, .9, .8, .7, .62], bz = []; let bok = 0;
       out.forEach(q => q.b.forEach(p => { const dx = p[0] - v.vx; if (p[1] > v.y + v.s && p[1] < v.y + 24 * v.s && Math.abs(dx) < W + 20 && !(q === c && Math.abs(p[0] - v.x) < 12 * v.s)) bz.push([dx, p[1] - v.y, q === c, 8.500 * dsMier(p[1])]); }));
       // miesto na strane z: predmety do vzdialenosti X nesmú stáť na cudzom chodníku (päta F) ani na vlastnom, ktorý sa popri nich vracia hore (päta O); vlastný smie z dvorčeka odísť dopredu aj do strany pod nimi (pri iglu ho zakryje sneh)
-      const [FC, FV] = v.typ === 'chalupka' ? [19, 15] : [22, 14], miesto = (z, X, F, O) => !bz.some(([dx, h, vl, w]) => dx * z > 0 && (vl ? v.typ !== 'iglu' && h < O * v.s && Math.abs(dx) - w * .55 < X * v.s : h < F * v.s && Math.abs(dx) - w < X * v.s));
+      const [FC, FV] = v.typ === 'chalupka' ? [19, 15] : [22, 18], miesto = (z, X, F, O) => !bz.some(([dx, h, vl, w]) => dx * z > 0 && (vl ? v.typ !== 'iglu' && h < O * v.s && Math.abs(dx) - w < X * v.s : h < F * v.s && Math.abs(dx) - w < X * v.s));
       const strana = z => MZ.find(k => k <= m0 + .02 && miesto(z, v.dvor[2] * k, FC * k, FV * k)) || 0, l = strana(-1), r = strana(1), q = Math.min(1, m0), naj = Math.max(l, r), stred = !bz.some(([dx, h, vl, w]) => !vl && h < 24 * q * v.s && Math.abs(dx) - w < 11 * q * v.s) ? 1 : 0;
-      let k = Math.min(l, r), mal = null; const mala = (z, k) => miesto(z, 29 * k, 15 * k, 10 * k) ? 1 : miesto(z, 25 * k, 11 * k, 6 * k) ? 2 : 0;
+      let k = Math.min(l, r), mal = null; const mala = (z, k) => miesto(z, 29 * k, 16 * k, 14 * k) ? 1 : miesto(z, 25 * k, 12 * k, 10 * k) ? 2 : 0;
       // tesné miesto: chalúpka má vždy celú bránku a toľko latiek, koľko sa zmestí; ostatné majú jednu stranu plnú a pri druhej malú vec, alebo malé veci po oboch stranách
       if (v.typ === 'chalupka' ? k < .8 : k < .7) {
         if (v.typ === 'chalupka') { const lat = (z, d) => [3, 2, 1].find(i => miesto(z, (16.500 + 6 * i) * q, (19 - d) * q, (13 - d) * q)) || 0; mal = [0, 4, 8].filter(d => !bz.some(([dx, h, vl, w]) => !vl && h < (d > 4 ? 8 : 19 - d) * q * v.s && Math.abs(dx) - w < 14 * q * v.s)).map(d => [lat(-1, d), lat(1, d), 1 + d / 4]).reduce((a, b) => a && Math.min(a[0] + a[1], 4) >= Math.min(b[0] + b[1], 4) ? a : b, null); k = mal ? q : 0; bok = mal ? 2 : 0; }
@@ -333,6 +333,8 @@ const DedScena = {
     // maska pre kvety lúky: bunky chodníkov a ich okolie
     // 5.17: aj miesto pred dverami je obsadené, aby krík ani záhon krajiny nezakryl vchod
     out.maska = (x, y) => { if (dvere.some(v => Math.abs(x - v.x) < (v.dvor ? Math.max(38, v.dvor[0]) * v.s : v.w) + 9 * v.s && y > v.y && y < v.y + (v.dvor ? 84 : 64) * v.s)) return true; const i = bi(x), j = bj(y); return y >= Y0 && ciel[j * C + i] === 1 && Math.abs(x - dsCx(y)) > dsCw(y) / 2 + 10; };
+    // vchody pre stromy krajiny: [stred, prah, polovica šírky, hĺbka] dvorčeka alebo dlažby aj s kúskom chodníka pred nimi
+    out.vchody = dvere.map(v => [v.x, v.y, (v.dvor ? Math.max(v.dvor[0], 26) : 17) * v.s, (v.dvor ? 38 : 30) * v.s]);
     this._chodniky = out;
     return out;
   },
@@ -498,10 +500,12 @@ const DedScena = {
   },
   // zákutia: skupinky na pevných miestach. Ukážu sa, len kým tam dieťa nič nepostavilo a nevedie tade chodník. Krajina sa kreslí pod vecami,
   // preto strom nesmie stáť pred ničím, čo je za ním (vec by mu prekryla korunu); vec pred stromom ho zakryť môže, len nie celý kmeň. Vráti zoznam { x, y päta, w, h, tien, kr() }.
-  zakutia(volne) {
+  zakutia(volne, vchody = []) {
     const P = this.prekazky().filter(o => o.typ !== 'luka'), VEL = { dub: [36, 88], lipa: [29, 90], ceresna: [33, 78], breza: [23, 92], smreky: [44, 94], krik: [24, 24], skala: [30, 28] }; // [polovica šírky, výška] pri mierke 1
     // keď je miesto obsadené, strom ustúpi kúsok vedľa (nie na iný strom ani pred chodník), aby aj plná dedinka ostala zelená
-    const miesto = (x, y, w, h, m) => volne(x, y, 8) && volne(x - m, y, 5) && volne(x + m, y, 5) && !P.some(o => o.y <= y + 3 ? o.l < x + w && o.p > x - w && o.y > y - h : o.l - w * .3 < x && o.p + w * .3 > x && o.y + o.h < y);
+    // koruna (od vrchu po spodné konáre) nesmie zasiahnuť vchod ani dvorček domu, ktorý stojí za stromom
+    const predVchodom = (x, y, w, h) => vchody.some(([a, b, q, d]) => y > b + 2 && y - h < b + d && Math.abs(a - x) < q + w * .92);
+    const miesto = (x, y, w, h, m) => !predVchodom(x, y, w, h) && volne(x, y, 8) && volne(x - m, y, 5) && volne(x + m, y, 5) && !P.some(o => o.y <= y + 3 ? o.l < x + w && o.p > x - w && o.y > y - h : o.l - w * .3 < x && o.p + w * .3 > x && o.y + o.h < y);
     const POSUN = [[0, 0], [44, 0], [-44, 0], [26, -18], [-26, -18], [72, 6], [-72, 6], [0, 20]], stoja = [];
     const vedla = (x, y, w, h) => x > w * .5 && x < DS_W - w * .5 && !stoja.some(([a, b, q]) => Math.abs(a - x) < (q + w) * .7 && Math.abs(b - y) < 30) && [-.6, 0, .6].every(k => volne(x + w * k, y - h * .5, 0) && volne(x + w * k, y - h * .25, 0));
     const ZAK = DS_ZAKUTIA.map(([k, x0, y0, m], i) => { const w0 = k === 'krik' || k === 'skala' || k === 'smreky' ? VEL[k][0] * .8 : 9;
@@ -538,7 +542,7 @@ const DedScena = {
     const skvrny = [[250, 400, 130, 16, 1], [1080, 372, 160, 18, 1], [470, 368, 110, 14, 1], [980, 490, 150, 18, 1], [170, 470, 130, 16, 1], [480, 630, 170, 18, 1], [1080, 600, 190, 20, 1]].map(([x, y, a, b, l]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#ds-skv${l})"/>`).join('');
     // zákutia a kvety lúky spolu od najvzdialenejšieho; tiene všetkých sú jedna path pod kvetmi. Kytica za korunou stromu sa nekreslí (kreslí sa až po stromoch).
     const kv = DS_LUKA.map(([x0, y, s, k], i) => { const x = dsSx(x0), z = s * 1.25; return { x, y, w: 20 * z, h: 24 * z, tien: 1, kr: () => k === 'ker' ? this.krik(x, y, 26 * s, 2, 'var(--ds-kv3)', dsNah(77)) : this.kytica(x, y, z, k === 'tulipany' ? 5 : i ? 4 : 3) }; });
-    const zak = this.zakutia(volne).concat(kv).sort((a, b) => a.y - b.y), kyt = DS_KYTICE.filter(([x, y]) => volne(x, y, 16) && !zak.some(o => Math.abs(x - o.x) < o.w + 8 && y < o.y && y > o.y - o.h)).map(([x, y, n]) => ({ x, y, w: 19 * dsMier(y), tien: 1, kr: () => this.kytica(x, y, dsMier(y), n) }));
+    const zak = this.zakutia(volne, chodniky.vchody).concat(kv).sort((a, b) => a.y - b.y), kyt = DS_KYTICE.filter(([x, y]) => volne(x, y, 16) && !zak.some(o => Math.abs(x - o.x) < o.w + 8 && y < o.y && y > o.y - o.h)).map(([x, y, n]) => ({ x, y, w: 19 * dsMier(y), tien: 1, kr: () => this.kytica(x, y, dsMier(y), n) }));
     const tiene = zak.concat(kyt).map(({ x, y, w, tien }) => { const r = w * tien, f = v => v.toFixed(1); return `M${f(x + w * .22 - r)} ${f(y + 1.5)}a${f(r)} ${f(r * .19)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r * .19)} 0 1 1 ${f(-2 * r)} 0z`; }).join('');
     return dsSkrat(`<!-- obloha, ďaleké hory, slnko, mesiac, balóny a mraky sú v pevnej vrstve za krajinou: nebo() -->
       <defs><radialGradient id="ds-skv1"><stop offset="0" stop-color="var(--ds-lem)" stop-opacity=".34"/><stop offset="1" stop-color="var(--ds-lem)" stop-opacity="0"/></radialGradient></defs>
