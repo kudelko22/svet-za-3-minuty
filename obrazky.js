@@ -2314,6 +2314,7 @@ function trava(kluc, vnutri) {
 // stred dverí priamo z kresby (oblúkové dvere kreslí dvere(): M x-r 0 V… a r r 0 0 1 2r 0 V0z), inak DVERE_X; null = budova bez dverí
 const dvereVKresbe = (kluc, t) => { const m = /M(-?[\d.]+) 0V-?[\d.]+a([\d.]+) \2 0 0 1 [\d.]+ 0V0z/.exec(t || ''); return m ? +m[1] + +m[2] : kluc in DVERE_X ? DVERE_X[kluc] : null; };
 const PRAH = { stodola: ['var(--dv-drevo)', 'var(--dv-drevo-d)'], iglu: ['var(--dv-sneh)', 'var(--dv-kamen-m)'], stan: null };
+['pexeso', 'iny', 'pocitaj', 'hadaj', 'poradie', 'cesticka', 'opakuj', 'hodiny', 'skladacka', 'ypsilon', 'slovo'].forEach(k => { PRAH[k] = null; }); // dlažbu pri dverách hry kreslí brana() v 26-dedinka-scena.js
 const cestickaKDveram = (kluc, t) => { const x = dvereVKresbe(kluc, t), p = kluc in PRAH ? PRAH[kluc] : [T.stone, 'var(--dv-kamen-d)']; if (x == null) return ''; const w = dvereSirka(kluc) + 2.6;
   // pod prahom len úzky tieň; tieň celej budovy leží v tráve pod chodníkom (dsTienDomu v 26-dedinka-scena.js)
   return !p ? '' : `<path d="M${f1(x - w)} 5.500h${f1(2 * w)}l-1.600 3.200h${f1(3.2 - 2 * w)}z" fill="var(--ink)" opacity=".16" stroke="none"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4v2q0 1.200-1.200 1.200H${f1(x - w - .4)}q-1.200 0-1.200-1.200v-2z" fill="${p[1]}" stroke-width="1.2"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4h-${f1(2 * w + 3.2)}z" fill="${p[0]}" stroke="none"/>`; };
