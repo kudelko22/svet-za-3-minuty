@@ -397,7 +397,7 @@ async function precitajUcty({ zaklad, projekt, hlavicky, siet = {} }) {
 const vysvetli = e => {
   if (e instanceof Zlyhanie) return e.message;
   if (e instanceof ChybaServera) {
-    if (e.kod === 429 || e.stav === 'RESOURCE_EXHAUSTED') return 'Denná kvóta čítaní je minutá. Skús to zajtra po 9:00.';
+    if (e.kod === 429 || e.stav === 'RESOURCE_EXHAUSTED') return 'Denná kvóta čítaní je minutá. Obnoví sa o 9:00 ráno, potom to skús znova.';
     if (e.kod === 401 || e.kod === 403) return 'Server prístup odmietol. Skontroluj, či má účet zálohy obe roly na čítanie (návod, časť 1). Odpoveď: ' + e.message;
     if (/invalid_grant/.test(e.message)) return 'Kľúč neplatí. Je v konzole zmazaný alebo vypnutý, alebo má počítač zle nastavený čas. Odpoveď: ' + e.message;
     return `Server odpovedal chybou ${e.kod}: ${e.message}`;

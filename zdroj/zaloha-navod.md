@@ -49,7 +49,7 @@ Skript nechá 8 posledných úplných záloh a staršie zmaže. Keď je dokument
 | Dôvod | Čo s tým |
 |---|---|
 | Spojenie so serverom vypadlo | skontroluj internet, spusti znova |
-| Denná kvóta čítaní je minutá | skús to zajtra po 9:00 |
+| Denná kvóta čítaní je minutá | obnoví sa o 9:00 ráno, potom to skús znova |
 | Server prístup odmietol | chýba niektorá z dvoch rolí (časť 1, bod 3); po pridaní počkaj pár minút |
 | Kľúč neplatí | kľúč je zmazaný alebo má počítač zlý čas |
 | Záloha by minula priveľa čítaní | appka a záloha majú spoločných 50 000 čítaní denne; skript preto pri 25 000 zastane a povie, čo ďalej |
@@ -69,7 +69,7 @@ Obnova zapisuje len do emulátora na tomto počítači. Do ostrej databázy zapi
 
 ## 5. Zabudnuté heslo
 
-Zálohu s ním už nikto neotvorí, ani Google, ani ja, ani Claude. Sprav hneď novú zálohu s novým heslom a staré súbory zmaž.
+Zálohu s ním už nikto neotvorí, ani Google, ani autor skriptu. Sprav hneď novú zálohu s novým heslom a staré súbory zmaž.
 Údaje v appke sa tým nestratia, heslo zálohy s ňou nesúvisí. Skôr než to vzdáš, skús Caps Lock a slovenskú aj anglickú klávesnicu (prehodené y a z).
 
 ## 6. Kam súbory nedávať
