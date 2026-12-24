@@ -3270,3 +3270,6 @@ Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priat
   8x dlhšie skrytý úsek, 1 zalomenie pri dverách).
 - **Neoverené:** skutočný telefón, tablet a iPhone. Emulátor bežal pred poslednými úpravami kresby a žltého miesta.
 - **Čaká na vlastníka:** voľné písanie správ pre rodiča a dve hviezdičkové meny, zámerne nezmenené.
+
+## 5.17, skupina Obrázky (vetva `claude/v517-obrazky-e7aa44`, NENASADENÉ, verzia nezmenená)
+Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglictina.js`), spoločné postavy a pozadia, ikony, postavička, pečiatky a kresby v hrách. Prehľad: `node zdroj/nahlad-tem.js <priečinok>` (`--orez 1` ukáže, čo odreže zoznam 4:3); podstatné veci držať v x 46–274, najviac 150 tvarov a 14 000 znakov na obrázok. `svg()` si hotový obrázok pamätá a zoznam Tém dopĺňa obrázky po troch na snímku (`doplnObrazky` v `13-priatelia.js`), inak otvorenie oddielu zamrzlo. Pri vydaní: zvýšiť cache v `sw.js`, `obrazky.js` má po stlačení 368 kB (predtým 134), prvé načítanie na pomalej sieti je asi o 1,4 s dlhšie.
