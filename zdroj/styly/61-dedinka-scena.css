@@ -25,6 +25,8 @@ body.ded-v main.gut { padding-block: 0; gap: 0; }
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }
 .ds-svg { display: block; flex: none; height: 100%; width: auto; min-width: 100%; }
+#ds-veci ellipse.dv-tien, .ud-svg ellipse.dv-tien { fill: var(--ds-pod); opacity: .4; } /* 5.17: tieň zvieratka v tráve je zelený ako tiene ostatných vecí */
+#ds-veci .tr-v-dedinke > g > ellipse, .ud-svg .tr-v-dedinke > g > ellipse, .ud-demo .ud-pad ellipse.dv-tien { display: none; } /* tieň truhličky je v tráve pod ňou (tieneDomov) */
 /* 5.4: dedinka cez celú obrazovku. Horná lišta appky sa v dedinke a izbe skryje (avatar, zvuk a týždeň sú v menu), nadpis je len pre čítačku.
    Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
 body.ded-v #top { display: none; }
@@ -99,7 +101,6 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .ds-tuk.trasie { animation: dsTras .45s ease-out; }
 @keyframes dsTras { 20% { transform: rotate(-3deg); } 45% { transform: rotate(3deg); } 70% { transform: rotate(-1.5deg); } }
 .ds-spi { opacity: .72; }
-.ds-stavba .dv { opacity: .9; }
 /* strom: kresba stromu bez vstupných animácií; hýbe sa len koruna (kmeň, košík a štítok +N stoja), pokojne */
 .ds-strom .os-zem, .ds-strom .os-kmen, .ds-strom .os-k, .ds-strom .os-plod, .ds-strom .os-kvet, .ds-strom .os-kos, .ds-strom .os-hoj, .ds-strom .os-strom { animation: none; }
 .ds-strom .os-koruna { animation: none; }

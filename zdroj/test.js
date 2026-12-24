@@ -992,6 +992,9 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   HRY.forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
   Dedinka.kluceMiest().forEach(k => { const m = dedMiesto(k); if (!m || m.x < 20 || m.x > DS_W - 20) ch("miesto mimo sceny " + k); });
   if (dedMiesto("r9c1") || dedMiesto("x")) ch("zle miesto");
+  // 5.17 dvorčeky: v tesnom mieste má chalúpka vždy obidva stĺpiky aj krídla bránky a nič sa nekreslí s chybou; veci na mieste nemajú vlastný sivý tieň, ten je v tráve pod chodníkmi
+  [[0, 0, 1], [3, 0, 2], [1, 3, 3]].forEach(m => [true, false].forEach(z => { const h = dsVstup("chalupka", 100, 100, 1, z, 1, 2, m); if (h.split('fill="var(--teal)"').length !== 3 || /NaN|undefined/.test(h)) ch("5.17: tesna chalupka bez branky " + m); }));
+  Object.keys(DS_DVOR).forEach(t => [[1, [0, 2, 1]], [-1, [1, 0, 1]], [2, [1, 2, 0]], [2, [2, 1, 1]]].forEach(([b, m]) => { const h = dsVstup(t === "domov" ? "dom" : t, 100, 100, 1, false, 1, b, m); if (!h || /NaN|undefined/.test(h)) ch("5.17: tesny dvorcek " + t); }));
   // 5.17: uložené dedinky ostávajú platné. Dáta nesú len kľúče miest; každý kľúč zo starších verzií musí mať polohu v scéne a načítanie nesmie stratiť ani zdvojiť žiadnu vec
   { const kl = Dedinka.kluceMiest(), uzke = DED_VECI.filter(v => v.sk !== "nabytok" && v.sirka === 1).map(v => v.id), siroke = DED_VECI.filter(v => v.sirka === 2).map(v => v.id), pocet = d => { const o = { ...d.batoh }; Object.values(d.miesta).forEach(v => { o[v[0]] = (o[v[0]] || 0) + 1; }); return JSON.stringify(Object.entries(o).filter(x => x[1]).sort()); };
     if (kl.length !== 80) ch("5.17: pocet miest sa zmenil " + kl.length);

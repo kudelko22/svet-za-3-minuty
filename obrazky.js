@@ -1706,7 +1706,11 @@ const HRA = {
   kniznica: () => `<rect x="-26" y="-40" width="52" height="40" rx="2" fill="${D.tealL}"/><path d="M-32 -38L0 -60 32 -38z" fill="${D.teal}"/>${okno(-20, -30, 12, 14)}${okno(8, -30, 12, 14)}${dvere(0, D.violetD)}<rect x="-9" y="-56" width="18" height="12" rx="2" fill="${D.card}"/><path d="M0 -54v8M0 -54c-3-1-6-1-7 0v8c1-1 4-1 7 0 3-1 6-1 7 0v-8c-1-1-4-1-7 0" fill="${D.sunL}" stroke-width="1.3"/>`,
   dielna: () => `<rect x="-26" y="-34" width="52" height="34" rx="2" fill="${D.sunL}"/><path d="M-30 -32L-30 -46H30L30 -32z" fill="${D.wood}"/>${okno(-20, -26, 14, 11)}<rect x="2" y="-24" width="18" height="24" fill="${D.woodD}"/><g transform="translate(0 -40)"><circle r="7" fill="${D.stone}"/><circle r="2.5" fill="${D.card}"/></g>`,
   altanok: () => `<path d="M-24 -34L0 -50 24 -34z" fill="${D.violet}"/><path d="M-20 0v-34M20 0v-34M-6 0v-34M6 0v-34" stroke-width="2.4"/><rect x="-24" y="-12" width="48" height="4" fill="${D.card}"/><path d="M-4 -44v-10l8-2v8" fill="none" stroke-width="1.8"/><circle cx="-6" cy="-44" r="2.4" fill="${D.ink}"/><circle cx="2" cy="-46" r="2.4" fill="${D.ink}"/>`,
-  lesenie: () => `<rect x="-26" y="-44" width="52" height="44" fill="var(--dv-lesenie)" stroke-dasharray="5 4"/><path d="M-22 0v-48M22 0v-48M-26 -16h52M-26 -32h52M-22 -16L22 -32" stroke="${D.wood}" stroke-width="3"/><path d="M-22 0v-48M22 0v-48" stroke-width="1"/>`,
+  /* 5.17: rozostavaný domček: tehlová stena s nedokončeným vrchom, krov, lešenie s doskou, rebrík, vedro a kôpka tehál */
+  lesenie: () => { const dr = (d, w = 2.6) => `<path d="${d}" fill="none" stroke-width="${w + 2.4}"/><path d="${d}" fill="none" stroke="${D.wood}" stroke-width="${w}"/>`;
+    return dr('M-19 -4V-33M19 -4V-33M-25 -31L0 -48L25 -31M0 -47V-34M-19 -33H19') + `<path d="M-20 0V-25h7v-5h9v5h9v-5h8v-4h7V0z" fill="var(--dv-st-coral)"/><path d="M-19 -5h12M-19 -10h11.500M-19 -15h13M-19 -20h38M8 -5h11M8 -10h11M7 -15h12M-12.500 -25H-4M5 -25h14M13 -30h6M-14 -5v5M-11 -10v5M-15 -15v5M-11 -20v5M-15 -25v5M-2 -25v5M3 -20v3M13 -5v5M16 -10v5M12 -15v5M16 -20v5M11 -25v5" fill="none" stroke="${D.coral}" stroke-width="1.100"/>
+      <path d="M-6 0v-10a6 6 0 0 1 12 0V0z" fill="var(--dv-zem2)"/>` + dr('M-26 0V-37M26 0V-37', 2) + `<path d="M-29 -22.500h58v3.800h-58z" fill="${D.wood}" stroke-width="1.500"/><path d="M-26 -20.800h18M2 -20.800h22" fill="none" stroke="${D.woodD}" stroke-width="1"/>` + dr('M11 0L15.500 -21M18 0L22 -21M12 -5h7M13 -10h7M14 -15h7', 1.300)
+      + `<path d="M-20 -30.500h8.500l-1.200 8h-6.100z" fill="${D.sky}" stroke-width="1.400"/><path d="M-20 -30.500q4.200 -6 8.500 0" fill="none" stroke-width="1.200"/><path d="M-27 0v-4.500h8V0zM-19 0v-4.500h8V0zM-23 -4.500V-9h8v4.500z" fill="${D.coral}" stroke-width="1.300"/>`; },
 };
 
 /* ---------- nábytok (vnútri domčeka) ---------- */
@@ -2316,7 +2320,7 @@ const dvereVKresbe = (kluc, t) => { const m = /M(-?[\d.]+) 0V-?[\d.]+a([\d.]+) \
 const PRAH = { stodola: ['var(--dv-drevo)', 'var(--dv-drevo-d)'], iglu: ['var(--dv-sneh)', 'var(--dv-kamen-m)'], stan: null };
 ['pexeso', 'iny', 'pocitaj', 'hadaj', 'poradie', 'cesticka', 'opakuj', 'hodiny', 'skladacka', 'ypsilon', 'slovo'].forEach(k => { PRAH[k] = null; }); // dlažbu pri dverách hry kreslí brana() v 26-dedinka-scena.js
 const cestickaKDveram = (kluc, t) => { const x = dvereVKresbe(kluc, t), p = kluc in PRAH ? PRAH[kluc] : [T.stone, 'var(--dv-kamen-d)']; if (x == null) return ''; const w = dvereSirka(kluc) + 2.6;
-  // pod prahom len úzky tieň; tieň celej budovy leží v tráve pod chodníkom (dsTienDomu v 26-dedinka-scena.js)
+  // pod prahom len úzky tieň; tieň celej budovy leží v tráve pod chodníkom (tieneDomov v 26-dedinka-scena.js)
   return !p ? '' : `<path d="M${f1(x - w)} 5.500h${f1(2 * w)}l-1.600 3.200h${f1(3.2 - 2 * w)}z" fill="var(--ink)" opacity=".16" stroke="none"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4v2q0 1.200-1.200 1.200H${f1(x - w - .4)}q-1.200 0-1.200-1.200v-2z" fill="${p[1]}" stroke-width="1.2"/><path d="M${f1(x - w)} -1h${f1(2 * w)}l1.6 4.4h-${f1(2 * w + 3.2)}z" fill="${p[0]}" stroke="none"/>`; };
 const dvereSirka = kluc => DVERE_S[kluc] || 6;
 /* 5.16: hrúbka obrysu podľa veľkosti veci a vzdialenosti: malé veci a veci v diaľke majú tenší obrys, aby čiara nezožrala farbu */
