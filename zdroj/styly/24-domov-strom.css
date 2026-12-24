@@ -83,7 +83,7 @@ html[data-rezim="mesacny"] { --st-z0: #5DB59A; --st-z1: #3A9A7E; --st-z2: #24705
 
 /* okno Môj strom: karta zdola nad stmaveným Domovom */
 .strom-okno { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgb(24 20 63 / .55); animation: zavojIn .25s ease-out both; }
-.strom-okno.pryc { opacity: 0; transition: opacity .3s; }
+.strom-okno.pryc { animation: zavojOut .3s ease-in both; }
 .ms-karta { position: relative; width: min(100%, 480px); max-height: calc(100dvh - env(safe-area-inset-top) - 12px); overflow: auto; overscroll-behavior: contain;
   padding: 8px 16px calc(env(safe-area-inset-bottom) + 18px); background: var(--fon); border: var(--obrys); border-bottom: 0; border-radius: 28px 28px 0 0; animation: msIn .45s cubic-bezier(.2, 1.15, .35, 1) both; }
 .strom-okno.pryc .ms-karta { animation: msOut .3s ease-in both; }

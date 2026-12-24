@@ -46,4 +46,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* bez animácie by zatvorené okno ostalo na obrazovke celé, kým sa neodstráni */
+  :is(.oslava, .os-stredna, .novinky, .strom-okno, .okruh-okno, .spr, .akt, .uvod, .soc-ozn).pryc { opacity: 0; }
 }
