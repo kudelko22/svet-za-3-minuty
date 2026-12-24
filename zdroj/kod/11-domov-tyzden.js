@@ -181,7 +181,7 @@ const Domov = {
   },
   odmena() {
     const o = dalsiaOdmena(), av = st.avatar;
-    const obr = av ? `<span class="kruh-av dom-odm-av" style="--bg:${av.pozadie}">${postavicka(o ? { ...av, [o.k]: o.v } : av)}</span>` : `<span class="ikb dom-odm-av">${ikn('darcek')}</span>`;
+    const obr = av ? `<span class="kruh-av dom-odm-av" style="--bg:${esc(av.pozadie)}">${postavicka(o ? { ...av, [o.k]: o.v } : av)}</span>` : `<span class="ikb dom-odm-av">${ikn('darcek')}</span>`;
     if (!o) return `<section class="karta dom-odmena"><span class="zal" style="--c:var(--teal)">Odmeny</span>${obr}<div><b>Všetko odomknuté!</b><small>Máš všetky odmeny pre postavičku.</small></div></section>`;
     const pred = ODMENY.filter(x => x.cena <= st.body).pop(), od = pred ? pred.cena : 0, pct = Math.max(4, Math.round((st.body - od) / (o.cena - od) * 100));
     return `<section class="karta dom-odmena"><span class="zal" style="--c:var(--teal)">Ďalšia odmena</span>${obr}<div><b>Ešte ${o.cena - st.body} ${ii(ikn('hviezda'))} a máš ${NAZVY_ODMIEN[o.kluc]}!</b><div class="pruh"><i style="width:${pct}%"></i></div><small class="cis">${st.body} z ${o.cena} ${ii(ikn('hviezda'))}</small></div></section>`;

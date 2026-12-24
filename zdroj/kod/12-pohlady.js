@@ -67,7 +67,7 @@ const views = {
         <div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>
         <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>`}${Plocha.karta() || (Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`)}`;
     return `<div class="ja-st"><section class="ja-preukaz prof-top"><span class="dz-miesto dz-m-ja" data-miesto="ja" data-vyraz="ahoj"></span><div class="ja-preukaz-hl"><span>Preukaz objaviteľa</span>${logo()}</div>
-        <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${st.avatar.pozadie}">${postavicka(st.avatar)}</button>
+        <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${esc(st.avatar.pozadie)}">${postavicka(st.avatar)}</button>
         <div class="ja-udaje"><h1 class="n0">${esc(st.meno)}</h1><span class="st">${vekText(st.vek)}</span>
           <span class="ja-rad"><span class="st cis">${ikn('hviezda')}${st.body} z učenia</span><span class="st cis">${ikn('plamen')}${s} ${dni(s)}</span></span></div>
         <button class="btn dve maly wide ja-uprav" data-upravit>${ikn('ceruzka')}Upraviť profil</button></section>

@@ -1,9 +1,34 @@
 // ---- Priatelia (verzia 2.0): verejný profil profily/<id dieťaťa>, kód kody/<KÓD>, žiadosti a priatelia pod profilom,
 // správy rozhovory/<id1_id2>/spravy. Čo kto smie, stráži firestore.rules (len nálepky a hotové vety, len medzi priateľmi).
 const Soc = { pid: null, nacitane: false, zapnute: false, profil: null, ziadosti: [], priatelia: {}, profily: {}, spravy: {}, citane: {} };
+const socOverene = new Set(); // odosielatelia žiadostí, ktorých profil sme už overili
 const socCitanie = {}; // čo sme už zapísali ako prečítané
 let socOdbery = [], socZozn = [], socPriatelia = {}, socZoznamy = false, socOtlacok = '';
 const rozhovor = (a, b) => [a, b].sort().join('_');
+// odoslané žiadosti, na ktoré sa čaká: v zariadení a v rodiny/<uid>/deti/<id>/hra/ziadosti (vidí ich aj druhé zariadenie a dajú sa zmazať spolu s dieťaťom)
+const cakaDoc = pid => doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', pid, 'hra', 'ziadosti'), cakaZoznam = pid => S.get('soc-caka-' + pid, []);
+function cakaZmen(pid, komu, meno) { // meno null = už sa nečaká
+  S.set('soc-caka-' + pid, [...cakaZoznam(pid).filter(x => x.pid !== komu), ...(meno === null ? [] : [{ pid: komu, meno }])]);
+  setDoc(cakaDoc(pid), { komu: { [komu]: meno === null ? deleteField() : meno }, upravene: serverTimestamp() }, { merge: true }).catch(() => {});
+}
+async function cakaNacitaj(pid) {
+  const s = await getDocFromServer(cakaDoc(pid)); if (Soc.pid !== pid) return;
+  const komu = (s.exists() && s.data().komu) || {}, tu = cakaZoznam(pid);
+  S.set('soc-caka-' + pid, [...tu, ...Object.keys(komu).filter(p => !tu.some(x => x.pid === p)).map(p => ({ pid: p, meno: String(komu[p]) }))]);
+  tu.filter(x => !(x.pid in komu)).forEach(x => cakaZmen(pid, x.pid, x.meno));
+}
+// Vybavená žiadosť (prijatá aj odmietnutá) u kamaráta už nie je a cloud ju nedá prečítať: ticho zmizne zo zoznamu, dieťa nedostane správu o odmietnutí.
+// Bez internetu sa nič nemení.
+let cakaOverene = 0;
+async function cakaOver(pid, hned) {
+  if (!hned && Date.now() - cakaOverene < 15000) return;
+  cakaOverene = Date.now(); const u = Cloud.pouzivatel;
+  for (const x of cakaZoznam(pid)) {
+    const je = await getDocFromServer(doc(db, 'profily', x.pid, 'ziadosti', pid)).then(s => s.exists(), e => !(e && e.code === 'permission-denied'));
+    if (Soc.pid !== pid || Cloud.pouzivatel !== u) return;
+    if (!je) { cakaZmen(pid, x.pid, null); socObnov(); }
+  }
+}
 const socObnov = () => { if (typeof socZmena === 'function') socZmena(); };
 const KOD_SLOVA = ['SOVA', 'DUHA', 'VLAK', 'RYBA', 'KOLO', 'SLON', 'MRAK', 'KVET', 'LIST', 'ZAJO'], KOD_ZNAKY = 'ABCDEFGHJKMNPRSTUVXYZ23456789';
 const novyKod = () => KOD_SLOVA[Math.floor(Math.random() * KOD_SLOVA.length)] + '-' + Array.from({ length: 4 }, () => KOD_ZNAKY[Math.floor(Math.random() * KOD_ZNAKY.length)]).join('');
@@ -30,19 +55,20 @@ function socZoznamyStart(pid) {
   socZozn.forEach(f => f()); socZozn = []; socZoznamy = true;
   // pri chybe (napríklad profil sa ešte len ukladá) skúsime znova o chvíľu
   const znova = () => { if (Soc.pid !== pid || !socZoznamy) return; socZozn.forEach(f => f()); socZozn = []; socZoznamy = false; setTimeout(() => { if (Soc.pid === pid && Soc.zapnute && !socZoznamy) socZoznamyStart(pid); }, 3000); };
-  socZozn.push(onSnapshot(collection(db, 'profily', pid, 'ziadosti'), sn => {
+  socZozn.push(onSnapshot(query(collection(db, 'profily', pid, 'ziadosti'), orderBy('kedy'), limit(30)), sn => {
     Soc.ziadosti = sn.docs.map(x => ({ id: x.id, ...x.data() })); socObnov();
     // žiadosť od dieťaťa, ktorého profil už neexistuje (zmazaný účet), sa uprace
-    sn.docs.forEach(x => getDocFromServer(doc(db, 'profily', x.id)).then(p => { if (!p.exists()) return deleteDoc(x.ref); }).catch(() => {}));
+    sn.docs.filter(x => !socOverene.has(x.id)).forEach(x => { socOverene.add(x.id); getDocFromServer(doc(db, 'profily', x.id)).then(p => { if (!p.exists()) return deleteDoc(x.ref); }).catch(() => socOverene.delete(x.id)); });
   }, znova));
   socZozn.push(onSnapshot(collection(db, 'profily', pid, 'priatelia'), sn => {
     const ids = sn.docs.map(x => x.id);
     Soc.priatelia = Object.fromEntries(ids.map(f => [f, true]));
     ids.filter(f => !socPriatelia[f]).forEach(f => socSleduj(pid, f));
     Object.keys(socPriatelia).filter(f => !ids.includes(f)).forEach(f => { socPriatelia[f](); delete socPriatelia[f]; delete Soc.profily[f]; delete Soc.spravy[f]; });
-    S.set('soc-caka-' + pid, S.get('soc-caka-' + pid, []).filter(x => !ids.includes(x.pid)));
+    cakaZoznam(pid).filter(x => ids.includes(x.pid)).forEach(x => cakaZmen(pid, x.pid, null));
     socObnov();
   }, znova));
+  cakaNacitaj(pid).catch(() => {}).then(() => { if (Soc.pid === pid) cakaOver(pid, true); });
 }
 function socSleduj(pid, f) {
   const a = onSnapshot(doc(db, 'profily', f), sn => { Soc.profily[f] = sn.exists() ? sn.data() : null; socObnov(); }, () => {});
@@ -75,11 +101,18 @@ function socUlozProfil() {
   socOtlacok = o;
   const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart', 'pisanie'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar);
   if (rovnake) return; // bez zmeny nič nezapisujeme
-  setDoc(doc(db, 'profily', Soc.pid), { ...d, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+  // len pokrok: zapnutie, kód a voľné písanie mení iba rodič, zariadenie so starším stavom ich nesmie vrátiť späť
+  const { kod, rodina, zapnute, pisanie, ...pokrok } = d;
+  updateDoc(doc(db, 'profily', Soc.pid), { ...pokrok, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+}
+// zmena profilu spolu so zmazaním jeho kódu; keď kód už neexistuje (cloud také mazanie odmietne), urobí sa len zmena profilu
+async function sKodom(kod, zmena) {
+  const davka = async sKodu => { const b = writeBatch(db); zmena(b); if (sKodu) b.delete(doc(db, 'kody', kod)); await b.commit(); };
+  try { await davka(!!kod); } catch (e) { if (!kod || !e || e.code !== 'permission-denied') throw e; await davka(false); }
 }
 function socZmaz(id) {
-  zmazPriatelov(id, false).catch(() => {});
   if (Soc.pid === id) socZastav();
+  zmazNeskor({ d: id });
 }
 Object.assign(Soc, {
   async zapni() {
@@ -104,10 +137,8 @@ Object.assign(Soc, {
   async vypni() {
     const p = Soc.profil;
     if (!p) return;
-    const b = writeBatch(db);
-    b.set(doc(db, 'profily', Soc.pid), { ...socData('', false), upravene: serverTimestamp() });
-    if (p.kod) b.delete(doc(db, 'kody', p.kod));
-    await b.commit();
+    const ref = doc(db, 'profily', Soc.pid), d = { ...socData('', false), upravene: serverTimestamp() };
+    await sKodom(p.kod, b => b.set(ref, d));
   },
   async ziadost(text) {
     const c = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -124,7 +155,7 @@ Object.assign(Soc, {
     try {
       await setDoc(doc(db, 'profily', ciel, 'ziadosti', Soc.pid), { meno: (st.meno || 'Dieťa').slice(0, 20), avatar: { ...st.avatar }, rodina: Cloud.pouzivatel.uid, kedy: serverTimestamp() });
     } catch (e) { if (e && e.code === 'permission-denied') throw 'Žiadosť už čaká, alebo má kamarát priateľov vypnutých.'; throw e; }
-    S.set('soc-caka-' + Soc.pid, [...S.get('soc-caka-' + Soc.pid, []).filter(x => x.pid !== ciel), { pid: ciel, meno: cp.exists() ? cp.data().meno : kod }]);
+    cakaZmen(Soc.pid, ciel, cp.exists() ? cp.data().meno : kod);
     return 'ziadost';
   },
   async prijmi(f) {
@@ -132,15 +163,19 @@ Object.assign(Soc, {
     b.set(doc(db, 'profily', Soc.pid, 'priatelia', f), { kedy: serverTimestamp() });
     b.set(doc(db, 'profily', f, 'priatelia', Soc.pid), { kedy: serverTimestamp() });
     b.delete(doc(db, 'profily', Soc.pid, 'ziadosti', f));
+    const pid = Soc.pid;
     await b.commit();
+    deleteDoc(doc(db, 'profily', f, 'ziadosti', pid)).catch(() => {}); // keď si žiadosť poslali navzájom, aj tá druhá je vybavená
   },
+  overCaka: () => { if (Soc.pid && Soc.zapnute) cakaOver(Soc.pid); },
   odmietni: f => deleteDoc(doc(db, 'profily', Soc.pid, 'ziadosti', f)),
   async odober(f) {
     const pid = Soc.pid, b = writeBatch(db);
     b.delete(doc(db, 'profily', pid, 'priatelia', f));
     b.delete(doc(db, 'profily', f, 'priatelia', pid));
-    await b.commit();
-    zmazRozhovor(pid, f).catch(() => {}); // po odobratí priateľa sa zmažú aj správy (neskôr by ich už nebolo ako nájsť)
+    const hotovo = b.commit();
+    zmazNeskor({ d: pid, f }); // po odobratí priateľa sa zmažú aj správy; zapíše sa hneď, aby to platilo aj bez internetu
+    await hotovo;
   },
   posli(f, m) {
     if (!Soc.priatelia[f]) return Promise.reject('Už nie ste priatelia.');

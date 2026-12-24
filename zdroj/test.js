@@ -1205,7 +1205,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   { const m = html.match(/dnes = key\(new Date\(\)\), D = \/(.+?)\/;/); // od 4.5 chýbali spätné lomky, súhrn sa nikdy neodoslal
     if (!m || !new RegExp(m[1]).test('2026-11-27')) zle.push('súhrn o používaní: vzor dátumu nesedí'); }
   if (!html.includes('Pravne.brana(() => { if (navigator.share)')) zle.push('zdieľanie kódu nejde cez rodičovskú bránu');
-  for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id, true)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
+  for (const m of ["'hra', 'dedinka'", "['rodiny', uid, 'rodic', 'suhlas']", "['statistiky', uid]", "['pokrok', uid]", 'await deleteUser(u)', 'await zmazPriatelov(d.id)']) if (!html.includes(m)) zle.push('zmazanie účtu: chýba ' + m);
   if (zle.length) { console.log('CHYBY sukromie', zle); process.exit(1); } }
 // staršie telefóny: lookbehind (?<= (?<! v regulárnom výraze Safari pred iOS 16.4 nepozná, celý skript appky by na ňom spadol
 { const zle = [...html.matchAll(/\(\?<[=!]/g)].map(m => html.slice(m.index - 40, m.index + 20)); if (zle.length) { console.log('CHYBY starsie telefony: lookbehind', zle); process.exit(1); } }
@@ -1312,5 +1312,15 @@ new Function(src + `
   for (const x of vsetko.matchAll(/\{ v: 'ja',[^\n]*(?:plocha-karta|\[data-deti\])[^\n]*/g)) if (!x[0].includes("otv: 'rodina'")) zle.push('sprievodca neotvorí riadok: ' + x[0].slice(0, 80));
   const ico = fs.existsSync(path.join(R, 'favicon.ico')) && fs.readFileSync(path.join(R, 'favicon.ico')); if (!ico || ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) < 1) zle.push('favicon.ico chýba alebo nie je ikona');
   if (zle.length) { console.log('CHYBY 5.17 A1', zle); process.exit(1); } }
+// 5.17 A4
+new Function(src + `
+(() => { const zle = [];
+  if (!skrytaSprava({ x: NEVH_SLITE[0] }, false) || skrytaSprava({ x: NEVH_SLITE[0] }, true) || skrytaSprava({ x: 'Ahoj, ako sa máš?' }, false) || skrytaSprava({ k: 'ahoj' }, false)) zle.push('filter prijatej správy');
+  if (spravaObsah({ x: '<b>a</b>' }, false).includes('<b>a')) zle.push('text správy sa vkladá ako HTML');
+  const C0 = window.Cloud, s0 = { ...st }; window.Cloud = { rodic: { profil: { meno: 'R' } }, deti: [], pouzivatel: { email: 'a@b.sk' } };
+  Rodic.chod = () => {}; Rodic.odomkni(); Rodic.do = Date.now() + 5000; const d = Rodic.do; RodicPanel.views.rodic(); if (Rodic.do !== d) zle.push('prekreslenie panela predĺžilo čas do zamknutia');
+  Rodic.do = Date.now() - 1; if (RodicPanel.views.rodic() !== '' || Rodic.odomknute) zle.push('panel sa po čase nezamkol');
+  Rodic.zamkni(); window.Cloud = C0; Object.assign(st, s0);
+  if (zle.length) { console.log('CHYBY 5.17 A4', zle); process.exit(1); } })()`)();
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

@@ -76,12 +76,18 @@ service cloud.firestore {
         && d.hryHv is int && d.hryHv >= 0 && d.hryHv <= 1000
         && d.upravene == request.time;
     }
+    // Odoslané žiadosti o priateľstvo (5.17): hra/ziadosti = { komu: { id dieťaťa: meno } }, aby ich videlo aj druhé zariadenie a dali sa zmazať spolu s dieťaťom
+    function platneZiadosti(d) {
+      return d.keys().hasOnly(['komu', 'upravene']) && d.komu is map && d.komu.size() <= 60 && d.upravene == request.time;
+    }
     match /rodiny/{uid}/deti/{dieta}/hra/{dok} {
       allow read, delete: if jeMoj(uid);
-      allow create, update: if smiePisat(uid) && dok == 'dedinka' && dieta.matches('^[a-z0-9]{6,32}$')
-        && exists(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta)) && platnaDedinka(request.resource.data, uid, dieta)
-        // štart (hviezdy pri založení dedinky) sa už nemení, inak by sa dal mešec nafúknuť
-        && (resource == null || request.resource.data.start == resource.data.start);
+      allow create, update: if smiePisat(uid) && dieta.matches('^[a-z0-9]{6,32}$')
+        && exists(/databases/$(database)/documents/rodiny/$(uid)/deti/$(dieta))
+        && ((dok == 'dedinka' && platnaDedinka(request.resource.data, uid, dieta)
+          // štart (hviezdy pri založení dedinky) sa už nemení, inak by sa dal mešec nafúknuť
+          && (resource == null || request.resource.data.start == resource.data.start))
+          || (dok == 'ziadosti' && platneZiadosti(request.resource.data)));
     }
 
     // ---- Profil rodiča (verzia 3.5): jeden na rodinu, PIN len ako PBKDF2 hash; nikdy sa nezverejňuje (nie je v profily, kody ani správach) ----
@@ -133,6 +139,9 @@ service cloud.firestore {
     // profil dieťaťa patrí prihlásenému rodičovi
     function majitel(p) { return prihlaseny() && exists(cesta(p)) && get(cesta(p)).data.rodina == request.auth.uid; }
     function pisanie(p) { return exists(cesta(p)) && get(cesta(p)).data.get('pisanie', false) == true; }
+    // žiadosť od dieťaťa {od} pre {komu} existuje a po tejto dávke už nie
+    function cestaZiadosti(komu, od) { return /databases/$(database)/documents/profily/$(komu)/ziadosti/$(od); }
+    function prijata(komu, od) { return exists(cestaZiadosti(komu, od)) && !existsAfter(cestaZiadosti(komu, od)); }
     function zapnuty(p) { return exists(cesta(p)) && get(cesta(p)).data.zapnute == true; }
 
     // Verejný profil dieťaťa pre priateľov: len meno, postavička a pokrok z hry (nikdy e-mail, vek ani fotka)
@@ -144,7 +153,7 @@ service cloud.firestore {
         && d.seria is int && d.seria >= 0 && d.seria <= 5000
         && d.temy is int && d.temy >= 0 && d.temy <= 1000
         && d.odznaky is int && d.odznaky >= 0 && d.odznaky <= 500
-        && d.posledne is list && d.posledne.size() <= 5
+        && d.posledne is list && d.posledne.size() <= 5 && d.posledne.join('').size() <= 200
         && d.tyzKey is string && d.tyzKey.size() <= 10
         && d.tyzStart is int && d.tyzStart >= 0 && d.tyzStart <= 1000000
         && d.kod is string && d.kod.size() <= 12 && d.kod.matches('^[A-Za-z0-9-]*$')
@@ -172,9 +181,9 @@ service cloud.firestore {
       // priateľ {fid}: zápis len pri prijatí žiadosti (oboma smermi naraz)
       match /priatelia/{fid} {
         allow read: if majitel(pid);
-        allow create: if request.resource.data.keys().hasOnly(['kedy']) && request.resource.data.kedy == request.time
-          && ((majitel(pid) && exists(/databases/$(database)/documents/profily/$(pid)/ziadosti/$(fid)))
-            || (majitel(fid) && exists(/databases/$(database)/documents/profily/$(fid)/ziadosti/$(pid))));
+        // žiadosť sa v tej istej dávke zmaže (appka to tak robí od začiatku): jedna žiadosť = jedno prijatie
+        allow create: if prihlaseny() && nieJeBlok() && request.resource.data.keys().hasOnly(['kedy']) && request.resource.data.kedy == request.time
+          && ((majitel(pid) && prijata(pid, fid)) || (majitel(fid) && prijata(fid, pid)));
         allow delete: if majitel(pid) || majitel(fid);
       }
     }
@@ -215,7 +224,7 @@ service cloud.firestore {
       // zmazanie (zmazanie účtu, dieťaťa alebo priateľa): rodič jedného z dvoch detí
       allow delete: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
       // srdiečko: dá ho len ten, komu správa prišla, a zmení len pole r
-      allow update: if prihlaseny() && rid.split('_').size() == 2
+      allow update: if prihlaseny() && nieJeBlok() && rid.split('_').size() == 2
         && majitel(resource.data.od == rid.split('_')[0] ? rid.split('_')[1] : rid.split('_')[0])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
         && (!('r' in request.resource.data) || request.resource.data.r == 'srdce');
@@ -223,7 +232,7 @@ service cloud.firestore {
     // „Videné“: kedy si dieťa {pid} naposledy pozrelo rozhovor
     match /rozhovory/{rid}/citane/{pid} {
       allow read: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
-      allow create, update: if prihlaseny() && rid.split('_').size() == 2 && pid in rid.split('_') && majitel(pid)
+      allow create, update: if prihlaseny() && nieJeBlok() && rid.split('_').size() == 2 && pid in rid.split('_') && majitel(pid)
         && request.resource.data.keys().hasOnly(['kedy']) && request.resource.data.kedy == request.time;
       allow delete: if prihlaseny() && rid.split('_').size() == 2 && (majitel(rid.split('_')[0]) || majitel(rid.split('_')[1]));
     }

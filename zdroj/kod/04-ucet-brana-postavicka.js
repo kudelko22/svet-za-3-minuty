@@ -114,7 +114,7 @@ const brany = {
     const C = window.Cloud, deti = C ? C.deti : [];
     return `<div class="brana vstup vs-vyber">${vstupHlava(-1, 0, '')}<div class="vs-telo">
       ${vstupNadpis('', 'Kto sa dnes učí?', 'Ťukni na svoju postavičku.', 'radost')}
-      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${d.avatar.pozadie}">${postavicka(d.avatar)}</span>
+      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(d.avatar)}</span>
           <b>${esc(d.meno)}</b><small>${vekText(d.vek)}</small><span class="st cis">${ikn('hviezda')}${d.body || 0}</span></button>`).join('')}
         ${deti.length < 4 ? `<button class="dieta nove" data-nove-dieta><span class="dieta-plus">${ikn('plus')}</span><b>Pridať dieťa</b><small>najviac 4 deti</small></button>` : ''}</div>
       <!--rodic-->
@@ -155,7 +155,7 @@ const brany = {
 function satnik(uprava, vlozka = '') {
   const u = st.upravuje;
   return `<div class="up-javisko"><svg class="up-luce" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M100 100L${(100 + 160 * Math.cos((i * 30 - 6) * Math.PI / 180)).toFixed(1)} ${(100 + 160 * Math.sin((i * 30 - 6) * Math.PI / 180)).toFixed(1)}L${(100 + 160 * Math.cos((i * 30 + 6) * Math.PI / 180)).toFixed(1)} ${(100 + 160 * Math.sin((i * 30 + 6) * Math.PI / 180)).toFixed(1)}Z"/>`).join('')}</svg>
-      <div class="av-nahlad kruh-av" id="av-nahlad" style="--bg:${u.avatar.pozadie}"><div id="av-velky">${postavicka(u.avatar)}</div></div>
+      <div class="av-nahlad kruh-av" id="av-nahlad" style="--bg:${esc(u.avatar.pozadie)}"><div id="av-velky">${postavicka(u.avatar)}</div></div>
       <button class="btn kruh dve kocka" data-nahodne aria-label="Náhodná postavička">${ikn('kocka')}</button></div>
     ${vlozka}
     <div class="up-taby" id="av-tabs">${avTaby()}</div>
@@ -179,7 +179,7 @@ function avMoznosti() {
     const dolu = na ? 'Na sebe' : zam ? `<span class="cena">${ikn('hviezda')}${c}</span>` : c ? `${ikn('check')}Mám` : 'Zadarmo';
     // pri účese bez čiapky, inak by pod ňou všetky účesy vyzerali rovnako
     const obr = farba ? `<i class="vec-farba" style="--f:${v}"></i>`
-      : `<span class="kruh-av" style="--bg:${u.avatar.pozadie}">${postavicka({ ...u.avatar, [k]: v, ...(k === 'vlasy' ? { doplnok: 'ziadny' } : {}) })}</span>`;
+      : `<span class="kruh-av" style="--bg:${esc(u.avatar.pozadie)}">${postavicka({ ...u.avatar, [k]: v, ...(k === 'vlasy' ? { doplnok: 'ziadny' } : {}) })}</span>`;
     return `<button class="vec${farba ? ' farba' : ''}${na ? ' na' : ''}${zam ? ' zam' : ''}" data-cena="${c}" data-avvol="${v}" aria-pressed="${na}" aria-label="${esc(meno)}${zam ? `, odomkne sa pri ${c} hviezdach` : ''}">
       ${zam ? `<span class="zmk">${ikn('zamok')}</span>` : ''}<span class="vec-obr">${obr}</span><span class="dolu">${dolu}</span></button>`;
   }).join('');

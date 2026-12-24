@@ -33,7 +33,8 @@ if ('serviceWorker' in navigator) {
   const obnov = () => {
     let zaneprazdneny = false, hra = false;
     // premena 5.0 sa nesmie prerušiť obnovou (verzia sa zapíše hneď pri jej začiatku, druhá šanca by nebola)
-    try { hra = !!(st.hra || st.ang || st.flow || document.querySelector('.pm')); zaneprazdneny = !!(st.hra || st.ang || st.flow || st.auto || st.faza !== 'appka' || (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))); } catch (e) {}
+    // ani rozohratá misia, téma do auta, tvorba postavičky, prihlasovanie a mazanie účtu
+    try { const C = window.Cloud || {}; hra = !!(st.hra || st.ang || st.flow || st.misia || st.auto || st.faza === 'tvorba' || C.pracuje || C.zmazRozrobene || document.querySelector('.pm')); zaneprazdneny = !!(st.hra || st.ang || st.flow || st.auto || st.faza !== 'appka' || (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))); } catch (e) {}
     if (!hra && (document.hidden || (!zaneprazdneny && Date.now() - posledne > 30000))) { location.reload(); return; }
     if (!caka) { caka = true; setInterval(obnov, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) obnov(); }); }
   };
@@ -77,7 +78,7 @@ html = html.replace(/\r\n?/g, '\n');
 const odtlacky = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' ${odtlacky.join(' ')} https://www.gstatic.com https://apis.google.com`,
+  `script-src 'self' ${odtlacky.join(' ')} https://www.gstatic.com/firebasejs/ https://apis.google.com`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob:",
