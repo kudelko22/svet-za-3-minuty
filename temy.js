@@ -831,7 +831,7 @@ const T = [
       { q: 'Aký podiel vody na Zemi je slaný?', a: [['🌊', 'Asi 97 %'], ['🌍', 'Asi 50 %'], ['💧', 'Asi 10 %'], ['🧊', 'Asi 3 %']], w: 'Sladkej vody je málo.' },
       { q: 'Kde je uložená väčšina sladkej vody?', a: [['🧊', 'V ľadovcoch'], ['🌊', 'V potokoch'], ['☁', 'V oblakoch'], ['💧', 'V studniach']], w: 'Je zamrznutá a ťažko dostupná.' },
       { q: 'Čo je dobré urobiť pre šetrenie vodou?', a: [['🚿', 'Zatvoriť kohútik pri umývaní zubov'], ['🌊', 'Nechať vodu tiecť'], ['🚗', 'Umývať auto každý deň'], ['🌙', 'Polievať len v noci vždy']], w: 'Každá kvapka sa počíta.' },
-      { q: 'Čo môže pomôcť pri opravách kvapkajúceho kohútika?', a: [['💧', 'Zabráni to strate stoviek litrov ročne'], ['💤', 'Nič, je to nepodstatné'], ['💨', 'Zvýši tlak vody'], ['🌈', 'Zmení farbu vody']], w: 'Kvapka za kvapkou veľa vody.' },
+      { q: 'Prečo je dobré opraviť kvapkajúci kohútik?', a: [['💧', 'Zabráni to strate stoviek litrov ročne'], ['💤', 'Nič, je to nepodstatné'], ['💨', 'Zvýši tlak vody'], ['🌈', 'Zmení farbu vody']], w: 'Kvapka za kvapkou veľa vody.' },
     ], r: ['oceany', 'klima'] },
   { id: 'nezna', k: 'dejiny', t: 'Čo bola Nežná revolúcia?',
     m: 'Do roku 1989 mal v Československu hlavné slovo jedna strana a ľudia nemohli slobodne hovoriť, cestovať ani voliť. V novembri 1989 vyšli ľudia do ulíc, zvonili kľúčmi a žiadali slobodu. Revolúcia prebehla bez násilia, preto sa jej hovorí nežná. Po nej sa Československo stalo slobodnou krajinou s demokraciou.',

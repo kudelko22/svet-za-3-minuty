@@ -139,7 +139,7 @@ const KVIZ_SADY = [
   ] },
   { id: "ks16", n: "Slávni vynálezcovia", tid: "ziarovka", u: 2, z: [
     { v: 's', q: "Kto zdokonalil žiarovku do praktickej podoby?", a: [['', "Thomas Edison"], ['', "Albert Einstein"], ['', "Isaac Newton"], ['', "Marie Curie"]], w: "Edison vyvinul žiarovku, ktorá vydržala dlho svietiť." },
-    { v: 's', q: "Ktorý Slovák vynašiel padák?", a: [['', "Štefan Banič"], ['', "Jozef Murgaš"], ['', "Aurel Stodola"], ['', "Ján Bahýľ"]], w: "Banič svoj padák vyskúšal v roku 1913 v Bratislave." },
+    { v: 's', q: "Ktorý Slovák vynašiel padák?", a: [['', "Štefan Banič"], ['', "Jozef Murgaš"], ['', "Aurel Stodola"], ['', "Ján Bahýľ"]], w: "Banič si dal padák patentovať v Amerike v roku 1914." },
     { v: 's', q: "Čo vynašiel Johannes Gutenberg?", a: [['', "Kníhtlač"], ['', "Telefón"], ['', "Parný stroj"], ['', "Kompas"]], w: "Kníhtlač umožnila lacné knihy." },
     { v: 's', q: "Kto je pokladaný za vynálezcu telefónu?", a: [['', "Alexander Graham Bell"], ['', "Thomas Edison"], ['', "Nikola Tesla"], ['', "Samuel Morse"]], w: "Bell získal patent v roku 1876." },
     { v: 's', q: "Čo vynašli bratia Wrightovci?", a: [['', "Motorové lietadlo"], ['', "Auto"], ['', "Vlak"], ['', "Ponorku"]], w: "Prvý let sa podaril v roku 1903." },
@@ -149,7 +149,7 @@ const KVIZ_SADY = [
   { id: "ks17", n: "Hviezdy a vesmír", tid: "hviezdy", u: 3, z: [
     { q: "Ako sa volá najbližšia hviezda k Slnku?", a: [['', "Proxima Centauri"], ['', "Sirius"], ['', "Betelgeuza"], ['', "Polárka"]], w: "Je vzdialená viac než štyri svetelné roky." },
     { q: "Čo je svetelný rok?", a: [['', "Vzdialenosť, ktorú svetlo prejde za rok"], ['', "Doba obehu Zeme"], ['', "Rýchlosť svetla"], ['', "Jasnosť hviezdy"]], w: "Svetelný rok je jednotka dĺžky, nie času." },
-    { q: "Čo je čierna diera?", a: [['', "Miesto s tak silnou gravitáciou, že z neho neunikne ani svetlo"], ['', "Veľký kráter na Mesiaci"], ['', "Hviezda bez svetla"], ['', "Prázdny priestor bez hmoty"]], w: "Čierna diera vzniká zrútením veľkej hviezdy." },
+    { q: "Čo je čierna diera?", a: [['', "Miesto s takou silnou gravitáciou, že z neho neunikne ani svetlo"], ['', "Veľký kráter na Mesiaci"], ['', "Hviezda bez svetla"], ['', "Prázdny priestor bez hmoty"]], w: "Čierna diera vzniká zrútením veľkej hviezdy." },
     { q: "V ktorom súhvezdí je Polárka?", a: [['', "Malý voz"], ['', "Orión"], ['', "Lev"], ['', "Škorpión"]], w: "Polárka ukazuje sever." },
     { q: "Aká je približná teplota povrchu Slnka?", a: [['', "Asi 5 500 °C"], ['', "1 000 °C"], ['', "100 000 °C"], ['', "50 °C"]], w: "V jadre Slnka je až 15 miliónov stupňov." },
     { q: "Ktorá planéta má najviac známych mesiacov?", a: [['', "Saturn"], ['', "Jupiter"], ['', "Mars"], ['', "Zem"]], w: "Saturn má viac než dvesto známych mesiacov." },
@@ -157,7 +157,7 @@ const KVIZ_SADY = [
   ] },
   { id: "ks18", n: "Veľkí objavitelia", tid: "objavitelia", u: 3, z: [
     { q: "Kto doplával do Ameriky v roku 1492?", a: [['', "Krištof Kolumbus"], ['', "Vasco da Gama"], ['', "Ferdinand Magalhães"], ['', "James Cook"]], w: "Kolumbus sa plavil pre Španielsko." },
-    { q: "Ktorej výprave sa podarilo prvýkrát oboplávať svet?", a: [['', "Magalhãesovej"], ['', "Kolumbusovej"], ['', "Cookovej"], ['', "Marca Pola"]], w: "Magalhães zomrel počas cesty, svet dokončila jeho posádka." },
+    { q: "Ktorej výprave sa podarilo prvýkrát oboplávať svet?", a: [['', "Magalhãesovej"], ['', "Kolumbusovej"], ['', "Cookovej"], ['', "Marca Pola"]], w: "Magalhães zomrel počas cesty, plavbu dokončila jeho posádka." },
     { q: "Kto doplával okolo Afriky do Indie?", a: [['', "Vasco da Gama"], ['', "Kolumbus"], ['', "Magalhães"], ['', "Amundsen"]], w: "Da Gama doplával do Indie v roku 1498." },
     { q: "Kto bol prvý človek na Mesiaci?", a: [['', "Neil Armstrong"], ['', "Buzz Aldrin"], ['', "Jurij Gagarin"], ['', "John Glenn"]], w: "Armstrong vystúpil v júli 1969." },
     { q: "Kto bol prvý človek vo vesmíre?", a: [['', "Jurij Gagarin"], ['', "Neil Armstrong"], ['', "Alan Shepard"], ['', "Valentina Tereškovová"]], w: "Gagarin obletel Zem 12. apríla 1961." },
@@ -212,7 +212,7 @@ const KVIZ_SADY = [
   { id: "ks24", n: "Umenie a kultúra", tid: "pismo", u: 3, z: [
     { q: "Ktoré staré písmo vynašli Sumeri?", a: [['', "Klínové písmo"], ['', "Hlaholika"], ['', "Latinka"], ['', "Cyrilika"]], w: "Písali ho do hliny." },
     { q: "Kto vytvoril hlaholiku?", a: [['', "Konštantín (Cyril)"], ['', "Metod"], ['', "Ľudovít Štúr"], ['', "Anton Bernolák"]], w: "Cyril s Metodom prišli na Veľkú Moravu." },
-    { q: "Kto napísal Rómeo a Júlia?", a: [['', "William Shakespeare"], ['', "Charles Dickens"], ['', "Johann Goethe"], ['', "Pavol Országh Hviezdoslav"]], w: "Hra je z konca 16. storočia." },
+    { q: "Kto napísal hru Rómeo a Júlia?", a: [['', "William Shakespeare"], ['', "Charles Dickens"], ['', "Johann Goethe"], ['', "Pavol Országh Hviezdoslav"]], w: "Hra je z konca 16. storočia." },
     { q: "Kto zložil Odu na radosť?", a: [['', "Ludwig van Beethoven"], ['', "Wolfgang Amadeus Mozart"], ['', "Johann Sebastian Bach"], ['', "Antonio Vivaldi"]], w: "Je v závere Deviatej symfónie." },
     { q: "Kto namaľoval Monu Lisu?", a: [['', "Leonardo da Vinci"], ['', "Michelangelo"], ['', "Rembrandt"], ['', "Pablo Picasso"]], w: "Obraz visí v Louvri v Paríži." },
     { q: "Kto napísal Hájnikovu ženu?", a: [['', "Pavol Országh Hviezdoslav"], ['', "Martin Kukučín"], ['', "Timrava"], ['', "Jozef Gregor Tajovský"]], w: "Hviezdoslav je jeden z najväčších slovenských básnikov." },
