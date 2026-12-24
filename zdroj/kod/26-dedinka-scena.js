@@ -187,6 +187,12 @@ const DedScena = {
   },
   // jedna vec scény: obal na ťuknutie (bez transform atribútu, aby sa dal jemne zväčšiť) okolo kresby
   tuk(ded, popis, telo, tr = '') { return `<g class="ds-tuk${tr}" data-ded="${ded}" role="button" tabindex="0" aria-label="${esc(popis)}">${telo}</g>`; },
+  // cenovka stojí vedľa stavby: prvé miesto (vpravo, vľavo, o kúsok ďalej), kde stĺpik nie je na chodníku a tabuľka neprekrýva suseda; inak najmenej zlé
+  cenaKde(m, k, P = this.prekazky()) {
+    const y = m.y + 2, d = 26 * m.s + 13 * k, ch = this._chodniky, cesta = x => (ch && ch.maska && ch.maska(x, y)) || Math.abs(x - dsCx(y)) < dsCw(y) / 2 + 3;
+    const zle = x => (cesta(x - 2 * k) || cesta(x + 2 * k) ? 5 : 0) + P.filter(o => o.typ !== 'luka' && !(o.typ === 'hra' && Math.abs(o.y - m.y) < .1 && o.l < m.x && o.p > m.x) && o.l < x + 22 * k && o.p > x - 22 * k && (o.y > m.y ? o.y + o.h < y - 14 * k : o.y > y - 30 * k)).length * 2;
+    return [d, -d, d + 9 * k, -d - 9 * k, d + 18 * k, -d - 18 * k].map((q, i) => [m.x + q, zle(m.x + q) + i * .1]).reduce((a, b) => b[1] < a[1] ? b : a)[0];
+  },
   cenovka(x, y, cena, k = 1) {
     return `<g class="ds-cena" transform="translate(${x.toFixed(1)} ${y}) scale(${k})"><path d="M-2.500 1l.5-15h3.500l.5 15z" fill="var(--dv-drevo-d)" stroke-width="1.8"/><path d="M-24-28.500l2.500-3L23-32.500l1.500 2.500-.5 15.500-2 2.500-45 .5-1.500-2.500z" fill="var(--dv-drevo)" stroke-width="2.200"/><path d="M-20-14.800h13M4-14.200h15M-21-28.800h9M9-29.500h11" fill="none" stroke="var(--dv-drevo-d)" stroke-width="1.300"/>
       <path d="M-14 -27.500l1.400 2.900 3.200.4-2.400 2.200.6 3.100-2.800-1.600-2.800 1.600.6-3.100-2.400-2.200 3.200-.4z" fill="var(--sun)" stroke-width="1.200"/>
@@ -673,7 +679,7 @@ const DedScena = {
     this.miestaHier().forEach(m => {
       const r = S.get(rekordKluc(m.h.id), null);
       const popis = m.stav === 'stavba' ? `${m.h.n}: stavia sa, odomkne sa pri ${m.h.cena} hviezdach` : m.stav === 'spi' ? `${m.h.n} spí, kým strom vädne` : `${m.h.n}${r != null ? ', rekord ' + rekordText(m.h.id, r) : ''}. Hrať`;
-      const dvx = dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id), telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s, tien: false }) + this.cenovka(m.x + 26 * m.s + 13 * Math.max(.78, m.s), m.y + 2, m.h.cena, Math.max(.78, m.s)) /* vedľa stavby, nie cez ňu */ : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s, tien: false }) + (dvx != null ? this.brana(m.h.id, m.x + dvx * m.s, m.y, m.s) : '');
+      const dvx = dedinkaKresby.dvereX && dedinkaKresby.dvereX(m.h.id), telo = m.stav === 'stavba' ? dedinkaVec('lesenie', { x: m.x, y: m.y, s: m.s, tien: false }) + this.cenovka(this.cenaKde(m, Math.max(.78, m.s)), m.y + 2, m.h.cena, Math.max(.78, m.s)) /* vedľa stavby, nie cez ňu */ : dedinkaVec(m.h.id, { x: m.x, y: m.y, s: m.s, tien: false }) + (dvx != null ? this.brana(m.h.id, m.x + dvx * m.s, m.y, m.s) : '');
       v.push({ y: m.y, html: this.tuk('hra:' + m.h.id, popis, telo, ' ds-hra ds-' + m.stav) });
       if (m.stav !== 'stavba' && dvx == null) v.push({ y: m.y + .1, html: this.tuk('hra:' + m.h.id, popis, this.brana(m.h.id, m.x, m.y, m.s), ' ds-hra ds-brana') });
     });
