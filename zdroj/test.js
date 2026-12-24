@@ -1280,5 +1280,15 @@ new Function(src + `
   { const p = localStorage.setItem; localStorage.setItem = () => { throw new Error('QuotaExceededError'); }; S.set('skuska517', { a: 1 }); if ((S.get('skuska517', null) || {}).a !== 1) ch('plna pamat'); localStorage.setItem = p; S.set('skuska517', { a: 2 }); if (S.get('skuska517', null).a !== 2 || Object.keys(S.mem).length) ch('pamat po uvolneni'); localStorage.removeItem('svet3:skuska517'); }
   Object.assign(st, st0); Dedinka.d = D0; Dedinka.id = I0; window.Cloud = C0;
   if (zle.length) { console.log('CHYBY zlucovanie', zle); process.exit(1); } }`)();
+// 5.17 A4
+new Function(src + `
+(() => { const zle = [];
+  if (!skrytaSprava({ x: 'volaj 0903 123 456' }, false) || skrytaSprava({ x: 'volaj 0903 123 456' }, true) || skrytaSprava({ x: 'Ahoj, ako sa máš?' }, false) || skrytaSprava({ k: 'ahoj' }, false)) zle.push('filter prijatej správy');
+  if (spravaObsah({ x: '<b>a</b>' }, false).includes('<b>a')) zle.push('text správy sa vkladá ako HTML');
+  const C0 = window.Cloud, s0 = { ...st }; window.Cloud = { rodic: { profil: { meno: 'R' } }, deti: [], pouzivatel: { email: 'a@b.sk' } };
+  Rodic.chod = () => {}; Rodic.odomkni(); Rodic.do = Date.now() + 5000; const d = Rodic.do; RodicPanel.views.rodic(); if (Rodic.do !== d) zle.push('prekreslenie panela predĺžilo čas do zamknutia');
+  Rodic.do = Date.now() - 1; if (RodicPanel.views.rodic() !== '' || Rodic.odomknute) zle.push('panel sa po čase nezamkol');
+  Rodic.zamkni(); window.Cloud = C0; Object.assign(st, s0);
+  if (zle.length) { console.log('CHYBY 5.17 A4', zle); process.exit(1); } })()`)();
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

@@ -30,7 +30,7 @@ const RodicPanel = (() => {
     return Object.entries(d.kedy || {}).filter(([id, k]) => k >= od && byId(id)).length;
   };
   const slovoTem = n => n === 1 ? 'téma' : n >= 2 && n <= 4 ? 'témy' : 'tém';
-  const avatar = d => `<span class="kruh-av" style="--bg:${d.avatar.pozadie}">${postavicka(d.avatar)}</span>`;
+  const avatar = d => `<span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(d.avatar)}</span>`;
   const sip = () => ikn('sipka', 'rd-sip');
   // prepínač: vyzerá ako prepínač, správa sa ako tlačidlo (atribút data-* nesie akciu)
   const prep = (zap, attr, popis) => `<button type="button" class="rd-prep" aria-pressed="${zap}" aria-label="${popis}" ${attr}><i></i></button>`;
