@@ -1,6 +1,7 @@
 // Prehľad obrázkov tém: veľká karta (16:9), malá (2:1, orez hore a dole) a náhľad v zozname (4:3, orez po bokoch) na listy JPG.
 // Použitie: node zdroj/nahlad-tem.js <výstupný priečinok> [--ids a,b,c] [--od 0 --do 58] [--na 12] [--velke 1] [--port 5111]
 //   --od/--do = poradie v temy.js (bez hornej hranice), --velke 1 = len veľká karta 760 px (kontrola zblízka)
+//   --orez 1 = celý obrázok so stmavenými pásmi, ktoré odreže náhľad 4:3 v zozname (na --na 36)
 //   --zoznam 1 = len vypíše poradie, id, kategóriu a názov
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process');
 const R = path.join(__dirname, '..'), CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -10,14 +11,14 @@ const { T, svg } = new Function(src + '\nreturn { T, svg };')();
 const ids = arg('ids'), vsetky = T.map((t, i) => ({ t, i }));
 if (arg('zoznam')) { vsetky.forEach(({ t, i }) => console.log([i, t.id, t.k, t.t.replace(/­/g, '')].join('\t'))); process.exit(0); }
 const vyber = ids ? ids.split(',').map(id => vsetky.find(x => x.t.id === id) || (console.error('nie je téma ' + id), process.exit(1))) : vsetky.slice(+arg('od', 0), +arg('do', T.length));
-const na = +arg('na', 12), velke = !!arg('velke'), port = +arg('port', 5111), von = path.resolve(process.argv[2] || '.');
+const na = +arg('na', 12), velke = !!arg('velke'), orez = !!arg('orez'), port = +arg('port', 5111), von = path.resolve(process.argv[2] || '.');
 const EXT = 'U+0100-02BA,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F'; // písmo ide priamo v stránke, z file:// sa nemusí načítať
 const pismo = [['grandstander-latin-ext', EXT], ['grandstander-latin', 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193']].map(([f, r]) => `@font-face{font-family:Grandstander;font-weight:100 900;unicode-range:${r};src:url("data:font/woff2;base64,${fs.readFileSync(path.join(R, 'pisma', f + '.woff2')).toString('base64')}")}`).join('');
 const karta = ({ t, i }) => { let s; try { s = svg(t); } catch (e) { s = `<b style="color:red">CHYBA ${e.message}</b>`; }
-  return `<figure><figcaption>${i} · ${t.id} · ${t.t}</figcaption><div class="r"><div class="v">${s}</div>${velke ? '' : `<div><div class="n">${s}</div><div class="m">${s}</div></div>`}</div></figure>`; };
+  return `<figure><figcaption>${i} · ${t.id} · ${t.t}</figcaption><div class="r"><div class="v">${s}</div>${velke || orez ? '' : `<div><div class="n">${s}</div><div class="m">${s}</div></div>`}</div></figure>`; };
 const strana = z => `<!DOCTYPE html><meta charset="utf-8"><base href="file:///${R.replace(/\\/g, '/')}/"><style>${pismo}
-*{animation:none!important;box-sizing:border-box}body{margin:0;padding:10px;background:#FFF6E3;font:700 13px system-ui;color:#2A2356;display:grid;grid-template-columns:repeat(${velke ? 2 : 3},max-content);gap:10px}
-figure{margin:0}.r{display:flex;gap:8px;align-items:flex-end}.v svg{display:block;width:${velke ? 760 : 400}px;aspect-ratio:16/9;border-radius:12px;outline:2px solid #2A2356}.n svg{display:block;width:112px;aspect-ratio:4/3;border-radius:8px;outline:2px solid #2A2356;margin-bottom:10px}.m svg{display:block;width:170px;aspect-ratio:2/1;border-radius:10px;outline:2px solid #2A2356}</style>${z.map(karta).join('')}`;
+*{animation:none!important;box-sizing:border-box}body{margin:0;padding:10px;background:#FFF6E3;font:700 13px system-ui;color:#2A2356;display:grid;grid-template-columns:repeat(${orez ? 6 : velke ? 2 : 3},max-content);gap:10px}
+figure{margin:0}.r{display:flex;gap:8px;align-items:flex-end}.v svg{display:block;width:${orez ? 286 : velke ? 760 : 400}px;aspect-ratio:16/9;border-radius:12px;outline:2px solid #2A2356}${orez ? 'figcaption{width:286px;overflow:hidden;white-space:nowrap}.v{position:relative;overflow:hidden}.v:before,.v:after{content:"";position:absolute;top:0;bottom:0;width:12.7%;background:#2A2356B0}.v:after{right:0}.v:before{left:0}' : ''}.n svg{display:block;width:112px;aspect-ratio:4/3;border-radius:8px;outline:2px solid #2A2356;margin-bottom:10px}.m svg{display:block;width:170px;aspect-ratio:2/1;border-radius:10px;outline:2px solid #2A2356}</style>${z.map(karta).join('')}`;
 const cakaj = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   fs.mkdirSync(von, { recursive: true });
