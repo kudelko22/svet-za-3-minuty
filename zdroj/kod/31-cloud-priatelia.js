@@ -101,7 +101,14 @@ function socUlozProfil() {
   socOtlacok = o;
   const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart', 'pisanie'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar);
   if (rovnake) return; // bez zmeny nič nezapisujeme
-  setDoc(doc(db, 'profily', Soc.pid), { ...d, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+  // len pokrok: zapnutie, kód a voľné písanie mení iba rodič, zariadenie so starším stavom ich nesmie vrátiť späť
+  const { kod, rodina, zapnute, pisanie, ...pokrok } = d;
+  updateDoc(doc(db, 'profily', Soc.pid), { ...pokrok, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+}
+// zmena profilu spolu so zmazaním jeho kódu; keď kód už neexistuje (cloud také mazanie odmietne), urobí sa len zmena profilu
+async function sKodom(kod, zmena) {
+  const davka = async sKodu => { const b = writeBatch(db); zmena(b); if (sKodu) b.delete(doc(db, 'kody', kod)); await b.commit(); };
+  try { await davka(!!kod); } catch (e) { if (!kod || !e || e.code !== 'permission-denied') throw e; await davka(false); }
 }
 function socZmaz(id) {
   if (Soc.pid === id) socZastav();
@@ -130,10 +137,8 @@ Object.assign(Soc, {
   async vypni() {
     const p = Soc.profil;
     if (!p) return;
-    const b = writeBatch(db);
-    b.set(doc(db, 'profily', Soc.pid), { ...socData('', false), upravene: serverTimestamp() });
-    if (p.kod) b.delete(doc(db, 'kody', p.kod));
-    await b.commit();
+    const ref = doc(db, 'profily', Soc.pid), d = { ...socData('', false), upravene: serverTimestamp() };
+    await sKodom(p.kod, b => b.set(ref, d));
   },
   async ziadost(text) {
     const c = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -168,8 +173,9 @@ Object.assign(Soc, {
     const pid = Soc.pid, b = writeBatch(db);
     b.delete(doc(db, 'profily', pid, 'priatelia', f));
     b.delete(doc(db, 'profily', f, 'priatelia', pid));
-    await b.commit();
-    zmazNeskor({ d: pid, f }); // po odobratí priateľa sa zmažú aj správy (keď to teraz nevyjde, skúsi sa to znova)
+    const hotovo = b.commit();
+    zmazNeskor({ d: pid, f }); // po odobratí priateľa sa zmažú aj správy; zapíše sa hneď, aby to platilo aj bez internetu
+    await hotovo;
   },
   posli(f, m) {
     if (!Soc.priatelia[f]) return Promise.reject('Už nie ste priatelia.');

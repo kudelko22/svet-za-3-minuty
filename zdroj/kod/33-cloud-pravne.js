@@ -46,8 +46,7 @@ async function zmazPriatelov(pid) {
       await b.commit();
     }
     for (const x of (await getDocsFromServer(collection(db, 'profily', pid, 'ziadosti'))).docs) await deleteDoc(x.ref);
-    const b = writeBatch(db); b.delete(doc(db, 'profily', pid)); if (sn.data().kod) b.delete(doc(db, 'kody', sn.data().kod));
-    await b.commit();
+    await sKodom(sn.data().kod, b => b.delete(doc(db, 'profily', pid)));
   }
   await deleteDoc(cakaDoc(pid));
   zabudni(k => k === 'soc-caka-' + pid);
