@@ -159,7 +159,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 @keyframes dstMenej { 30% { transform: scale(.88); background: var(--coral-l, #FFE1E1); } }
 @keyframes dstViac { 30% { transform: scale(1.12); background: var(--sun); } }
 /* na šírku (telefón aj tablet) je šuflík panel vpravo: scéna ostane na celú výšku a vidno ju celú */
-@media (orientation: landscape) and (min-width: 560px) {
+@media (orientation: landscape) and (min-width: 470px) {
   .dst-zap, body.ded-stav { --dst-pw: min(46vw, 360px); }
   .dst-suflik { left: auto; right: 0; top: 0; bottom: 0; transform: none; width: var(--dst-pw); height: auto; max-height: none; min-height: 0; border-radius: 24px 0 0 24px; border-bottom: 2.5px solid var(--ink); border-right: 0;
     padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) 12px; box-shadow: -4px 0 0 color-mix(in srgb, var(--ink) 12%, transparent); }
@@ -198,7 +198,7 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
 .dst-zap .ds-balon { display: none; }
 @media (max-width: 560px) and (orientation: portrait) { .s-vyb .dst-rada { display: none; } }
 /* karty v bočnom paneli: mriežka podľa šírky (na počítači 3 stĺpce, na telefóne na šírku 3), nie dva úzke stĺpce a dlhé posúvanie */
-@media (orientation: landscape) and (min-width: 560px) {
+@media (orientation: landscape) and (min-width: 470px) {
   .dst-pas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .dst-k, .s-tu .dst-k { width: auto; max-width: none; }
   .dst-zap, body.ded-stav { --dst-pw: min(46vw, 400px); }
@@ -224,4 +224,43 @@ body.dst-taha, body.dst-taha * { -webkit-user-select: none; user-select: none; c
    Ťuk cez ne prejde, takže nezavadzajú ani miestu na lúke. */
 body.ded-stav .toast { top: calc(66px + env(safe-area-inset-top, 0px)); bottom: auto; left: 0; right: 0; translate: none; width: -moz-fit-content; width: fit-content; max-width: min(440px, calc(100% - 32px)); margin-inline: auto; text-align: center; border-radius: 18px; pointer-events: none; zoom: 1; }
 @media (min-width: 600px) and (orientation: portrait) { body.ded-stav .toast { font-size: 1.2rem; } }
-@media (orientation: landscape) and (min-width: 560px) { body.ded-stav .toast { right: var(--dst-pw); max-width: min(440px, calc(100% - var(--dst-pw) - 32px)); } }
+@media (orientation: landscape) and (min-width: 470px) { body.ded-stav .toast { right: var(--dst-pw); max-width: min(440px, calc(100% - var(--dst-pw) - 32px)); } }
+
+/* 5.17 šuflík. Skupiny sú záložky s kresbou a krátkym slovom pod ňou: vidno ich všetky naraz aj na 320 bodoch, žiadna nie je odrezaná a netreba ich posúvať.
+   Karty majú odstup od kraja (predtým ho zjedlo prichytávanie), zamknutá karta má zámok na obrázku a dole len meno stromu, s ktorým príde. */
+.dst-sk, .dst-zap .dst-sk { display: flex; flex-wrap: nowrap; gap: 4px; margin-inline: -6px; padding: 1px 0 4px; overflow: visible; }
+.dst-sk button, .dst-zap .dst-sk button { position: relative; flex: 1 1 auto; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 3px 5px; border-radius: 16px; border-color: transparent; background: none; box-shadow: none; font: 800 .76rem/1 var(--fd); color: var(--text); }
+.dst-sk button b { font: inherit; white-space: nowrap; }
+.dst-sk button[aria-selected="true"], .dst-zap .dst-sk button[aria-selected="true"] { border-color: var(--ink); background: var(--sun); color: var(--cta-t, var(--text)); box-shadow: inset 0 -3px 0 var(--sun-d); }
+.dst-sk .dst-obr.ik { display: grid; place-items: center; width: 36px; height: 36px; }
+.dst-sk .dst-obr.ik .ikn { width: 24px; height: 24px; margin: 0; }
+.dst-sk .dst-poc { position: absolute; top: 0; left: calc(50% + 8px); min-width: 20px; padding: 2px 5px; background: var(--card); font: 800 .74rem/1 var(--fd); }
+.dst-pas { scroll-padding-inline: 14px; }
+@media (orientation: portrait), (max-width: 469px) { .dst-k { width: 100px; } }
+.dst-kn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.05; } /* Truhlica s hračkami, Kukučkové hodiny: na dva riadky, nie odseknuté */
+@media (max-width: 374px) { .dst-zrus { padding: 0; width: 46px; height: 46px; border-radius: 50%; justify-content: center; } .dst-zrus span { display: none; } } .dst-odkaz { white-space: nowrap; }
+.dst-k.zam { background: none; border-style: solid; border-color: color-mix(in srgb, var(--ink) 38%, transparent); box-shadow: none; }
+.dst-kedy { max-width: 100%; overflow: hidden; font: 700 .72rem/1.15 var(--fd); color: var(--muted); white-space: nowrap; letter-spacing: -.01em; padding-block: 4px 3px; }
+.dst-zamok { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); } .dst-zamok .ikn { width: 14px; height: 14px; }
+/* farby a tvary: názov vedľa krúžkov, nie nad nimi (na nízkom telefóne sa zmestí o riadok viac) */
+.dst-riadok { flex-direction: row; align-items: center; gap: 0; } .dst-riadok > span { flex: 0 0 62px; line-height: 1.1; } .dst-volby { flex: 1; min-width: 0; margin-inline: 0 -14px; padding-inline: 8px 14px; }
+@media (orientation: landscape) and (min-width: 470px) { .dst-volby { flex-wrap: wrap; overflow: visible; margin-right: 0; padding-right: 0; } }
+@media (max-height: 700px) and (orientation: portrait) { .dst-sk button, .dst-zap .dst-sk button { min-height: 52px; } .dst-sk .dst-obr.ik { width: 31px; height: 31px; } .dst-a { min-height: 50px; } }
+@media (orientation: landscape) and (max-height: 520px) { .dst-sk button, .dst-zap .dst-sk button { min-height: 50px; } .dst-sk .dst-obr.ik { width: 30px; height: 30px; } }
+@media (min-width: 600px) { .dst-sk button, .dst-zap .dst-sk button { font-size: .86rem; } }
+@media (orientation: landscape) and (max-width: 900px) { .dst-sk button, .dst-zap .dst-sk button { font-size: .74rem; } }
+@media (max-width: 345px) { .dst-sk button, .dst-zap .dst-sk button { font-size: .66rem; padding-inline: 1px; } .dst-sk { gap: 1px; } }
+
+/* 5.17 izba: farby steny, obloženia, stropu a podlahy (deň, noc s mesačným svetlom) */
+:root { --iz-stena: #FFE9B8; --iz-vzor: #F8D692; --iz-oblo: #FFF9EA; --iz-oblo-t: #EADBBB; --iz-lista: #FFFDF6; --iz-strop: #C48B5C; --iz-tram: #9A6440; --iz-podl: #CC8F5E; --iz-podl2: #C2834F; --iz-ciara: #8F5A35; --iz-svetlo: #FFF3C0; --iz-hrana: #6B4229; }
+:root[data-rezim="mesacny"] { --iz-stena: #423A78; --iz-vzor: #514890; --iz-oblo: #575092; --iz-oblo-t: #463F7E; --iz-lista: #6A63A6; --iz-strop: #4B3652; --iz-tram: #38273F; --iz-podl: #6F5063; --iz-podl2: #65485B; --iz-ciara: #3F2B45; --iz-svetlo: #C9C2FF; --iz-hrana: #1B1440; }
+body.ded-v .ds-izba .ds-scena, .ds-izba.dst-zap .ds-scena { background: linear-gradient(var(--iz-stena) 55%, var(--iz-podl) 55%); }
+/* 5.17: na veľmi nízkej obrazovke s vecou v ruke skupiny ustúpia, aby karty neboli odrezané (Zrušiť ich vráti) */
+@media (max-height: 600px) { .s-vyb .dst-sk, .dst-zap .s-vyb .dst-sk { display: none; } }
+@media (orientation: landscape) and (max-width: 700px) { .dst-sk button, .dst-zap .dst-sk button { font-size: .64rem; padding-inline: 1px; } .dst-sk, .dst-zap .dst-sk { gap: 1px; margin-inline: -8px; } }
+@media (orientation: landscape) and (max-height: 340px) { .dst-k, .s-tu .dst-k { height: 98px; } }
+@media (orientation: landscape) and (max-width: 540px) { body.ded-stav .ds-hore { flex-wrap: nowrap; gap: 6px; } body.ded-stav .dst-hotovo { padding-inline: 10px; } } /* Hotovo nespadne do druhého riadka pod hlášku */
+@media (orientation: landscape) and (max-width: 520px) { .dst-sk button, .dst-zap .dst-sk button { font-size: .58rem; } }
+@media (orientation: landscape) and (max-width: 540px) { .dst-vyb > .dst-obr { display: none; } .dst-vyb { gap: 6px; } }
+/* 5.17: svetlo na zemi v noci (okolo okien a lámp) nesmie brať ťuk veci, ktorá leží v ňom */
+.ds-svg [fill="url(#ds-svetlo)"] { pointer-events: none; }

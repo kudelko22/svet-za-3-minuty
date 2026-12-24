@@ -744,28 +744,44 @@ Domov.smerovnik = () => `<button class="dom-smer" data-go="dedinka" aria-label="
   <text x="52" y="28.5" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="14.5" fill="var(--dv-biela)" stroke="none">Moja dedinka</text>
   <path d="M23 68l-2-6M28 68v-7M37 68l3-6" stroke="var(--dv-lis-d)" stroke-width="2"/></g></svg></button>`;
 
-/* Izba v hlavnom dome: zatiaľ prázdna (nábytok príde so stavaním). Okno do dedinky ukazuje deň aj noc. */
+/* Izba v hlavnom dome (podkrovie). 5.17: stena už nie je prázdna plocha: tapeta s lístkami, drevené obloženie, závesy, okrúhle okno, vešiak, strop s trámami
+   a lampou (vidno ich na vysokých obrazovkách, kde stena pokračuje nahor) a svetlo z okna na podlahe. Je to len pozadie: miesta s1 až s8 sú voľné a nič z toho sa nekupuje.
+   Obrys (--ink) majú len okno, dvere a veci dieťaťa; stena, strop a podlaha sú tónové. Dvere vedú späť do dedinky. */
 const DedIzba = {
+  tapeta() { // jedna path: vetvičky s dvoma lístkami, každý druhý rad posunutý
+    let d = ''; for (let j = 0; j < 8; j++) for (let i = 0; i < 14; i++) { const x = i * 64 + (j % 2 ? 32 : 0) - 12, y = 214 - j * 46; d += `M${x} ${y}q1-6 0-13M${x} ${y - 4}q-7 0-8-7q7 0 8 7zM${x} ${y - 7}q7-1 8-8q-7 1-8 8z`; }
+    return `<path d="${d}" fill="var(--iz-vzor)" stroke="var(--iz-vzor)" stroke-width="1.6"/>`;
+  },
   html() {
-    const okno = `<g transform="translate(300 70)"><rect x="0" y="0" width="200" height="140" rx="14" fill="var(--dv-nebo)" stroke-width="3"/>
-      <circle class="dv-den" cx="150" cy="44" r="16" fill="var(--sun)"/><path class="dv-noc" d="M156 28a16 16 0 1 0 8 28a13 13 0 0 1-8-28z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2"/>
-      <path d="M0 100Q50 80 100 98T200 92V126a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="var(--dv-kopec3)"/>
-      ${dedinkaVec('gulaty', { x: 52, y: 112, s: .5 })}${dedinkaVec('chalupka', { x: 132, y: 116, s: .4 })}
-      <path d="M100 0v140M0 70h200" stroke-width="5" stroke="var(--dv-drevo)"/><rect x="0" y="0" width="200" height="140" rx="14" fill="none" stroke-width="3"/>
-      <rect x="-14" y="138" width="228" height="14" rx="5" fill="var(--dv-drevo)"/></g>`;
-    const parkety = Array.from({ length: 9 }, (_, i) => `<path d="M${i * 100 - 30} 330L${i * 120 - 160 + (i * 20 - 130) * 5} 1100" stroke-width="1.6" opacity=".35"/>`).join('');
+    const zaves = z => `<g transform="translate(400 0) scale(${z} 1)"><path d="M-122 56H-66Q-70 104-100 146Q-108 172-106 214H-122Q-128 130-122 56z" fill="var(--coral)"/><path d="M-110 60Q-108 110-112 208M-96 60Q-94 100-107 146M-82 60Q-82 92-97 128" fill="none" stroke="var(--coral-d)" stroke-width="2" opacity=".6"/><path d="M-123 150Q-112 143-99 145L-100 152Q-112 151-122 158z" fill="var(--sun)" stroke-width="1.8"/></g>`;
+    const okno = `<g transform="translate(300 70)"><rect x="-8" y="-8" width="216" height="154" rx="18" fill="var(--dv-drevo)" stroke-width="3"/><rect x="0" y="0" width="200" height="140" rx="12" fill="var(--dv-nebo)" stroke-width="2"/>
+      <circle class="dv-den" cx="138" cy="40" r="15" fill="var(--sun)" stroke-width="2"/><path class="dv-noc" d="M144 24a16 16 0 1 0 8 28a13 13 0 0 1-8-28z" fill="#FFF3C4" stroke="#E9C46A" stroke-width="2"/>
+      <g stroke="none"><path d="M1 100Q50 78 100 96T199 88V128a11 11 0 0 1-11 11H12a11 11 0 0 1-11-11z" fill="var(--dv-kopec2)"/><path d="M1 116Q60 100 110 114T199 108V128a11 11 0 0 1-11 11H12a11 11 0 0 1-11-11z" fill="var(--dv-kopec3)"/><path d="M118 139Q112 124 126 113L132 113Q124 126 136 139z" fill="var(--dv-cesta)"/></g>
+      ${dedinkaVec('gulaty', { x: 62, y: 114, s: .5 })}${dedinkaVec('chalupka', { x: 144, y: 118, s: .4 })}
+      <path d="M100 1v138M1 66h198" stroke-width="8"/><path d="M100 0v140M0 66h200" stroke="var(--dv-drevo)" stroke-width="4.5"/><path d="M12 30L34 9M12 46L48 11" stroke="#fff" stroke-width="3" opacity=".5"/>
+      <rect x="-18" y="142" width="236" height="14" rx="6" fill="var(--dv-drevo)"/><path d="M-11 146h222" stroke="var(--dv-kamen-p)" stroke-width="2" opacity=".55"/></g>
+      ${zaves(1)}${zaves(-1)}<path d="M268 54H532" stroke-width="8"/><path d="M268 54H532" stroke="var(--dv-drevo-d)" stroke-width="4"/><circle cx="266" cy="54" r="7" fill="var(--sun)"/><circle cx="534" cy="54" r="7" fill="var(--sun)"/>`;
+    const okruhle = `<g transform="translate(92 142)"><circle r="42" fill="var(--dv-drevo)" stroke-width="2.6"/><circle r="33" fill="var(--dv-nebo)" stroke-width="2"/><path d="M-32 9Q-12-2 8 9T32 6A33 33 0 0 1-32 9z" fill="var(--dv-kopec1)" stroke="none"/><path d="M0-33V33M-33 0H33" stroke-width="7"/><path d="M0-34V34M-34 0H34" stroke="var(--dv-drevo)" stroke-width="3.8"/></g>`;
+    const vesiak = `<g transform="translate(738 150)"><rect x="-44" y="-7" width="88" height="14" rx="6" fill="var(--dv-drevo)" stroke="var(--iz-hrana)" stroke-width="2"/><g stroke="var(--iz-hrana)" stroke-width="1.8"><path d="M20 4C9 8 12 40 9 74L20 71 31 75C29 40 32 9 20 4z" fill="var(--teal)"/><path d="M10.5 56l20 1M10 64l20.5 1" stroke="var(--teal-l)" stroke-width="3.6"/><path d="M9 74v7M15 72.500v8M20 71v8M26 73v8M31 75v7" stroke="var(--teal)" stroke-width="2.6"/>
+      <path d="M-40 17Q-22 24-4 17Q-6 12-12 11C-13-2-31-2-32 11Q-39 12-40 17z" fill="var(--sun)"/><path d="M-32 11Q-22 15-12 11V7Q-22 11-32 7z" fill="var(--coral)"/></g><circle cx="-22" cy="0" r="3.4" fill="var(--dv-drevo-d)" stroke="none"/><circle cx="20" cy="0" r="3.4" fill="var(--dv-drevo-d)" stroke="none"/></g>`;
+    // strop: dosky, trámy a lampa; na šírku je mimo obrazovky
+    const strop = `<path d="M-10-1500H810V-122H-10z" fill="var(--iz-strop)"/><path d="M-10-160H810M-10-206H810M-10-262H810M-10-330H810M-10-412H810M-10-510H810" fill="none" stroke="var(--iz-tram)" stroke-width="2.4" opacity=".6"/><path d="M92-120L60-1500H112L128-120zM382-120L374-1500H426L418-120zM672-120L688-1500H740L708-120z" fill="var(--iz-tram)"/><path d="M-10-134H810V-112H-10z" fill="var(--iz-tram)"/><path d="M-10-129H810" fill="none" stroke="var(--iz-podl)" stroke-width="2.4" opacity=".6"/>
+      <path d="M400-112V-64" fill="none" stroke="var(--iz-hrana)" stroke-width="3"/><radialGradient id="iz-lampa"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient><ellipse class="dv-noc" cx="400" cy="-24" rx="190" ry="104" fill="url(#iz-lampa)"/><path d="M366-32C368-56 384-66 400-66S432-56 434-32Q400-22 366-32z" fill="var(--teal)" stroke="var(--iz-hrana)" stroke-width="2.2"/><path d="M377-38C380-50 388-57 396-59" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/><path d="M390-27.500a10 9 0 0 0 20 0z" fill="var(--dv-j-sun)" stroke="var(--iz-hrana)" stroke-width="2"/>`;
+    const X = (i, y) => 400 + (i - 5) * 88 * (1 + (y - 330) * .0052), dosky = [0, 2, 4, 6, 8].map(i => `M${X(i, 330).toFixed(0)} 330H${X(i + 1, 330).toFixed(0)}L${X(i + 1, 1300).toFixed(0)} 1300H${X(i, 1300).toFixed(0)}z`).join(''),
+      skary = Array.from({ length: 11 }, (_, i) => `M${X(i, 330).toFixed(0)} 330L${X(i, 1300).toFixed(0)} 1300`).join('') + [[1, 372], [2, 434], [3, 356], [4, 402], [5, 462], [6, 366], [7, 424], [8, 388], [0, 446], [3, 520], [6, 560], [4, 640], [5, 780]].map(([i, y]) => `M${X(i, y).toFixed(0)} ${y}H${X(i + 1, y).toFixed(0)}`).join('');
+    const dvere = `<g transform="translate(640 330)"><path d="M-46 0V-168a46 46 0 0 1 92 0V0z" fill="var(--dv-drevo)"/><path d="M-37 0V-166a37 37 0 0 1 74 0V0z" fill="var(--violet)"/><path d="M-27-10V-74H-4V-10zM4-10V-74H27V-10z" fill="var(--violet-d)" stroke-width="1.8"/><path d="M-26-96V-164a26 26 0 0 1 52 0V-96z" fill="var(--dv-nebo)" stroke-width="2"/><path d="M-25-112Q-6-124 8-114T25-116V-97H-25z" fill="var(--dv-kopec3)" stroke="none"/><path d="M0-190V-96M-26-140H26" stroke="var(--violet-d)" stroke-width="4"/><circle cx="29" cy="-84" r="4.5" fill="var(--sun)" stroke-width="1.8"/></g>
+      <g stroke="none"><path d="M588 336H692L704 356Q640 362 576 356z" fill="var(--teal-d)"/><path d="M592 338H688L697 352Q640 357 583 352z" fill="var(--teal)"/><path d="M610 341H670M604 347H676" fill="none" stroke="var(--teal-l)" stroke-width="2.2" stroke-dasharray="8 6"/></g>`;
     return `<section class="ds ds-izba${DedStav.zap ? ' dst-zap' : ''}" aria-label="Môj domček">
       <div class="ds-scena" id="ds-scena"><svg class="ds-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Izba s oknom do dedinky"><g stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="-10" y="-1500" width="820" height="1850" fill="var(--sun-l)"/><path d="M-10 40h820" stroke-width="2" opacity=".3"/>
-        ${Array.from({ length: 16 * 7 }, (_, n) => { const i = n % 16, j = Math.floor(n / 16); return `<circle cx="${i * 56 + 20}" cy="${(i % 2 ? 150 : 250) - j * 200}" r="3" fill="var(--coral-l)" stroke="none"/>`; }).join('')}
-        <path d="M-10 330H810V1300H-10Z" fill="var(--dv-drevo)"/>${parkety}<path d="M-10 330H810" stroke-width="3"/>
-        <rect x="-10" y="318" width="820" height="14" fill="var(--card)"/>
-        ${okno}
-        <g transform="translate(640 330)"><path d="M-40 0V-170a40 40 0 0 1 80 0V0z" fill="var(--violet-d)"/><path d="M-30 -10V-164a30 30 0 0 1 60 0V-10z" fill="var(--violet)" opacity=".5"/><circle cx="24" cy="-80" r="4" fill="var(--sun)"/></g>
+        <g stroke="none"><path d="M-10-1500H810V350H-10z" fill="var(--iz-stena)"/>${this.tapeta()}${strop}
+        <path d="M-10 236H810V332H-10z" fill="var(--iz-oblo)"/><path d="${Array.from({ length: 21 }, (_, i) => `M${i * 40 + 6} 248V318`).join('')}" fill="none" stroke="var(--iz-oblo-t)" stroke-width="2.2"/><path d="M-10 230H810V242H-10z" fill="var(--iz-lista)"/><path d="M-10 243.500H810" fill="none" stroke="var(--iz-oblo-t)" stroke-width="3"/>
+        <path d="M-10 330H810V1300H-10z" fill="var(--iz-podl)"/><path d="${dosky}" fill="var(--iz-podl2)"/><path d="${skary}" fill="none" stroke="var(--iz-ciara)" stroke-width="1.8" opacity=".55"/><path d="M-10 332H810V340H-10z" fill="var(--iz-ciara)" opacity=".35"/><path d="M-10 316H810V332H-10z" fill="var(--iz-lista)"/>
+        <path d="M322 342H396L386 474H254zM404 342H478L546 474H414z" fill="var(--iz-svetlo)" opacity=".3"/></g>
+        ${okruhle}${okno}${vesiak}${DedStav.zap ? dvere : `<g class="ds-tuk ds-dvere" data-izba-spat role="button" tabindex="0" aria-label="Späť do dedinky">${dvere}</g>`}
         ${DedStav.izbaVeci()}
       </g></svg></div>
       ${DedStav.zap ? DedStav.hore('Môj domček') + DedStav.suflik() : `<h1 class="ds-vh">Môj domček</h1><div class="ds-hore"><button class="btn kruh dve" data-izba-spat aria-label="Späť do dedinky">${ikn('spat')}</button>${DedScena.roh(true)}</div>
-      ${Object.keys((Dedinka.ziskaj() || {}).izba || {}).length ? '' : '<p class="ds-izba-tx">Izba je zatiaľ prázdna. Ťukni na Stavať a postav si posteľ, poličku aj akvárium.</p>'}${DedStav.tlacidlo()}`}
+      ${Object.keys((Dedinka.ziskaj() || {}).izba || {}).length ? '' : '<p class="ds-izba-tx">Toto je tvoja izba. Zariaď si ju!</p>'}${DedStav.tlacidlo()}`}
     </section>`;
   },
 };
