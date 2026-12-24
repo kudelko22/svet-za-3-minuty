@@ -62,8 +62,8 @@ async function obnova(argy, io = {}) {
   }
 
   // všetko prečítať späť a porovnať do posledného poľa a typu
-  const spat = new Map((await J.precitajFirestore({ zaklad, projekt, hlavicky, najviac: Infinity, siet })).dokumenty.map(d => [d.name, J.kanon(d.fields || {})]));
-  const ine = dokumenty.filter(d => spat.get(d.name) !== J.kanon(d.fields));
+  const spat = new Map((await J.precitajFirestore({ zaklad, projekt, hlavicky, najviac: Infinity, siet })).dokumenty.map(d => [d.name, J.kanonPoli(d.fields)]));
+  const ine = dokumenty.filter(d => spat.get(d.name) !== J.kanonPoli(d.fields));
   if (ine.length || spat.size !== dokumenty.length) throw new Zlyhanie(`Po obnove sa ${ine.length || 'počet'} dokumentov nezhoduje so zálohou.`);
   if (z.ucty) {
     const maju = new Map((await J.precitajUcty({ zaklad: ucty, projekt, hlavicky, siet })).map(u => [u.localId, u]));

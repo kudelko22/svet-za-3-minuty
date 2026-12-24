@@ -363,6 +363,17 @@ function naHodnotu(v, f) {
 }
 // Rovnaký zápis bez ohľadu na poradie polí v mape; poradie v poli (array) sa zachová.
 const kanon = x => Array.isArray(x) ? '[' + x.map(kanon).join(',') + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + kanon(x[k])).join(',') + '}' : Object.is(x, -0) ? '"-0"' : JSON.stringify(x);
+// Porovnanie polí podľa významu: servery píšu to isté rôzne (vynechaná nula v súradniciach, prázdna mapa s "fields" aj bez neho, nuly na konci zlomku sekundy).
+function kanonPoli(fields) {
+  const f = JSON.parse(JSON.stringify(fields || {}));
+  for (const v of Object.values(f)) naHodnotu(v, h => {
+    if (h.geoPointValue) h.geoPointValue = { latitude: h.geoPointValue.latitude || 0, longitude: h.geoPointValue.longitude || 0 };
+    if (h.mapValue && !h.mapValue.fields) h.mapValue.fields = {};
+    if (h.arrayValue && !h.arrayValue.values) h.arrayValue.values = [];
+    if (h.timestampValue) h.timestampValue = h.timestampValue.replace(/(\.\d*?)0+Z$/, '$1Z').replace('.Z', 'Z');
+  });
+  return kanon(f);
+}
 
 /* ---------- účty (Auth), bez hesiel ---------- */
 // Berú sa len vymenované polia: odtlačky hesiel sa do zálohy nedostanú, ani keby ich server poslal.
@@ -396,4 +407,4 @@ const vysvetli = e => {
 
 module.exports = { OSTRY_PROJEKT, NAJMENEJ_HESLO, NECHAT, STARE_DNI, Zlyhanie, ChybaServera, zasifruj, desifruj, rozober, zloz, rozloz, podlaDruhov, vypisDruhy, cesta, bezUvodzoviek,
   skutocna, vRepozitari, vCloude, skontrolujMiesto, nacitajKluc, nazov, zoznamZaloh, zmazStare, ulozOverene, citajTajne, citajOtazku, dlzkaHesla, prepinace, adresaEmulatora, demoProjekt,
-  ziadost, precitajFirestore, poKolekciach, zachovajCisla, naHodnotu, kanon, precitajUcty, cistyUcet, vysvetli };
+  ziadost, precitajFirestore, poKolekciach, zachovajCisla, naHodnotu, kanon, kanonPoli, precitajUcty, cistyUcet, vysvetli };

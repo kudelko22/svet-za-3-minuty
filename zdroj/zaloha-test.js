@@ -63,6 +63,11 @@ const DOKUMENTY = Array.from({ length: 8 }, (_, i) => dok('pokrok/d' + i, { n: {
     assert(Object.keys(r.dokumenty[0].fields.m.mapValue.fields).includes('__proto__')); assert.notEqual(J.kanon(r.dokumenty[0].fields.i1), J.kanon(r.dokumenty[0].fields.d1)); assert.equal(opis.uctov, 1);
     const z = Buffer.from(obsah); z[z.length - 5] ^= 1; assert.throws(() => J.rozloz(z), J.Zlyhanie);
   });
+  await skus('porovnanie podľa významu nezamení typy', () => {
+    const k = v => J.kanonPoli({ v }), rovne = [[{ geoPointValue: {} }, { geoPointValue: { latitude: 0, longitude: 0 } }], [{ mapValue: {} }, { mapValue: { fields: {} } }], [{ arrayValue: {} }, { arrayValue: { values: [] } }], [{ timestampValue: '2026-01-01T00:00:00Z' }, { timestampValue: '2026-01-01T00:00:00.000Z' }], [{ timestampValue: '2026-01-01T00:00:00.5Z' }, { timestampValue: '2026-01-01T00:00:00.500Z' }]];
+    for (const [a, b] of rovne) assert.equal(k(a), k(b));
+    for (const [a, b] of [[{ integerValue: '1' }, { doubleValue: 1 }], [{ integerValue: '1' }, { stringValue: '1' }], [{ mapValue: {} }, { arrayValue: {} }], [{ nullValue: null }, { stringValue: '' }], [{ timestampValue: '2026-01-01T00:00:00.1Z' }, { timestampValue: '2026-01-01T00:00:00.01Z' }], [{ timestampValue: '2026-01-01T00:00:10Z' }, { timestampValue: '2026-01-01T00:00:01Z' }], [{ doubleValue: '-0' }, { doubleValue: 0 }]]) assert.notEqual(k(a), k(b));
+  });
   await skus('druhy dokumentov', () => assert.deepEqual(J.podlaDruhov([dok('rodiny/u/deti/1'), dok('rodiny/u/deti/2'), dok('rodiny/u/deti/2/hra/dedinka'), dok('kody/x')]), { kody: 1, 'rodiny/*/deti': 2, 'rodiny/*/deti/*/hra': 1 }));
   await skus('účty: odtlačok hesla sa nikdy neprevezme', () => { const u = J.cistyUcet({ localId: 'a', email: 'a@example.com', passwordHash: 'X', salt: 'Y', rawPassword: 'Z', disabled: true, providerUserInfo: [{ providerId: 'password', rawId: 'a', heslo: 'Q' }] }); assert.deepEqual(u, { localId: 'a', email: 'a@example.com', disabled: true, providerUserInfo: [{ providerId: 'password', rawId: 'a' }] }); });
   await skus('presun do iného projektu mení len mená a odkazy', () => {
