@@ -183,6 +183,7 @@ document.addEventListener('toggle', e => {
   // témy zatvorenej oblasti sa nekreslia (rýchlejšie otvorenie Tém); po otvorení sa doplnia
   if (d.open && !d.querySelector('.row')) fillTemy();
 }, true);
+const rowPostupne = (t, i) => row(t, i > 5);
 function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
   const kk = kats(), q = bez(st.q.trim()), g = q || st.kat === 'fav' ? null : SKUPINY.find(x => x.id === st.skupina);
@@ -198,11 +199,17 @@ function fillTemy() {
   const akord = !q && !g && st.kat !== 'fav';
   const html = akord ? SKUPINY.map(x => (tt => tt.length ? `<details class="dz-akord" data-akord="${x.id}" style="--c:${skFarba(x.id)};--cd:${skFarba(x.id, '-d')}"${TEMY_OTV.has(x.id) ? ' open' : ''}>
       <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><span class="dz-akord-t"><b>${x.nazov}</b>${(p => `<span class="pruh"><i style="width:${p.n ? Math.round(p.h / p.n * 100) : 0}%"></i></span><small class="cis">${p.h} z ${p.n} tém</small>`)(post(x))}</span>${ikn('dole', 'dz-sip')}</summary>
-      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(row).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
-    : q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
-    : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(row).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
-    : list.map(row).join('');
+      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(rowPostupne).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
+    : q || !g ? (st.kat === 'fav' && !q ? list.map(rowPostupne).join('')
+    : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(rowPostupne).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
+    : list.map(rowPostupne).join('');
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
-  if (z._h !== hz) { z.innerHTML = hz; z._h = hz; }
+  if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
+}
+// 5.17: obrázky ďalších tém po troch na snímku, odhora nadol
+function doplnObrazky(z) {
+  const cakaju = [...z.querySelectorAll('.thumb[data-obr]')];
+  const dalej = () => { cakaju.splice(0, 3).forEach(o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t && o.isConnected) o.innerHTML = svg(t); }); if (cakaju.length && cakaju[0].isConnected) requestAnimationFrame(dalej); };
+  if (cakaju.length) requestAnimationFrame(dalej);
 }
 
