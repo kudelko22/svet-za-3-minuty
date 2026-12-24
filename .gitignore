@@ -2,3 +2,8 @@
 .firebase/
 zdroj/vety.json
 node_modules/
+# zálohy cloudových dát a kľúče sem nepatria, toto je len poistka
+*.svz
+NEDOKONCENE_*
+svet-za-3-minuty-*.json
+*adminsdk*.json
