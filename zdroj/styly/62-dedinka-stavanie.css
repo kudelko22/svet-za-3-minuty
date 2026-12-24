@@ -21,8 +21,8 @@ body.ded-stav #top, body.ded-stav #nav { display: none; }
 .dst-zdvih .dst-pad { transform: translateY(-9px); opacity: .88; }
 /* 5.17: miesta sú kreslené. Voľné (nič v ruke) = nízka kôpka zeme v tónoch lúky; kam sa dá položiť = nakyprený záhon s vencom kvietkov, svetlou žiarou a obrysom.
    Farby majú deň aj noc zvlášť, aby záhon svietil na zelenej, na zlatom poli aj v noci. V izbe je to svetlá podložka. Nič sa nehýbe stále. */
-:root { --dst-hlina: #9C6B45; --dst-hlina-l: #C08C5E; --dst-ziar: #FFF9DC; --dst-kvet: #FFC83D; --dst-kvet2: #FF9DB0; --dst-obrys: #2A2356; --dst-kopka: #B98F5C; --dst-kopka-l: #D9B77E; }
-:root[data-rezim="mesacny"] { --dst-hlina: #6A4A55; --dst-hlina-l: #96707A; --dst-ziar: #FFE9A8; --dst-kvet: #FFDD7A; --dst-kvet2: #FFA9BC; --dst-obrys: #15102F; --dst-kopka: #56527E; --dst-kopka-l: #7A75A6; }
+:root { --dst-hlina: #9C6B45; --dst-hlina-l: #C08C5E; --dst-ziar: #FFF9DC; --dst-kvet: #FFC83D; --dst-kvet2: #FF9DB0; --dst-obrys: #2A2356; --dst-stred: #FFEFC0; --dst-biela: #FFFFFF; --dst-list: #3E9A4B; --dst-kopka: #B98F5C; --dst-kopka-l: #D9B77E; }
+:root[data-rezim="mesacny"] { --dst-hlina: #6A4A55; --dst-hlina-l: #96707A; --dst-ziar: #FFE9A8; --dst-kvet: #FFDD7A; --dst-kvet2: #FFA9BC; --dst-obrys: #15102F; --dst-stred: #FFE3A0; --dst-biela: #FFF6E4; --dst-list: #4FA07A; --dst-kopka: #56527E; --dst-kopka-l: #7A75A6; }
 .ds-izba { --dst-hlina: #FFF6E2; --dst-hlina-l: #E8D3AE; --dst-kopka: #E9CDA4; --dst-kopka-l: #FFF1D6; }
 :root[data-rezim="mesacny"] .ds-izba { --dst-hlina: #D9CFF2; --dst-hlina-l: #A79CCB; --dst-kopka: #9C8A92; --dst-kopka-l: #C3B2BA; }
 .dst-el { fill: var(--dst-kopka); fill-opacity: .8; stroke: none; }
@@ -31,10 +31,11 @@ body.ded-stav #top, body.ded-stav #nav { display: none; }
 .dst-ok .dst-el { fill: var(--dst-hlina); fill-opacity: 1; stroke: var(--dst-obrys); stroke-width: 2.4; }
 .dst-ok .dst-hrudy { stroke: var(--dst-hlina-l); }
 .dst-halo { fill: var(--dst-ziar); fill-opacity: .72; stroke: none; }
-/* veniec: zaoblené bodky na obvode; obrys je tá istá čiara, len hrubšia (dva prvky na celý veniec) */
-.dst-ven { fill: none; stroke: var(--dst-kvet); stroke-linecap: round; stroke-dasharray: .01 .99; }
-.dst-ven-o { stroke: var(--dst-obrys); }
-.dst-ven-b { stroke: var(--dst-kvet2); stroke-dasharray: .01 1.99; } /* každý druhý kvietok je ružový */
+/* svetlý voľný stred hovorí „sem“; kvietky na okraji sú väčšie a len tri (lupienky sú zaoblené bodky jednej čiary, obrys tá istá čiara, len hrubšia) */
+.dst-stred { fill: var(--dst-stred); stroke: none; }
+.dst-kv { fill: none; stroke: var(--dst-kvet2); stroke-linecap: round; } .dst-kv-o { stroke: var(--dst-obrys); } .dst-kv-b { stroke: var(--dst-biela); } .dst-kv-s { stroke: var(--dst-kvet); }
+.dst-ok .dst-trs { fill: var(--dst-list); }
+.dst-ven { fill: none; stroke: var(--dst-kvet); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 7; } /* v izbe: rohož s prešitým okrajom */
 .dst-klinec { fill: none; stroke: var(--dv-kamen-d); stroke-width: 4; }
 /* miesto, ku ktorému sa práve prichytí ťahaná vec, a ťuknuté miesto, pre ktoré sa vyberá */
 .dst-cil .dst-halo, .dst-m.tu .dst-halo { fill-opacity: 1; stroke: var(--dst-kvet); stroke-width: 3; }

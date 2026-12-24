@@ -1059,9 +1059,11 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   // uschovanie a predaj (raz sa opýta), darček sa nepredá
   D.oznac = "r1c2"; akc("uschovaj"); if (d.miesta.r1c2 || Dedinka.batoh().jablon !== 1) ch("uschovat"); akc("spat"); if (!d.miesta.r1c2) ch("Spat uschovania");
   D.oznac = "r1c2"; akc("predaj"); if (!d.miesta.r1c2 || D.istota !== "r1c2") ch("predaj sa najprv opyta");
+  akc("predaj"); if (!d.miesta.r1c2) ch("dvojite tuknutie nesmie potvrdit predaj z miesta"); D.istotaO -= 400;
   akc("predaj"); if (d.miesta.r1c2 || Dedinka.mesec() !== 77) ch("predaj vrati polovicu " + Dedinka.mesec());
   akc("spat"); if (!d.miesta.r1c2 || Dedinka.mesec() !== 55) ch("Spat predaja");
-  D.oznac = "r2c2"; akc("predaj"); akc("predaj"); if (!d.miesta.r2c2) ch("darovanu chalupku nejde predat");
+  D.oznac = "r2c2"; akc("predaj"); D.istotaO -= 400; akc("predaj"); if (!d.miesta.r2c2) ch("darovanu chalupku nejde predat");
+  { const b0 = JSON.stringify(d.batoh), m0 = d.minute, d0 = d.dar; d.batoh.huby = 1; D.reset(); D.vyber = { id: "huby", z: "batoh" }; akc("predajB"); akc("predajB"); if (d.batoh.huby !== 1 || D.istota !== "b:huby") ch("dvojite tuknutie nesmie potvrdit predaj z batohu"); D.istotaO -= 400; akc("predajB"); if (d.batoh.huby) ch("predaj z batohu po potvrdeni"); d.batoh = JSON.parse(b0); d.minute = m0; d.dar = d0; D.spat.pop(); D.reset(); }
   // limity: zamknutá vec podľa stupňa stromu, málo hviezd, široká vec nie cez cestu, zamknutý rad
   D.reset(); akc("vec", { id: "stodola", z: "obchod" }); if (D.vyber) ch("stodola je zamknuta pri semienku");
   st.dni = Array.from({ length: 8 }, (_, i) => "2026-01-" + String(i + 1).padStart(2, "0")); d.dar += 1000;
@@ -1094,9 +1096,9 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   for (const [n, a, b] of [[0, "ostane ti 0 hviezd", "Ešte ti chýba 0 hviezd"], [1, "ostane ti 1 hviezda", "Ešte ti chýba 1 hviezda"], [2, "ostanú ti 2 hviezdy", "Ešte ti chýbajú 2 hviezdy"], [4, "ostanú ti 4 hviezdy", "Ešte ti chýbajú 4 hviezdy"], [5, "ostane ti 5 hviezd", "Ešte ti chýba 5 hviezd"], [22, "ostane ti 22 hviezd", "Ešte ti chýba 22 hviezd"]]) if (ostaneText(n) !== a || !chybaHviezd(n).startsWith(b + ".")) ch("počet hviezd " + n);
   // miesta: nič v ruke = kôpky bez kvietkov, vec v ruke = záhony; zamknutý rad nič neukazuje, len dve tabuľky; každé miesto má práve jeden .dst-el
   st.view = "dedinka"; d.miesta = {}; d.batoh = {}; d.zem = 3; st.dni = []; D.reset(); D.kde = ""; render(); let h = main.innerHTML; const kusy = c => h.match(new RegExp('<g class="ds-tuk dst-m ' + c + '[^]*?</g>', "g")) || [];
-  if (h.includes("dst-ven") || kusy("dst-volne").length !== 43 || kusy("dst-volne").some(x => x.split('class="dst-el"').length !== 2)) ch("pokojné miesta " + kusy("dst-volne").length);
+  if (h.includes("dst-kv") || kusy("dst-volne").length !== 43 || kusy("dst-volne").some(x => x.split('class="dst-el"').length !== 2)) ch("pokojné miesta " + kusy("dst-volne").length);
   if (!kusy("dst-zam").length || kusy("dst-zam").some(x => /<(path|ellipse)|role=/.test(x)) || (h.match(/ds-zem" data-ded="zam:r4c/g) || []).length !== 2) ch("zamknutá zem má byť pokojná");
-  D.vyber = { id: "huby", z: "obchod" }; render(); h = main.innerHTML; if (h.includes("dst-volne") || kusy("dst-ok").length !== 43 || kusy("dst-ok").some(x => x.split('class="dst-el"').length !== 2 || !x.includes("dst-ven"))) ch("záhony pre vec v ruke");
+  D.vyber = { id: "huby", z: "obchod" }; render(); h = main.innerHTML; if (h.includes("dst-volne") || kusy("dst-ok").length !== 43 || kusy("dst-ok").some(x => x.split('class="dst-el"').length !== 2 || !x.includes("dst-stred") || !x.includes("dst-kv"))) ch("záhony pre vec v ruke");
   // schované za domom: kukátko bez veci v ruke, priesvitný dom s vecou v ruke; dom, ktorý nič nezakrýva, ostane plný
   d.zem = 5; d.miesta = { r5c3: ["chalupka", 0, ""], r5d3: ["vlajocky", 0, ""], r5c7: ["hrib", 0, ""] }; D.reset(); render(); h = main.innerHTML; if ((h.match(/dst-kuk"/g) || []).length !== 1 || !/dst-kuk" data-ded="vec:r5d3"/.test(h) || h.includes("dst-prie")) ch("kukátko pre schovanú vec");
   D.naVec("r5d3", null); h = main.innerHTML; if (h.includes("dst-kuk") || !/dst-vec dst-prie" data-ded="vec:r5c3"/.test(h) || /dst-prie" data-ded="vec:r5c7"/.test(h)) ch("dom pred vecou v ruke má byť priesvitný");

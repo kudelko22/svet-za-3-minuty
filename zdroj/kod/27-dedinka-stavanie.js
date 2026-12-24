@@ -28,11 +28,11 @@ Object.assign(IKN, {
   menu: '<path d="M5 7h14M5 12h14M5 17h14" stroke-width="2.6"/>',
   stavat: '<path d="M13.5 10.5 5 19a1.8 1.8 0 0 0 2.5 2.5l8.5-8.5z" fill="var(--sun-d)"/><path d="M10.5 6.2 14.6 3l6.4 6.4-3.2 4.1z" fill="var(--sky)"/>',
   batoh: '<path d="M6 10a6 6 0 0 1 12 0v8.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="var(--coral)"/><path d="M9.5 6.2V5a2.5 2.5 0 0 1 5 0v1.2"/><path d="M9 14h6v3.2H9z" fill="var(--sun)"/>',
-  obchod: '<path d="M4.5 11v9h15v-9" fill="#fff"/><path d="M3 11 5 4h14l2 7z" fill="var(--coral)"/><path d="M9 4 8 11M15 4l1 7"/><path d="M9.5 20v-5h5v5" fill="var(--sky-l)"/>',
+  obchod: '<path d="M4.5 11v9h15v-9" fill="var(--card)"/><path d="M3 11 5 4h14l2 7z" fill="var(--coral)"/><path d="M9 4 8 11M15 4l1 7"/><path d="M9.5 20v-5h5v5" fill="var(--sky-l)"/>',
   posun: '<path d="M12 3.5v17M3.5 12h17M9.3 6.2 12 3.5l2.7 2.7M9.3 17.8l2.7 2.7 2.7-2.7M6.2 9.3 3.5 12l2.7 2.7M17.8 9.3l2.7 2.7-2.7 2.7" stroke-width="2.3"/>',
-  otoc: '<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9.5 6.5v12h-6z" fill="var(--sky)"/><path d="M14.5 6.5v12h6z" fill="#fff"/>',
+  otoc: '<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9.5 6.5v12h-6z" fill="var(--sky)"/><path d="M14.5 6.5v12h6z" fill="var(--card)"/>',
   uschovat: '<path d="M4.5 10h15v8.5A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5z" fill="var(--teal)"/><path d="M3.5 5.5h17V10h-17z" fill="var(--teal-l)"/><path d="M10 13.5h4"/>',
-  predat: '<circle cx="12" cy="12" r="8.5" fill="var(--sun)"/><path d="M12 7.3l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.6-2.8 1.6.6-3.1-2.3-2.1 3.1-.4z" fill="#fff" stroke-width="1.4"/>',
+  predat: '<circle cx="12" cy="12" r="8.5" fill="var(--sun)"/><path d="M12 7.3l1.4 2.9 3.1.4-2.3 2.1.6 3.1-2.8-1.6-2.8 1.6.6-3.1-2.3-2.1 3.1-.4z" fill="var(--card)" stroke-width="1.4"/>',
 });
 
 var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načíta
@@ -151,7 +151,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       this.krok({ t: 'uschovaj', kl, v }); this.reset(); Zvuk.hraj('zavri'); toast(doBatohuText(v[0])); return this.prekresli();
     }
     if (a === 'predaj') {
-      if (this.istota !== kl) { this.istota = kl; Zvuk.hraj('tap'); return this.prekresli(); } // raz sa opýta
+      if (!this.potvrdene(kl)) return;
       const v = [...vec], r = Dedinka.predaj(v[0], kl); if (!r.ok) { this.istota = null; this.chyba(r); return this.prekresli(); }
       this.krok({ t: 'predaj', id: v[0], kl, v, vrat: r.vrat }); this.reset(); Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); return this.prekresli();
     }
@@ -177,9 +177,15 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     if (this.miesto) { const kl = this.miesto; this.miesto = null; const m = document.querySelector && document.querySelector(`[data-ded="miesto:${kl}"]`); this.naMiesto(kl, m || { dataset: {} }); return; } // vec hneď stojí na ťuknutom mieste
     Zvuk.hraj('tap'); this.prekresli();
   },
+  // predaj sa raz opýta „Naozaj?“ na tom istom tlačidle. 5.17: druhý ťuk do 400 ms je ešte to isté dvojité ťuknutie, nie odpoveď (vec za 60 sa tak predala za 30)
+  istotaO: 0,
+  potvrdene(co) {
+    if (this.istota === co) return Date.now() - this.istotaO >= 400;
+    this.istota = co; this.istotaO = Date.now(); Zvuk.hraj('tap'); this.prekresli(); return false;
+  },
   predajZBatohu() {
     const id = this.vyber && this.vyber.id; if (!id) return;
-    if (this.istota !== 'b:' + id) { this.istota = 'b:' + id; Zvuk.hraj('tap'); return this.prekresli(); }
+    if (!this.potvrdene('b:' + id)) return;
     const r = Dedinka.predaj(id); this.istota = null; if (!r.ok) { this.chyba(r); return this.prekresli(); }
     this.krok({ t: 'predaj', id, vrat: r.vrat }); if (!Dedinka.batoh()[id]) this.vyber = null; Zvuk.hraj('coin'); toast(`Predané, +${hviezdText(r.vrat)}.`); this.prekresli();
   },
@@ -211,19 +217,31 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const iskry = this.novy === kl ? `<g transform="translate(${m.x.toFixed(1)} ${yh.toFixed(1)})"><g class="dst-iskry">${FI.map((f, i) => { const a = -Math.PI * (.08 + i * .168), d = 46 * m.s + 10; return `<path d="M0 -7l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8z" fill="${f}" stroke="var(--ink)" stroke-width="1.3" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .8).toFixed(0)}px;--d:${(i % 3) * 60}ms"/>`; }).join('')}</g></g>` : ''; // obal s posunom: CSS animácia by inak prepísala atribút transform
     return `<g class="ds-tuk dst-vec${tr}" data-ded="vec:${kl}" role="button" tabindex="0" aria-label="${esc(DED_VEC[typ].n)}${sel ? ', v ruke' : ''}">${ram}${['domcek', 'strom'].includes(DED_VEC[typ].sk) ? '' : `<rect x="${x0.toFixed(1)}" y="${(m.y + r[1] * m.s).toFixed(1)}" width="${(r[2] * m.s).toFixed(1)}" height="${(r[3] * m.s).toFixed(1)}" fill="transparent" stroke="none"/>`}<g class="dst-pad">${html}</g>${iskry}${prach}</g>`;
   },
-  // 5.17: miesto na lúke je kreslené, nie technická značka. Bez veci v ruke je to len pokojná kôpka zeme (dá sa ťuknúť), s vecou v ruke nakyprený záhon
-  // s vencom kvietkov. Zamknutý rad nemá na zemi nič, len tabuľku ako mimo stavania. Nič sa nehýbe stále. Vzadu nie je záhon menší, ako treba pre detský prst.
+  // 5.17: miesto na lúke je kreslené, nie technická značka. Bez veci v ruke je to len pokojná kôpka zeme (dá sa ťuknúť), s vecou v ruke nakyprená kôpka
+  // s voľným svetlým stredom („sem“) a tromi kvietkami na okraji, každá trochu iná (tri tvary podľa miesta). Zamknutý rad nemá na zemi nič, len tabuľku ako mimo stavania. Nič sa nehýbe stále. Vzadu nie je záhon menší, ako treba pre detský prst.
   // Prvok .dst-el je práve jeden a je taký veľký ako záhon: počíta sa podľa neho ťuk vedľa (blizko), ťahanie aj posun scény.
   // za = miesto zakrýva hra alebo dom: záhon sa ukáže priesvitne navrchu
+  zahon(kl, x, cy, rx, ry, f, H) {
+    const z = this.tvar(kl) === 1 ? -1 : 1, b = (a, c) => `${f(x + z * a * rx)} ${f(cy + c * ry)}`;
+    return `<ellipse cx="${f(x)}" cy="${f(cy + ry * .1)}" rx="${f(rx * 1.16)}" ry="${f(ry * 1.32)}" class="dst-halo"/><path d="M${b(-1, .34)}C${b(-1.03, -.24)} ${b(-.76, -.74)} ${b(-.36, -.8)}C${b(-.1, -1.08)} ${b(.36, -1.02)} ${b(.56, -.74)}C${b(.86, -.62)} ${b(1.05, -.1)} ${b(1, .3)}C${b(.95, .78)} ${b(.5, .96)} ${b(.04, .98)}C${b(-.5, 1)} ${b(-.97, .86)} ${b(-1, .34)}z" class="dst-el"/><path d="M${b(-.62, .6)}Q${b(-.4, .8)} ${b(-.12, .74)}M${b(.2, .72)}Q${b(.42, .7)} ${b(.56, .5)}" ${H}/>`;
+  },
+  tvar: kl => (kl.charCodeAt(1) * 2 + kl.charCodeAt(3) + (kl[2] === 'd' ? 1 : 0)) % 3,
+  kvietky(kl, x, cy, rx, ry, f) {
+    const K = [[[-.82, .3, 1.1], [.7, .72, .9], [.84, -.4, .8]], [[.84, .34, 1.1], [-.62, .74, .9], [-.8, -.42, .8]], [[-.72, .62, 1], [.86, .3, 1.15], [-.74, -.5, .75]]][this.tvar(kl)], r = rx * .15;
+    const lup = (a, c, m) => [0, 1, 2, 3, 4].map(i => { const u = (i * 72 - 90) * Math.PI / 180; return `M${f(x + a * rx + Math.cos(u) * r * m)} ${f(cy + c * ry + Math.sin(u) * r * m * .86)}h.01`; }).join('');
+    const vs = K.map(q => lup(...q)).join(''), w = c => `stroke-width="${f(c)}"`;
+    return `<path d="${dsTrs(x + K[0][0] * rx * 1.12, cy + K[0][1] * ry + r * 1.6, rx * .026)}${dsTrs(x + K[1][0] * rx * 1.12, cy + K[1][1] * ry + r * 1.5, rx * .022)}" class="dst-trs"/><path d="${vs}" class="dst-kv dst-kv-o" ${w(r * 1.35 + 2.6)}/><path d="${lup(...K[0])}${lup(...K[2])}" class="dst-kv" ${w(r * 1.35)}/><path d="${lup(...K[1])}" class="dst-kv dst-kv-b" ${w(r * 1.35)}/><path d="${K.map(q => `M${f(x + q[0] * rx)} ${f(cy + q[1] * ry)}h.01`).join('')}" class="dst-kv dst-kv-s" ${w(r * 1.15)}/>`;
+  },
   kruzok(kl, x, y, s, stav, w = 26, hit = 46, za = false) {
     const f = v => v.toFixed(1), iz = this.izba(), box = (a, b) => `<rect x="${f(x - hit / 2)}" y="${f(y - a)}" width="${f(hit)}" height="${f(a + b)}" fill="transparent" stroke="none"/>`;
     if (stav === 'zam') return `<g class="ds-tuk dst-m dst-zam" data-ded="zam:${kl}">${box(34 * s, 12 * s)}</g>`;
     const popis = { volne: 'Voľné miesto', ok: 'Položiť sem' }[stav];
     if (this.miesto === kl) stav = 'ok tu'; // ťuknuté miesto: svieti, kým dieťa vyberá, čo tu postaví
-    const ok = stav.startsWith('ok'), k = Math.max(s, .74), rx = Math.min((ok ? w : w * .8) * k, hit * .43), ry = rx * .36, cy = y - 3 * s, bod = rx * .25, C = `cx="${f(x)}" cy="${f(cy)}"`, E = `${C} rx="${f(rx)}" ry="${f(ry)}"`, H = `class="dst-hrudy" stroke-width="${f(rx * .09)}"`;
-    const telo = ok ? `<ellipse ${C} rx="${f(rx * 1.27)}" ry="${f(ry * 1.55)}" class="dst-halo"/><ellipse ${E} class="dst-el"/><path d="M${f(x - rx * .62)} ${f(cy - ry * .12)}q${f(rx * .3)} ${f(-ry * .5)} ${f(rx * .62)} ${f(-ry * .1)}M${f(x + rx * .08)} ${f(cy - ry * .3)}q${f(rx * .28)} ${f(-ry * .3)} ${f(rx * .5)} ${f(ry * .16)}M${f(x - rx * .4)} ${f(cy + ry * .42)}q${f(rx * .36)} ${f(-ry * .5)} ${f(rx * .8)} ${f(-ry * .06)}" ${H}/>`
-      + `<ellipse ${E} pathLength="14" class="dst-ven dst-ven-o" stroke-width="${f(bod + 2.4)}"/><ellipse ${E} pathLength="14" class="dst-ven" stroke-width="${f(bod)}"/><ellipse ${E} pathLength="14" class="dst-ven dst-ven-b" stroke-width="${f(bod)}"/>`
-      : `<ellipse ${E} class="dst-el"/><path d="M${f(x - rx * .5)} ${f(cy - ry * .1)}q${f(rx * .5)} ${f(-ry * .7)} ${f(rx)} 0" ${H}/>${iz ? '' : `<path d="${dsTrs(x - rx * .92, cy + ry * .5, .55 * k)}${dsTrs(x + rx * .9, cy + ry * .3, .45 * k)}" class="dst-trs"/>`}`;
+    const ok = stav.startsWith('ok'), k = Math.max(s, .74), rx = Math.min((ok ? w * 1.1 : w * .8) * k, hit * (ok ? .47 : .43)), ry = rx * (ok && !iz ? .44 : .36), cy = y - 3 * s, C = `cx="${f(x)}" cy="${f(cy)}"`, E = `${C} rx="${f(rx)}" ry="${f(ry)}"`, H = `class="dst-hrudy" stroke-width="${f(rx * .09)}"`;
+    const stred = (a, b, dy) => `<ellipse cx="${f(x)}" cy="${f(cy + dy * ry)}" rx="${f(rx * a)}" ry="${f(ry * b)}" class="dst-stred"/>`;
+    const telo = !ok ? `<ellipse ${E} class="dst-el"/><path d="M${f(x - rx * .5)} ${f(cy - ry * .1)}q${f(rx * .5)} ${f(-ry * .7)} ${f(rx)} 0" ${H}/>${iz ? '' : `<path d="${dsTrs(x - rx * .92, cy + ry * .5, .55 * k)}${dsTrs(x + rx * .9, cy + ry * .3, .45 * k)}" class="dst-trs"/>`}`
+      : iz ? `<ellipse ${C} rx="${f(rx * 1.2)}" ry="${f(ry * 1.4)}" class="dst-halo"/><ellipse ${E} class="dst-el"/><ellipse ${C} rx="${f(rx * .82)}" ry="${f(ry * .76)}" class="dst-ven"/>${stred(.6, .5, 0)}`
+      : this.zahon(kl, x, cy, rx, ry, f, H) + stred(.56, .42, -.2) + this.kvietky(kl, x, cy, rx, ry, f);
     return `<g class="ds-tuk dst-m dst-${stav}${za ? ' za' : ''}" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${popis}">${box(26 * s, 12 * s)}${telo}</g>`;
   },
   // ---------- čo je schované za domom (5.17) ----------
@@ -280,7 +298,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
       if (vec) { const kres = dedKresba(vec[0]); if (kres) v.push({ y, html: this.obal(kl, dedinkaVec(kres, { x, y, s, zrkadlo: !!vec[1], ...dedVolby(kres, vec[2]) }), { x, y, s }, vec[0], !!vec[1]) }); return; }
       if (!this.zap) return;
       const stav = !id ? 'volne' : this.mozeNa(id, kl, okrem) ? 'ok' : null; if (!stav) return; // 5.17: kam sa nedá, nesvieti nič (ako vonku)
-      if (typ === 's') v.push({ y: 0, html: `<g class="ds-tuk dst-m dst-${this.miesto === kl ? 'ok tu' : stav} dst-st" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${stav === 'ok' ? 'Zavesiť sem' : 'Miesto na stene'}">${stav === 'ok' || this.miesto === kl ? `<rect x="${x - 45}" y="${y - 39}" width="90" height="72" rx="17" class="dst-halo"/>` : ''}<rect x="${x - 36}" y="${y - 30}" width="72" height="54" rx="10" class="dst-el"/><path d="M${x} ${y - 24}v7" class="dst-klinec"/>${stav === 'ok' || this.miesto === kl ? ['dst-ven dst-ven-o" stroke-width="11.4', 'dst-ven" stroke-width="9'].map(c => `<rect x="${x - 36}" y="${y - 30}" width="72" height="54" rx="10" pathLength="18" class="${c}"/>`).join('') : ''}</g>` });
+      if (typ === 's') v.push({ y: 0, html: `<g class="ds-tuk dst-m dst-${this.miesto === kl ? 'ok tu' : stav} dst-st" data-ded="miesto:${kl}" role="button" tabindex="0" aria-label="${stav === 'ok' ? 'Zavesiť sem' : 'Miesto na stene'}">${stav === 'ok' || this.miesto === kl ? `<rect x="${x - 45}" y="${y - 39}" width="90" height="72" rx="17" class="dst-halo"/>` : ''}<rect x="${x - 36}" y="${y - 30}" width="72" height="54" rx="10" class="dst-el"/><path d="M${x} ${y - 24}v7" class="dst-klinec"/>${stav === 'ok' || this.miesto === kl ? `<rect x="${x - 30}" y="${y - 24}" width="60" height="42" rx="7" class="dst-ven"/>` : ''}</g>` });
       else v.push({ y: y - .2, html: this.kruzok(kl, x, y, s, stav, 26, 116) });
     });
     return v.sort((a, b) => a.y - b.y).map(x => x.html).join('');
