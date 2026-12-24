@@ -61,9 +61,10 @@ async function obnova(argy, io = {}) {
     if (r.error && r.error.length) throw new Zlyhanie(`Niektoré účty sa nenahrali (${r.error.length}): ${String(r.error[0].message).slice(0, 200)}`);
   }
 
-  // všetko prečítať späť a porovnať do posledného poľa a typu
-  const spat = new Map((await J.precitajFirestore({ zaklad, projekt, hlavicky, najviac: Infinity, siet })).dokumenty.map(d => [d.name, J.kanonPoli(d.fields)]));
-  const ine = dokumenty.filter(d => spat.get(d.name) !== J.kanonPoli(d.fields));
+  // všetko prečítať späť a porovnať do posledného poľa a typu; jediná výnimka: emulátor si zápornú nulu uloží ako 0
+  let nuly = 0; const bezMinusNuly = f => { for (const v of Object.values(f)) J.naHodnotu(v, h => { if (h.doubleValue === '-0') { h.doubleValue = 0; nuly++; } }); return f; };
+  const spat = new Map((await J.precitajFirestore({ zaklad, projekt, hlavicky, najviac: Infinity, siet })).dokumenty.map(d => [d.name, J.kanonPoli(bezMinusNuly(d.fields || {}))]));
+  const ine = dokumenty.filter(d => spat.get(d.name) !== J.kanonPoli(bezMinusNuly(d.fields)));
   if (ine.length || spat.size !== dokumenty.length) throw new Zlyhanie(`Po obnove sa ${ine.length || 'počet'} dokumentov nezhoduje so zálohou.`);
   if (z.ucty) {
     const maju = new Map((await J.precitajUcty({ zaklad: ucty, projekt, hlavicky, siet })).map(u => [u.localId, u]));
@@ -71,6 +72,7 @@ async function obnova(argy, io = {}) {
     const zle = z.ucty.filter(u => { const m = maju.get(u.localId); return !m || Object.entries(bez(u)).some(([k, v]) => v !== undefined && J.kanon(m[k]) !== J.kanon(v)) || J.kanon(posk(u)) !== J.kanon(posk(m)); });
     if (zle.length || maju.size !== z.ucty.length) throw new Zlyhanie(`Po obnove sa ${zle.length || 'počet'} účtov nezhoduje so zálohou.`);
   }
+  if (nuly) hlas(`\nPoznámka: ${nuly}-krát je v zálohe číslo -0, emulátor ho ukladá ako 0. Nie je to chyba.`);
   hlas(`\nOBNOVA SEDÍ. V emulátore (${zaklad}, projekt ${projekt}) je všetko zo zálohy, každé pole som porovnal.\nKeď emulátor zastavíš, tieto údaje z neho zmiznú.`);
   return z;
 }

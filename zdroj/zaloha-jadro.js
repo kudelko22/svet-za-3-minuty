@@ -399,7 +399,7 @@ const vysvetli = e => {
   if (e instanceof ChybaServera) {
     if (e.kod === 429 || e.stav === 'RESOURCE_EXHAUSTED') return 'Denná kvóta čítaní je minutá. Obnoví sa o 9:00 ráno, potom to skús znova.';
     if (e.kod === 401 || e.kod === 403) return 'Server prístup odmietol. Skontroluj, či má účet zálohy obe roly na čítanie (návod, časť 1). Odpoveď: ' + e.message;
-    if (/invalid_grant/.test(e.message)) return 'Kľúč neplatí. Je v konzole zmazaný alebo vypnutý, alebo má počítač zle nastavený čas. Odpoveď: ' + e.message;
+    if (/invalid_grant/.test(e.message)) return 'Kľúč neplatí. Je v konzole zmazaný alebo vypnutý, alebo má počítač zle nastavený čas. Ak je kľúč celkom nový, počkaj pár minút. Odpoveď: ' + e.message;
     return `Server odpovedal chybou ${e.kod}: ${e.message}`;
   }
   return 'Nečakaná chyba programu: ' + (e && e.message);

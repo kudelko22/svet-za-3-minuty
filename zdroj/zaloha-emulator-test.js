@@ -60,6 +60,12 @@ const text = []; const io = { hlas: t => { text.push(t); }, heslo: async () => H
   await assert.rejects(obnova([z.cesta, ...argy, '--projekt', B], { ...io, heslo: async () => 'zle heslo zle' }), /Heslo nesedí/);
   const kaz = path.join(tmp, 'pokazená.svz'), kb = fs.readFileSync(z.cesta); kb[kb.length >> 1] ^= 1; fs.writeFileSync(kaz, kb); await assert.rejects(obnova([kaz, ...argy, '--projekt', B], io), /poškodený/);
 
+  // záporná nula: záloha ju drží, emulátor nie, skúška obnovy preto nesmie hlásiť chybu
+  await vycisti(B); const nula = J.zloz({ projekt: A, casCitania: new Date().toISOString(), sposob: 'naraz', ucty: null, dokumenty: [{ name: koren(A) + '/a/nula', fields: { m: { mapValue: { fields: { z: { doubleValue: '-0' } } } }, z: { doubleValue: 0 } } }] }), cas = new Date(), meno = J.nazov(A, new Date(2020, 0, 1));
+  const sn = J.ulozOverene({ priecinok: tmp, meno, obsah: nula.obsah, heslo: HESLO, opis: nula.opis, udaje: { projekt: A, vytvorene: cas.toISOString(), dokumentov: 1 } });
+  await obnova([sn.cesta, ...argy, '--projekt', B], io); assert(text.some(t => /1-krát je v zálohe číslo -0/.test(t))); await vycisti(B); await obnova([z.cesta, ...argy, '--projekt', B], io);
+  console.log('Záporná nula: obnova prejde s poznámkou.');
+
   // 4. zmeny počas čítania: záloha drží jeden okamih
   let pise = true, zmien = 0; const pis = (async () => { while (pise) { const k = zmien++; await J.ziadost(`${F}/v1/${koren(A)}:commit`, { telo: { writes: [{ update: { name: koren(A) + '/a0/n' + k, fields: { k: i(k) } } }, { update: { name: koren(A) + '/zz/n' + k, fields: { k: i(k) } } }] }, hlavicky: H }); } })();
   const p = await J.precitajFirestore({ zaklad: F, projekt: A, hlavicky: H, strana: 50 }); pise = false; await pis;

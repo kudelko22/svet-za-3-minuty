@@ -141,7 +141,8 @@ const DOKUMENTY = Array.from({ length: 8 }, (_, i) => dok('pokrok/d' + i, { n: {
   let kolko = 0; await nepodari('heslá sa nezhodujú', /nezhodujú/, null, { heslo: async () => HESLO + kolko++ });
   await nepodari('iné heslo ako minule bez súhlasu', /iné ako minule/, null, { heslo: async () => 'celkom iné heslo', otazka: async () => 'nie' });
   await skus('krátky výpadok sa prekoná', async () => { let raz = 0; const r = await beh(path.join(TMP, 'výpadok'), (u, t) => druha(u, t) && !raz++ && 'spadni'); assert.equal(r.opis.dokumentov, 8); });
-  await skus('výrazne menej dokumentov: nová sa uloží, staré ostanú', async () => { const p = priecinok('úbytok'); for (let i = 1; i < 10; i++) vyrob(p, DEMO, new Date(2026, 0, i), 100); const r = await beh(p); assert.match(r.text, /POZOR: minule bolo 100/); assert.match(r.text, /60 dní|dní/); assert.equal(fs.readdirSync(p).length, 10); });
+  await skus('výrazne menej dokumentov: nová sa uloží, staré ostanú', async () => { const p = priecinok('úbytok'); for (let i = 1; i < 10; i++) vyrob(p, DEMO, new Date(2026, 0, i), 100); const r = await beh(p); assert.match(r.text, /POZOR: v niektorej staršej zálohe je 100/); assert.match(r.text, /viac než 60 dní/); assert.equal(fs.readdirSync(p).length, 10);
+    await new Promise(x => setTimeout(x, 1100)); assert.match((await beh(p)).text, /POZOR/); assert.equal(fs.readdirSync(p).length, 11); });
   await skus('záloha nejde do repozitára a nečíta sa nič', async () => { const s = await server(DOKUMENTY); await spadne(zaloha(['--emulator', s.adresa, '--projekt', DEMO, '--do', path.join(repo, 'dnu')], io()), /repozitári/); assert.equal(s.videne.length, 0); s.koniec(); });
 
   /* ostrý režim s úplne nahradenou sieťou: kam ide a čo žiada */
@@ -158,6 +159,8 @@ const DOKUMENTY = Array.from({ length: 8 }, (_, i) => dok('pokrok/d' + i, { n: {
       const p = path.join(TMP, 'ostré'), i = io({ otazka: async () => '"' + kl({}) + '"', nastavenie: path.join(TMP, 'n', 'nastavenie.json') }), r = await zaloha(['--do', p], i);
       assert.deepEqual([...new Set(isli.map(x => x[0] + ' ' + x[1]))].sort(), ['GET https://identitytoolkit.googleapis.com/v1/projects/svet-za-3-minuty/accounts:batchGet', ...['batchGet', 'listCollectionIds', 'runAggregationQuery', 'runQuery'].map(m => 'POST https://firestore.googleapis.com/v1/projects/svet-za-3-minuty/databases/(default)/documents:' + m), 'POST https://oauth2.googleapis.com/token']);
       assert.equal(r.opis.uctov, 1); assert(!J.desifruj(fs.readFileSync(r.cesta), HESLO).obsah.includes('passwordHash')); const n = fs.readFileSync(path.join(TMP, 'n', 'nastavenie.json'), 'utf8'); assert(!n.includes('PRIVATE') && !n.includes(HESLO)); assert(!i.text.join('').includes('PRIVATE'));
+      const f = global.fetch, q = path.join(TMP, 'ostré bez účtov'); global.fetch = (u, o) => u.includes('accounts:batchGet') ? Promise.resolve(new Response('{}')) : f(u, o);
+      await spadne(zaloha(['--do', q], i), /ani jeden účet/); assert(!fs.existsSync(q)); assert.equal((await zaloha(['--do', q, '--bez-uctov'], io({ otazka: i.otazka, nastavenie: path.join(TMP, 'n2', 'nastavenie.json') })).catch(e => e)).opis?.uctov, null);
     } finally { global.fetch = povodny; }
   });
 

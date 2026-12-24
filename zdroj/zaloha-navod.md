@@ -5,10 +5,11 @@ Skript z databázy **len číta**. Nič v nej nezmení a nič neposiela inam.
 
 ## 1. Príprava (len raz, asi 10 minút)
 
-Vyrobíš si kľúč, ktorý vie údaje iba čítať. Platobná karta na to podľa dokumentácie netreba.
+Vyrobíš si kľúč, ktorý vie údaje iba čítať. Dokumentácia Google pri týchto krokoch platobnú kartu nespomína, na tomto projekte to však ešte nikto neskúšal.
+Keby konzola kartu pýtala, skonči, nič nevypĺňaj a povedz to v session.
 
 1. Otvor https://console.cloud.google.com/iam-admin/serviceaccounts?project=svet-za-3-minuty a prihlás sa účtom, ktorému patrí Firebase.
-   Hore musí byť vybraný projekt **svet-za-3-minuty**. Ak konzola ponúkne zapnúť „IAM API“, zapni ho. Ak by si pýtala platobnú kartu, skonči.
+   Hore musí byť vybraný projekt **svet-za-3-minuty**. Ak konzola ponúkne zapnúť „IAM API“, zapni ho.
 2. Klikni **Create service account** (Vytvoriť servisný účet). Názov: `zaloha-citanie`. Potom **Create and continue**.
 3. Pridaj **presne dve roly** (do hľadania napíš časť názvu):
    - **Cloud Datastore Viewer** (`roles/datastore.viewer`): čítanie databázy,
@@ -17,6 +18,7 @@ Vyrobíš si kľúč, ktorý vie údaje iba čítať. Platobná karta na to pod�
    Žiadnu rolu so slovom Owner, Editor, Admin ani User. Potom **Continue** a **Done**.
 4. Klikni na nový účet, karta **Keys**, **Add key**, **Create new key**, **JSON**, **Create**. Prehliadač stiahne súbor `svet-za-3-minuty-….json`. To je kľúč.
 5. Vytvor priečinok `C:\Users\<tvoje meno>\Svetom-kluc` a súbor doň **presuň**. V Stiahnutých súboroch nesmie ostať ani kópia.
+6. Pred prvým spustením počkaj aspoň minútu, nový kľúč nezačne platiť hneď.
 
 **Kľúč je ako kľúč od domu.** Kto ho má, prečíta údaje všetkých rodín a heslo zálohy na to nepotrebuje.
 Neposielaj ho mailom ani v chate, nedávaj ho do priečinka appky, na OneDrive, na GitHub ani sem do rozhovoru.
@@ -42,7 +44,7 @@ Iný priečinok: v príkazovom riadku `zdroj\zaloha.cmd --do "D:\Moje zálohy"`.
 3. Pozri vetu **ZÁLOHA JE ÚPLNÁ** a či počty zhruba sedia s minulým týždňom.
 4. Raz za mesiac skopíruj najnovší súbor na USB kľúč. Keď sa pokazí počítač, záloha v ňom nepomôže. Staré súbory z USB maž tiež.
 
-Skript nechá 8 posledných úplných záloh a staršie zmaže. Keď je dokumentov o viac než polovicu menej ako minule, nezmaže nič a upozorní ťa.
+Skript nechá 8 posledných úplných záloh a staršie zmaže. Keď je dokumentov menej než polovica toho, čo v najväčšej odloženej zálohe, nezmaže nič a upozorní ťa. Ak je úbytok v poriadku, staré veľké zálohy zmaž ručne.
 
 **Keď sa zjaví ZÁLOHA NIE JE ÚPLNÁ**, nič sa neuložilo a staré zálohy ostali. Pod tým je napísaný dôvod. Väčšinou stačí skúsiť to znova.
 
@@ -51,16 +53,17 @@ Skript nechá 8 posledných úplných záloh a staršie zmaže. Keď je dokument
 | Spojenie so serverom vypadlo | skontroluj internet, spusti znova |
 | Denná kvóta čítaní je minutá | obnoví sa o 9:00 ráno, potom to skús znova |
 | Server prístup odmietol | chýba niektorá z dvoch rolí (časť 1, bod 3); po pridaní počkaj pár minút |
-| Kľúč neplatí | kľúč je zmazaný alebo má počítač zlý čas |
+| Kľúč neplatí | nový kľúč: počkaj pár minút; inak je zmazaný alebo má počítač zlý čas |
 | Záloha by minula priveľa čítaní | appka a záloha majú spoločných 50 000 čítaní denne; skript preto pri 25 000 zastane a povie, čo ďalej |
 
 ## 4. Skúška obnovy (po prvej zálohe a potom raz za pár mesiacov)
 
-**Rýchla kontrola**, či sa súbor dá otvoriť, nič nikam nenahrá:
-v príkazovom riadku v priečinku appky `zdroj\obnova.cmd --len-kontrola`. Vezme najnovšiu zálohu a spýta sa heslo.
+Príkazový riadok otvoríš tak, že v Prieskumníkovi otvoríš priečinok appky, do riadka s adresou hore napíšeš `cmd` a stlačíš Enter.
+
+**Rýchla kontrola**, či sa súbor dá otvoriť, nič nikam nenahrá: v príkazovom riadku napíš `zdroj\obnova.cmd --len-kontrola`. Vezme najnovšiu zálohu a spýta sa heslo.
 
 **Celá skúška:**
-1. V jednom okne spusti `zdroj\spusti.cmd emulator` a počkaj na „All emulators ready“.
+1. V príkazovom riadku spusti `zdroj\spusti.cmd emulator` a počkaj na „All emulators ready“.
 2. Dvojklik na `zdroj\obnova.cmd` (alebo naň pretiahni konkrétny súbor `.svz`) a napíš heslo.
 3. Má sa zjaviť **OBNOVA SEDÍ**. Skript všetko prečítal späť a porovnal so zálohou.
 4. Emulátor hneď zastav (Ctrl+C). Boli v ňom skutočné údaje rodín, zastavením zmiznú.

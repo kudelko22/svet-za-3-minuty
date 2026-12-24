@@ -59,7 +59,7 @@ async function zaloha(argy, io = {}) {
     fs.writeFileSync(suborNastaveni, JSON.stringify({ kluc: cestaKluca, priecinok }, null, 1));
   }
 
-  const h = await noveHeslo(heslo, hlas), [minula] = J.zoznamZaloh(priecinok, projekt);
+  const h = await noveHeslo(heslo, hlas), doteraz = J.zoznamZaloh(priecinok, projekt), [minula] = doteraz;
   if (minula) {
     let ine = false; try { J.desifruj(fs.readFileSync(minula.cesta), h); } catch (e) { ine = true; }
     if (ine && (await otazka('Pozor: predošlá záloha má iné heslo. Pokračovať s týmto novým? Napíš ano: ')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() !== 'ano') throw new Zlyhanie('Zastavené, lebo heslo je iné ako minule.');
@@ -70,6 +70,7 @@ async function zaloha(argy, io = {}) {
   const f = await J.precitajFirestore({ zaklad, projekt, hlavicky, najviac, hlas, siet, ...(io.strana && { strana: io.strana }) });
   if (!f.dokumenty.length) throw new Zlyhanie('V databáze nie je ani jeden dokument. Prázdnu zálohu neukladám a staré nechávam tak.');
   const ucty = sUctami ? await J.precitajUcty({ zaklad: zakladUctov, projekt, hlavicky, siet }) : null;
+  if (!skuska && ucty && !ucty.length) throw new Zlyhanie('Databáza má údaje, ale server neposlal ani jeden účet rodiča. To nesedí. Skontroluj roly účtu zálohy (návod, časť 1).');
 
   const { opis, obsah } = J.zloz({ projekt, casCitania: f.casCitania, dokumenty: f.dokumenty, ucty, sposob: f.sposob });
   const teraz = new Date(), meno = J.nazov(projekt, teraz);
@@ -83,7 +84,9 @@ async function zaloha(argy, io = {}) {
 
   // staré sa mažú až teraz; keby sa to nepodarilo, nová záloha platí
   let zmazane = [];
-  if (minula && opis.dokumentov < minula.dokumentov / 2) hlas(`\nPOZOR: minule bolo ${minula.dokumentov} dokumentov, teraz ${opis.dokumentov}. Staré zálohy preto nemažem. Zisti, či sa údaje nestratili.`);
+  // porovnáva sa s najväčšou zálohou v priečinku, aby druhé spustenie po strate údajov nezačalo mazať dobré zálohy
+  const najviacBolo = Math.max(0, ...doteraz.map(z => z.dokumentov));
+  if (opis.dokumentov < najviacBolo / 2) hlas(`\nPOZOR: v niektorej staršej zálohe je ${najviacBolo} dokumentov, teraz ich je len ${opis.dokumentov}. Staré zálohy preto nemažem.\nZisti, či sa údaje nestratili. Ak je úbytok v poriadku, staré veľké zálohy zmaž ručne.`);
   else try {
     const r = J.zmazStare(priecinok, projekt, meno); zmazane = r.zmazane;
     hlas(`Záloh v priečinku: ${r.ostalo}` + (zmazane.length ? `, starých zmazaných: ${zmazane.length}` : ''));
