@@ -4,8 +4,9 @@ const STARY = { meno: S.get('meno', ''), vek: S.get('vek', 'mladsi'), body: S.ge
   odznaky: S.get('odznaky', []), kedy: S.get('kedy', {}), chyby: S.get('chyby', []), vybrate: S.get('vybrate', []) }; // 5.1: aj odznaky a ich vyzdvihnutie
 // 5.1: z čoho dostane dieťa v účte pokrok: aktívne dieťa, už uložené dieťa, alebo (len prvé dieťa, raz na zariadení) starý lokálny pokrok
 const zakladPokroku = (u, id, stare) => id === st.dietaId ? st : stare || (u.prve && staryOk() && (STARY.body || STARY.done.length || STARY.odznaky.length) ? STARY : { body: 0, done: [], fav: [], dni: [] });
+const bezZnacky = k => { const { _, ...x } = k || {}; return x; }; // kedy._ nie je téma, ale značky posledných zápisov (Zluc.presiel)
 const pokrokDieta = z => ({ body: Math.max(0, Math.round(z.body || 0)), done: [...(z.done || [])], fav: [...(z.fav || [])], dni: (z.dni || []).slice(-400), odznaky: [...(z.odznaky || [])],
-  kedy: { ...(z.kedy || {}) }, chyby: [...(z.chyby || [])], vybrate: [...(z.vybrate || [])] });
+  kedy: bezZnacky(z.kedy), chyby: [...(z.chyby || [])], vybrate: [...(z.vybrate || [])] });
 /* 5.17: jedno dieťa na dvoch zariadeniach. Do cloudu nejde celý profil (posledný zápis by zmazal postup z druhého zariadenia), ale len to,
    čo sa na tomto zariadení zmenilo od spoločného základu; cloud zmeny z oboch zariadení spočíta (32-cloud-ukladanie.js).
    Tu sú len výpočty bez databázy, skúša ich test.js. */
@@ -34,8 +35,9 @@ const Zluc = {
     for (const k of Object.keys(ZLUC_ZOZNAMY)) { const m = ZLUC_ZOZNAMY[k], p = r.pridaj[k] || [], x = [...new Set([...v[k].filter(y => !(r.uber[k] || []).includes(y)), ...p])]; v[k] = k === 'dni' ? (p.length ? x.sort() : x).slice(-m) : x.slice(0, m); }
     return v;
   },
-  // prešiel už zápis rozdielu r s výsledným počtom hviezd body? (odpoveď cloudu sa stratila) Hviezdy, témy ani dni nikdy neubúdajú.
-  jeV(s, r, body) { s = Zluc.odtlac(s); return s.body >= body && Object.entries(r.pridaj).every(([k, v]) => k === 'fav' || v.every(x => s[k].includes(x))); },
+  // každý zápis má značku a v cloude ostáva posledných 20: keď sa odpoveď cloudu stratí, podľa nej sa isto vie, či zápis p prešiel
+  znacka: (zn, i) => [...String(zn || '').split(' ').filter(Boolean), i].slice(-20).join(' '),
+  presiel: (zn, p) => !!(p && p.i) && String(zn || '').split(' ').includes(p.i),
   // novší pokrok o, ktorý v cloude (s) prepísala stará appka: vráti rozdiel na doplnenie, null = nič nechýba. Opakovanie nič nepridá.
   chyba(o, s) {
     const r = Zluc.rozdiel(s, { ...o, meno: s.meno, vek: s.vek, avatar: s.avatar, chyby: s.chyby, fav: s.fav, dni: (s.dni || []).length >= 400 ? s.dni : o.dni }); if (!r) return null;

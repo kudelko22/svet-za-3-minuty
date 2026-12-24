@@ -1241,7 +1241,9 @@ new Function(src + `
   const ra = Zluc.rozdiel(z, a), rb = Zluc.rozdiel(z, b), x = Zluc.pouzi(Zluc.pouzi(z, ra), rb), y = Zluc.pouzi(Zluc.pouzi(z, rb), ra);
   for (const v of [x, y]) if (v.body !== 137 || J([...v.done].sort()) !== J(['t1', 't2', 't3']) || v.dni.length !== 3 || v.kedy.t2 !== '2026-12-22' || J(v.fav) !== J(['t3']) || v.meno !== 'Emka' || v.chyby.length) ch('dve zariadenia ' + J(v));
   if (ra.nastav.meno !== undefined) ch('nezmenene meno sa posiela');
-  if (Zluc.jeV(z, ra, 130) || !Zluc.jeV(x, ra, 130) || Zluc.jeV(k({ body: 104 }), Zluc.rozdiel(z, k({ body: 105 })), 105) || !Zluc.jeV(k({ body: 105 }), Zluc.rozdiel(z, k({ body: 105 })), 105)) ch('jeV');
+  { let zn = ''; for (let i = 0; i < 25; i++) zn = Zluc.znacka(zn, 'k.' + i); if (zn.split(' ').length !== 20 || !Zluc.presiel(zn, { i: 'k.24' }) || Zluc.presiel(zn, { i: 'k.2' }) || Zluc.presiel(undefined, { i: 'k.1' }) || Zluc.presiel(zn, null)) ch('znacka zapisu');
+    if (Zluc.rozdiel(k({ kedy: { _: 'a b' } }), k({ kedy: { _: 'c' } })) !== null || '_' in Zluc.odtlac(k({ kedy: { _: 'a', t: '2026-01-01' } })).kedy) ch('znacka nie je tema');
+    if ('z' in Dedinka.cisti({ ...Dedinka.cisti({}), cesta: { mes: '2026-12', kroky: 5, vzate: [], z: 'a b' } }).cesta) ch('znacka v dedinke'); }
   { const s = k({ body: 60, done: ['t9'], dni: [] }), c1 = Zluc.pouzi(s, Zluc.chyba(a, s)); if (c1.body !== 130 || !['t1', 't2', 't9'].every(q => c1.done.includes(q)) || Zluc.chyba(a, c1) !== null) ch('doplnenie prepisaneho pokroku ' + J(c1)); if (Zluc.chyba(z, a) !== null) ch('novsi pokrok nie je prepisany'); }
   const plne = Array.from({ length: 400 }, (_, i) => key(new Date(2025, 0, 1 + i))), rd = Zluc.rozdiel(k({ dni: plne }), k({ dni: [...plne, '2027-01-01'] }));
   { const v = Zluc.pouzi(k({ dni: plne }), rd); if (v.dni.length !== 400 || v.dni[399] !== '2027-01-01' || v.dni[0] !== plne[1]) ch('400 dni'); }
