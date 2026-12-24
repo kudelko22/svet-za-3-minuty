@@ -1400,7 +1400,7 @@ Object.assign(ART, (() => {
       <path d="M128 98 C150 108 116 116 134 130 C150 142 110 156 96 184 H220 C216 160 196 150 178 134 C162 118 166 108 148 98Z" fill="#45ACF2" stroke-width="2.600"/>${C0('M136 110 h10 M146 122 h10 M144 170 h14 M182 176 h14 M130 176 h8', '#fff', 2.600)}
       ${tree(240, 132, 1.850)}
       <g transform="translate(-4 8)"><path d="M78 134 V92" stroke-width="7"/><path d="M78 134 V92" stroke="#3FA84E" stroke-width="3.200"/><path d="M78 118 q-22 -2 -24 -18 q20 -1 24 18Z M78 124 q20 0 24 -16 q-20 -2 -24 16Z" fill="#4CB85E" stroke-width="2.400"/>${q4_kvety([[78, 88, 21]], '#FF6F91', '#FFC93C')}<circle cx="78" cy="88" r="7" fill="#FFC93C" stroke-width="2.300"/></g>
-      ${q4_slovo(142, 58, 'mountain', 17)}${q4_slovo(236, 148, 'tree', 19)}${q4_slovo(82, 148, 'flower', 18)}${q4_slovo(160, 150, 'river', 18)}
+      ${q4_slovo(142, 58, 'mountain', 17)}${q4_slovo(236, 148, 'tree', 19)}${q4_slovo(82, 148, 'flower', 17)}${q4_slovo(160, 150, 'river', 18)}
       ${kvetySady([[54, 170, '#fff'], [268, 170, '#FFC93C'], [246, 172, '#FF8FB1']], 1.200)}`; },
     'en-povolania': () => { const { F0, C0, K, ludko } = KRE; return `${F0('M0 0 H122 V180 H0Z', '#CDEFF0')}${F0('M122 0 H199 V180 H122Z', '#FFD9A8')}${F0('M199 0 H320 V180 H199Z', '#6B4FA8')}${F0('M0 132 H122 V180 H0Z', '#A9D6DC')}${F0('M122 132 H199 V180 H122Z', '#B9B3C6')}${F0('M199 132 H320 V180 H199Z', '#4E3786')}${F0('M222 0 H252 L276 138 H204Z', '#FFE9A8', .35)}
       ${C0('M122 -4 V184 M199 -4 V184', '#fff', 5)}
