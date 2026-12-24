@@ -299,8 +299,8 @@ const DedScena = {
     // 5.17 dvorčeky: zmenšia sa, aby cez ne neviedol chodník (ani cudzí, ani vlastný, ktorý sa vracia hore popri dome)
     this._vstupy = {}; dvere.forEach(v => { if (!v.dvor) return; const c = out.find(q => q.b[0][0] === v.x && Math.abs(q.b[0][1] - v.y + 1) < .01), W = v.dvor[2] * v.s, m0 = this.vstupMiesto(v.typ, v.vx, v.y, v.s), MZ = [1, .9, .8, .7, .62], bz = []; let bok = 0;
       out.forEach(q => q.b.forEach(p => { const dx = p[0] - v.vx; if (p[1] > v.y + v.s && p[1] < v.y + 24 * v.s && Math.abs(dx) < W + 20 && !(q === c && Math.abs(p[0] - v.x) < 12 * v.s)) bz.push([dx, p[1] - v.y, q === c, 8.500 * dsMier(p[1])]); }));
-      // najväčšia mierka, pri ktorej na danej strane predmety (šírka W, hĺbka 19) nestoja na chodníku; vlastný chodník smie z dvorčeka odbočiť, len nie popri stene
-      const strana = z => MZ.find(k => k <= m0 + .02 && !bz.some(([dx, h, vl, w]) => dx * z > 0 && (vl ? h < 14 * k * v.s : h < 22 * k * v.s && Math.abs(dx) - w < W * k))) || 0, l = strana(-1), r = strana(1);
+      // najväčšia mierka, pri ktorej na danej strane predmety (šírka W, hĺbka 19) nestoja na chodníku; vlastný chodník smie z dvorčeka odbočiť, len nie popri stene (pri iglu ho zakryje sneh)
+      const strana = z => MZ.find(k => k <= m0 + .02 && !bz.some(([dx, h, vl, w]) => dx * z > 0 && (vl ? v.typ !== 'iglu' && h < 14 * k * v.s : h < 22 * k * v.s && Math.abs(dx) - w < W * k))) || 0, l = strana(-1), r = strana(1);
       let k = Math.min(l, r); if (k < .7 && Math.max(l, r) >= .7 && v.typ !== 'zamocek' && v.typ !== 'iglu') { bok = l > r ? -1 : 1; k = Math.max(l, r); } // jednou stranou vedie chodník: dvorček ostane len na druhej
       if (k < .6 || !c) k = 0; this._vstupy[Math.round(v.vx) + ' ' + Math.round(v.y)] = [k, bok]; v.dvor = k ? v.dvor.map(q => q * k) : null; if (c) c.dvor = v.dvor; });
     // maska pre kvety lúky: bunky chodníkov a ich okolie
