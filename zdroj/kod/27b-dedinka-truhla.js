@@ -85,13 +85,13 @@ Object.assign(DedCesta, {
     return `<svg viewBox="-30 -36 60 66" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
       <ellipse cx="0" cy="26" rx="20" ry="3" fill="var(--ink)" opacity=".15" stroke="none"/>
       <path d="M-7 -22v-4a7 7 0 0 1 14 0v4" fill="none" stroke-width="3.6"/><path d="M-7 -22v-4a7 7 0 0 1 14 0v4" fill="none" stroke="var(--coral)" stroke-width="1.4"/>
-      <path d="M-22 -2c-4 0-5 4-5 9v8c0 3 2 4 5 4M22 -2c4 0 5 4 5 9v8c0 3-2 4-5 4" fill="var(--coral)" style="fill:color-mix(in srgb, var(--coral) 75%, var(--ink))"/>
+      <path d="M-22 -2c-4 0-5 4-5 9v8c0 3 2 4 5 4M22 -2c4 0 5 4 5 9v8c0 3-2 4-5 4" fill="var(--coral-d)"/>
       <rect x="-20" y="-22" width="40" height="46" rx="11" fill="var(--coral)"/>
       <path d="M-20 13h40v1a10 10 0 0 1-10 10h-20a10 10 0 0 1-10-10z" fill="var(--ink)" opacity=".14" stroke="none"/>
-      <path d="M-20 -8c0-10 8-14 20-14s20 4 20 14v4c-10 4-30 4-40 0z" style="fill:color-mix(in srgb, var(--coral) 82%, var(--ink))"/>
+      <path d="M-20 -8c0-10 8-14 20-14s20 4 20 14v4c-10 4-30 4-40 0z" fill="var(--coral-d)"/>
       <path d="M-15 -12c1-4 5-6 9-6.5" stroke="#fff" stroke-width="2" opacity=".55" fill="none"/>
       <rect x="-4.5" y="-6" width="9" height="8" rx="2" fill="var(--sun)"/><path d="M0 -4v3" stroke-width="1.6"/>
-      <rect x="-13" y="6" width="26" height="14" rx="5" style="fill:color-mix(in srgb, var(--coral) 85%, #fff)"/><path d="M-10 9.5h20" stroke-dasharray="2.4 2.4" stroke-width="1.3" opacity=".7"/></g></svg>`;
+      <rect x="-13" y="6" width="26" height="14" rx="5" fill="var(--coral)"/><path d="M-10 9.5h20" stroke-dasharray="2.4 2.4" stroke-width="1.3" opacity=".7"/></g></svg>`;
   },
   mesecSvg() {
     return `<svg viewBox="-30 -36 60 66" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
@@ -158,8 +158,8 @@ Object.assign(DedCesta, {
           i.className = 'tr-iskra'; i.innerHTML = this.iskraSvg(k % 3 === 0 ? '#fff' : zl && k % 3 === 1 ? 'var(--coral)' : 'var(--sun)');
           i.style.cssText = `--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r - 20).toFixed(0)}px;--d:${(k % 5) * 45}ms;--s:${.6 + (k % 4) * .18}`; tr.appendChild(i); }
         const [x, y] = stred($('.tr-truhla .tr-svg')); const yy = y - 10;
-        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star', 'dot'], zl ? 11 : 9);
-        if (sb) po(() => FX.burst(x, yy, 14, ['star', 'dot'], 6), 260);
+        FX.burst(x, yy, zl ? 46 : sb ? 32 : 22, ['star'], zl ? 11 : 9);
+        if (sb) po(() => FX.burst(x, yy, 14, ['star'], 6), 260);
         if (zl) { trieda('zlata-osl'); po(() => Zvuk.play('oslava-stredna'), 220); po(() => FX.burst(x, yy - 40, 18, ['star'], 7), 420); }
         else po(() => Zvuk.play('cink'), 180);
       };
@@ -215,7 +215,7 @@ Object.assign(DedCesta, {
         else if (a === 'vyber' && stav === 'vyber' && vyber) {
           const r = Dedinka.truhlaOtvor(t, vyber); if (!r.ok) { toast('Nepodarilo sa. Skús znova.'); return; }
           stav = 'hotovo'; Zvuk.play('dopad1'); vibruj(20); trieda('hotovo'); tx.textContent = 'Dobrý výber!';
-          if (!tiche) { const [x, y] = stred(el.querySelector('.tr-karta.vybrana')); FX.burst(x, y, 16, ['star', 'dot'], 6); po(() => Zvuk.play('cink'), 120); }
+          if (!tiche) { const [x, y] = stred(el.querySelector('.tr-karta.vybrana')); FX.burst(x, y, 16, ['star'], 6); po(() => Zvuk.play('cink'), 120); }
           $('#tr-vysl').textContent = `Do batohu: ${DED_VEC[vyber].n}${hv ? '. Hviezdy sú v mešci' : ''}.`; po(super_, 2600); // 5.16: odlet sám, Super! stačí ťuknúť skôr
           const v = $('[data-tr="vyber"]'); v.disabled = false; v.innerHTML = 'Super!' + ikn('check'); v.setAttribute('data-tr', 'super'); v.focus({ preventScroll: true });
           if (Dedinka.cakajuTruhly().length) { const x = $('.tr-hv'); if (x) x.insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); else $('#tr-vysl').insertAdjacentHTML('afterend', '<p class="tr-dalsia">Ďalšia truhlička ťa ešte čaká.</p>'); }
