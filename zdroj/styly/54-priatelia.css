@@ -208,7 +208,14 @@
 .dm-nalepky::-webkit-scrollbar, .dm-vety::-webkit-scrollbar, .dm-temy::-webkit-scrollbar { display: none; }
 @media (min-width: 600px) { .dm-nalepky, .dm-vety { flex-wrap: wrap; overflow: visible; } }
 .dm-pisanie:has(#soc-text:focus) .dm-nalepky, .dm-pisanie:has(#soc-text:focus) .dm-vety { display: none; }
-@media (max-height: 460px) { .dm-nalepky, .dm-vety { display: none; } }
+/* telefón na šírku: nálepky a vety ostanú (bez voľného písania by sa inak nedalo poslať nič), sú vedľa seba v jednom nízkom riadku */
+@media (max-height: 460px) {
+  .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .dm-pisanie > * { min-width: 0; } .dm-temy, .dm-text { grid-column: 1 / -1; } .dm-vety { align-items: center; }
+  .dm-nalepky, .dm-vety { flex-wrap: nowrap; overflow: auto hidden; }
+  .dm-text { order: 3; } .dm-nalepky .nal { width: 48px; height: 48px; }
+  .dm-hlava { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 7px; } .dm-kto .pr-av { --s: 40px; }
+}
 .nal { flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 6px; border: var(--obrys-m); border-radius: 16px 18px 15px 17px; background: var(--fon); box-shadow: 0 3px 0 var(--ink); }
 .nal > svg { width: 100%; height: 100%; }
 .nal:active { transform: translateY(2px) scale(.95); box-shadow: 0 1px 0 var(--ink); }
