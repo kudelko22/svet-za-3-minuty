@@ -1417,5 +1417,52 @@ new Function(src + `
   ok(Zluc.navyse({ ['m' + D]: 'x.1:10', ['a' + D]: 'x.2:8' }, Zluc.odmeny({ ['m2026-12-24']: 'y.1:10' }, { ['m' + D]: 'x.1:10', ['a' + D]: 'x.2:8' })) === 0, 'iný deň alebo druh sa neuberá');
   ok(J(Zluc.odmenyBez({ m1: 'x.1:5 x.2:6', a1: 'x.3:8' }, { m1: 'x.1:5' })) === J({ m1: 'x.2:6', a1: 'x.3:8' }), 'zvyšok odmien');
   if (zle.length) { console.log('CHYBY 5.17 postup v účte', zle); process.exit(1); } }`)();
+// 5.17 písanie: prepínač voľného písania (10, rodic-panel.js), rozhovor (13, 19), zápis do cloudu (31)
+new Function(src + `
+{ const zle = [], ok = (c, t) => { if (!c) zle.push(t); }, bol = { C: window.Cloud, st: { ...st }, chod: Rodic.chod, toast, q: document.querySelector };
+  const vola = [], tst = [], So = { pid: 'd1', nacitane: true, overene: true, zapnute: true, profil: { kod: 'SOVA-K7M2', zapnute: true }, ziadosti: [], priatelia: { f1: true, f2: true }, spravy: {}, citane: {},
+    profily: { f1: { meno: '<b>Ema</b>', avatar: {}, zapnute: true }, f2: { meno: 'Boris', avatar: {}, zapnute: true } }, pisanie: (id, v) => { vola.push([id, v]); return { then: () => {} }; } };
+  window.Cloud = { soc: So, rodic: { profil: { pin: 1 } }, deti: [], dieta: () => null }; Object.assign(st, { dietaId: 'd1', meno: 'Anka', faza: 'rodicDieta', rodicDieta: 'd1', priatel: 'f1' });
+  toast = t => tst.push(t); Rodic.chod = f => vola.push(f);
+  const P = () => prehladPriatelov({ id: 'd1', meno: 'Anka' }), prep = () => (P().match(/<button[^>]*data-rp-socpisanie="d1"[^>]*>/) || [''])[0], zapni = (a, b) => { So.profil.pisanie = a; So.profily.f1.pisanie = b; };
+  ok(prep().includes('aria-pressed="false"') && P().includes('Vypnuté. Dieťa posiela len'), 'bez poľa v profile má byť vypnuté');
+  zapni(true, false); ok(prep().includes('aria-pressed="true"') && P().includes('zatiaľ nemá nikto') && !socMozePisat('f1') && dmText('f1') === '', 'zapnuté len jednému');
+  zapni(false, true); ok(!socMozePisat('f1') && dmText('f1') === '', 'zapnuté len priateľovi');
+  zapni(true, true); ok(P().includes('Má ho aj: &lt;b&gt;Ema') && socMozePisat('f1') && !socMozePisat('f2') && dmText('f1').includes('data-soc-text-form'), 'zapnuté obom');
+  So.overene = false; ok(prep().includes('aria-pressed="true"') && P().includes('Naposledy bolo zapnuté'), 'bez spojenia'); So.overene = true;
+  // zamknutý panel nič nezmení, odomknutý zavolá zmenu práve pre toto dieťa a len raz
+  Rodic.zamkni(); RodicPanel.klik(null, { rpSocpisanie: 'd1' }); ok(JSON.stringify(vola) === '["rodicPin"]', 'zamknutý panel ' + JSON.stringify(vola)); vola.length = 0;
+  Rodic.odomkni(); RodicPanel.klik(null, { rpSocpisanie: 'd2' }); ok(!vola.length, 'iné dieťa'); st.faza = 'x'; RodicPanel.klik(null, { rpSocpisanie: 'd1' }); So.pisanieCaka = 'd1'; RodicPanel.klik(null, { rpSocpisanie: 'd1' });
+  ok(JSON.stringify(vola) === '[["d1",false]]', 'odomknutý panel ' + JSON.stringify(vola)); ok(prep().includes('aria-pressed="true"') && P().includes('Zatiaľ je zapnuté'), 'počas ukladania má svietiť, čo platí'); So.pisanieCaka = null;
+  // priatelia vypnutí: písanie sa nemení a rodič o ňom vie; bez účtu rodiča prepínač nie je
+  So.zapnute = false; ok(P().includes('Voľné písanie ostalo zapnuté') && !prep(), 'priatelia vypnutí'); So.zapnute = true; window.Cloud.rodic.profil = null; ok(!prep() && P().includes('len rodič s účtom rodiča'), 'bez účtu rodiča');
+  // odmietnutý text: vysvetlenie v rozhovore len u toho priateľa, po zapnutí zmizne; starší text ostáva čitateľný
+  st.socVyp = null; ok(socTextNeodisiel('f1', false) === 'Správa sa neposlala.' && !st.socVyp, 'iný dôvod'); zapni(true, false); ok(socTextNeodisiel('f1', true).includes('Vlastné slová') && dmText('f1').includes('dm-vyp') && dmText('f2') === '', 'vysvetlenie');
+  So.spravy.f1 = [{ id: 'a', od: 'f1', x: 'starší text', kedy: 1 }]; ok(chatHtml('f1').includes('starší text'), 'starší text zmizol'); zapni(true, true); ok(!dmText('f1').includes('dm-vyp'), 'vysvetlenie po zapnutí');
+  window.Cloud = bol.C; Object.assign(st, bol.st); Rodic.chod = bol.chod; toast = bol.toast; Rodic.zamkni();
+  if (zle.length) { console.log('CHYBY 5.17 písanie', zle); process.exit(1); } }`)();
+if (/data-soc-pisanie|socPisanie/.test(src)) { console.log('CHYBY 5.17 písanie: stará obsluha bez PIN-u'); process.exit(1); }
+// čo naozaj ide do cloudu: pokrok, zapnutie ani vypnutie priateľov písanie nenesú, mení ho len transakcia s pisanieKedy
+(async () => {
+  const zap = [], zle = [], ok = (c, t) => { if (!c) zle.push(t); }, mem = {}, chyba = { teraz: null, server: {} };
+  const Cloud = { pouzivatel: { uid: 'u' } }, st = { dietaId: 'd1', meno: 'Anka', avatar: { oci: 'a' }, body: 9, done: [], odznaky: [] }, batch = () => ({ set: (r, d, o) => zap.push(['set', r, d, o]), update: (r, d) => zap.push(['update', r, d]), delete: r => zap.push(['delete', r]), commit: async () => {} });
+  let cislo = 0; const sn = d => ({ exists: () => !!d, data: () => d });
+  const f = { S: { get: (k, z) => k in mem ? mem[k] : z, set: (k, v) => { mem[k] = v; } }, db: {}, Cloud, st, navigator: { onLine: true }, tyzKluc: () => '2026-12-21', seria: () => 1, byId: () => 1, zoradene: o => JSON.stringify(o), socZmena: () => {}, toast: () => {}, zmazNeskor: () => {},
+    socTextNeodisiel: (x, vyp) => vyp ? 'VYPNUTE' : 'INE', doc: (...a) => typeof a[0] === 'string' ? { id: a[0] + ++cislo } : Object.assign(new String(a.filter(x => typeof x === 'string').join('/')), { id: String(a[a.length - 1]) }), collection: () => 'sprava', serverTimestamp: () => 'CAS', deleteField: () => 'NIC',
+    getDoc: async () => sn(null), getDocFromServer: async r => sn(chyba.server[r]), setDoc: async (r, d) => { zap.push(['setDoc', r, d]); if (chyba.teraz) throw chyba.teraz; }, updateDoc: async (r, d) => { zap.push(['updateDoc', r, d]); }, deleteDoc: async () => {}, writeBatch: batch, waitForPendingWrites: async () => {},
+    runTransaction: async (db, fn) => { if (chyba.teraz) throw chyba.teraz; await fn({ get: async () => sn({}), update: (r, d) => { zap.push(['tx', r, d]); f.Soc.profil.pisanie = d.pisanie; } }); }, onSnapshot: () => () => {}, query: () => {}, orderBy: () => {}, limit: () => {}, addDoc: null };
+  const Soc = f.Soc = new Function(...Object.keys(f), fs.readFileSync(path.join(__dirname, 'kod', '31-cloud-priatelia.js'), 'utf8') + '\nreturn Object.assign(Soc, { uloz: socUlozProfil });')(...Object.values(f));
+  Object.assign(Soc, { pid: 'd1', zapnute: true, profil: { kod: 'SOVA-K7M2', body: 1, zapnute: true, pisanie: true, tyzKey: '2026-12-21', tyzStart: 0 }, priatelia: { f1: true } });
+  Soc.uloz(); await Soc.vypni(); await Soc.zapni(); const pr = zap.filter(x => x[2] && 'meno' in x[2]);
+  ok(pr.length === 3 && pr.every(x => !('pisanie' in x[2]) && !('pisanieKedy' in x[2])) && pr[0][0] === 'updateDoc' && !('zapnute' in pr[0][2]) && !('kod' in pr[0][2]) && pr[1][0] === 'update' && pr[2][3].mergeFields.length === Object.keys(pr[2][2]).length, 'pokrok alebo priatelia menia písanie ' + JSON.stringify(pr));
+  zap.length = 0; await Soc.pisanie('d1', false); ok(JSON.stringify(zap[0][2]) === '{"pisanie":false,"pisanieKedy":"CAS","upravene":"CAS"}' && !Soc.pisanieCaka, 'zmena písania');
+  zap.length = 0; f.navigator.onLine = false; ok(await Soc.pisanie('d1', true).then(() => false, e => e.code === 'unavailable') && !zap.length, 'bez internetu sa nesmie nič zapísať ani čakať'); f.navigator.onLine = true;
+  chyba.teraz = { code: 'unavailable' }; ok(await Soc.pisanie('d1', true).then(() => false, () => true) && !Soc.pisanieCaka && Soc.profil.pisanie === false, 'neúspešná zmena');
+  // odmietnutý vlastný text: dôvod povie server, nálepka má pôvodnú chybu, nič neostane čakať
+  chyba.teraz = { code: 'permission-denied' }; const posli = m => Soc.posli('f1', m).then(() => 'prešlo', e => e);
+  chyba.server = { 'profily/d1': { zapnute: true, pisanie: true }, 'profily/f1': { zapnute: true, pisanie: false } }; ok(await posli({ x: 'a' }) === 'VYPNUTE' && !mem['soc-texty-d1'].length, 'odmietnutý text');
+  chyba.server['profily/f1'].pisanie = true; ok(await posli({ x: 'a' }) === 'INE', 'odmietnutý text z iného dôvodu'); ok((await posli({ n: 'sova' })).code === 'permission-denied', 'odmietnutá nálepka'); chyba.teraz = null; ok(await posli({ x: 'b' }) === 'prešlo' && !mem['soc-texty-d1'].length, 'text po odmietnutí');
+  if (zle.length) { console.log('CHYBY 5.17 písanie v cloude', zle); process.exit(1); }
+})().catch(e => { console.log('CHYBY 5.17 písanie v cloude', e); process.exit(1); });
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

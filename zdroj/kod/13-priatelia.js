@@ -19,8 +19,10 @@ function socZnacka() { const b = document.getElementById('nav-priatelia'); if (b
 // strom priateľa: nová kresba stromu múdrosti podľa jeho série (stupeň aj plody)
 const stromPriatela = n => { const i = stromStupen(n); return `<span class="strom-mini">${stromSvg({ stupen: i, plody: Math.min(n, STROM_STUPNE[i].plody), kos: 0, novy: -1, zem: 'tien' })}</span>`; };
 const casSpravy = t => { const d = new Date(t), dnes = key(new Date()) === key(d); return (dnes ? '' : d.getDate() + '. ' + (d.getMonth() + 1) + '. ') + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+// vlastné slová: len keď ich má zapnuté dieťa aj jeho priateľ (kontrolujú to aj pravidlá)
+const socMozePisat = f => { const So = socC(), p = So && So.profily[f]; return !!(So && So.profil && So.profil.pisanie && p && p.pisanie); };
 /* Filter pre voľné písanie (slovenčina, čeština): jednoduchý zoznam zjavných nadávok, aj keď sú písané s bodkami, číslami alebo opakovanými písmenami,
-   a údaje, ktoré deti nemajú posielať (telefón, e-mail, odkaz). Nie je dokonalý: hlavná poistka je, že písanie zapína rodič a vidí všetky správy. */
+   a údaje, ktoré deti nemajú posielať (telefón, e-mail, odkaz). Nie je dokonalý: hlavná poistka je, že písanie zapína rodič a posledné správy vidí v prehľade. */
 const NEVH_PREDPONY = ['kokot', 'kurv', 'jeb', 'pojeb', 'chuj', 'buzer', 'buzik', 'hovn', 'hovado', 'srack', 'debil', 'idiot', 'kreten', 'blbec', 'blbc', 'zmrd', 'dopic', 'zasran', 'cigan', 'hitl', 'zdochn', 'zomri', 'sprost', 'nigg'];
 const NEVH_PRESNE = ['pica', 'pici', 'picu', 'pice', 'picovina', 'picoviny', 'kys', 'negr', 'negri', 'nazi', 'nazisti', 'nazista', 'curak', 'curaci', 'mrdat', 'mrdam', 'sex', 'sexy', 'porno'];
 const NEVH_SLITE = ['kokot', 'kurva', 'jebat', 'jebem', 'pojeban', 'chuj', 'buzera', 'hovno', 'srack', 'debil', 'idiot', 'zmrd', 'dopic', 'zasran', 'nigger'];
@@ -53,6 +55,24 @@ function chatHtml(fid) {
     return `${cas ? `<div class="dm-cas">${casSpravy(x.kedy)}</div>` : ''}<div class="msg${moja ? ' moja' : ''}${x.n || x.t ? ' msg-nalepka' : ''}${posledna ? ' posl' : ''}${x.r ? ' srdce' : ''}"${moja ? '' : ` data-soc-msg="${esc(x.id)}"`}>
       ${!moja ? `<span class="msg-av" style="--c:${prFarba(fid)}">${posledna ? avatarMaly(p && p.avatar) : ''}</span>` : ''}<span class="msg-obal">${spravaObsah(x, moja)}${x.r ? `<i class="msg-r">${IK.srdce}</i>` : ''}</span></div>`;
   }).join('') + (vid => vid ? `<div class="dm-videne">${ikn('check')}Videné</div>` : '')((ja => ja && (So.citane[fid] || 0) >= ja.kedy && m[m.length - 1] === ja)(m.filter(x => x.od === So.pid).slice(-1)[0]));
+}
+// pole na vlastné slová; keď sa vypli počas písania alebo správa neprešla, je na jeho mieste krátke vysvetlenie (do zatvorenia appky)
+const dmText = f => socMozePisat(f) ? '<form class="dm-text" data-soc-text-form><input id="soc-text" class="search bez-lupy" maxlength="200" placeholder="Napíš správu…" autocomplete="off" aria-label="Správa"><button class="btn" type="submit">Poslať</button></form>'
+  : st.socVyp === f ? `<p class="dm-vyp">${ikn('bublina')}<span>Vlastné slová sú teraz vypnuté. Pošli nálepku, tému alebo vetu.</span></p>` : '';
+// otvorený rozhovor: pole sa objaví alebo zmizne hneď, ako to rodič zmení
+function socPole() {
+  const pata = document.querySelector('.dm-pisanie'); if (!pata) return;
+  const pole = pata.querySelector('.dm-text'), moze = socMozePisat(st.priatel);
+  if (pole && !moze) { st.socVyp = st.priatel; toast('Vlastné slová sú teraz vypnuté.'); }
+  const html = dmText(st.priatel), bolo = pole || pata.querySelector('.dm-vyp');
+  if (!!pole === moze && (pole || !!bolo === !!html)) return; // nič sa nezmenilo, rozpísaný text ostane
+  if (bolo) bolo.remove();
+  pata.querySelector('.dm-vety').insertAdjacentHTML('beforebegin', html);
+}
+// cloud vlastný text odmietol: čo povedať dieťaťu
+function socTextNeodisiel(f, vypnute) {
+  if (vypnute) st.socVyp = f;
+  return vypnute ? 'Správa sa neposlala. Vlastné slová sú teraz vypnuté.' : 'Správa sa neposlala.';
 }
 // náhľad poslednej správy v zozname rozhovorov
 function nahladSpravy(f) {
@@ -94,7 +114,7 @@ Object.assign(views, {
     if (!So.zapnute) return `<div class="pr"><div class="pr-vrch">${prHlava(0)}</div>
       <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'Tu si budeš s kamarátmi posielať nálepky a vety.')}
         ${maRodica() ? `<p><b>Priateľov zapína rodič.</b> Popros ho, nech zadá PIN.</p><button class="btn wide cta" data-soc-rodic>${ikn('kluc')}Zapnúť s rodičom</button>` : '<p><b>Priateľov zapína rodič.</b> Najprv si vytvorí účet rodiča.</p><button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}
-        <details class="soc-viac"><summary>Čo má rodič vedieť${ikn('dole')}</summary><p>Priatelia si posielajú nálepky, hotové vety a s povolením rodičov aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
+        <details class="soc-viac"><summary>Čo má rodič vedieť${ikn('dole')}</summary><p>Priatelia si posielajú nálepky, témy a hotové vety. Vlastné slová si píšu, len keď to zapnú rodičia oboch detí. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
         <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť; deti sa nedajú vyhľadať. Rodič priateľov aj správy vidí a môže ich vypnúť.</p></details></section></div>`;
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
@@ -124,7 +144,7 @@ Object.assign(views, {
       <div class="dm-chat" id="chat">${p ? chatHtml(f) : '<div class="pr-kostra dm-kostra"><span></span><span></span><span></span></div>'}</div>
       <footer class="dm-pisanie">${st.socTemy ? `<div class="dm-temy">${st.done.slice(-12).reverse().map(byId).filter(Boolean).map(t => `<button class="dm-tema" data-soc-tema="${t.id}"><span>${svg(t)}</span><small>${esc(t.t)}</small></button>`).join('') || '<small class="pr-mala">Najprv preber nejakú tému.</small>'}</div>` : ''}
         <div class="dm-nalepky"><button class="nal dm-temy-btn${st.socTemy ? ' on' : ''}" data-soc-temy aria-label="Poslať tému" aria-pressed="${!!st.socTemy}">${ikn('temy')}</button>${Object.keys(NALEPKY).map(k => `<button class="nal" data-soc-nal="${k}" aria-label="Poslať nálepku">${NALEPKY[k]()}</button>`).join('')}</div>
-        ${p && So.profil && So.profil.pisanie && p.pisanie ? `<form class="dm-text" data-soc-text-form><input id="soc-text" class="search bez-lupy" maxlength="200" placeholder="Napíš správu…" autocomplete="off" aria-label="Správa"><button class="btn" type="submit">Poslať</button></form>` : ''}
+        ${dmText(f)}
         <div class="dm-vety">${Object.entries(VETY).map(([k, t]) => `<button class="veta" data-soc-veta="${k}">${esc(t)}</button>`).join('')}</div></footer></div>`;
   },
   priatelProfil() {
@@ -152,6 +172,7 @@ function socZmena() {
     if (ch && So && So.profily[st.priatel] && document.querySelector('.dm-kto')) {
       const dole = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 80;
       const t = document.createElement('div'); t.innerHTML = chatHtml(st.priatel); morph(ch, t, true); // pribudne len nová bublina, ostatné ostanú a neprehrajú animáciu
+      socPole();
       if (dole) ch.scrollTop = ch.scrollHeight;
       oznacVidene(st.priatel); socZnacka(); if (So.precitaj) So.precitaj(st.priatel);
     } else { render(); main.classList.remove('anim'); }

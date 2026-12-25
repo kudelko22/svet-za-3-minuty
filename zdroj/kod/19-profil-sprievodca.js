@@ -254,13 +254,13 @@ document.addEventListener('submit', e => {
   const inp = f.querySelector('input'), txt = inp.value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200), C = window.Cloud;
   if (!txt || !C || !C.soc || Date.now() - socPosledna < 350) return;
   // písanie musí mať zapnuté rodič oboch detí (pravidlá to kontrolujú aj na serveri)
-  const So = socC(), pf = So && So.profily[st.priatel];
-  if (!So || !So.profil || !So.profil.pisanie || !pf || !pf.pisanie) { toast('Voľné písanie zapína rodič.'); return; }
+  const So = socC();
+  if (!socMozePisat(st.priatel)) { socPole(); toast('Vlastné slová sú teraz vypnuté.'); return; }
   const kont = socKontrola(txt);
   if (kont) {
     Zvuk.play('bad'); vibruj(30); inp.value = '';
     if (kont === 'slova') socZablokovane(So.pid, txt);
-    toast(kont === 'slova' ? 'Takú správu poslať nemôžeš. Rodič ju uvidí. Skús iné slová.' : 'Telefónne čísla, e-maily a odkazy posielať nemôžeš.');
+    toast(kont === 'slova' ? 'Takú správu poslať nemôžeš. Rodič si ju tu môže pozrieť. Skús iné slová.' : 'Telefónne čísla, e-maily a odkazy posielať nemôžeš.');
     return;
   }
   socPosledna = Date.now(); inp.value = ''; Zvuk.play('tap'); vibruj(15);
@@ -268,6 +268,8 @@ document.addEventListener('submit', e => {
   if (ch) { const pr = ch.querySelector('.dm-prazdny'); if (pr) pr.remove(); ch.insertAdjacentHTML('beforeend', `<div class="msg moja posl odosiela">${spravaObsah({ x: txt })}</div>`); ch.scrollTop = ch.scrollHeight; }
   socAkcia(C.soc.posli(st.priatel, { x: txt }), null, () => socZmena());
 });
+// ťuknutie na Poslať nesmie zobrať fokus z poľa: ukázali by sa nálepky, tlačidlo by sa pod prstom posunulo a správa by neodišla
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.dm-text button')) e.preventDefault(); });
 // Escape zavrie len sprievodcu, okno pod ním (strom) ostane
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sprievodca.el) { e.preventDefault(); e.stopImmediatePropagation(); Sprievodca.zavri(); } }, true);
 // karta Tento týždeň sa dá otvoriť aj klávesnicou

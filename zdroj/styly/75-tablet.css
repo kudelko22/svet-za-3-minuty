@@ -114,6 +114,10 @@
   .brana.rd .rd-telo { display: block; column-count: 2; column-gap: 28px; }
   .brana.rd .rd-telo > * { break-inside: avoid; margin-bottom: 18px; }
   .brana.rd .rd-telo > :first-child:has(> h1) { column-span: all; }
+  /* Prehľad dieťaťa: bloky v dvoch stĺpcoch, meno nad nimi */
+  .brana.rd .rd-telo:has(> .rd-prehlad) { column-count: 1; }
+  .brana.rd .rd-prehlad { display: block; column-count: 2; column-gap: 28px; }
+  .brana.rd .rd-prehlad > * { break-inside: avoid; margin-bottom: 18px; }
 }
 
 /* Veľká obrazovka počítača na šírku: o niečo väčšie */

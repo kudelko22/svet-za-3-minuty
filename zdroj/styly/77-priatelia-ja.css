@@ -30,6 +30,9 @@
 .soc-viac[open] > summary .ikn { rotate: 180deg; }
 .soc-viac p + p { margin-top: 10px; }
 .soc-intro .cta { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* vlastné slová sa práve vypli: krátke vysvetlenie na mieste poľa */
+.dm-vyp { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border: var(--obrys-m); border-radius: 14px 16px 13px 15px; background: var(--fon); font: 700 .95rem/1.3 var(--fb); color: var(--text); }
+.dm-vyp .ikn { flex: none; width: 24px; height: 24px; }
 /* v rozhovore je hlásenie hore, inak zakrýva pole na písanie */
 body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0px)); }
 :root[data-rezim="mesacny"] .search.bez-lupy { background-image: none; }
@@ -37,7 +40,7 @@ body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0
 @media (min-width: 900px) and (min-height: 461px) {
   .dm { --dm-o: max(12px, calc((100% - 980px) / 2)); }
   .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
-  .dm-pisanie > :is(.dm-text, .dm-temy) { grid-column: 1 / -1; order: -1; }
+  .dm-pisanie > :is(.dm-text, .dm-vyp, .dm-temy) { grid-column: 1 / -1; order: -1; }
   .dm-nalepky .nal { width: 46px; height: 46px; padding: 4px; }
   .dm-vety { max-height: 160px; overflow-y: auto; scrollbar-width: thin; }
 }
