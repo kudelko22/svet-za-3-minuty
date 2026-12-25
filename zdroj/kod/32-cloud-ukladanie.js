@@ -32,9 +32,9 @@ function dedinkaOznac(id) { const d = Zluc.kopia(Dedinka.telo()); caka.dedinka[i
 /* Misie, angličtina a hry (Postup v 17b) sú v zariadení vo svojich kľúčoch. postup-stav- je stav, ktorý už je zaradený alebo v cloude; čo je v kľúčoch navyše,
    sa zaradí. Tak sa prenesú údaje spred 5.17 (stav ešte nie je) aj to, čo zapísala stará appka v inej karte. */
 function postupZarad(id) {
-  const k = 'postup-stav-' + id, d = Postup.stav(id), z = S.get(k, null) || Postup.prazdny(), c = caka.postup[id]; if (rovnake(z, d)) return false;
+  const k = 'postup-stav-' + id, d = Postup.stav(id), stav = S.get(k, null), z = stav || Postup.prazdny(), c = caka.postup[id]; if (rovnake(z, d)) return false;
   const n = c ? { ...c, d: Zluc.postup(z, d, c.d) } : { z, d }; caka.postup[id] = n; cakaUloz('postup', id); S.set(k, d);
-  if (k in S.mem && !c) { n.z = { ...n.z, poc: d.poc, skup: d.skup }; cakaUloz('postup', id); } // plná pamäť: stav sa nezapísal, po otvorení by sa počty pripočítali znova
+  if (!stav && !c && k in S.mem) { n.z = { ...n.z, poc: d.poc, skup: d.skup }; cakaUloz('postup', id); } // plná pamäť: stav sa nezapísal, po otvorení by sa počty pripočítali znova
   return true;
 }
 // samotné počítadlo hier nestojí za zápis po každej hre: ide s ďalšou zmenou, po piatich hrách alebo pri odchode z appky
