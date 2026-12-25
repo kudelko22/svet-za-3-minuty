@@ -106,7 +106,7 @@ function vyskaHlavicky() {
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
 // koniec rozbehnutej hry, auta, angličtiny či misie predošlého dieťaťa (zmena dieťaťa, odhlásenie, zmena účtu)
-function zrusAktivity() { try { Hlas.stop(); Hra.zrus(); Auto.zrus(); } catch (e) { /* nič sa nezastaví */ } st.auto = st.ang = st.misia = null; st.flow = null; }
+function zrusAktivity() { try { Hlas.stop(); Hra.zrus(); if (st.auto) Auto.stop(false); } catch (e) { /* nič sa nezastaví */ } st.auto = st.ang = st.misia = null; st.flow = null; }
 function ocisluj() {
   [...main.children].forEach((el, i) => el.style.setProperty('--i', i));
   main.querySelectorAll('.step').forEach(s => [...s.children].forEach((el, j) => el.style.setProperty('--j', j)));
