@@ -279,6 +279,7 @@ body.dz-v-dome .dz-dom-bub { opacity: 1; scale: 1; transition-delay: .5s; animat
 .dz-mriezka .row { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 8px 10px; border: var(--obrys); border-radius: 14px; box-shadow: var(--dz-t2); }
 .dz-mriezka .row:nth-child(2n) { border-radius: 14px; }
 .dz-mriezka .row { content-visibility: auto; contain-intrinsic-size: auto 210px; } /* témy mimo obrazovky sa nekreslia */
+#zoznam .thumb { contain: strict; content-visibility: auto; } /* kresba v náhľade neovplyvní zvyšok zoznamu, doplnenie obrázka je lacné */
 .dz-mriezka .thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 2px solid var(--cd); border-radius: 10px; box-shadow: none; rotate: 0deg; }
 .dz-mriezka .row:nth-child(2n) .thumb { rotate: 0deg; }
 .dz-mriezka .thumb svg { display: block; width: 100%; height: 100%; }

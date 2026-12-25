@@ -206,6 +206,7 @@ document.addEventListener('toggle', e => {
   // témy zatvorenej oblasti sa nekreslia (rýchlejšie otvorenie Tém); po otvorení sa doplnia
   if (d.open && !d.querySelector('.row')) fillTemy();
 }, true);
+const rowPostupne = t => row(t, true);
 function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
   const kk = kats(), q = bez(st.q.trim()), g = q || st.kat === 'fav' ? null : SKUPINY.find(x => x.id === st.skupina);
@@ -221,11 +222,46 @@ function fillTemy() {
   const akord = !q && !g && st.kat !== 'fav';
   const html = akord ? SKUPINY.map(x => (tt => tt.length ? `<details class="dz-akord" data-akord="${x.id}" style="--c:${skFarba(x.id)};--cd:${skFarba(x.id, '-d')}"${TEMY_OTV.has(x.id) ? ' open' : ''}>
       <summary class="dz-akord-h"><span class="ikb">${ikn(SK_IKN[x.id] || 'kompas')}</span><span class="dz-akord-t"><b>${x.nazov}</b>${(p => `<span class="pruh"><i style="width:${p.n ? Math.round(p.h / p.n * 100) : 0}%"></i></span><small class="cis">${p.h} z ${p.n} tém</small>`)(post(x))}</span>${ikn('dole', 'dz-sip')}</summary>
-      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(row).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
-    : q || !g ? (st.kat === 'fav' && !q ? list.map(row).join('')
-    : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(row).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
-    : list.map(row).join('');
+      <div class="dz-mriezka">${TEMY_OTV.has(x.id) ? tt.map(rowPostupne).join('') : ''}</div></details>` : '')(list.filter(t => x.kat.includes(t.k)))).join('')
+    : q || !g ? (st.kat === 'fav' && !q ? list.map(rowPostupne).join('')
+    : SKUPINY.map(x => (tt => tt.length ? `<h2 class="n1 skup-h"><span class="ikb" style="background:${skFarba(x.id)}">${ikn(SK_IKN[x.id] || 'kompas')}</span>${x.nazov}<small class="cis">${tt.length}</small></h2>${tt.map(rowPostupne).join('')}` : '')(list.filter(t => x.kat.includes(t.k)))).join(''))
+    : list.map(rowPostupne).join('');
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
-  if (z._h !== hz) { z.innerHTML = hz; z._h = hz; }
+  if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
 }
+// 5.17: obrázky, ktoré vidno (a kúsok okolo), sa doplnia hneď, ostatné v najbližších snímkach od najbližších. Pri posúvaní zdržiavalo
+// prvé odkrytie karty (štýl a rozloženie zložitej kresby), preto sa potom každá karta dopočíta vopred; kým sa dieťa posúva, len blízke.
+let posunKedy = -1e4;
+document.addEventListener('scroll', () => { posunKedy = performance.now(); }, { capture: true, passive: true });
+const vPokoji = () => performance.now() - posunKedy > 150;
+function doplnObrazky(z) {
+  const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t) o.innerHTML = svg(t); };
+  const dopocitaj = o => { const s = o.firstElementChild; if (s) s.getBoundingClientRect(); }; // mimo obrazovky ho prehliadač inak počíta až pri odkrytí
+  const odObrazovky = o => { const r = o.parentNode.getBoundingClientRect(); /* karta, nie náhľad: ten by donútil spočítať vnútro všetkých kariet */ return r.height ? Math.max(0, r.top - innerHeight, -r.bottom) : 1e6; };
+  let prazdne = [...z.querySelectorAll('.thumb[data-obr]')], caka = [...prazdne];
+  // spracuje zoznam od najbližších: do vzdialenosti hned vždy, ďalej najviac ms a len do vzdialenosti kam; vráti, čo ostalo
+  const rob = (co, zoznam, hned, ms, kam) => {
+    const od = performance.now(), v = zoznam.map(o => [odObrazovky(o), o]).sort((x, y) => x[0] - y[0]); let i = 0;
+    while (i < v.length && v[i][0] <= kam && (v[i][0] <= hned || performance.now() - od < ms)) co(v[i++][1]);
+    return v.slice(i).map(x => x[1]);
+  };
+  const dalej = () => {
+    if (!z.isConnected || !caka.length || !caka[0].isConnected) return;
+    if (vPokoji()) { // karta sa vyplní a hneď aj dopočíta, po častiach, aby sa otvorenie nezaseklo
+      caka = rob(o => { if (o.dataset.obr) napln(o); dopocitaj(o); }, caka, -1, 8, 1e9);
+      prazdne = rob(napln, prazdne.filter(o => o.dataset.obr), 40, 0, 40);
+    } else if (prazdne.length) prazdne = rob(napln, prazdne, innerHeight / 3, 5, 1e9); // posúva sa: hlavne nič prázdne
+    else caka = rob(dopocitaj, caka, -1, 6, innerHeight / 2);
+    requestAnimationFrame(dalej);
+  };
+  prazdne = rob(napln, prazdne, 40, 0, 40);
+  requestAnimationFrame(dalej);
+}
+// kresby sa poskladajú vopred po jednej, keď prehliadač nič nerobí (bez stránky, len text do pamäte), aby Témy otvorilo hneď
+function poskladajVopred(i = 0) {
+  if (i >= T.length) return;
+  const dalej = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 60);
+  dalej(() => { if (vPokoji() && !document.hidden) { try { svg(T[i]); } catch (e) { /* chybná kresba sa ukáže až v zozname */ } i++; setTimeout(poskladajVopred, 0, i); } else setTimeout(poskladajVopred, 400, i); });
+}
+addEventListener('load', () => setTimeout(poskladajVopred, 2500));
 

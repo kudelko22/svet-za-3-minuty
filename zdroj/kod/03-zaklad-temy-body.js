@@ -218,9 +218,10 @@ function seria() {
   return n;
 }
 // 5.0: karta témy ako výstrižok z atlasu: obrázok ako nalepená pohľadnica, perforácia, kategória, pečiatka Nová alebo Prebraté
-function row(t) {
+// neskor === true (map(row) posiela poradie): obrázok doplní až doplnObrazky, aby dlhý zoznam nezamrzol; text je vždy rovnaký, nezmenený zoznam sa tak neprekreslí
+function row(t, neskor) {
   const k = KAT[t.k], g = skupinaKat(t.k) || {}, hot = st.done.includes(t.id);
-  return `<button class="row${hot ? ' hot' : ''}" data-start="${t.id}" style="--c:${skFarba(g.id)};--cd:${skFarba(g.id, '-d')}"><span class="thumb">${svg(t)}</span>
+  return `<button class="row${hot ? ' hot' : ''}" data-start="${t.id}" style="--c:${skFarba(g.id)};--cd:${skFarba(g.id, '-d')}"><span class="thumb"${neskor === true ? ` data-obr="${t.id}">` : `>${svg(t)}`}</span>
     <span class="row-main"><span class="row-s">${k.nazov}${st.fav.includes(t.id) ? ikn('srdce') : ''}</span><span class="row-t">${t.t}</span></span>
     ${hot ? `<span class="row-ok" aria-label="Prebraté">${ikn('check')}</span>` : '<span class="pec row-nova">Nová</span>'}</button>`;
 }

@@ -3302,3 +3302,6 @@ Nová krajina, cesty ku kresleným dverám, vlastné vstupy domčekov a hier (`D
 vrstvách (`26b-dedinka-zivot.js`), dym len z komína, pokojnejšie stavanie, noc a vstup bez bliknutia. Uložená dedinka má rovnaký formát,
 miesta sa neposunuli. Vstupy vybral vlastník: dom B, chalúpka A, zámoček B. Skúšky: `zdroj/test.js` a `node zdroj/skusky-cesty.js 200 1`
 (`DIETA=1` pre dedinky ako od dieťaťa). Neoverené: skutočný iPhone, Safari a slabý telefón.
+
+## 5.17, skupina Obrázky (vetva `claude/v517-obrazky-e7aa44`, NENASADENÉ, verzia nezmenená)
+Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglictina.js`), spoločné postavy a pozadia, ikony, postavička, pečiatky a kresby v hrách. Prehľad: `node zdroj/nahlad-tem.js <priečinok>` (`--orez 1` ukáže, čo odreže zoznam 4:3); podstatné veci držať v x 46–274, najviac 150 tvarov a 14 000 znakov na obrázok. `svg()` si hotový obrázok pamätá a zoznam Tém dopĺňa obrázky po troch na snímku (`doplnObrazky` v `13-priatelia.js`), inak otvorenie oddielu zamrzlo. Pri vydaní: zvýšiť cache v `sw.js`, `obrazky.js` má po stlačení 368 kB (predtým 134), prvé načítanie na pomalej sieti je asi o 1,4 s dlhšie.
