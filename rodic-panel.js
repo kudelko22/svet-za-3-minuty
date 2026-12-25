@@ -97,7 +97,7 @@ const RodicPanel = (() => {
           <p class="rd-pozn">Ak dieťa dlho nehrá, jeho strom múdrosti pomaly vädne. Platí na všetkých zariadeniach.</p></section>
         <section class="rd-blok"><h2 class="rd-h">Priatelia</h2>
           ${C.deti.map(d => `<button class="rd-riadok" data-rp-dieta="${esc(d.id)}">${avatar(d)}<span class="rd-t"><b>${esc(d.meno)}</b><small>priatelia a správy</small></span><span class="rd-akc">Prehľad</span></button>`).join('')}
-          <p class="rd-pozn">Priateľov každého dieťaťa zapnete alebo vypnete v jeho prehľade.</p></section>
+          <p class="rd-pozn">Priateľov aj voľné písanie zapnete alebo vypnete každému dieťaťu zvlášť v jeho prehľade.</p></section>
         <section class="rd-blok"><h2 class="rd-h">Toto zariadenie</h2>
           <div class="rd-riadok rd-stlpec">${ikn('zvuk')}<span class="rd-t"><b>Hlas na čítanie</b></span></div>
           <div class="rd-hlasy" id="hlasy">${hlasyHtml()}</div>
@@ -135,6 +135,12 @@ const RodicPanel = (() => {
     }
     else if (d.rpSocvypni !== undefined) {
       if (C.soc && confirm('Vypnúť priateľov pre ' + (C.dieta(st.rodicDieta) || {}).meno + '? Kód prestane platiť a priatelia nebudú môcť posielať správy.')) socAkcia(C.soc.vypni(), () => { toast('Priatelia sú vypnutí.'); render(); });
+    }
+    else if (d.rpSocpisanie) {
+      const So = C.soc, id = d.rpSocpisanie; if (!So || So.pid !== id || !So.profil || So.pisanieCaka) return true;
+      const zap = !So.profil.pisanie, obnov = () => { if (st.faza === 'rodicDieta') renderTicho(); };
+      So.pisanie(id, zap).then(() => { obnov(); Zvuk.play('tap'); toast(zap ? 'Voľné písanie je zapnuté.' : 'Voľné písanie je vypnuté.'); }, () => { obnov(); Zvuk.play('bad'); toast('Zmena sa nepodarila. Skúste to znova, keď bude internet.'); });
+      obnov();
     }
     else if (d.rpPinOtvor !== undefined) { Zvuk.play('tap'); rp.pin = !rp.pin; renderTicho(); }
     else if (d.rpZmenPin !== undefined) {

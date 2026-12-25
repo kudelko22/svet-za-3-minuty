@@ -211,7 +211,7 @@
 /* telefón na šírku: nálepky a vety ostanú (bez voľného písania by sa inak nedalo poslať nič), sú vedľa seba v jednom nízkom riadku */
 @media (max-height: 460px) {
   .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
-  .dm-pisanie > * { min-width: 0; } .dm-temy, .dm-text { grid-column: 1 / -1; } .dm-vety { align-items: center; }
+  .dm-pisanie > * { min-width: 0; } .dm-temy, .dm-text, .dm-vyp { grid-column: 1 / -1; } .dm-vety { align-items: center; }
   .dm-nalepky, .dm-vety { flex-wrap: nowrap; overflow: auto hidden; }
   .dm-text { order: 3; } .dm-nalepky .nal { width: 48px; height: 48px; }
   .dm-hlava { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 7px; } .dm-kto .pr-av { --s: 40px; }

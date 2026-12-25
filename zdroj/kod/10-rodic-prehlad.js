@@ -23,12 +23,20 @@ function prehladHnitia(d = st) {
       ${rdPrep(zap, cloud ? `data-rp-hnitie="${esc(id)}"` : 'data-hnitie-prepni', 'Vädnutie stromu')}</div>
     <p class="rd-pozn">Po dvoch vynechaných dňoch strom vädne: hviezdičiek na odomykanie hier ubudne (najviac o 40 %) a najdrahšie hry sa dočasne zamknú. Po prvej téme sa všetko vráti. Platí ${cloud ? 'na všetkých zariadeniach' : 'na tomto zariadení'}.</p></section>`;
 }
+// voľné písanie jedného dieťaťa: prepínač ukazuje, čo platí na serveri (pri zmene bez spojenia sa neprepne)
+function prehladPisania(So, id, cloud) {
+  const zap = !!So.profil.pisanie, mena = Object.keys(So.priatelia).map(f => So.profily[f]).filter(p => p && p.pisanie).map(p => esc(p.meno));
+  const stav = So.pisanieCaka === id ? `Ukladá sa… Zatiaľ je ${zap ? 'zapnuté' : 'vypnuté'}.` : So.overene === false ? `Čaká sa na internet. Naposledy bolo ${zap ? 'zapnuté' : 'vypnuté'}.`
+    : !zap ? 'Vypnuté. Dieťa posiela len nálepky, témy a hotové vety.' : mena.length ? `Zapnuté. Píšu si takto: ${mena.join(', ')}.` : 'Zapnuté. Nemá ho však zapnuté žiadny priateľ.';
+  return `<div class="rd-riadok">${ikn('ceruzka')}<span class="rd-t"><b>Voľné písanie</b><small aria-live="polite">${stav}</small></span>${cloud ? rdPrep(zap, `data-rp-socpisanie="${esc(id)}"`, 'Voľné písanie') : ''}</div>
+    <p class="rd-pozn">Vlastné slová v správach, najviac 200 znakov. Píšu si ich len deti, ktorým to zapol rodič na oboch stranách. Appka zastaví bežné nadávky, telefónne čísla, e-maily a odkazy, nezachytí však všetko. Po vypnutí ostanú staršie správy v rozhovore.</p>`;
+}
 function prehladPriatelov(d = st) {
   const So = socC(), id = d.id || d.dietaId, meno = d.meno || '', cloud = !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);
   if (!So || !So.nacitane || (id && So.pid !== id)) return '';
   const blok = obsah => `<section class="rd-blok"><h2 class="rd-h">Priatelia</h2>${obsah}</section>`;
   if (!So.zapnute) return blok(cloud
-    ? `<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia vypnutí</b><small>Zapnúť ich môžete tu</small></span>${rdPrep(false, 'data-rp-soczapni', 'Priatelia')}</div>`
+    ? `<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia vypnutí</b><small>Zapnúť ich môžete tu</small></span>${rdPrep(false, 'data-rp-soczapni', 'Priatelia')}</div>${So.profil && So.profil.pisanie ? '<p class="rd-pozn">Voľné písanie ostalo zapnuté. Keď zapnete priateľov, bude platiť znova a vypnete ho tu.</p>' : ''}`
     : `<p class="rd-pozn">Vypnutí. Priateľov zapína rodič, najprv si vytvorte účet rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>`);
   const mena = Object.keys(So.priatelia).map(f => So.profily[f] && So.profily[f].meno).filter(Boolean);
   const spravy = Object.keys(So.spravy).flatMap(f => (So.spravy[f] || []).map(m => ({ ...m, f }))).sort((a, b) => b.kedy - a.kedy).slice(0, 6);
@@ -37,10 +45,10 @@ function prehladPriatelov(d = st) {
   return blok(`<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia zapnutí</b><small>Kód dieťaťa: <span class="cis">${esc(So.profil.kod)}</span></small></span>
       ${cloud ? rdPrep(true, 'data-rp-socvypni', 'Priatelia') : ''}</div>
     <div class="rd-riadok"><span class="rd-t"><b>${mena.length ? `${mena.length} ${mena.length === 1 ? 'priateľ' : mena.length < 5 ? 'priatelia' : 'priateľov'}` : 'Zatiaľ žiadni priatelia'}</b>${mena.length ? `<small>${mena.map(esc).join(', ')}</small>` : ''}</span></div>
+    ${prehladPisania(So, So.pid, cloud)}
     ${spravy.length ? `<h3 class="rd-h rd-h2">Posledné správy</h3>${spravy.map(m => `<div class="rd-riadok"><span class="pr-ik">${m.n ? (NALEPKY[m.n] ? NALEPKY[m.n]() : '') : ik('bublina')}</span><span class="rd-t"><b>${kto(m)} → ${m.od === So.pid ? esc((So.profily[m.f] || {}).meno || '') : esc(meno)}</b><small>${m.x ? esc(m.x) : m.k ? esc(VETY[m.k] || '') : m.t ? 'téma: ' + esc((byId(m.t) || {}).t || '') : 'nálepka'} · ${casSpravy(m.kedy)}</small></span></div>`).join('')}` : ''}
-    <p class="rd-pozn"><b>Voľné písanie.</b> Vlastný text (najviac 200 znakov) môže dieťa písať len vtedy, keď ho zapnete vy aj rodič priateľa. Nevhodné slová, telefónne čísla a odkazy appka nepustí. Ak nechcete, aby si písali, vypnite priateľov.</p>
-    ${zabl.length ? `<h3 class="rd-h rd-h2">Zablokované správy</h3>${zabl.slice().reverse().map(m => `<div class="rd-riadok"><span class="pr-ik">${ik('bublina')}</span><span class="rd-t"><small>${esc(m.t)}</small></span></div>`).join('')}` : ''}
-    ${cloud ? '' : '<p class="rd-pozn">Zapnúť alebo vypnúť priateľov môže len rodič s účtom rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>'}`);
+    ${zabl.length ? `<h3 class="rd-h rd-h2">Zablokované správy</h3><p class="rd-pozn">Appka ich neposlala. Vidno len tie z tohto zariadenia.</p>${zabl.slice().reverse().map(m => `<div class="rd-riadok"><span class="pr-ik">${ik('bublina')}</span><span class="rd-t"><small>${esc(m.t)}</small></span></div>`).join('')}` : ''}
+    ${cloud ? '' : '<p class="rd-pozn">Priateľov a voľné písanie zapína a vypína len rodič s účtom rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>'}`);
 }
 const maRodica = () => !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);
 // d === st: prehľad v karte Ja (bez účtu rodiča) má nadpis Pre rodiča; v paneli rodiča je nadpis v lište

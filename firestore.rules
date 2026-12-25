@@ -160,7 +160,7 @@ service cloud.firestore {
 
     // Verejný profil dieťaťa pre priateľov: len meno, postavička a pokrok z hry (nikdy e-mail, vek ani fotka)
     function platnyProfil(d) {
-      return d.keys().hasOnly(['meno', 'avatar', 'body', 'seria', 'temy', 'odznaky', 'posledne', 'tyzKey', 'tyzStart', 'kod', 'rodina', 'zapnute', 'upravene', 'pisanie'])
+      return d.keys().hasOnly(['meno', 'avatar', 'body', 'seria', 'temy', 'odznaky', 'posledne', 'tyzKey', 'tyzStart', 'kod', 'rodina', 'zapnute', 'upravene', 'pisanie', 'pisanieKedy'])
         && d.meno is string && d.meno.size() >= 1 && d.meno.size() <= 20
         && platnyAvatar(d.avatar)
         && d.body is int && d.body >= 0 && d.body <= 1000000
@@ -171,14 +171,20 @@ service cloud.firestore {
         && d.tyzKey is string && d.tyzKey.size() <= 10
         && d.tyzStart is int && d.tyzStart >= 0 && d.tyzStart <= 1000000
         && d.kod is string && d.kod.size() <= 12 && d.kod.matches('^[A-Za-z0-9-]*$')
-        && d.rodina == request.auth.uid && d.zapnute is bool && (!('pisanie' in d) || d.pisanie is bool)
+        && d.rodina == request.auth.uid && d.zapnute is bool && (!('pisanie' in d) || d.pisanie is bool) && (!('pisanieKedy' in d) || d.pisanieKedy is timestamp)
         && d.upravene == request.time;
+    }
+    // Voľné písanie sa zmení len zámerne (rodič v paneli, čas pisanieKedy). Zariadenie, ktoré posiela celý profil so starším stavom (appka do 5.16), ho neprepíše.
+    // Výnimka: vypnutie priateľov smie zapísať aj vypnuté písanie.
+    function pisaniePlati(d, bolo) {
+      return d.get('pisanie', false) == bolo || d.get('pisanieKedy', null) == request.time || (d.zapnute == false && d.get('pisanie', false) == false);
     }
     match /profily/{pid} {
       allow get: if prihlaseny();
       allow create: if prihlaseny() && nieJeBlok() && pid.matches('^[a-z0-9]{6,32}$')
-        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(pid)) && platnyProfil(request.resource.data);
-      allow update: if prihlaseny() && nieJeBlok() && resource.data.rodina == request.auth.uid && platnyProfil(request.resource.data);
+        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(pid)) && platnyProfil(request.resource.data) && pisaniePlati(request.resource.data, false);
+      allow update: if prihlaseny() && nieJeBlok() && resource.data.rodina == request.auth.uid && platnyProfil(request.resource.data)
+        && pisaniePlati(request.resource.data, resource.data.get('pisanie', false));
       allow delete: if prihlaseny() && resource.data.rodina == request.auth.uid;
 
       // žiadosť o priateľstvo od dieťaťa {od}; nikto nemôže deti hľadať, len zadať kód
