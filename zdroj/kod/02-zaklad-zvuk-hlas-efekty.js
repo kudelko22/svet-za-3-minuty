@@ -20,7 +20,7 @@ const Zvuk = (() => {
     const comp = c.createDynamicsCompressor(), vstup = c.createGain(), dry = c.createGain(), wet = c.createGain(), conv = c.createConvolver();
     comp.threshold.value = -8; comp.knee.value = 4; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2;
     vstup.gain.value = 1; dry.gain.value = .82; wet.gain.value = .2;
-    conv.buffer = dozvukIR(c);
+    setTimeout(() => { try { conv.buffer = dozvukIR(c); } catch (e) { /* bez dozvuku */ } }, 1500); // 5.17: výpočet dozvuku (asi 25 ms, na pomalom telefóne 100) nezdrží prvý ťuk; dovtedy hrá zvuk bez dozvuku
     vstup.connect(dry); dry.connect(comp); vstup.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
     return vstup;
   }

@@ -1,24 +1,39 @@
 /* 5.1 Moja dedinka: scéna na celú šírku (26-dedinka-scena.js), presun s obláčikmi, izba, smerovník na Domove.
    Scéna je široká krajina; na úzkom displeji sa posúva prstom do strán. Pohyb je len transform a opacity, pokojný. */
 /* farby krajiny scény (deň, noc v Mesačnom režime) */
-:root { --ds-sneh: #F4F8FF; --ds-nebo-h: #7EC3F2; --ds-nebo-t: #FFE6C2; --ds-hora-d: #E3EFF8; --ds-hora-t: #A9C6DE; --ds-tien: #2A2356; --ds-voda: #7CC8F0; --ds-voda-l: #A8DDF7; --ds-hora: #CBE3F0; --ds-les: #72BE84; --ds-les-d: #4E9C62; --ds-cesta-d: #D9B77E; --ds-cesta-l: #FFF1CF; --ds-kamen-l: #ECE6F8; }
+/* 5.17 krajina: hrebene kopcov v slnku (slnko1 vzadu až slnko5 vpredu), lem svetla, tieň v tráve, tmavšie trsy, okraj cesty, breh a hlbšia voda */
+:root { --ds-slnko1: #DDF0D2; --ds-slnko2: #C6E8A8; --ds-slnko3: #ABDD8C; --ds-slnko4: #93D07A; --ds-slnko5: #7CC46C; --ds-lem: #EEF9C2; --ds-pod: #2F8A4C; --ds-trava: #3F9E58; --ds-les-l: #8FCF86; --ds-cesta-o: #C79A5E; --ds-breh: #EBD6A0; --ds-voda-d: #4FA3D6; }
+:root[data-rezim="mesacny"] { --ds-slnko1: #46508E; --ds-slnko2: #3C5F86; --ds-slnko3: #33697A; --ds-slnko4: #2C7070; --ds-slnko5: #286A62; --ds-lem: #7FA6C8; --ds-pod: #0B1F33; --ds-trava: #17504E; --ds-les-l: #3F6C8C; --ds-cesta-o: #262650; --ds-breh: #4A4E7E; --ds-voda-d: #1F2C66; }
+:root { --ds-sneh: #F4F8FF; --ds-nebo-h: #7EC3F2; --ds-nebo-t: #FFE6C2; --ds-hora-d: #E3EFF8; --ds-hora-t: #A9C6DE; --ds-tien: #2A2356; --ds-voda: #7CC8F0; --ds-voda-l: #A8DDF7; --ds-hora: #CBE3F0; --ds-les: #6DBB73; --ds-les-d: #48985C; --ds-cesta-d: #D9B77E; --ds-cesta-l: #FFF1CF; --ds-kamen-l: #ECE6F8; }
 :root[data-rezim="mesacny"] { --ds-sneh: #8E88CC; --ds-nebo-h: #14113A; --ds-nebo-t: #5A3F96; --ds-hora-d: #34308A; --ds-hora-t: #15123F; --ds-tien: #0B0824; --ds-voda: #2D3F86; --ds-voda-l: #3A52A0; --ds-hora: #2B2862; --ds-les: #2A4C70; --ds-les-d: #223C5E; --ds-cesta-d: #34345E; --ds-cesta-l: #5A5A8E; --ds-kamen-l: #9F99C8; }
 /* 5.16 nízky telefón (360×640): slnko a mesiac boli celé pod tlačidlami Cesta mesiaca a Stavať; prejdú doľava na miesto balóna, balóny sa skryjú */
 @media (max-width: 599px) and (max-height: 700px) { .ds-nebo .ds-balon { display: none; } .ds-nebo .ds-slm { transform: translate(-82px, 6px); } }
 /* 5.16 telefón: Cesta mesiaca a Stavať sú vždy v druhom riadku; keď nečakala odmena, užšie tlačidlo sa zmestilo hore a Múdra ho prekrývala */
 @media (max-width: 480px) { .ds-hore .ds-prava { flex-basis: 100%; } }
+/* 5.17 krajina (agent krajina): každý pás kopcov má hrebeň v slnku, stred a úpätie; les-h/n/s = vršok, opar pri päte a svetlo lesa; l1 až l5 = rodiny zelene (a tmavá, b stredná, c svetlá, d lístky); kv = kvety */
+:root { --ds-slnko1: #DCEFD9; --ds-stred1: #CBE6CC; --ds-up1: #B4DABF; --ds-slnko2: #D3EDA8; --ds-stred2: #B4E08E; --ds-up2: #8ACB84; --ds-slnko3: #C3E68A; --ds-stred3: #97D176; --ds-up3: #66B36C; --ds-slnko4: #AEDD74; --ds-stred4: #7FC565; --ds-up4: #4FA35D; --ds-slnko5: #98D266; --ds-stred5: #69B95E; --ds-lem: #F2FAC0; --ds-les-h1: #A5CFBB; --ds-les-n1: #C5E2CE; --ds-les-s1: #BBDDC4; --ds-les-h2: #5DA782; --ds-les-n2: #A6D3A2; --ds-les-s2: #88C48F; --ds-l1a: #2C7A46; --ds-l1b: #4A9E4C; --ds-l1c: #86C652; --ds-l1d: #CDE97C; --ds-l2a: #1D6650; --ds-l2b: #33885C; --ds-l2c: #62B26C; --ds-l2d: #A9DB8C; --ds-l3a: #C9628A; --ds-l3b: #EC94B2; --ds-l3c: #FFC3D4; --ds-l3d: #FFF0F4; --ds-l4a: #6B9A38; --ds-l4b: #9CC24A; --ds-l4c: #CDE06A; --ds-l4d: #F5F6AE; --ds-l5a: #1B5A52; --ds-l5b: #2F8064; --ds-l5c: #6DB886; --ds-kmen: #87583A; --ds-kmen2: #F3EDE2; --ds-skala: #C6BEDD; --ds-skala-d: #9E96BF; --ds-skala-l: #EBE6F7; --ds-kv1: #FFFDF4; --ds-kv2: #8A66EE; --ds-kv3: #FF7455; --ds-kv4: #FFD23C; --ds-kv5: #FF9ABA; --ds-kv6: #58AEF2; --ds-kv7: #C7B3FF; --ds-kv8: #5A2A4A; --ds-oblak-t: #D6E7F6; --ds-pod: #24804A; --ds-trava: #3C9A52; }
+:root[data-rezim="mesacny"] { --ds-slnko1: #46508E; --ds-stred1: #3A467F; --ds-up1: #2E3C73; --ds-slnko2: #3F6289; --ds-stred2: #33557A; --ds-up2: #2A4A6E; --ds-slnko3: #376E7E; --ds-stred3: #2C6072; --ds-up3: #245566; --ds-slnko4: #2F7574; --ds-stred4: #266966; --ds-up4: #1F5F5A; --ds-slnko5: #2B6E65; --ds-stred5: #236359; --ds-lem: #56889C; --ds-les-h1: #33407A; --ds-les-n1: #2F3B74; --ds-les-s1: #465594; --ds-les-h2: #24426A; --ds-les-n2: #2A4A6E; --ds-les-s2: #3B628A; --ds-l1a: #123E48; --ds-l1b: #1D5A5A; --ds-l1c: #327A6E; --ds-l1d: #5FA48E; --ds-l2a: #0F3646; --ds-l2b: #194E5A; --ds-l2c: #2B6C70; --ds-l2d: #5C9A94; --ds-l3a: #4A3470; --ds-l3b: #6C4C90; --ds-l3c: #9069AE; --ds-l3d: #B898CC; --ds-l4a: #28503E; --ds-l4b: #3B6C50; --ds-l4c: #588A64; --ds-l4d: #8CB488; --ds-l5a: #0E3040; --ds-l5b: #184A56; --ds-l5c: #33727A; --ds-kmen: #4A3648; --ds-kmen2: #8C86B8; --ds-skala: #615B92; --ds-skala-d: #453F74; --ds-skala-l: #8680B8; --ds-kv1: #AFABD8; --ds-kv2: #6E58C8; --ds-kv3: #B45E76; --ds-kv4: #B99A5C; --ds-kv5: #A56C9E; --ds-kv6: #4C7CC0; --ds-kv7: #8F7FD6; --ds-kv8: #2A1838; --ds-oblak-t: #4A4490; --ds-pod: #0B1F33; --ds-trava: #17504E; }
 .rez-prelin { position: fixed; inset: 0; z-index: 90; pointer-events: none; animation: rezPrelin .55s ease-out both; } /* prepnutie dňa a noci (22-zaklad-udalosti.js) */
 @keyframes rezPrelin { from { opacity: .85; } to { opacity: 0; } }
 body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
 /* nástup scény nesmie po skončení nechať transform: inak sa pevný šuflík stavania ráta od scény a na šírku (alebo po otočení) je mimo obrazovky */
-.anim > .ds { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
+/* 5.17: veľká kresba sa prvýkrát maľuje aj pol sekundy a dovtedy vidno farbu stránky (v noci čierne, cez deň krémové bliknutie medzi Domovom a dedinkou).
+   Stránka má preto v dedinke hneď farbu trávy a prelína sa len kresba. */
+body.ded-kraj { background-image: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); } /* obrázok, nie farba: tá sa na stránke prelína 0,35 s */
+body.ded-kraj .blobs { display: none; }
+.ds:not(.ds-izba) { background: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); }
+.anim > .ds:not(.ds-izba) { animation: none; } /* nie rise: posun by pokazil meranie výšky scény */
+.anim > .ds:not(.ds-izba) :is(.ds-svg, .ds-nebo) { animation: dsIn .3s ease-out backwards; }
+.anim > .ds-izba { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
 @keyframes dsIn { from { opacity: 0; } }
 .ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100vh - 160px); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
 .ds-scena::-webkit-scrollbar { display: none; }
 .ds-svg { display: block; flex: none; height: 100%; width: auto; min-width: 100%; }
+#ds-veci ellipse.dv-tien, .ud-svg ellipse.dv-tien { fill: var(--ds-pod); opacity: .4; } /* 5.17: tieň zvieratka v tráve je zelený ako tiene ostatných vecí */
+#ds-veci .tr-v-dedinke > g > ellipse, .ud-svg .tr-v-dedinke > g > ellipse, .ud-demo .ud-pad ellipse.dv-tien { display: none; } /* tieň truhličky je v tráve pod ňou (tieneDomov) */
 /* 5.4: dedinka cez celú obrazovku. Horná lišta appky sa v dedinke a izbe skryje (avatar, zvuk a týždeň sú v menu), nadpis je len pre čítačku.
    Na očiach: vľavo hore menu a hviezdy, vpravo hore Cesta mesiaca, vpravo dole veľké Stavať. Okraje rátajú s výrezom (env safe-area). */
 body.ded-v #top { display: none; }
@@ -93,7 +108,6 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .ds-tuk.trasie { animation: dsTras .45s ease-out; }
 @keyframes dsTras { 20% { transform: rotate(-3deg); } 45% { transform: rotate(3deg); } 70% { transform: rotate(-1.5deg); } }
 .ds-spi { opacity: .72; }
-.ds-stavba .dv { opacity: .9; }
 /* strom: kresba stromu bez vstupných animácií; hýbe sa len koruna (kmeň, košík a štítok +N stoja), pokojne */
 .ds-strom .os-zem, .ds-strom .os-kmen, .ds-strom .os-k, .ds-strom .os-plod, .ds-strom .os-kvet, .ds-strom .os-kos, .ds-strom .os-hoj, .ds-strom .os-strom { animation: none; }
 .ds-strom .os-koruna { animation: none; }
@@ -146,18 +160,12 @@ body.ded-stav .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }
 .anim .dom-smer { animation: mudIn .55s var(--spring) .5s both; }
 @media (prefers-reduced-motion: reduce) { .anim .dom-smer { animation: none; } }
 
-/* 5.4 farby: balóny pomaly plávajú, motýle mávajú krídlami a poletujú, svetlušky blikajú (len bez obmedzenia pohybu) */
+/* 5.4 farby: balóny (stoja, 80-pokoj-bez-pohybu.css); motýle a svetlušky sú od 5.17 v 26b-dedinka-zivot.js */
 :root[data-rezim="mesacny"] .ds-bal-l { filter: brightness(.72) saturate(.85); }
 @media (prefers-reduced-motion: no-preference) {
   .ds-balon > g { animation: dsBalon 14s ease-in-out infinite alternate; } .ds-balon.b2 > g { animation-duration: 19s; animation-direction: alternate-reverse; }
-  .ds-motyl { animation: dsLet var(--t, 10s) ease-in-out var(--d, 0s) infinite alternate; }
-  .ds-kr { transform-box: fill-box; transform-origin: 50% 50%; animation: dsMava .32s ease-in-out infinite alternate; }
-  .ds-svet { animation: dsSvet 3s ease-in-out var(--d, 0s) infinite; }
 }
 @keyframes dsBalon { from { transform: translate(-18px, 4px); } to { transform: translate(22px, -6px); } }
-@keyframes dsLet { 0% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(26px, -14px) rotate(8deg); } 100% { transform: translate(-18px, -6px) rotate(-4deg); } }
-@keyframes dsMava { to { transform: scaleX(.35); } }
-@keyframes dsSvet { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 /* 5.4 dizajn + celá obrazovka: horná lišta je v dedinke skrytá, scéna sa preto neposúva pod ňu (margin z 70-dizajn.css) a panel hore ráta s výrezom */
 body.ded-v .ds .ds-scena { margin-top: 0; }
 body.ded-v .ds .ds-hore { top: calc(10px + env(safe-area-inset-top, 0px)); }

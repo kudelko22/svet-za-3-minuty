@@ -29,6 +29,28 @@ const Mudra = (() => {
   // na pomalom tablete asi polovica výkonu. Tam sa Múdra v pokoji len žmurká a pozerá; lietajúca Múdra (mimo zoomu) hýbe všetkým.
   const POKOJ_ZOOM = POKOJ.filter(p => /^(zmurk2?|pozri)$/.test(p[0])), VAHY_ZOOM = POKOJ_ZOOM.reduce((a, p) => a + p[2], 0);
   const vZoome = s => { try { return (s.currentCSSZoom || 1) !== 1; } catch (e) { return false; } };
+  // 5.17: v Dedinke každá zmena vnútri kresby Múdrej znova poskladá celú veľkú scénu. Pohyby celého tela preto robí jej HTML obal (.dz-sv-let) na grafickej karte,
+  // vnútri kresby ostáva len žmurknutie, pohľad (po krokoch, 59-mudra.css) a zahúkanie. Rovnaké dráhy ako v 59-mudra.css: [ms, [čas, x, y, otočenie, šírka, výška]…].
+  const TELO = {
+    hop: [720, [0], [.15, 0, 0, 0, 1.1, .88], [.4, 0, -26, 0, .94, 1.08], [.58, 0, -28, 0, .98, 1.02], [.8, 0, 0, 0, 1.08, .92], [.9, 0, 0, 0, .98, 1.02], [1]],
+    hop2: [1000, [0], [.1, 0, 0, 0, 1.07, .91], [.28, 0, -18, 0, .96, 1.05], [.5, 0, 0, 0, 1.07, .91], [.7, 0, -14, 0, .97, 1.04], [.88, 0, 0, 0, 1.05, .95], [1]],
+    tras: [750, [0], [.14, 0, 0, -6], [.3, 0, 0, 5], [.46, 0, 0, -4], [.62, 0, 0, 3], [.78, 0, 0, -1], [1]],
+    skrc: [800, [0], [.18, 0, 0, 0, 1.14, .82], [.42, 0, -18, 0, .9, 1.14], [.66, 0, 0, 0, 1.05, .95], [.82, 0, 0, 0, .99, 1.01], [1]],
+    oslava: [1300, [0], [.08, 0, 0, 0, 1.1, .88], [.26, 0, -32, -8, .95, 1.06], [.44, 0, 0, 0, 1.1, .88], [.64, 0, -26, 8, .96, 1.05], [.84, 0, 0, 0, 1.07, .93], [.93, 0, 0, 0, .99, 1.01], [1]],
+    pohlad: [1500, [0], [.25, 4, 0, 5], [.75, 4, 0, 5], [1]], zved: [900, [0], [.3, 0, -7, 0, .97, 1.05], [.6, 0, 0, 0, 1.02, .98], [1]], mysli: [1400, [0], [.3, 0, 0, 4], [.7, 0, 0, 4], [1]],
+    mav: [1100, [0], [.2, 0, -5, -3], [.4, 0, 0, 2], [.6, 0, -5, -3], [.8, 0, 0, 2], [1]], usad: [500, [0], [.4, 0, 0, 0, 1.05, .94], [1]],
+    cisti: [1100, [0], [.2, 0, 0, -3, 1.03, .98], [.4, 0, 0, 3, 1.03, .98], [.6, 0, 0, -2], [.8, 0, 0, 1], [1]], rozhliadni: [2600, [0], [.14, -4, 0, -5], [.38, -4, 0, -5], [.52, 4, 0, 4], [.78, 4, 0, 4], [.88, 0, 0, -1], [1]],
+    pohupni: [1800, [0], [.22, 0, 0, -4], [.5, 0, 0, 3.5], [.74, 0, 0, -1.5], [1]], hlava: [3200, [0], [.2, 0, 0, -3], [.72, 0, 0, -3], [.86, 0, 0, .6], [1]], satka: [1800, [0], [.25, 0, 0, -2], [.7, 0, 0, 2.5], [1]], pierko: [900, [0], [.3, 0, -3, 0, .98, 1.03], [.6, 0, 0, 0, 1.02, .98], [1]]
+  };
+  function naObale(s, typ) {
+    if (!dom() || !document.body.classList.contains('ded-v')) return false;
+    const l = s.closest('#dz-sova .dz-sv-let'), T = TELO[typ]; if (!l || !T || typeof l.animate !== 'function') return false;
+    if (typeof DzSova !== 'undefined' && DzSova.leti) return true;
+    const m = (l.offsetWidth || 80) / 184;
+    if (s._mzo) s._mzo.cancel();
+    s._mzo = l.animate(T.slice(1).map(([offset, x = 0, y = 0, r = 0, a = 1, b = 1]) => ({ offset, easing: 'ease-in-out', transform: `translate(${(x * m).toFixed(1)}px, ${(y * m).toFixed(1)}px) rotate(${r}deg) scale(${a}, ${b})` })), { duration: T[0] });
+    return true;
+  }
   function pokoj(s, po = 0) {
     clearTimeout(s._mzi);
     s._mzi = setTimeout(() => {
@@ -39,8 +61,9 @@ const Mudra = (() => {
         const zm = vZoome(s), sez = zm ? POKOJ_ZOOM : POKOJ;
         let n = Math.random() * (zm ? VAHY_ZOOM : VAHY);
         const p = sez.find(x => (n -= x[2]) < 0) || sez[0];
-        dlzka = p[1]; s.classList.add('mz-i-' + p[0]);
-        setTimeout(() => s.classList.remove('mz-i-' + p[0]), dlzka);
+        dlzka = p[1]; const obal = !/^(zmurk2?|pozri)$/.test(p[0]) && naObale(s, p[0] === 'vyraz' ? (/^(radost|oslava)$/.test(s.dataset.v) ? 'hop' : 'pierko') : p[0]);
+        if (!obal) s.classList.add('mz-i-' + p[0]);
+        if (!obal) setTimeout(() => s.classList.remove('mz-i-' + p[0]), dlzka);
       }
       pokoj(s, dlzka);
     }, po + 2200 + Math.random() * 3600);
@@ -65,6 +88,7 @@ const Mudra = (() => {
   function pohyb(s, typ) {
     if (!s || !typ || ticho()) return;
     for (const c of [...s.classList]) if (c.startsWith('mz-p-')) s.classList.remove(c);
+    if (naObale(s, typ)) return;
     void s.getBoundingClientRect();
     const c = 'mz-p-' + typ; s.classList.add(c);
     clearTimeout(s._mzt); s._mzt = setTimeout(() => s.classList.remove(c), (DLZKA[typ] || 900) + 50);

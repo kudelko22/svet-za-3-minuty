@@ -118,6 +118,7 @@ const DzSova = {
   },
   // kde Múdru práve vidno, v súradniciach stránky (počas letu z vlastných čísel, bez otáčania)
   vidno() {
+    if (this.beh && this.beh.kde) return this.beh.kde();
     if (this.beh && this.poz) return Object.assign({}, this.poz);
     const r = this.el.getBoundingClientRect();
     return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, op: 1 };
@@ -141,11 +142,12 @@ const DzSova = {
     if (v !== this.pohlad) { this.pohlad = v; this.pripni(); }
     cancelAnimationFrame(this.rafId);
     if (okamzite) { this.rafId = requestAnimationFrame(() => this.sync(true)); return; }
-    const zac = performance.now(); let posl = 0, dobre = 0;
+    const zac = performance.now(); let posl = 0, posl2 = 0, dobre = 0;
     const cakaj = ts => {
       if (posl) dobre = ts - posl < 22 ? dobre + 1 : 0;
       posl = ts;
-      if (dobre >= 2 || ts - zac > 700) { this.sync(false); return; }
+      if (dobre >= 2 || ts - zac > 700 || (posl2 && ts - zac > 90 && this.naKarte())) { this.sync(false); return; } // v Dedinke letí na grafickej karte, netreba čakať na pokoj
+      posl2 = 1;
       this.rafId = requestAnimationFrame(cakaj);
     };
     this.rafId = requestAnimationFrame(cakaj);
@@ -244,13 +246,13 @@ const DzSova = {
     const tik = ts => { if (this.beh !== beh) return; if (krok(ts) === false) { if (this.beh === beh) this.beh = null; return; } beh.raf = requestAnimationFrame(tik); };
     this.beh = beh; beh.raf = requestAnimationFrame(tik);
   },
-  zastav() { const b = this.beh; this.beh = null; if (b) cancelAnimationFrame(b.raf); clearTimeout(this.nudaT); },
+  zastav() { const b = this.beh; this.beh = null; if (b) { cancelAnimationFrame(b.raf); clearTimeout(b.cas); (b.anim || []).forEach(a => { a.onfinish = null; a.cancel(); }); } clearTimeout(this.nudaT); },
   // späť do pokoja: bez letových tried a inline transformácií
   upokoj() {
     const el = this.el, s = el.style, l = el.querySelector('.dz-sv-let');
     if (el.getAnimations) el.getAnimations().forEach(a => a.cancel());
     this.krid(-1);
-    el.classList.remove('dz-leti', 'dz-leti-zivo', 'dz-obr');
+    el.classList.remove('dz-leti', 'dz-leti-zivo', 'dz-obr', 'dz-karta');
     s.transform = ''; s.transformOrigin = ''; s.opacity = ''; if (l) l.style.transform = '';
     this.poz = null;
   },
@@ -299,22 +301,15 @@ const DzSova = {
     let posl = b0, t0 = 0;
     const f = this.zacni(a, w), l = el.querySelector('.dz-sv-let');
     if (zoSedu) this.zvuk('sova-vzlet');
-    this.spusti(ts => {
-      if (!t0) t0 = ts;
-      const t = ts - t0;
-      if (t < prip) { this.prikrc(t / prip); return; }
-      const T = t - prip, u = Math.min(1, T / dur), sm = u * u * (3 - 2 * u);
-      // po odraze sa natiahnuté telo vráti do tvaru
-      if (l) l.style.transform = prip && T < 150 ? `scale(${(.95 + .05 * T / 150).toFixed(3)}, ${(1.06 - .06 * T / 150).toFixed(3)})` : '';
-      // cieľ v tejto snímke (miesto sa mohlo pohnúť); keď ho prekreslenie zmazalo, platí posledná poloha
-      const b = c.isConnected ? this.miera(c) : posl; posl = b;
+    // kde a v akej polohe je Múdra T ms po odraze, keď je cieľ na bode b
+    const stav = (T, b) => {
+      const u = Math.min(1, T / dur), sm = u * u * (3 - 2 * u);
       let x = B(sm, a.x, P1.x, P2.x, b0.x) + (b.x - b0.x) * sm, y = B(sm, a.y, P1.y, P2.y, b0.y) + (b.y - b0.y) * sm;
       const k = a.w / w + (b.w / w - a.w / w) * sm;
       // krídla: mávanie, pri dlhom lete plachtenie, pred cieľom brzdenie zdvihnutými krídlami, nakoniec roztiahnuté k miestu
       const mav = DZ_MAV[Math.floor(T / 36) % 8];
       let i = mav;
       if (u > .9) i = DZ_SIAHNI; else if (u > .72) i = Math.floor(T / 90) % 2 ? 7 : DZ_BRZDI; else if (plachti && u > .4 && u < .62) i = DZ_PLACHTI;
-      this.krid(i);
       if (u < .72 && i === mav) y -= f.h * k * .03 * Math.sin(T / 288 * Math.PI * 2); // telo sa pri mávaní jemne hojdá
       // drží sa v okne (na konci už presne na mieste)
       const vw = document.documentElement.clientWidth || innerWidth, ww = f.w * k, hh = f.h * k, m = hl(u, .82, 1);
@@ -322,14 +317,53 @@ const DzSova = {
       x = cx + (x - cx) * m; y = cy + (y - cy) * m;
       // náklon: do smeru letu, pri brzdení dozadu
       const r = smer * (8 * Math.sin(Math.PI * Math.min(1, u / .72)) - 7 * Math.sin(Math.PI * hl(u, .72, 1)));
-      this.kresli(f, x, y, k, r, op0 + (1 - op0) * hl(u, 0, .3));
-      if (u >= 1) { this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, true); return false; }
+      return { x, y, k, r, i, u, op: op0 + (1 - op0) * hl(u, 0, .3) };
+    };
+    if (this.naKarte() && this.letNaKarte(f, a, b0, c, v, prip, dur, stav)) return;
+    this.spusti(ts => {
+      if (!t0) t0 = ts;
+      const t = ts - t0;
+      if (t < prip) { this.prikrc(t / prip); return; }
+      const T = t - prip;
+      // po odraze sa natiahnuté telo vráti do tvaru
+      if (l) l.style.transform = prip && T < 150 ? `scale(${(.95 + .05 * T / 150).toFixed(3)}, ${(1.06 - .06 * T / 150).toFixed(3)})` : '';
+      // cieľ v tejto snímke (miesto sa mohlo pohnúť); keď ho prekreslenie zmazalo, platí posledná poloha
+      const b = c.isConnected ? this.miera(c) : posl; posl = b;
+      const s = stav(T, b);
+      this.krid(s.i);
+      this.kresli(f, s.x, s.y, s.k, s.r, s.op);
+      if (s.u >= 1) { this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, true); return false; }
     });
+  },
+  // 5.17 let do Dedinky: celá dráha aj mávanie sa vopred zapíšu ako animácie transform a opacity, ktoré prehrá grafická karta. V Dedinke totiž každá zmena
+  // Múdrej na hlavnom vlákne znova poskladá celú veľkú kresbu (pri 4× pomalšom procesore 20 ms na snímok, let mal 27 snímok za sekundu).
+  // Dráha, výrazy a obrázky krídel sú tie isté ako inde. Bez pripravených obrázkov (hneď po štarte) sa použije obyčajný let.
+  naKarte() { return document.body.classList.contains('ded-v') && typeof Element.prototype.animate === 'function'; },
+  letNaKarte(f, a, b0, c, v, prip, dur, stav) {
+    const el = this.el, ims = [...el.querySelectorAll('.dz-sn')], l = el.querySelector('.dz-sv-let'), telo = el.querySelector('.dz-sv-in'); if (ims.length !== DZ_KRIDLA.length || this.snKluc !== this.kluc() || !l) return false;
+    const DOZ = 150, spolu = prip + dur + DOZ, cx = f.w / 2, cy = f.h * .58, e2 = q => q * q * (3 - 2 * q), N = Math.ceil(spolu / 20), tr = [], sk = [];
+    const prikrc = p => p < .62 ? [1 + .08 * e2(p / .62), 1 - .13 * e2(p / .62)] : [1.08 - .13 * e2((p - .62) / .38), .87 + .19 * e2((p - .62) / .38)];
+    const rady = ims.map(() => []), zivo = []; let posl = -2; // kedy je ktorý obrázok vidno (-1 = živá kresba)
+    for (let n = 0; n <= N; n++) {
+      const t = Math.min(spolu, n * 20), offset = t / spolu, s = stav(Math.max(0, t - prip), b0), i = t < prip ? (t / prip < .5 ? -1 : t / prip < .78 ? 7 : 0) : s.i;
+      tr.push({ offset, opacity: s.op, transform: `translate(${(s.x - f.L + cx * s.k).toFixed(2)}px, ${(s.y - f.T + cy * s.k).toFixed(2)}px) rotate(${s.r.toFixed(2)}deg) scale(${s.k.toFixed(4)}) translate(${-cx}px, ${-cy}px)` });
+      const T = t - prip, z = t < prip ? prikrc(t / prip) : prip && T < 150 ? [.95 + .05 * T / 150, 1.06 - .06 * T / 150] : t > prip + dur ? [1 + .08 * Math.sin((T - dur) / DOZ * Math.PI), 1 - .1 * Math.sin((T - dur) / DOZ * Math.PI)] : [1, 1]; sk.push({ offset, transform: `scale(${z[0].toFixed(3)}, ${z[1].toFixed(3)})` });
+      if (i !== posl) { rady.forEach((r, j) => { if (j === i || j === posl || !r.length) r.push({ offset, opacity: j === i ? 1 : 0, easing: 'steps(1, end)' }); }); if ((i < 0) !== (posl < 0) || !zivo.length) zivo.push({ offset, opacity: i < 0 ? 1 : 0, easing: 'steps(1, end)' }); posl = i; }
+    }
+    // po dosadnutí je živá kresba hneď celá, zoslabne len obrázok s roztiahnutými krídlami nad ňou (telo ani na chvíľu nespriehľadnie)
+    const kon = (prip + dur) / spolu, koniec = (r, z, na) => { r.push({ offset: kon, opacity: z }, { offset: 1, opacity: na }); }; rady.forEach((r, j) => { const z = r[r.length - 1].opacity; koniec(r, z, 0); }); zivo.push({ offset: kon, opacity: 1 }, { offset: 1, opacity: 1 });
+    const beh = { raf: 0, anim: [], zac: performance.now(), kde: () => { const s = stav(Math.max(0, performance.now() - beh.zac - prip), b0); return { x: s.x, y: s.y, w: f.w * s.k, op: s.op }; } }, o = { duration: spolu, fill: 'both', easing: 'linear' };
+    this.zastav(); this.krid(-1); this.beh = beh; el.classList.add('dz-karta'); /* krid: po prerušenom lete by trieda dz-obr skryla živú kresbu pri dosadnutí */ el.style.transform = '';
+    beh.anim = [el.animate(tr, o), l.animate(sk, o), telo.animate(zivo, o), ...ims.map((im, j) => im.animate(rady[j], o))];
+    let hotovo = 0; const sadni = () => { if (hotovo++ || this.beh !== beh) return; this.zastav(); this.upokoj(); this.poloz(c); this.pristal(c, v, true); };
+    beh.anim[0].onfinish = sadni; beh.cas = setTimeout(sadni, spolu + 1500); // poistka
+    return true;
   },
   // dosadnutie: telo sa stlačí a narovná, krídla sa zložia, bidlo sa pod váhou prehne; nový výraz až po usadení
   pristal(c, v, anim) {
     const el = this.el;
-    if (anim && !this.ticho()) {
+    if (anim && !this.ticho() && this.naKarte()) this.zvuk('sova-pristan'); // dosadnutie je už v lete na karte
+    else if (anim && !this.ticho()) {
       const l = el.querySelector('.dz-sv-let'), s = this.svg(), V = typeof VYRAZY === 'object' ? VYRAZY : {}, z = V[this.vyraz] || {};
       if (l) l.animate([{ transform: 'scale(1.09, .88)' }, { transform: 'scale(.97, 1.04)', offset: .45 }, { transform: 'scale(1.01, .99)', offset: .75 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
       if (s) for (const [tr, kl] of [['.ow-wl', 'wl'], ['.ow-wr', 'wr']]) {

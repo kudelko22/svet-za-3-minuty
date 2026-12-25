@@ -173,3 +173,43 @@
 @keyframes trNahor { 0% { opacity: 0; transform: translateY(16px); } }
 @keyframes trVybrana { 50% { transform: translateY(-16px) scale(1.18); } }
 @keyframes trBum { 40% { transform: scale(1.25, .85); } 70% { transform: scale(.94, 1.08); } }
+
+/* 5.17 staršie telefóny. Hranica appky je iOS 14.5 a Chrome 87: pod ňou nepoznajú inset, na ktorom stojí celá appka (kód sám pozná ?? od iOS 13.4).
+   Medzi hranicou a iOS 16.2 (Chrome 111) chýba color-mix. S var() vnútri sa pravidlo neignoruje, ale zruší až pri výpočte: výplň lúčov by bola čierna
+   a karta priehľadná. Preto celé pravidlá znova s pevnou farbou. Výška dvh má pred sebou vždy vh. */
+@supports not (color: color-mix(in srgb, red, red)) {
+  .tr-k-drevo, .tr-k-vitaj { --tr-dr-l: #DDAA7C; }
+  .tr-luce g { fill: rgba(255, 200, 61, .42); } :root[data-rezim="mesacny"] .tr-luce g { fill: rgba(255, 200, 61, .16); }
+  .tr-ziara { background: radial-gradient(closest-side, rgba(255, 240, 196, .95), rgba(255, 200, 61, .4) 55%, transparent); }
+  .tr-okno.zlata-osl::before { background: radial-gradient(circle at 50% 38%, rgba(255, 246, 200, .85), rgba(255, 200, 61, .4) 40%, transparent 70%); }
+  .tr-t-striebro .tr-karta { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px #DCE2EF; }
+  .tr-t-zlato .tr-karta { background: linear-gradient(var(--sun-l), var(--card) 75%); box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--sun); }
+  .tr-t-striebro .tr-karta::after, .tr-t-zlato .tr-karta::after { background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .75) 50%, transparent 60%); }
+  .tr-karta.vybrana { background: var(--sun-l); box-shadow: 0 3px 0 var(--ink), 0 0 0 5px var(--sun); }
+  .tr-preskoc { border: 2px solid rgba(120, 112, 160, .5); background: var(--card); }
+  .dst-suflik { box-shadow: 0 -4px 0 rgba(42, 35, 86, .12); } .ds-mi { box-shadow: inset 0 -3px 0 rgba(42, 35, 86, .14); } .dst-k.zam { border-color: rgba(120, 112, 160, .5); }
+  .ct-nazov { background: var(--card); border-color: rgba(42, 35, 86, .25); } .ct-stop.dost .ct-med { box-shadow: 0 3px 0 var(--ink), 0 0 0 6px rgba(255, 200, 61, .45); }
+}
+/* bez :has() (do iOS 15.3) by appka na ploche iPhonu rátala okraj pod hodinami dvakrát (pozri html:has(> body.ded-v) v 61-dedinka-scena.css) */
+@supports not selector(:has(a)) { body.ded-v { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); } }
+/* 5.17 nízke obrazovky: tri veci na výber a tlačidlo musia byť na očiach naraz (na nízkom telefóne na šírku boli celé pod okrajom a dieťa videlo len truhličku).
+   Na výšku sa truhlička po otvorení zmenší, na šírku je vľavo a výber vpravo. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .tr-okno.vyber .tr-scena, .tr-okno.hotovo .tr-scena, .tr-okno.odlet .tr-scena { height: 118px; }
+  .tr-okno.vyber .tr-scena-in, .tr-okno.hotovo .tr-scena-in, .tr-okno.odlet .tr-scena-in { top: auto; height: 232px; transform: scale(.55); transform-origin: 50% 100%; }
+  .tr-okno:not(.vyber):not(.hotovo):not(.odlet) .tr-scena-in { transform: translateY(70px) scale(1.05); }
+  .tr-karta { min-height: 108px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .tr-okno:not(.vyber):not(.hotovo):not(.odlet) .tr-scena { height: 180px; } .tr-okno:not(.vyber):not(.hotovo):not(.odlet) .tr-scena-in { top: auto; height: 232px; transform: translateY(6px) scale(.8); transform-origin: 50% 100%; }
+  .tr-okno.vyber .tr-obsah, .tr-okno.hotovo .tr-obsah, .tr-okno.odlet .tr-obsah { grid-template-columns: minmax(0, 190px) minmax(0, 380px); grid-template-rows: auto auto auto auto auto 1fr; justify-content: center; align-items: center; gap: 4px 18px; width: min(100%, 620px); padding-bottom: 0; }
+  .tr-okno.vyber .tr-obsah > *, .tr-okno.hotovo .tr-obsah > *, .tr-okno.odlet .tr-obsah > * { grid-column: 2; }
+  .tr-okno.vyber .tr-obsah > .tr-scena, .tr-okno.hotovo .tr-obsah > .tr-scena, .tr-okno.odlet .tr-obsah > .tr-scena { grid-column: 1; grid-row: 1 / span 6; height: 190px; }
+  .tr-okno.vyber .tr-scena-in, .tr-okno.hotovo .tr-scena-in, .tr-okno.odlet .tr-scena-in { top: auto; height: 232px; transform: scale(.78); transform-origin: 50% 100%; }
+  .tr-karta { min-height: 104px; }
+}
+@media (orientation: landscape) and (max-width: 700px) { .dst-zrus { padding: 0; width: 46px; height: 46px; border-radius: 50%; justify-content: center; } .dst-zrus span { display: none; } }
+@media (max-width: 374px), (orientation: landscape) and (max-width: 700px) { .tr-n { font-size: 1.22rem; } }
+@media (max-width: 374px) { .tr-okno.vyber .tr-n, .tr-okno.hotovo .tr-n, .tr-okno.odlet .tr-n { margin-top: 4px; } .tr-n { max-width: calc(100vw - 130px); min-height: 2.2em; display: grid; align-items: center; } }
+@media (orientation: landscape) and (max-width: 700px) { .tr-okno.vyber .tr-n, .tr-okno.hotovo .tr-n, .tr-okno.odlet .tr-n { padding-right: 44px; } }
+@media (max-height: 640px) and (orientation: portrait) { .tr-okno.hotovo .tr-hv, .tr-okno.odlet .tr-hv { visibility: hidden; } } /* na jeho mieste je batoh a mešec, že hviezdy pribudli, hovorí veta nad ním */
