@@ -245,7 +245,7 @@ const Hra = {
       let p; do p = mix(sl * ri); while (p.every((x, i) => x === i));
       st.hra = { id, t: temyDoHry(1)[0].id, sl, ri, p, vyber: null, tahy: 0 };
     }
-    Zvuk.play('start'); render(); scrollTo(0, 0);
+    Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0);
   },
   zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); } st.hra = null; },
   koniec(menejJeLepsie, hodnota) {
@@ -255,7 +255,7 @@ const Hra = {
     const odznaky = noveOdznaky('', { hra: h.id, hodnota, pary: h.karty ? h.karty.length / 2 : 0, dieliky: h.p ? h.p.length : 0 });
     const zisk = Dedinka.hraKoniec(h.id, hodnota, { mene: menejJeLepsie, zaklad: h.karty ? h.karty.length / 2 : h.p ? h.p.length : 0, z: h.kola ? h.kola.length : 0 }); // 1 až 5 hviezd, najviac 20 za deň
     h.hotovo = { hodnota, novy: lepsi && stary != null, prvy: stary == null && hodnota > 0, stary, odznaky, zisk };
-    Zvuk.play('win'); FX.ohnostroj(3); vibruj([40, 60, 40]);
+    Zvuk.hra('vyhra'); FX.ohnostroj(3); vibruj([40, 60, 40]);
     if (h.id === 'skladacka') obnovSklad();
     if (!main.querySelector('.hra')) return;
     ukazVysledok(h);
@@ -290,16 +290,16 @@ const Hra = {
     if (!h || h.id !== 'sova' || h.hotovo || h.zivoty <= 0) return;
     if (!h.beh) { this.sovaStart(); return; }
     if (h.ef && h.ef.raketa) return;
-    h.vy = h.skok; h.mava = .2; Zvuk.play('krid');
+    h.vy = h.skok; h.mava = .2; Zvuk.play('let-tuk');
   },
   sovaUdalost(h, u) {
-    if (u === 'bod') { Zvuk.play(h.skore % 10 === 0 ? 'star' : 'pop'); obnovStavHry(); }
-    else if (u === 'hviezda') { Zvuk.play('coin'); obnovStavHry(); }
-    else if (u.startsWith('bonus:')) { Zvuk.play(u === 'bonus:raketa' ? 'whoosh' : u === 'bonus:srdce' ? 'heart' : 'star'); vibruj(30); obnovStavHry(); if (u === 'bonus:hviezda' || u === 'bonus:srdce') mudraHra('oslava', 1000); else mudraHra('radost', 1000); }
-    else if (u === 'stit') { Zvuk.play('whoosh'); vibruj(50); mudraHra('radost', 900); }
-    else if (u === 'naraz') { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie'); }
+    if (u === 'bod') { Zvuk.play(h.skore % 10 === 0 ? 'let-bonus' : 'let-bod'); obnovStavHry(); }
+    else if (u === 'hviezda') { Zvuk.play('let-ok'); obnovStavHry(); }
+    else if (u.startsWith('bonus:')) { Zvuk.play(u === 'bonus:srdce' ? 'heart' : 'let-bonus'); vibruj(30); obnovStavHry(); if (u === 'bonus:hviezda' || u === 'bonus:srdce') mudraHra('oslava', 1000); else mudraHra('radost', 1000); }
+    else if (u === 'stit') { Zvuk.play('let-stit'); vibruj(50); mudraHra('radost', 900); }
+    else if (u === 'naraz') { Zvuk.play('let-zle'); vibruj(80); mudraHra('povzbudenie'); }
     else if (u === 'koniec') {
-      h.beh = false; Zvuk.play('bum'); vibruj([60, 40, 60]); this.sovaKresli(h);
+      h.beh = false; Zvuk.play('let-koniec'); vibruj([60, 40, 60]); this.sovaKresli(h);
       setTimeout(() => { if (st.hra === h && !h.hotovo) this.koniec(false, h.skore); }, 800);
     }
   },
@@ -425,20 +425,21 @@ const Hra = {
   pex(i, b) {
     const h = st.hra;
     if (!h || h.hotovo || h.zamok || h.otocene.includes(i) || h.najdene.includes(h.karty[i])) return;
-    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('tap');
+    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('pexeso-tuk');
     if (h.otocene.length < 2) return;
     h.tahy++; obnovStavHry();
     const [a, c] = h.otocene, karty = [...main.querySelectorAll('.pex')];
     if (h.karty[a] === h.karty[c]) {
       h.najdene.push(h.karty[a]); h.otocene = [];
-      if (!h.lupa && h.najdene.length === pexLupaOd(h)) { h.lupa = 'mam'; pexLupa(h); Zvuk.play('star'); }
+      if (!h.lupa && h.najdene.length === pexLupaOd(h)) { h.lupa = 'mam'; pexLupa(h); setTimeout(() => { if (st.hra === h) Zvuk.play('pexeso-lupa'); }, 350); }
       [a, c].forEach(j => karty[j] && karty[j].classList.add('najdena'));
-      Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
+      Zvuk.play('pexeso-ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
       if (h.najdene.length * 2 === h.karty.length) h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(true, h.tahy); }, 600);
     } else {
       h.zamok = true;
       h.dalsia = setTimeout(() => {
         if (st.hra !== h) return;
+        Zvuk.play('pexeso-zle'); // dvojica to nebola, karty sa otočia späť
         [a, c].forEach(j => karty[j] && karty[j].classList.remove('otocena'));
         h.otocene = []; h.zamok = false;
       }, 1000);
@@ -448,7 +449,7 @@ const Hra = {
   lupa() {
     const h = st.hra;
     if (!h || h.id !== 'pexeso' || h.lupa !== 'mam' || h.zamok || h.hotovo) return;
-    h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('whoosh'); mudraHra('radost', 1200);
+    h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('pexeso-lupa'); mudraHra('radost', 1200);
     const vsetky = [...main.querySelectorAll('.pex')], skryte = vsetky.map((k, i) => i).filter(i => !h.otocene.includes(i) && !h.najdene.includes(h.karty[i])), zn = skryte.map(i => h.karty[i]);
     const dvojice = [...new Set(zn)].filter(z => zn.filter(x => x === z).length === 2), vyber = dvojice.length ? dvojice[Math.floor(Math.random() * dvojice.length)] : null;
     const karty = vyber === null ? [] : skryte.filter(i => h.karty[i] === vyber).map(i => vsetky[i]);
@@ -496,12 +497,12 @@ const Hra = {
     const h = st.hra;
     if (!h || !h.beh || b.classList.contains('prec')) return;
     const typ = b.dataset.hv;
-    if (typ === 'burka' && Bonus.ma(h, 'stit')) { Zvuk.play('whoosh'); b.classList.add('prec'); setTimeout(() => b.remove(), 260); return; } // štít: búrka neuberie
+    if (typ === 'burka' && Bonus.ma(h, 'stit')) { Zvuk.play('hviezdy-stit'); b.classList.add('prec'); setTimeout(() => b.remove(), 260); return; } // štít: búrka neuberie
     const body = Bonus.body(h, typ === 'velka' ? 3 : typ === 'burka' ? -2 : 1);
     h.skore = Math.max(0, h.skore + body); obnovStavHry();
     const [x, y] = stred(b);
-    if (body > 0) { const v = typ === 'velka'; Zvuk.play(v ? 'star' : 'coin'); FX.burst(x, y, v ? 18 : 8, ['star', 'dot'], 5); if (v) mudraHra('oslava', 1200); }
-    else { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie', 1100); }
+    if (body > 0) { const v = typ === 'velka'; Zvuk.play(v ? 'hviezdy-velka' : 'hviezdy-ok'); FX.burst(x, y, v ? 18 : 8, ['star', 'dot'], 5); if (v) mudraHra('oslava', 1200); }
+    else { Zvuk.play('hviezdy-zle'); vibruj(80); mudraHra('povzbudenie', 1100); }
     const s = document.createElement('span');
     s.className = 'hv-plus' + (body < 0 ? ' minus' : ''); s.textContent = (body > 0 ? '+' : '−') + Math.abs(body);
     s.style.left = b.style.left; s.style.top = b.style.top;
@@ -537,18 +538,18 @@ const Hra = {
     const diery = [...main.querySelectorAll('.diera')], volne = diery.map((_, i) => i).filter(i => !h.hore[i]);
     if (!volne.length) return;
     const i = volne[nahodne(volne.length)], zlaty = Math.random() < (h.mal ? .12 : .08), el = diery[i], k = { zlaty };
-    h.hore[i] = k; el.classList.toggle('zlaty', zlaty); el.classList.add('hore');
+    h.hore[i] = k; el.classList.toggle('zlaty', zlaty); el.classList.add('hore'); Zvuk.play('krtko-vykuk');
     k.to = setTimeout(() => { if (h.hore[i] === k) { delete h.hore[i]; el.classList.remove('hore', 'zlaty'); } }, Math.max(h.mal ? 850 : 520, (h.mal ? 1800 : 1000) - Math.max(0, 30 - h.zostava) * (h.mal ? 14 : 16)) * (Bonus.ma(h, 'slimak') ? 1.8 : 1));
   },
   krt(i, b) {
     const h = st.hra;
     if (!h || h.id !== 'krtko' || !h.beh) return;
     const k = h.hore[i];
-    if (!k) { Zvuk.play('tap'); return; } // prázdna diera, nič sa nestane
+    if (!k) { Zvuk.play('krtko-zle'); return; } // prázdna diera, nič sa nestane
     clearTimeout(k.to); delete h.hore[i];
     const body = Bonus.body(h, k.zlaty ? 3 : 1); h.skore += body; obnovStavHry();
     b.classList.remove('hore', 'zlaty', 'buch'); void b.offsetWidth; b.classList.add('buch'); setTimeout(() => b.classList.remove('buch'), 450);
-    Zvuk.play(k.zlaty ? 'star' : 'coin'); Haptika.hraj(k.zlaty ? 'hviezdicka' : 'tuk'); if (k.zlaty) mudraHra('oslava', 1200);
+    Zvuk.play(k.zlaty ? 'krtko-zlaty' : 'krtko-ok'); Haptika.hraj(k.zlaty ? 'hviezdicka' : 'tuk'); if (k.zlaty) mudraHra('oslava', 1200);
     const [x, y] = stred(b); FX.burst(x, y, k.zlaty ? 16 : 8, ['star', 'dot'], 5);
     const luka = b.parentElement;
     if (luka) {
@@ -563,14 +564,14 @@ const Hra = {
     const h = st.hra;
     if (!h || h.id !== 'pocitaj' || h.odp || h.hotovo) return;
     n = +n;
-    if (n !== h.kola[h.i]) { h.chyba = true; h.zle.push(n); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie'); obnovPocitaj(); return; }
+    if (n !== h.kola[h.i]) { h.chyba = true; h.zle.push(n); Zvuk.play('pocitaj-zle'); vibruj(60); mudraHra('povzbudenie'); obnovPocitaj(); return; }
     if (!h.chyba) h.spravne++;
-    h.odp = n; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1000); obnovStavHry(); obnovPocitaj();
+    h.odp = n; Zvuk.play('pocitaj-ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1000); obnovStavHry(); obnovPocitaj();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = null; h.chyba = false; h.zle = [];
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
-      h.moznosti = moznostiPocitaj(h); obnovPocitaj();
+      h.moznosti = moznostiPocitaj(h); Zvuk.play('pocitaj-kolo'); obnovPocitaj();
     }, 900);
   },
   hadaj(id) {
@@ -578,13 +579,13 @@ const Hra = {
     if (!h || h.id !== 'hadaj' || h.odp || h.hotovo) return;
     const ok = id === h.kola[h.i];
     h.odp = id;
-    if (ok) { h.spravne++; Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('oslava', 1000); } else { Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1800); }
+    if (ok) { h.spravne++; Zvuk.play('hadaj-ok'); Haptika.hraj('spravne'); mudraHra('oslava', 1000); } else { Zvuk.play('hadaj-zle'); vibruj(60); mudraHra('povzbudenie', 1800); }
     obnovStavHry(); obnovHadaj();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = null;
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
-      h.moznosti = moznostiHadaj(h); obnovHadaj();
+      h.moznosti = moznostiHadaj(h); Zvuk.play('hadaj-kolo'); obnovHadaj();
     }, ok ? 900 : 1800);
   },
   // Nové hry (4.1): jedno kolo = obrázok, možnosti a poradie správnych ťuknutí (aj jedno)
@@ -594,19 +595,20 @@ const Hra = {
     j = +j; const k = h.kola[h.i];
     if (!k.moz[j] || h.vzate.includes(j) || h.zle.includes(j)) return;
     if (k.moz[j].z !== k.sprav[h.krok]) {
-      h.chyba = true; Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie');
+      h.chyba = true; Zvuk.hra('zle'); vibruj(60); mudraHra('povzbudenie');
       if (k.sloty) { const el = main.querySelector(`[data-kv="${j}"]`); if (el) { el.classList.add('zle'); setTimeout(() => el.classList.remove('zle'), 450); } }
       else { h.zle.push(j); obnovKv(); }
       return;
     }
     h.vzate.push(j); h.krok++;
-    if (h.krok < k.sprav.length) { Zvuk.play('pop'); obnovKv(); return; }
+    if (h.krok < k.sprav.length) { Zvuk.hra('tuk', h.krok - 1); obnovKv(); return; }
     if (!h.chyba) h.spravne++;
-    h.odp = true; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne'); obnovStavHry(); obnovKv();
+    h.odp = true; Zvuk.hra('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne'); obnovStavHry(); obnovKv();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = false; h.krok = 0; h.vzate = []; h.zle = []; h.chyba = false;
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
+      Zvuk.hra('kolo');
       obnovKv();
     }, k.x ? (h.id === 'ine' && !h.mal ? 3200 : 2400) : 900);
   },
@@ -643,12 +645,12 @@ const Hra = {
     const [x, y] = stred(b);
     if (Number(b.dataset.bub) === h.vysl) {
       h.skore += Bonus.body(h, 1); obnovStavHry(); b.classList.add('praskla');
-      Zvuk.play('pop'); setTimeout(() => Zvuk.play('coin'), 120); FX.burst(x, y, 14, ['dot', 'star'], 6);
-      clearTimeout(h.dalsia); h.dalsia = setTimeout(() => { if (st.hra === h && h.beh) this.novyPriklad(h); }, 380);
+      Zvuk.play('bubliny-ok'); FX.burst(x, y, 14, ['dot', 'star'], 6);
+      clearTimeout(h.dalsia); h.dalsia = setTimeout(() => { if (st.hra === h && h.beh) { Zvuk.play('bubliny-kolo'); this.novyPriklad(h); } }, 380);
     } else {
       const stit = Bonus.ma(h, 'stit'); // štít: chyba neuberie
       if (!stit) h.skore = Math.max(0, h.skore - 1);
-      obnovStavHry(); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1000);
+      obnovStavHry(); Zvuk.play(stit ? 'bubliny-stit' : 'bubliny-zle'); vibruj(60); mudraHra('povzbudenie', 1000);
       b.classList.remove('zle'); void b.offsetWidth; b.classList.add('zle');
       if (stit) return;
       const m = document.createElement('span'); m.className = 'hv-plus minus'; m.textContent = '−1';
@@ -681,18 +683,19 @@ const Hra = {
     zasviet(n, 260);
     if (n !== h.seq[h.krok]) {
       if (h.sanca) { // srdiečko z hry: tú istú radu ukáž ešte raz
-        h.sanca = false; h.sancaBola = true; h.faza = 'cakaj'; Zvuk.play('whoosh'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
+        h.sanca = false; h.sancaBola = true; h.faza = 'cakaj'; Zvuk.play('opakuj-zle'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
         h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 1300);
         return;
       }
-      h.faza = 'koniec'; Zvuk.play('bad'); vibruj(120); simonStav('Ups, to nebola tá farba.'); mudraHra('povzbudenie');
+      h.faza = 'koniec'; Zvuk.play('opakuj-zle'); vibruj(120); simonStav('Ups, to nebola tá farba.'); mudraHra('povzbudenie');
       h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(false, h.seq.length - 1); }, 800);
       return;
     }
     h.krok++;
     if (h.krok === h.seq.length) {
       h.faza = 'cakaj'; simonStav('Sedí!'); mudraHra('radost', 900);
-      if (!h.sanca && !h.sancaBola && h.seq.length === 5) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); Zvuk.play('heart'); mudraHra('oslava', 900); } // raz za hru, po 5. rade (5.11.2: predtým po každých troch, to bolo príliš silné)
+      Zvuk.play(!h.sanca && !h.sancaBola && h.seq.length === 5 ? 'opakuj-sanca' : 'opakuj-ok');
+      if (!h.sanca && !h.sancaBola && h.seq.length === 5) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); mudraHra('oslava', 900); } // raz za hru, po 5. rade (5.11.2: predtým po každých troch, to bolo príliš silné)
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
@@ -702,15 +705,15 @@ const Hra = {
     if (!h || h.hotovo) return;
     h.nove = [];
     let flip = null;
-    if (h.vyber === null) { h.vyber = poz; Zvuk.play('tap'); }
-    else if (h.vyber === poz) { h.vyber = null; Zvuk.play('pop'); }
+    if (h.vyber === null) { h.vyber = poz; Zvuk.play('skladacka-tuk'); }
+    else if (h.vyber === poz) { h.vyber = null; Zvuk.play('skladacka-poloz'); }
     else {
       const a = h.vyber; h.vyber = null;
       const el = [...document.querySelectorAll('.diel')], ra = el[a] && el[a].getBoundingClientRect(), rb = el[poz] && el[poz].getBoundingClientRect();
       if (ra && rb) flip = { a, poz, dx: rb.left - ra.left, dy: rb.top - ra.top };
       [h.p[a], h.p[poz]] = [h.p[poz], h.p[a]]; h.tahy++; obnovStavHry();
       h.nove = [a, poz].filter(j => h.p[j] === j);
-      Zvuk.play(h.nove.length ? 'ok' : 'whoosh'); if (h.nove.length) mudraHra('radost', 900);
+      Zvuk.play(h.nove.length ? 'skladacka-ok' : 'skladacka-zle'); if (h.nove.length) mudraHra('radost', 900);
       if (h.p.every((x, i) => x === i)) { this.koniec(true, h.tahy); return; }
     }
     obnovSklad(flip);

@@ -58,7 +58,7 @@ const Hra51 = {
   // kolo hotové: ak bez chyby, ráta sa „hneď správne“; o chvíľu ďalšie kolo alebo koniec
   dobre(h, ms = 900) {
     if (!h.chyba) h.spravne++;
-    h.odp = true; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne');
+    h.odp = true; Zvuk.hra('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne');
     obnovStavHry(); this.obnov();
     clearTimeout(h.dalsia);
     h.dalsia = setTimeout(() => this.dalej(h), ms);
@@ -68,10 +68,11 @@ const Hra51 = {
     Object.assign(h, { i: h.i + 1, odp: false, chyba: false, krok: 0, vzate: [], zle: [] });
     if (h.i >= h.kola.length) { this.koniec(h); return; }
     if (HRY51[h.id].nove) HRY51[h.id].nove(h);
+    if (h.id !== 'hodiny') Zvuk.hra('kolo'); // hodiny si koliesko pustia, až keď sa točia ručičky
     this.obnov();
   },
   zle(h, el) {
-    h.chyba = true; Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie');
+    h.chyba = true; Zvuk.hra('zle'); vibruj(60); mudraHra('povzbudenie');
     if (el && el.classList) { el.classList.remove('h51-tras'); void el.offsetWidth; el.classList.add('h51-tras'); }
   },
   koniec(h) {
@@ -250,7 +251,7 @@ const HRY51 = {
       if (h.vzate.includes(i)) return;
       if (k.ciele.includes(i)) {
         h.vzate.push(i);
-        if (h.vzate.length < k.ciele.length) { Zvuk.play('pop'); mudraHra('radost', 700); Hra51.obnov(); return; }
+        if (h.vzate.length < k.ciele.length) { Zvuk.play('skryte-tuk'); mudraHra('radost', 700); Hra51.obnov(); return; }
         Hra51.dobre(h, 1000); return;
       }
       const v = k.veci.find(x => x.i === i); h.zle = [[v.x, v.y - 12 * v.s]]; Hra51.zle(h); Hra51.obnov();
@@ -281,8 +282,8 @@ const HRY51 = {
       if (h.vzate.includes(j)) return;
       if (k.moz[j] !== k.sl[h.krok]) { Hra51.zle(h, b); return; }
       h.vzate.push(j); h.krok++;
-      if (h.krok < k.sl.length) { Zvuk.play('pop'); Hra51.obnov(); return; }
-      Hra51.dobre(h, 1400); Zvuk.play('whoosh');
+      if (h.krok < k.sl.length) { Zvuk.play('slabiky-tuk', h.krok - 1); Hra51.obnov(); return; }
+      Hra51.dobre(h, 1400); // vláčik zapíska a odíde: to je celé v zvuku slabiky-ok
     },
   },
 
@@ -338,14 +339,14 @@ const HRY51 = {
       const k = h.kola[h.i];
       if (h.ide) return;
       if (d.h51 === 'sip') {
-        if (k.plan) { if (h.plan.length < 14) { h.plan.push(d.s); Zvuk.play('tap'); Hra51.obnov(); } return; }
+        if (k.plan) { if (h.plan.length < 14) { h.plan.push(d.s); Zvuk.play('cesticka-tuk'); Hra51.obnov(); } return; }
         const n = cesKrok(k, h.poz, d.s); h.kroky++;
         if (!n) { Hra51.zle(h, b); Hra51.obnov(); return; }
-        h.poz = n; Zvuk.play('pop'); cesVezmi(h, k);
+        h.poz = n; Zvuk.play('cesticka-krok'); cesVezmi(h, k);
         if (cesDoma(h, k)) { if (h.kroky > k.opt) h.chyba = true; Hra51.dobre(h, 1100); return; }
         Hra51.obnov(); return;
       }
-      if (d.h51 === 'zmaz' && k.plan) { h.plan.pop(); Zvuk.play('whoosh'); Hra51.obnov(); return; }
+      if (d.h51 === 'zmaz' && k.plan) { h.plan.pop(); Zvuk.play('cesticka-zmaz'); Hra51.obnov(); return; }
       if (d.h51 === 'chod' && k.plan && h.plan.length) cesChod(h, k);
     },
   },
@@ -385,7 +386,7 @@ const HRY51 = {
       el.dataset.kolo = String(h.i); ot.replaceWith(t.querySelector('.hadaj-otazka')); sv.setAttribute('aria-label', 'Hodiny ukazujú ' + hodText(k.hod, k.min));
       if (pohyb) nm.classList.add('hod-caka'); moz.replaceWith(nm);
       const [ah, am] = hodUhly(k.hod, k.min); hodOtoc(hh, ah, pohyb && ms); hodOtoc(mm, am, pohyb && ms, true);
-      if (pohyb) { Zvuk.play('pop'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
+      if (pohyb) { Zvuk.play('hodiny-kolo'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
       return true;
     },
   },
@@ -516,12 +517,12 @@ function cesMapa(n, prek, shv, plan, min) {
   return { n, m: Array.from({ length: n }, () => Array(n).fill(0)), s: [0, 0], g: [n - 1, n - 1], hv: null, plan: !!plan, min: false, opt: 2 * n - 2 };
 }
 const cesKrok = (k, [x, y], s) => { const [dx, dy] = CES_SMER[s], nx = x + dx, ny = y + dy; return nx < 0 || ny < 0 || nx >= k.n || ny >= k.n || k.m[ny][nx] ? null : [nx, ny]; };
-const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[1] === k.hv[1]) { h.hv = true; Zvuk.play('coin'); } };
+const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[1] === k.hv[1]) { h.hv = true; Zvuk.play('cesticka-hviezda'); } };
 const cesDoma = (h, k) => h.hv && h.poz[0] === k.g[0] && h.poz[1] === k.g[1];
 // plán: Múdra prejde kroky jeden po druhom; pri náraze alebo mimo domčeka sa vráti na štart a plán ostane na opravu
 function cesChod(h, k) {
   clearTimeout(h.dalsia); // návrat na štart po pokazenom pláne by Múdru vrátil uprostred novej cesty
-  h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('start'); Hra51.obnov();
+  h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('cesticka-chod'); Hra51.obnov();
   const krok = () => {
     if (st.hra !== h) return;
     if (h.ideI >= h.plan.length) {
@@ -532,7 +533,7 @@ function cesChod(h, k) {
     }
     const n = cesKrok(k, h.poz, h.plan[h.ideI]);
     if (!n) { h.ide = false; Hra51.zle(h); toast('Bum! Tam sa nedá ísť.'); h.dalsia = setTimeout(() => { if (st.hra === h) { h.poz = k.s.slice(); h.hv = !k.hv; Hra51.obnov(); } }, 700); Hra51.obnov(); return; }
-    h.poz = n; cesVezmi(h, k); Zvuk.play('pop'); h.ideI++; Hra51.obnov();
+    h.poz = n; cesVezmi(h, k); Zvuk.play('cesticka-krok'); h.ideI++; Hra51.obnov();
     h.dalsia = setTimeout(krok, 380);
   };
   h.cesKrok = krok; h.dalsia = setTimeout(krok, 300);
