@@ -1331,6 +1331,8 @@ new Function(src + `
   if (!/prefers-reduced-motion: reduce\) \{ \.pr-neskoro \{ animation: prNeskoro[^}]*!important/.test(css['60-pokoj.css'])) zle.push('dôvod dlhého načítavania sa pri obmedzenom pohybe neukáže');
   if (/max-height: 460px\) \{\s*\.dm-nalepky, \.dm-vety \{ display: none/.test(css['54-priatelia.css'])) zle.push('rozhovor na šírku telefónu nemá čím odpovedať');
   if (!/max-height: 520px\) and \(orientation: landscape\) \{\s*\.hra \.luka/.test(css['74-hry-rozlozenie.css'])) zle.push('krtkovia sa na šírku telefónu nezmestia');
+  if (!/\.hadaj-obr:has\(~ \.hadaj-moz > :nth-child\(4\)\)/.test(css['13-hry-dalsie.css'])) zle.push('Hádaj tému: štvrtá odpoveď je na tablete naležato pod okrajom');
+  if (!/h\.id === 'sova' && !h\.beh && !h\.hotovo\) Hra\.sovaKresli/.test(fs.readFileSync(path.join(__dirname, 'kod', '09-hry.js'), 'utf8'))) zle.push('Lietajúca sova sa pred štartom po otočení neprekreslí');
   if (zle.length) { console.log('CHYBY 5.17 A5', zle); process.exit(1); } }
 // 5.17 A2: hry, kvízy, angličtina, hlas a Režim do auta
 { let cas = 0, por = 0; const rad = new Map(), nast = (fn, ms, op) => { rad.set(++por, { fn, na: cas + (ms || 0), op }); return por; }, zrus = i => rad.delete(i);

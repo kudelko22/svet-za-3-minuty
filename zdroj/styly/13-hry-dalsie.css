@@ -1,6 +1,12 @@
 /* hádaj tému */
 .hadaj { display: grid; gap: 12px; }
 .hadaj-obr svg { display: block; width: 100%; aspect-ratio: 16 / 9; }
+/* tablet naležato: obrázok sa zmenší tak, aby bola na obrazovke aj štvrtá odpoveď */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 900px) {
+  .hadaj-obr:has(~ .hadaj-moz) { width: fit-content; justify-self: center; }
+  .hadaj-obr:has(~ .hadaj-moz) svg { width: auto; height: clamp(150px, calc(100dvh - var(--ine, 480px)), 360px); }
+  .hadaj-obr:has(~ .hadaj-moz > :nth-child(4)) { --ine: 562px; }
+}
 .hadaj-otazka { margin: 0; text-align: center; font: 700 1.25rem/1.2 var(--fd); }
 .hadaj-moz { display: grid; gap: 10px; }
 .btn.hadaj-btn { font-size: 1.05rem; }
