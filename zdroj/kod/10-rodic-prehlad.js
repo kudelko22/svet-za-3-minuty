@@ -25,11 +25,11 @@ function prehladHnitia(d = st) {
 }
 // voľné písanie jedného dieťaťa: prepínač ukazuje, čo platí na serveri (pri zmene bez spojenia sa neprepne)
 function prehladPisania(So, id, cloud) {
-  const zap = !!So.profil.pisanie, mena = Object.keys(So.priatelia).map(f => So.profily[f]).filter(p => p && p.pisanie).map(p => esc(p.meno));
+  const zap = !!So.profil.pisanie, mena = Object.keys(So.priatelia).map(f => So.profily[f]).filter(p => p && p.pisanie && p.zapnute !== false).map(p => esc(p.meno));
   const stav = So.pisanieCaka === id ? `Ukladá sa… Zatiaľ je ${zap ? 'zapnuté' : 'vypnuté'}.` : So.overene === false ? `Čaká sa na internet. Naposledy bolo ${zap ? 'zapnuté' : 'vypnuté'}.`
-    : !zap ? 'Vypnuté. Dieťa posiela len nálepky, témy a hotové vety.' : mena.length ? `Zapnuté. Píšu si takto: ${mena.join(', ')}.` : 'Zapnuté. Nemá ho však zapnuté žiadny priateľ.';
+    : !zap ? 'Vypnuté. Dieťa posiela len nálepky, témy a hotové vety.' : mena.length ? `Zapnuté. Má ho aj: ${mena.join(', ')}.` : 'Zapnuté. Z priateľov ho zatiaľ nemá nikto.';
   return `<div class="rd-riadok">${ikn('ceruzka')}<span class="rd-t"><b>Voľné písanie</b><small aria-live="polite">${stav}</small></span>${cloud ? rdPrep(zap, `data-rp-socpisanie="${esc(id)}"`, 'Voľné písanie') : ''}</div>
-    <p class="rd-pozn">Vlastné slová v správach, najviac 200 znakov. Píšu si ich len deti, ktorým to zapol rodič na oboch stranách. Appka zastaví bežné nadávky, telefónne čísla, e-maily a odkazy, nezachytí však všetko. Po vypnutí ostanú staršie správy v rozhovore.</p>`;
+    <p class="rd-pozn">Dieťa môže priateľovi písať vlastné slová, najviac 200 znakov. Zapnúť to musí aj rodič priateľa. Appka zastaví bežné nadávky, telefónne čísla, <span style="white-space:nowrap">e-maily</span> a odkazy, nezachytí však všetko. Po vypnutí ostanú staršie správy v rozhovore.</p>`;
 }
 function prehladPriatelov(d = st) {
   const So = socC(), id = d.id || d.dietaId, meno = d.meno || '', cloud = !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);
