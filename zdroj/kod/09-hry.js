@@ -309,7 +309,7 @@ const Hra = {
     const cv = document.getElementById('sova-cv');
     if (!cv || !cv.getContext || !h) return;
     const W = h.W || cv.clientWidth || 360, H = h.H || cv.clientHeight || 480, dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'), pos = h.posun || 0, zem = H - 26, cas = h.cas || 0;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK;
     if (h.rezimKresby !== hNoc()) { h.rezimKresby = hNoc(); sovaSprite.zabudni(); } // prepnutý Mesačný režim: bitmapy nakresliť nanovo
@@ -887,7 +887,7 @@ function pexMriezka() {
   el.style.setProperty('--pc', naj.c); el.style.setProperty('--pr', naj.r);
 }
 let pexCas = 0;
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { if (st.hra && st.hra.id === 'pexeso') pexMriezka(); }, 80); });
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { const h = st.hra; if (h && h.id === 'pexeso') pexMriezka(); else if (h && h.id === 'sova' && !h.beh && !h.hotovo) Hra.sovaKresli(h); }, 80); }); // sova pred štartom: otočený displej by plátno len roztiahol
 // výsledok hry: vyjde slnko, Múdra vyskočí, zospodu hárok s výsledkom a tlačidlami (ako pri kvíze)
 const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy'].includes(id) ? 'hviezda' : 'check';
 function vysledokHry(h) {

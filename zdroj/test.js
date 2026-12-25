@@ -1338,6 +1338,19 @@ new Function(src + `
   Rodic.do = Date.now() - 1; if (RodicPanel.views.rodic() !== '' || Rodic.odomknute) zle.push('panel sa po čase nezamkol');
   Rodic.zamkni(); window.Cloud = C0; Object.assign(st, s0);
   if (zle.length) { console.log('CHYBY 5.17 A4', zle); process.exit(1); } })()`)();
+// 5.17 A5: okná sa zatvárajú animáciou (prechod by nástupná animácia s `both` prebila), pri obmedzenom pohybe nič nečaká na vypnutú animáciu
+{ const zle = [], P = path.join(__dirname, 'styly'), css = Object.fromEntries(fs.readdirSync(P).filter(f => f.endsWith('.css')).map(f => [f, fs.readFileSync(path.join(P, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')])), vsetko = Object.values(css).join('\n');
+  if (!/\.toast \{[^}]*pointer-events: none/.test(css['01-zaklad.css'])) zle.push('bublina so správou chytá ťuknutia');
+  for (const o of ['strom-okno', 'okruh-okno']) if (!new RegExp('\\.' + o + '\\.pryc \\{[^}]*animation: zavojOut').test(vsetko)) zle.push('okno sa nezatvára animáciou: ' + o);
+  if (!/@keyframes zavojOut/.test(vsetko)) zle.push('chýba zavojOut');
+  const red = vsetko.match(/:is\(([^)]*)\)\.pryc \{ opacity: 0; \}/); for (const o of ['.oslava', '.os-stredna', '.novinky', '.strom-okno', '.okruh-okno', '.spr', '.akt']) if (!red || !red[1].split(',').map(x => x.trim()).includes(o)) zle.push('pri obmedzenom pohybe ostane zatvorené okno visieť: ' + o);
+  if (!/prefers-reduced-motion: reduce\) \{ \.pr-neskoro \{ animation: prNeskoro[^}]*!important/.test(css['60-pokoj.css'])) zle.push('dôvod dlhého načítavania sa pri obmedzenom pohybe neukáže');
+  if (/max-height: 460px\) \{\s*\.dm-nalepky, \.dm-vety \{ display: none/.test(css['54-priatelia.css'])) zle.push('rozhovor na šírku telefónu nemá čím odpovedať');
+  if (!/max-height: 520px\) and \(orientation: landscape\) \{\s*\.hra \.luka/.test(css['74-hry-rozlozenie.css'])) zle.push('krtkovia sa na šírku telefónu nezmestia');
+  if (!/\.hadaj-obr:has\(~ \.hadaj-moz > :nth-child\(4\)\)/.test(css['13-hry-dalsie.css'])) zle.push('Hádaj tému: štvrtá odpoveď je na tablete naležato pod okrajom');
+  if (!/h\.id === 'sova' && !h\.beh && !h\.hotovo\) Hra\.sovaKresli/.test(fs.readFileSync(path.join(__dirname, 'kod', '09-hry.js'), 'utf8'))) zle.push('Lietajúca sova sa pred štartom po otočení neprekreslí');
+  { const k05 = fs.readFileSync(path.join(__dirname, 'kod', '05-oslavy-odznaky-odmeny.js'), 'utf8'); if (!/!h\.animate \|\| document\.hidden/.test(k05) || !/k - \+\+prislo/.test(k05)) zle.push('hviezdičky zo skrytej karty dopadnú po návrate naraz'); }
+  if (zle.length) { console.log('CHYBY 5.17 A5', zle); process.exit(1); } }
 // 5.17 A2: hry, kvízy, angličtina, hlas a Režim do auta
 { let cas = 0, por = 0; const rad = new Map(), nast = (fn, ms, op) => { rad.set(++por, { fn, na: cas + (ms || 0), op }); return por; }, zrus = i => rad.delete(i);
   const tik = ms => { const do_ = cas + ms; for (;;) { const [i, x] = [...rad].filter(([, y]) => y.na <= do_).sort((a, b) => a[1].na - b[1].na)[0] || []; if (!x) break; cas = Math.max(cas, x.na); if (x.op) x.na = cas + x.op; else rad.delete(i); x.fn(); } cas = do_; };

@@ -68,3 +68,11 @@
 .sv-pravo { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .sv-pravo .pruh { width: 130px; }
 .sv-mriezka i { font-size: 13px; }
+
+/* telefón na šírku: celé ihrisko je naraz na obrazovke (krtkovia bežia na čas, pri Opakuj po mne treba vidieť všetky štyri farby) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hra .luka { min-height: 0; grid-template-columns: repeat(3, minmax(0, 118px)); justify-content: space-evenly; gap: 4px 8px; padding: 6px 8px; }
+  .hra .luka .diera { aspect-ratio: auto; height: max(52px, calc((100dvh - 176px) / 3)); }
+  .hra .simon { aspect-ratio: auto; grid-template-rows: repeat(2, minmax(0, 1fr)); height: max(150px, calc(100dvh - 206px)); }
+  .hra .simon .pad { min-height: 0; } .hra .simon .pad svg { width: 52px; height: 52px; } .hra .simon .hv-start { width: 104px; height: 104px; }
+}

@@ -153,10 +153,10 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
   const ciel = document.getElementById('star-ico'), [cx, cy] = ciel ? stred(ciel) : [innerWidth - 40, 30], k = Math.min(n, 3);
   const t = document.createElement('span'); t.className = 'cena mala-plus'; t.innerHTML = `${ikn('hviezda')}+${n}`;
   t.style.left = x + 'px'; t.style.top = y + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 1100);
-  for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
+  let prislo = 0; for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
     Zvuk.play(i ? 'dopad2' : 'dopad1');
     const b = document.getElementById('body'), s = document.getElementById('stars');
-    if (b) { b.textContent = hviezdyNaMinanie() - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
+    if (b) { b.textContent = hviezdyNaMinanie() - (k - ++prislo) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
     if (s) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
     hotovo(i);
   }), 150 + i * 200);
@@ -165,7 +165,7 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
 function letHviezdu(x, y, cx, cy, i, hotovo) {
   const h = document.createElement('span'); h.className = 'leti'; h.innerHTML = ikn('hviezda');
   h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h);
-  if (!h.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); hotovo(); return; }
+  if (!h.animate || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); hotovo(); return; } // skrytá karta: hviezdičky nečakajú, po návrate by dopadli všetky naraz
   const dx = cx - x, dy = cy - y, bok = i ? -50 : 50;
   const a = h.animate([
     { transform: 'translate(0, 0) scale(.4)', opacity: 0 },
