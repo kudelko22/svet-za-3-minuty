@@ -32,7 +32,7 @@ function dokonci(f) {
     kvizZamkni(druhKvizu(f));
   }
   pripisBody(f.zisk);
-  if (f.typ === 'tema' && !f.ina && f.zisk > 0) Dedinka.temaDna(); // truhlička za každé 3 témy dňa
+  if (f.typ === 'tema' && !f.ina && (f.zisk > 0 || c)) Dedinka.temaDna(); // truhlička za každé 3 témy dňa, raz za deň; aj keď hviezdy za dnes už dal Režim do auta
   // deň (a strom múdrosti) len s aspoň jednou správnou odpoveďou
   if (c && !st.dni.includes(dnes)) { hnPredDnes = hnStupen(); st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); Dedinka.denPribudol(); Dedinka.obnov(); }
   f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : 'bezchyby') : '', { uci: true });

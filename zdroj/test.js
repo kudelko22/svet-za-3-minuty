@@ -1276,6 +1276,22 @@ new Function(src + `
     L.cesta.kroky = 130; L.cesta.vzate = [1]; L.truhly.temy = 2; R.cesta = { mes: '2026-12', kroky: 10, vzate: [], min: { '2026-11': { s: 100, v: [] } } }; R.truhly.temy = 2; const V = Zluc.dedinka(Z, L, R);
     if (V.cesta.mes !== '2026-12' || V.cesta.kroky !== 10 || V.cesta.min['2026-11'].s !== 130 || J(V.cesta.min['2026-11'].v) !== '[1]') ch('mesiace cesty ' + J(V.cesta));
     if (V.truhly.temy !== 3 || J(V.truhly.cakaju) !== '["drevo"]') ch('trojka tem spocitana z dvoch zariadeni ' + J(V.truhly)); }
+  // ta ista tema dna na dvoch zariadeniach v ten isty den: jedna tema, jedna truhlicka, jeden krok ulohy
+  { const Z = Dedinka.zalozNovy(0); Z.truhly.temy = 2; Z.truhly.cakaju = []; Z.truhly.den = '2026-12-24'; Z.cesta.ul = { t: '2026-12-21', p: { temy3: 1 }, h: [], hry: [] }; const L = Zluc.kopia(Z), R = Zluc.kopia(Z);
+    for (const d of [L, R]) { d.truhly.temy = 3; d.truhly.den = '2026-12-25'; d.truhly.cakaju = ['drevo']; d.cesta.ul.p.temy3 = 2; } let V = Zluc.dedinka(Z, L, R);
+    if (V.truhly.temy !== 3 || J(V.truhly.cakaju) !== '["drevo"]' || V.cesta.ul.p.temy3 !== 2 || V.cesta.ul.h.length) ch('tema dna v ten isty den dvakrat ' + J(V.truhly) + J(V.cesta.ul));
+    L.truhly.cakaju = []; L.truhly.otv++; V = Zluc.dedinka(Z, L, R); if (V.truhly.cakaju.length || V.truhly.otv !== L.truhly.otv) ch('uz otvorena truhlicka sa vratila ' + J(V.truhly));
+    R.truhly.den = '2026-12-26'; R.truhly.cakaju = ['drevo']; L.truhly.den = '2026-12-25'; if (Zluc.dedinka(Z, L, R).truhly.temy !== 4) ch('tema dna v dvoch roznych dnoch'); }
+  // Rezim do auta: tema dna do truhlicky len vypocuta cela, raz za den; hlaska o ulohe pocka na koniec jazdy
+  { const zal = { d: Dedinka.d, id: Dedinka.id, dieta: st.dietaId, st: ['done', 'dni', 'kedy', 'body', 'odznaky'].map(k => [k, Zluc.kopia(st[k])]) }, uloz = Dedinka.uloz, T0 = temaDna(), hl = DedCesta.ulohaHotova, videne = []; Dedinka.uloz = () => {}; DedCesta.ulohaHotova = x => videne.push(x.id);
+    const D = Dedinka.zalozNovy(0); D.truhly.temy = 2; D.truhly.cakaju = []; delete D.truhly.den; Dedinka.d = D; Dedinka.id = st.dietaId; const zisk = Dedinka.ziskaj(); st.done = st.done.filter(x => x !== T0.id); delete st.kedy[T0.id]; st.dni = st.dni.filter(x => x !== key(new Date()));
+    if (!zisk) ch('auto: skuska nema dedinku'); else { zisk.truhly.temy = 2; zisk.truhly.cakaju = []; delete zisk.truhly.den; const s = Dedinka.ulohaStav(zisk); s.p.temy3 = 2; s.h = s.h.filter(x => x !== 'temy3');
+      dokonciAuto(T0, false); if (zisk.truhly.temy !== 2) ch('auto: preskocena tema sa zaratala');
+      dokonciAuto(T.find(x => x.id !== T0.id), true); if (zisk.truhly.temy !== 2) ch('auto: ina tema sa zaratala');
+      dokonciAuto(T0, true); if (zisk.truhly.temy !== 3 || J(zisk.truhly.cakaju) !== '["drevo"]') ch('auto: vypocuta tema dna sa nezaratala ' + J(zisk.truhly));
+      if (videne.length || poJazde.length !== 1) ch('auto: hlaska pocas jazdy ' + videne); dokonciAuto(T0, true); Dedinka.temaDna(); if (zisk.truhly.temy !== 3 || zisk.truhly.cakaju.length !== 1) ch('auto: tema dna dvakrat');
+      st.auto = null; Auto.stop(false); if (poJazde.length) ch('auto: hlaska ostala visiet'); }
+    Dedinka.uloz = uloz; DedCesta.ulohaHotova = hl; Dedinka.d = zal.d; Dedinka.id = zal.id; for (const [k, v] of zal.st) st[k] = v; }
   // pamat zariadenia je plna alebo vypnuta: hodnota plati aspon do zatvorenia
   { const p = localStorage.setItem; localStorage.setItem = () => { throw new Error('QuotaExceededError'); }; S.set('skuska517', { a: 1 }); if ((S.get('skuska517', null) || {}).a !== 1) ch('plna pamat'); localStorage.setItem = p; S.set('skuska517', { a: 2 }); if (S.get('skuska517', null).a !== 2 || Object.keys(S.mem).length) ch('pamat po uvolneni'); localStorage.removeItem('svet3:skuska517'); }
   Object.assign(st, st0); Dedinka.d = D0; Dedinka.id = I0; window.Cloud = C0;

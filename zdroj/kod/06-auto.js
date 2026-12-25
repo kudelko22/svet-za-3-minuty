@@ -64,14 +64,19 @@ function povedzAuto(text, hotovo, zlyhal = hotovo) {
     speechSynthesis.speak(u);
   } catch (e) { nejde(); }
 }
-function dokonciAuto(t) {
+// úloha z Cesty mesiaca splnená počas jazdy: hláška počká, kým sa z režimu odíde
+const poJazde = [];
+function potichu(fn) { const p = DedCesta.ulohaHotova; DedCesta.ulohaHotova = x => { poJazde.push(x); }; try { fn(); } finally { DedCesta.ulohaHotova = p; } }
+// vypocuta: téma odznela celá, nič sa nepreskočilo. Len vtedy sa téma dňa ráta do truhličky (raz za deň, stráži Dedinka.temaDna).
+function dokonciAuto(t, vypocuta = false) {
   if (Precvic.je(st.auto)) return Precvic.prazdne();
   const qn = t.z.filter(pre).length, bodyPred = st.body, dnes = key(new Date()), prvy = !st.done.includes(t.id);
   const zisk = Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
   if (prvy) { st.done.push(t.id); S.set('done', st.done); }
   zapisPrebrate(t.id);
   pripisBody(zisk);
-  if (!st.dni.includes(dnes)) { st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); }
+  const novyDen = !st.dni.includes(dnes); if (novyDen) { st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); }
+  if (vypocuta && t.id === temaDna().id) potichu(() => { Dedinka.temaDna(); if (novyDen) { Dedinka.denPribudol(); Dedinka.obnov(); } });
   return { zisk, noveOdznaky: noveOdznaky('auto', { uci: true }), noveOdmeny: noveOdmeny(bodyPred, st.body), noveHry: noveHry(bodyPred, st.body) };
 }
 function dalsiaTemaAuto(tid) {
@@ -131,7 +136,7 @@ const Auto = {
   },
   koniec() {
     const a = st.auto, t = byId(a.tid);
-    if (!a.vysledok) { a.vysledok = dokonciAuto(t); const d = dalsiaTemaAuto(t.id); a.dalsia = d && d.id; }
+    if (!a.vysledok) { a.vysledok = dokonciAuto(t, !a.preskocene); const d = dalsiaTemaAuto(t.id); a.dalsia = d && d.id; }
     const bezHlasu = a.stav === 'rucne', v = a.vysledok, gen = ++a.gen;
     a.stav = 'koniec'; a.zostava = null; renderAuto();
     Zvuk.play('win'); FX.rain(80);
@@ -170,6 +175,7 @@ const Auto = {
     const seg = (a.kroky[a.k] || a.kroky[a.kroky.length - 1]).seg, zaciatok = i => a.kroky.findIndex(k => k.seg === i);
     this.zrus();
     if (co === 'znova') a.k = zaciatok(seg);
+    if (co === 'dalej') a.preskocene = true;
     if (co === 'dalej') a.k = seg + 1 < a.segs.length ? zaciatok(seg + 1) : a.kroky.length - 1;
     if (a.stav !== 'rucne') { a.stav = 'hovori'; obnovAuto(); a.neskor = setTimeout(() => this.hraj(), 150); } // Safari po zrušení reči potrebuje chvíľku
     else this.hraj();
@@ -178,7 +184,8 @@ const Auto = {
     this.zrus(); drzObrazovku(false);
     const spat = st.auto && st.auto.spat;
     st.auto = null; document.body.classList.remove('auto-rezim');
-    if (naspat) { st.view = spat || 'domov'; render(); scrollTo(0, 0); }
+    const splnena = poJazde.splice(0).pop();
+    if (naspat) { st.view = spat || 'domov'; render(); scrollTo(0, 0); if (splnena) DedCesta.ulohaHotova(splnena); }
   },
 };
 

@@ -98,6 +98,8 @@ const Zluc = {
       const b = mb[k] || { s: 0, v: [] }, l = ml[k], r = mr[k];
       if (l && r) mm[k] = { s: plus(l.s, b.s, r.s), v: obe(r.v || [], l.v || []) }; else if (!mb[k] || (l || r).s !== b.s || k === posl) mm[k] = l || r; // chýba len na jednom: tam je už celý vyzdvihnutý
     }
+    // tú istú tému dňa dokončili obe zariadenia v ten istý deň: ráta sa raz
+    const raz = L.truhly.den && L.truhly.den === R.truhly.den && B.truhly.den !== L.truhly.den ? 1 : 0;
     const ul = [L, R].map(d => d.cesta.ul).filter(Boolean).sort((a, b) => a.t < b.t ? -1 : 1).pop(), h = mm[posl] || { s: 0, v: [] };
     v.cesta = { mes: posl, kroky: Math.min(1e5, h.s), vzate: h.v.slice(0, DED_ZASTAVOK) };
     const stare = Object.keys(mm).filter(k => k !== posl && Math.floor(mm[k].s / DED_KROKOV) > (mm[k].v || []).length).sort().slice(-6);
@@ -105,16 +107,16 @@ const Zluc = {
     if (ul) {
       const w = d => d.cesta.ul && d.cesta.ul.t === ul.t ? d.cesta.ul : { p: {}, h: [], hry: [] }, a = w(L), b = w(B), c = w(R);
       const u = { t: ul.t, p: {}, h: obe(c.h, a.h), hry: obe(c.hry || [], a.hry || []).slice(0, 20) };
-      for (const x of DED_ULOHY) { const n = plus(a.p[x.id], b.p[x.id], c.p[x.id]); if (n) u.p[x.id] = n; if (n >= x.ciel && !u.h.includes(x.id)) { u.h.push(x.id); v.cesta.kroky = Math.min(1e5, v.cesta.kroky + x.kroky); } }
+      for (const x of DED_ULOHY) { const n = Math.max(0, plus(a.p[x.id], b.p[x.id], c.p[x.id]) - (raz && x.id === 'temy3' && a.p.temy3 > (b.p.temy3 || 0) && c.p.temy3 > (b.p.temy3 || 0) ? 1 : 0)); if (n) u.p[x.id] = n; if (n >= x.ciel && !u.h.includes(x.id)) { u.h.push(x.id); v.cesta.kroky = Math.min(1e5, v.cesta.kroky + x.kroky); } }
       v.cesta.ul = u;
     }
     // truhličky: čakajúce podľa druhu; za každé 3 témy dňa drevená, aj keď trojka vznikla až spočítaním; zlatá za ten istý stupeň stromu len raz
     const pocet = (d, t) => d.truhly.cakaju.filter(x => x === t).length, tri = d => Math.floor(d.truhly.temy / 3), t = v.truhly;
-    t.temy = plus(L.truhly.temy, B.truhly.temy, R.truhly.temy); t.otv = plus(L.truhly.otv, B.truhly.otv, R.truhly.otv); t.stupen = Math.max(L.truhly.stupen, R.truhly.stupen);
+    t.temy = Math.max(L.truhly.temy, R.truhly.temy, plus(L.truhly.temy, B.truhly.temy, R.truhly.temy) - raz); t.otv = plus(L.truhly.otv, B.truhly.otv, R.truhly.otv); t.stupen = Math.max(L.truhly.stupen, R.truhly.stupen);
     const den = [L.truhly.den, R.truhly.den].filter(Boolean).sort().pop(); if (den) t.den = den;
     for (const typ of Object.keys(DED_TRUHLY)) {
       let n = plus(pocet(L, typ), pocet(B, typ), pocet(R, typ));
-      if (typ === 'drevo') n += Math.max(0, Math.floor(t.temy / 3) - tri(R) - tri(L) + tri(B));
+      if (typ === 'drevo') n = Math.max(0, n + Math.max(-raz, Math.floor(t.temy / 3) - tri(R) - tri(L) + tri(B)));
       if (typ === 'zlato') for (let i = Math.max(2, B.truhly.stupen + 1); i <= Math.min(L.truhly.stupen, R.truhly.stupen); i++) n = Math.max(0, n - 1);
       for (let i = pocet(R, typ); i < n && t.cakaju.length < 50; i++) t.cakaju.push(typ);
       for (let i = pocet(R, typ); i > n; i--) t.cakaju.splice(t.cakaju.indexOf(typ), 1);
