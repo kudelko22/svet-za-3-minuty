@@ -476,7 +476,7 @@ Hra.start("hviezdy"); Hra.zrus(); if (st.hra) chyby.push("hra zrus");
   if (HRY.find(x => x.id === "ine").len) chyby.push("ine: ma byt pre oba vekove skupiny");
   st.vek = vekPred; st.body = bodyPred;
 }
-if (noveHry(100, 420).map(x => x.id).join() !== "pexeso,pocitaj,iny,hadaj,tien,sova,hviezdy,kosiky,skryte,slabiky") chyby.push("nove hry " + noveHry(100, 420).map(x => x.id));
+if (noveHry(100, 420).map(x => x.id).join() !== "pexeso,pocitaj,iny,hadaj,tien,sova,hviezdy,kosiky,skryte,slabiky,zvieromix") chyby.push("nove hry " + noveHry(100, 420).map(x => x.id));
 if (!odmenyHtml({ noveHry: noveHry(140, 160) }).includes("Pexeso")) chyby.push("odmena hra");
 st.view = "ja"; render(); st.view = "domov"; render();
 /* TAZKE_TEST */
@@ -982,14 +982,52 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
     for (const [ak, m] of DedHudba.TAKTY) { const z = m.split(" "); let s = 0; for (let k = 0; k < z.length; k += 2) { s += Number(z[k + 1]); if (z[k] !== "-" && !("ABCDEFG".includes(z[k][0]) && "0123456789".includes(z[k][1]))) ch("zla nota " + z[k]); } if (s !== 8) ch("takt nema 8 osmin: " + m); if (!["C", "F", "Am", "G"].includes(ak)) ch("akord " + ak); }
   }
 }
+/* ZVIEROMIX: pravidlá, mená, riešiteľnosť všetkých úrovní, celá hra v oboch spôsoboch */
+{ const ch = t => chyby.push("zvieromix: " + t), b0 = st.body, v0 = st.view, vek0 = st.vek, hra0 = st.hra, dieta0 = st.dietaId, cloud0 = window.Cloud; window.Cloud = null;
+  const los = z => () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }, vsetky = zmMixy([ZM_ZV, ZM_ZV, ZM_ZV]);
+  if (ZM_ZV.length < 6 || vsetky.length < 200 || ZM_PREKAZKY.length < 6) ch("malo zvierat alebo prekazok");
+  ZM_PREKAZKY.forEach(p => { const v = ZM_VIE[p][1]; if (!ZM_PREK[p] || !v.length || v.length > 5 || v.some(a => !ZM_ZV.includes(a) || !ZM_PRECO[p + ":" + a]) || typeof Zm[p] !== "function") ch("prekazka " + p); });
+  if (Object.keys(ZM_PRECO).length !== ZM_PREKAZKY.reduce((n, p) => n + ZM_VIE[p][1].length, 0)) ch("zaujimavosti navyse");
+  [0, 1, 2].forEach(c => ZM_ZV.forEach(a => { if (!ZM_PREKAZKY.some(p => ZM_VIE[p][0] === c && ZM_VIE[p][1].includes(a))) ch("cast bez vyuzitia " + c + a); }));
+  const mena = vsetky.map(zmMeno), bez = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (new Set(mena).size !== 512 || zmMeno(["zaba", "slon", "slon"]) !== "Žaboslon" || zmMeno(["jezko", "kacka", "kacka"]) !== "Ježkačka" || mena.some(m => m[0] !== m[0].toUpperCase() || /undefined|  /.test(m))) ch("mena");
+  const skarede = mena.filter(m => /kokot|kakat|kakan|kakac|hovn|srac|srat|riti|rit\b|pica|pica|kurv|jeb|pind|cecok|prd|debil|idiot|blb|sprost|sexi|sex|zadok|buzer|smrd|hnus/.test(bez(m))); if (skarede.length) ch("skarede mena " + skarede.slice(0, 5));
+  vsetky.forEach((m, i) => { const s = zmZviera(m, "n"); if (/NaN|undefined/.test(s) || zmMiestaNoh(m[1], m[2]).length !== ZM_NOHY[m[2]].n) ch("rozbita kresba " + m); if (zmZKodu(zmKod(m)).join() !== m.join()) ch("kod " + m); });
+  ZM_PREKAZKY.forEach(p => { if (/NaN|undefined/.test(zmPrekObr(p) + JSON.stringify(zmVeciS(p)))) ch("kresba prekazky " + p); });
+  for (const mal of [true, false]) { const vs = ZM_UROVNE[mal ? "m" : "s"], suhrn = {}; let spolu = 0;
+    vs.forEach((U, i) => { for (let z = 1; z <= 300; z++) { const L = zmLevel(mal, i + 1, los(z * 7919 + i)); if (L.length !== ZM_KOL) ch("pocet drah");
+      if (mal && new Set(L.map(d => d.prek[0])).size < Math.min(4, ZM_KOL)) ch("opakovane prekazky " + (i + 1));
+      L.forEach(d => { const rie = zmRiesenia(d), poc = d.pon.map(p => p.length); spolu++;
+        if (!rie.length) ch("draha bez riesenia " + mal + (i + 1) + JSON.stringify(d));
+        if (new Set(d.prek).size !== d.prek.length || d.pon.some(p => new Set(p).size !== p.length)) ch("opakovanie v drahe");
+        if (mal ? d.prek.length !== 1 || Math.max(...poc) !== U.m || poc[ZM_VIE[d.prek[0]][0]] !== U.m : d.prek.length !== U.p || d.prek.length < 3 || d.prek.length > 5 || poc.some(n => n !== U.m) || rie.length > U.r) ch("tvar drahy " + mal + (i + 1) + JSON.stringify(d) + rie.length);
+        if (rie.length === zmMixy(d.pon).length) ch("draha bez moznosti prehrat"); if (!mal) vsetky.forEach(m => { if (zmChyba(d.prek, m) < 0) suhrn[zmKod(m)] = (suhrn[zmKod(m)] || 0) + 1; }); }); } });
+    const naj = Math.max(0, ...Object.values(suhrn)); if (naj > spolu * .2) ch("jeden mix riesi privela drah " + naj + "/" + spolu); }
+  // celá hra: zlý mix nič neukončí, dobrý dá hviezdy, posledné kolo odomkne ďalšiu úroveň; druhý spôsob má vlastné úrovne
+  const klik = d => Zm.klik({ dataset: d }, d); st.dietaId = "zmtest"; st.body = 900;
+  for (const [vek, mal] of [["mladsi", true], ["starsi", false]]) { st.vek = vek; Hra.start("zvieromix"); let h = st.hra;
+    if (!h || h.id !== "zvieromix" || h.mal !== mal || h.faza !== "vyber" || h.uroven !== 1) { ch("start " + vek); continue; }
+    render(); if (!main.innerHTML.includes('data-zm="ur"') || !main.innerHTML.includes('data-zm="sposob"') || !main.innerHTML.includes('data-zm="album"')) ch("uvod " + vek);
+    klik({ zm: "ur", u: "2" }); if (h.faza !== "vyber") ch("zamknuta uroven sa spustila"); klik({ zm: "ur", u: "1" }); if (h.faza !== "sklad" || h.kola.length !== 15) ch("uroven 1 " + vek);
+    for (let k = 0; k < ZM_KOL; k++) { const d = h.drahy[h.i], dobry = zmRiesenia(d)[0], zly = zmMixy(d.pon).find(m => zmChyba(d.prek, m) >= 0);
+      klik({ zm: "cast", c: "0", a: "nic" }); const zloz = m => m.forEach((a, c) => { if (d.pon[c].length > 1) klik({ zm: "cast", c: String(c), a }); });
+      if (k === 0) { zloz(zly); klik({ zm: "posli" }); if (h.faza !== "bezi" || h.vysl.ok) ch("zly mix " + vek); klik({ zm: "cast", c: "2", a: d.pon[2][0] }); if (h.mix.join() !== zly.join()) ch("zmena pocas behu"); Zm.stop(); Zm.poBehu(h); if (h.faza !== "sklad" || h.pokus !== 2 || !h.zle.some(z => z.length) || h.skore) ch("po padnuti " + vek); render(); if (!main.innerHTML.includes("nevyšlo")) ch("blato na casti"); }
+      zloz(dobry); klik({ zm: "posli" }); if (!h.vysl.ok) ch("dobry mix nepresiel"); if (k === 1) render(); else { Zm.stop(); Zm.poBehu(h); } if (h.faza === "bezi") Zm.poBehu(h);
+      if (h.faza !== "hotovo" || h.hv !== (k ? 3 : 2) || !h.preco) ch("vysledok kola " + k + " " + vek + " " + h.faza + h.hv); render(); if (!main.innerHTML.includes(zmMeno(dobry)) || !main.innerHTML.includes('data-zm="dalej"')) ch("koniec kola"); klik({ zm: "dalej" }); }
+    if (!h.hotovo || h.skore !== 14 || h.noveUr !== 2 || Zm.odomknute(mal) !== 2 || S.get(rekordKluc("zvieromix"), 0) !== 14) ch("koniec urovne " + vek + " " + h.skore + " " + h.noveUr + " " + S.get(rekordKluc("zvieromix"), 0));
+    if (mal && Zm.odomknute(false) !== 1) ch("urovne sa miesaju"); klik({ zm: "dalsi" }); if (h.uroven !== 2 || h.faza !== "sklad" || h.hotovo) ch("dalsia uroven"); Zm.stop(); }
+  const a = Zm.album(); if (!a.length || new Set(a).size !== a.length || a.some(k => !/^[0-7]{3}$/.test(k)) || Zm.objav(zmZKodu(a[0]))) ch("album");
+  klik({ zm: "spat" }); klik({ zm: "album" }); if (st.hra.faza !== "album" || !main.innerHTML.includes('data-zm="kus"') || !main.innerHTML.includes('data-zm="spat"')) ch("obrazovka albumu"); klik({ zm: "spat" }); if (st.hra.faza !== "vyber") ch("spat z albumu");
+  if (!Postup.hry().includes("zvieromix") || !Postup.hry().includes("zvieromix-v") || DedScena.hry().some(x => x.id === "zvieromix") || !HRY_VID().some(x => x.id === "zvieromix")) ch("zapojenie"); if (!rekordText("zvieromix").includes("14 hviezd")) ch("rekord text " + rekordText("zvieromix"));
+  Zm.stop(); window.Cloud = cloud0; st.hra = hra0; st.vek = vek0; st.dietaId = dieta0; st.body = b0; st.view = v0; render(); }
 /* DEDINKA 5.1: obrazovka (scéna, miesta vecí a hier, voľby, izba, smerovník) */
 { const ch = t => chyby.push("dedinka obrazovka: " + t), b0 = st.body, v0 = st.view;
   st.body = 0; st.view = "dedinka"; render(); let h = main.innerHTML;
   if (!h.includes('data-ded="strom"') || !h.includes('data-ded="dom"') || !DedScena.menuHtml().includes('data-go="hry"') || !h.includes('data-ded-menu') || h.includes('class="ds-n"') || (h.match(/data-ded="hra:/g) || []).length !== 1 || !h.includes('ds-stavba')) ch("nova dedinka: strom, dom, menu so Vsetkymi hrami, bez nadpisu, jedno stavenisko");
   st.body = 700; render(); h = main.innerHTML; const n = DedScena.miestaHier();
   if (n.filter(m => m.stav === "stavba").length !== 1 || n.length !== DedScena.hry().filter(x => x.cena <= 700).length + 1) ch("odomknute hry a jedno stavenisko");
-  if (new Set(DS_HRY_MIESTA.map(m => m.slice(0, 2).join())).size !== DS_HRY_MIESTA.length || DS_HRY_MIESTA.length < Math.max(HRY.filter(x => x.len !== "starsi").length, HRY.filter(x => x.len !== "mladsi").length)) ch("kazda hra ma svoje miesto");
-  HRY.forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
+  if (new Set(DS_HRY_MIESTA.map(m => m.slice(0, 2).join())).size !== DS_HRY_MIESTA.length || DS_HRY_MIESTA.length < Math.max(HRY.filter(x => !x.bezBudovy && x.len !== "starsi").length, HRY.filter(x => !x.bezBudovy && x.len !== "mladsi").length)) ch("kazda hra ma svoje miesto");
+  HRY.filter(x => !x.bezBudovy).forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
   Dedinka.kluceMiest().forEach(k => { const m = dedMiesto(k); if (!m || m.x < 20 || m.x > DS_W - 20) ch("miesto mimo sceny " + k); });
   if (dedMiesto("r9c1") || dedMiesto("x")) ch("zle miesto");
   // 5.17 dvorčeky: v tesnom mieste má chalúpka vždy obidva stĺpiky aj krídla bránky a nič sa nekreslí s chybou; veci na mieste nemajú vlastný sivý tieň, ten je v tráve pod chodníkmi

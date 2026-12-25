@@ -17,7 +17,7 @@ const Postup = {
     v.hry = mapa(x.hry, ID, n => cis(n, 1e6) || null, 80); v.ur = mapa(x.ur, ID, n => cis(n, 99) || null, 80); v.poc = cis(x.poc, 1e6);
     return v;
   },
-  hry: () => [...new Set(HRY.map(h => h.id))],
+  hry: () => [...new Set(HRY.map(h => h.id)), 'zvieromix-v'], // zvieromix-v: druhý spôsob hry má vlastné úrovne (rekord je spoločný)
   // čo má dieťa v tomto zariadení
   stav(id) {
     const den = d => /^\d{4}-\d\d-\d\d$/.test(d || ''), o = k => { const d = S.get(k + '-' + id, null); return d && typeof d === 'object' ? d : {}; }, m = o('misie'), a = o('ang'), zo = (e, f) => Object.fromEntries(Object.entries(e && typeof e === 'object' ? e : {}).map(([k, y]) => [k, f(y || {})]));

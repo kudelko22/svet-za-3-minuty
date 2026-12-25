@@ -53,12 +53,12 @@ const slovoPriklady = n => n === 1 ? 'príklad' : n >= 2 && n <= 4 ? 'príklady'
 const slovoTony = n => n === 1 ? 'farba' : n >= 2 && n <= 4 ? 'farby' : 'farieb';
 const slovoKrtky = n => n === 1 ? 'krtko' : n >= 2 && n <= 4 ? 'krtky' : 'krtkov';
 const slovoBody = n => n === 1 ? 'bod' : n >= 2 && n <= 4 ? 'body' : 'bodov';
-const rekordText = (id, r) => typeof HRY51 !== 'undefined' && HRY51[id] ? `${r} hneď správne` : id === 'sova' || id === 'bubliny' ? `${r} ${slovoBody(r)}` : id === 'opakuj' ? `${r} ${slovoTony(r)}` : id === 'hviezdy' ? `${r} ${slovoHviezdy(r)}` : id === 'krtko' ? `${r} ${slovoKrtky(r)}` : id === 'bubliny' ? `${r} ${slovoPriklady(r)}` : id === 'pocitaj' ? `${r} z 5 hneď správne` : KV_HRY[id] ? `${r} z ${KV_KOL} hneď správne` : id === 'hadaj' ? `${r} z 8 správne` : `${r} ${slovoTahy(r)}`;
+const rekordText = (id, r) => typeof HRY51 !== 'undefined' && HRY51[id] ? `${r} hneď správne` : id === 'zvieromix' ? `${r} ${slovoHviezdy(r)}` : id === 'sova' || id === 'bubliny' ? `${r} ${slovoBody(r)}` : id === 'opakuj' ? `${r} ${slovoTony(r)}` : id === 'hviezdy' ? `${r} ${slovoHviezdy(r)}` : id === 'krtko' ? `${r} ${slovoKrtky(r)}` : id === 'bubliny' ? `${r} ${slovoPriklady(r)}` : id === 'pocitaj' ? `${r} z 5 hneď správne` : KV_HRY[id] ? `${r} z ${KV_KOL} hneď správne` : id === 'hadaj' ? `${r} z 8 správne` : `${r} ${slovoTahy(r)}`;
 // obrázky do hier: najprv z prebratých tém, tie dieťa pozná
 const temyDoHry = n => { const v = TV(), d = mix(v.length).map(i => v[i]); return [...d.filter(t => st.done.includes(t.id)), ...d.filter(t => !st.done.includes(t.id))].slice(0, n); };
 // stav hry v lište: ikona a číslo (Grandstander), pri časovaných hrách aj zostávajúci čas
 const stavCas = h => h.zostava != null ? `<span class="hs-cas${h.beh && h.zostava <= 5 ? ' malo' : ''}">${h.zostava} s</span>` : '';
-const stavHry = h => { const [ik, t] = h.n51 ? Hra51.stav(h) : h.id === 'sova' || h.id === 'krtko' ? ['hviezda', h.skore] : h.id === 'opakuj' ? ['hraj', Math.max(0, h.seq.length - 1)] : h.id === 'hviezdy' ? ['hviezda', h.skore] : h.id === 'bubliny' ? ['check', h.skore] : h.id === 'pocitaj' ? ['check', h.spravne + ' z 5'] : h.kv || h.id === 'hadaj' ? ['check', h.spravne + ' z ' + h.kola.length] : ['znova', h.tahy + ' ' + slovoTahy(h.tahy)]; return `${ikn(ik)}<b>${t}</b>${stavCas(h)}`; };
+const stavHry = h => { const [ik, t] = h.n51 ? Hra51.stav(h) : h.zm ? Zm.stav(h) : h.id === 'sova' || h.id === 'krtko' ? ['hviezda', h.skore] : h.id === 'opakuj' ? ['hraj', Math.max(0, h.seq.length - 1)] : h.id === 'hviezdy' ? ['hviezda', h.skore] : h.id === 'bubliny' ? ['check', h.skore] : h.id === 'pocitaj' ? ['check', h.spravne + ' z 5'] : h.kv || h.id === 'hadaj' ? ['check', h.spravne + ' z ' + h.kola.length] : ['znova', h.tahy + ' ' + slovoTahy(h.tahy)]; return `${ikn(ik)}<b>${t}</b>${stavCas(h)}`; };
 const obnovStavHry = () => { const el = document.getElementById('hra-stav'); if (!el || !st.hra) return; const n = stavHry(st.hra); if (el.innerHTML === n) return; el.innerHTML = n; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
 // Múdra v lište hry reaguje: radosť, povzbudenie, oslava; po chvíli sa vráti k zvedavému pohľadu
 function mudraHra(v, ms = 1500) {
@@ -218,6 +218,8 @@ const Hra = {
     st.flow = null;
     if (HRY51[id]) {
       st.hra = Hra51.novy(id, mal); // 5.1: hry s úrovňami (09b-hry-51.js)
+    } else if (id === 'zvieromix') {
+      st.hra = Zm.novy(mal);
     } else if (id === 'pexeso') {
       const t = temyDoHry(mal ? 6 : 8);
       st.hra = { id, karty: mix(t.length * 2).map(i => t[i % t.length].id), otocene: [], najdene: [], tahy: 0 };
@@ -888,19 +890,19 @@ function pexMriezka() {
 let pexCas = 0;
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { const h = st.hra; if (h && h.id === 'pexeso') pexMriezka(); else if (h && h.id === 'sova' && !h.beh && !h.hotovo) Hra.sovaKresli(h); }, 80); }); // sova pred štartom: otočený displej by plátno len roztiahol
 // výsledok hry: vyjde slnko, Múdra vyskočí, zospodu hárok s výsledkom a tlačidlami (ako pri kvíze)
-const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy'].includes(id) ? 'hviezda' : 'check';
+const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy', 'zvieromix'].includes(id) ? 'hviezda' : 'check';
 function vysledokHry(h) {
   const v = h.hotovo, t = h.id === 'skladacka' ? byId(h.t) : null, dobre = v.hodnota > 0 || ['pexeso', 'skladacka'].includes(h.id);
-  const nadpis = !dobre ? 'Skús to ešte raz!' : ['hviezdy', 'bubliny', 'opakuj', 'sova', 'pocitaj', 'iny', 'tien', 'poradie', 'krtko', 'slovo', 'ine'].includes(h.id) || h.n51 ? 'Pekne!' : 'Hotovo!';
+  const nadpis = !dobre ? 'Skús to ešte raz!' : ['hviezdy', 'bubliny', 'opakuj', 'sova', 'pocitaj', 'iny', 'tien', 'poradie', 'krtko', 'slovo', 'ine'].includes(h.id) || h.n51 || h.zm ? 'Pekne!' : 'Hotovo!';
   const rek = v.novy ? `<span class="pec vysl-pec">${ikn('pohar')}Nový rekord</span>` : v.prvy ? `<span class="pec vysl-pec">${ikn('pohar')}Prvý rekord</span>`
     : v.stary != null ? `<p class="vysl-rek">${ikn('pohar')}Rekord: <b>${rekordText(h.id, v.stary)}</b></p>` : '';
   return `<div class="vysl${dobre ? ' dobre' : ''}" role="dialog" aria-modal="true" aria-labelledby="vysl-n">
     <div class="vysl-scena" aria-hidden="true">${dobre ? `<div class="vysl-slnko">${slnkoKviz(132, 96)}</div>` : ''}<div class="vysl-mud">${mudra(dobre ? 'oslava' : 'povzbudenie', { extra: dobre })}</div>
       <span class="vysl-cislo">${ikn(ikonaHry(h.id))}<b>${v.hodnota}</b></span></div>
     <div class="vysl-harok"><h2 class="n1" id="vysl-n">${nadpis}</h2><p class="vysl-co">${rekordText(h.id, v.hodnota)}</p>
-      ${h.n51 ? Hra51.vysl(h) : ''}${t ? `<p class="vysl-t">Na obrázku je téma „${esc(t.t)}“.</p>` : ''}${rek}
+      ${h.n51 ? Hra51.vysl(h) : h.zm ? Zm.vysl(h) : ''}${t ? `<p class="vysl-t">Na obrázku je téma „${esc(t.t)}“.</p>` : ''}${rek}
       ${odmenyHtml({ noveOdznaky: v.odznaky || [] })}
-      <div class="vysl-tl">${h.n51 && h.noveUr ? `<button class="btn wide vysl-dalsi" data-h51="dalsi">${ikn('hraj')}Ďalší level</button>` : ''}<button class="btn${h.n51 && h.noveUr ? ' dve' : ''} wide" data-hra="${h.id}">${ikn('znova')}Hrať znova</button><button class="btn dve wide" data-hra-spat>${ikn('hry')}Iná hra</button></div></div></div>`;
+      <div class="vysl-tl">${h.noveUr ? `<button class="btn wide vysl-dalsi" data-${h.zm ? 'zm' : 'h51'}="dalsi">${ikn('hraj')}Ďalší level</button>` : ''}<button class="btn${h.noveUr ? ' dve' : ''} wide" data-hra="${h.id}">${ikn('znova')}Hrať znova</button><button class="btn dve wide" data-hra-spat>${ikn('hry')}Iná hra</button></div></div></div>`;
 }
 // výsledok ide priamo do body: v main by ho animácia obrazovky (transform) zviazala s hrou a nebol by cez celú obrazovku
 const zrusVysledok = () => { try { document.querySelectorAll('.vysl').forEach(x => x.remove()); } catch (e) { /* test bez DOM */ } };
@@ -913,6 +915,8 @@ function renderHra() {
   let telo;
   if (h.n51) {
     telo = Hra51.html(h);
+  } else if (h.zm) {
+    telo = Zm.html(h);
   } else if (h.id === 'pexeso') {
     telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>
       <div class="pex-lupa" id="pex-lupa">${pexLupaHtml(h)}</div>`;
@@ -942,12 +946,13 @@ function renderHra() {
   }
   main.classList.add('anim');
   main.innerHTML = `<div class="hra hra-${h.id}">
-    <div class="hra-top"><button class="btn kruh dve" data-hra-spat aria-label="Späť na hry">${ikn('zavriet')}</button><b class="hra-nazov">${info.n}</b><span class="hra-mud" id="hra-mud" aria-hidden="true">${mudra('zvedava')}</span><span class="st cis hra-stav" id="hra-stav" aria-live="polite">${stavHry(h)}</span></div>
+    <div class="hra-top"><button class="btn kruh dve" ${h.zm && h.faza === 'album' ? 'data-zm="spat" aria-label="Späť"' : 'data-hra-spat aria-label="Späť na hry"'}>${ikn('zavriet')}</button><b class="hra-nazov">${info.n}</b><span class="hra-mud" id="hra-mud" aria-hidden="true">${mudra('zvedava')}</span><span class="st cis hra-stav" id="hra-stav" aria-live="polite">${stavHry(h)}</span></div>
     ${telo}</div>`;
   ocisluj();
   if (h.hotovo) ukazVysledok(h); else zrusVysledok();
   if (h.id === 'sova') requestAnimationFrame(() => Hra.sovaKresli(h));
   if (h.id === 'pexeso') pexMriezka();
+  if (h.zm) Zm.po();
 }
 
 /* Ihrisko (zoznam hier, 5.0 variant A): hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */

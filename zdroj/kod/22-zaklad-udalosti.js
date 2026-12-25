@@ -34,6 +34,7 @@ document.addEventListener('click', e => {
   if (d.hraSpat !== undefined && st.view === 'dedinka') { DedScena.zHry(); return; } // 5.1: hra spustená v dedinke sa vráti cez obláčiky
   if (d.hraSpat !== undefined) { Hra.zrus(); Zvuk.play('whoosh'); st.view = 'hry'; render(); scrollTo(0, 0); return; }
   if (d.h51 !== undefined) { Hra51.klik(b, d); return; }
+  if (d.zm !== undefined) { Zm.klik(b, d); return; }
   if (d.bonus) { Bonus.zober(b); return; }
   if (d.pex) { Hra.pex(+d.pex, b); return; }
   if (d.hv) { Hra.chyt(b); return; }
@@ -228,7 +229,7 @@ const Spat = {
     ['.pm', '[data-pm-ok], [data-pm-preskoc]'], ['.ud', '[data-ud-ok], [data-ud-preskoc]'], ['.tr-okno', '[data-tr="zavri"], [data-tr="super"]']],
   BEZ_ESC: '.zk-okno, .plocha-okno, .nov-50, .oslava', // okná bez vlastného Escape
   // obrazovky: prvé viditeľné tlačidlo z prvého výberu, ktorý sedí
-  APPKA: ['[data-auto="stop"]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-dst="zrus"]', '[data-dst="hotovo"]', '[data-izba-spat]', '[data-cesta-spat]', '#main button[aria-label^="Späť"]:not([data-dst])'],
+  APPKA: ['[data-auto="stop"]', '[data-zavriet]', '[data-zm="spat"]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-dst="zrus"]', '[data-dst="hotovo"]', '[data-izba-spat]', '[data-cesta-spat]', '#main button[aria-label^="Späť"]:not([data-dst])'],
   BRANA: ['[data-tvorba-spat]', '[data-spat]', '[data-uvod="volba"]', '[data-rodic-spat]', '[data-pr-zmaz-spat]', '[data-rp-panel]', '[data-rp-vyber]'],
   vidno: el => !!el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
   najdi(vyber, kde = document) { return [...kde.querySelectorAll(vyber)].find(this.vidno) || null; },

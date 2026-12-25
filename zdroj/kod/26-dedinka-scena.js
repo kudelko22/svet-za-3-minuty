@@ -171,7 +171,7 @@ const dedKresba = id => { const v = typeof DED_VEC !== 'undefined' && DED_VEC[id
 const DedScena = {
   x: null, // posun scény do strán ako podiel (stred pohľadu / šírka scény): ostane pri návrate z hry, otočení aj pri stavaní, hoci sa zmení mierka
   navrat: null, // {id, zisk}: z ktorej hry sa dieťa vrátilo (hviezdy sa ukážu pri mieste hry)
-  hry() { return [...HRY_VID()].sort((a, b) => a.cena - b.cena); },
+  hry() { return HRY_VID().filter(h => !h.bezBudovy).sort((a, b) => a.cena - b.cena); },
   // hry v dedinke: odomknuté (aj spiace pri vädnúcom strome) a najbližšia zamknutá ako stavenisko; ostatné ešte nie sú postavené
   miestaHier() {
     const vs = this.hry(), mam = bodyHry(); let dalsia = false;
