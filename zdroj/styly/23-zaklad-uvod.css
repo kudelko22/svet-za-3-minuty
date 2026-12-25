@@ -36,3 +36,9 @@
 @media (prefers-reduced-motion: reduce) {
   .uvod-halo, .uvod-obeh, .uvod-hv, .uvod-bodky i, .uvod.pryc .uvod-in { animation: none !important; transition: none !important; }
 }
+/* 5.17: appka sa nestiahla celá (skript v appka.html za hlavným kódom) */
+.uvod.nejde :is(.uvod-pod, .uvod-bodky) { display: none; }
+.uvod.nejde .uvod-obeh { animation: none; }
+.uvod-chyba { position: absolute; left: 0; right: 0; top: calc(var(--uy, 44vh) + 128px); display: grid; justify-items: center; gap: 14px; padding: 0 24px; text-align: center; }
+.uvod-chyba p { margin: 0; max-width: 22em; font: 600 1.1rem/1.4 var(--fb); color: var(--text); text-wrap: balance; }
+@media (max-height: 520px) { .uvod.nejde .uvod-obeh, .uvod.nejde .uvod-hv { display: none; } .uvod-chyba { top: calc(var(--uy, 44vh) + 62px); } } /* na šírku sa kruh nezmestí */

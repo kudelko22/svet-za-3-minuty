@@ -145,6 +145,8 @@
 //@vloz kod/27b-dedinka-truhla.js
 //@vloz kod/29-uvod-dedinka.js
 </script>
+<!-- 5.17: keď sa niektorý súbor appky nestiahne, hlavný skript nič nevykreslí a ostala by navždy úvodná obrazovka: hláška a nový pokus -->
+<script>(function(){var m=document.getElementById("main"),u=document.getElementById("uvod"),d,b;if(!u||m.firstElementChild)return;u.removeAttribute("aria-hidden");u.classList.add("nejde");d=document.createElement("div");d.className="uvod-chyba";d.setAttribute("role","alert");d.innerHTML='<p>Appka sa nestiahla celá. Skontroluj internet a skús to znova.</p><button type="button" class="btn">Skúsiť znova</button>';b=d.lastChild;b.onclick=function(){b.disabled=true;b.textContent="Skúšam…";location.reload()};u.appendChild(d)})()</script>
 <script type="module">
 //@vloz kod/30-cloud-ucet.js
 //@vloz kod/31-cloud-priatelia.js

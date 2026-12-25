@@ -183,7 +183,7 @@ document.addEventListener('toggle', e => {
   // témy zatvorenej oblasti sa nekreslia (rýchlejšie otvorenie Tém); po otvorení sa doplnia
   if (d.open && !d.querySelector('.row')) fillTemy();
 }, true);
-const rowPostupne = (t, i) => row(t, i > 5);
+const rowPostupne = t => row(t, true);
 function fillTemy() {
   const f = document.getElementById('filtre'), z = document.getElementById('zoznam');
   const kk = kats(), q = bez(st.q.trim()), g = q || st.kat === 'fav' ? null : SKUPINY.find(x => x.id === st.skupina);
@@ -206,11 +206,35 @@ function fillTemy() {
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
   if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
 }
-// 5.17: už zložené obrázky sa doplnia hneď (nebliknú), ostatné po troch na snímku, odhora nadol
+// 5.17: obrázky, ktoré vidno, sa doplnia hneď, ostatné postupne. Pri posúvaní zdržiavalo prvé odkrytie karty (štýl a rozloženie
+// zložitej kresby), preto sa karta pripraví vopred. Kým sa dieťa posúva, len najbližšie karty; ostatné, keď zastane.
+let posunKedy = -1e4;
+document.addEventListener('scroll', () => { posunKedy = performance.now(); }, { capture: true, passive: true });
+const vPokoji = () => performance.now() - posunKedy > 150;
 function doplnObrazky(z) {
-  const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t && o.isConnected) o.innerHTML = svg(t); };
-  const cakaju = [...z.querySelectorAll('.thumb[data-obr]')].filter(o => !SVG_PAMAT[o.dataset.obr] || napln(o));
-  const dalej = () => { cakaju.splice(0, 3).forEach(napln); if (cakaju.length && cakaju[0].isConnected) requestAnimationFrame(dalej); };
-  if (cakaju.length) requestAnimationFrame(dalej);
+  const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t) o.innerHTML = svg(t); };
+  const priprav = k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); const s = k.querySelector('.thumb > svg'); if (s) s.getBoundingClientRect(); };
+  const odObrazovky = k => { const r = k.getBoundingClientRect(); return Math.max(0, r.top - innerHeight, -r.bottom); };
+  let karty = [...z.querySelectorAll('.row')];
+  const hned = karty.filter(k => odObrazovky(k) < 40);
+  hned.forEach(k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); });
+  karty = karty.filter(k => !hned.includes(k));
+  const dalej = () => {
+    if (!karty.length || !karty[0].isConnected) return;
+    const od = performance.now(), kde = karty.map(odObrazovky);
+    do {
+      const i = kde.indexOf(Math.min(...kde)); if (kde[i] > innerHeight / 2 && !vPokoji()) break;
+      priprav(karty[i]); karty.splice(i, 1); kde.splice(i, 1);
+    } while (karty.length && performance.now() - od < 6);
+    requestAnimationFrame(dalej);
+  };
+  requestAnimationFrame(dalej);
 }
+// kresby sa poskladajú vopred po jednej, keď prehliadač nič nerobí (bez stránky, len text do pamäte), aby Témy otvorilo hneď
+function poskladajVopred(i = 0) {
+  if (i >= T.length) return;
+  const dalej = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 60);
+  dalej(() => { if (vPokoji() && !document.hidden) { try { svg(T[i]); } catch (e) { /* chybná kresba sa ukáže až v zozname */ } i++; setTimeout(poskladajVopred, 0, i); } else setTimeout(poskladajVopred, 400, i); });
+}
+addEventListener('load', () => setTimeout(poskladajVopred, 2500));
 
