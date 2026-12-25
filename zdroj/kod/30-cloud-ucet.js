@@ -167,7 +167,7 @@ const Cloud = {
     casovac = setTimeout(ulozAktivne, 800);
     pokrokOznac(); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne odoslať
   },
-  ulozHned() { if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
+  ulozHned() { postupHned = true; if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
   // dedinka dieťaťa (rodiny/<uid>/deti/<id>/hra/dedinka): zmena sa uloží o chvíľu; pred zápisom sa uloží aj pokrok (pravidlá porovnávajú minuté hviezdy s `body`)
   naplanujDedinku(id) {
     if (!this.pouzivatel || !id || Dedinka.id !== id || !Dedinka.d) return;

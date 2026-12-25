@@ -168,7 +168,7 @@ function posli() {
         Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); return;
       }
     }
-    if (!Object.keys(caka.pokrok).length) { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); }
+    if (!Object.keys(caka.pokrok).length) { Cloud.stavUlozenia = Object.keys(caka.postup).some(zakazany) ? 'Hviezdy a témy sú v cloude ✓ Misie a rekordy sú zatiaľ len v tomto zariadení.' : 'Všetko je uložené v cloude ✓'; obnovStav(); }
   })().catch(() => { // bez siete: skúsi sa znova o chvíľu alebo hneď, keď sa ozve cloud
     if (C.pouzivatel === u) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); clearTimeout(znovaCas); znovaCas = setTimeout(posli, 20000); }
   }).finally(() => { if (posiela === beh) posiela = null; });
@@ -221,7 +221,7 @@ function dedinkaStart(id) {
 }
 function ulozDedinkuHned() {
   clearTimeout(casovacDedinky); casovacDedinky = null;
-  if (!Cloud.pouzivatel) return; postupHned = true;
+  if (!Cloud.pouzivatel) return;
   if (casovac) { clearTimeout(casovac); ulozAktivne(); } // najprv pokrok (body), potom dedinka
   posli();
 }
