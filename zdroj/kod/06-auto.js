@@ -1,16 +1,22 @@
 /* Režim do auta: appka prečíta tému, príklad, otázky na rozhovor aj kvíz; rodič za volantom nemusí nič ťukať */
-const vetyZ = txt => txt.replace(/([.!?…])\s+/g, '$1\u0001').split('\u0001').filter(Boolean); // bez lookbehind (starší Safari)
-let drzanie = null; // obrazovka počas jazdy nezhasne
+// bez lookbehind (starší Safari); po radovej číslovke (19. storočie, 1. januára) sa veta nekončí
+const vetyZ = txt => txt.replace(/([.!?…])\s+/g, (x, z, i, s) => { const p = s[i + x.length] || ''; return z === '.' && /\d/.test(s[i - 1] || '') && p !== p.toUpperCase() ? x : z + '\u0001'; }).split('\u0001').filter(Boolean);
+let drzanie = null, drzat = false; // obrazovka počas jazdy nezhasne
 async function drzObrazovku(zapni) {
+  drzat = zapni;
   try {
-    if (zapni && 'wakeLock' in navigator && !drzanie) { drzanie = await navigator.wakeLock.request('screen'); drzanie.addEventListener('release', () => { drzanie = null; }); }
+    if (zapni && 'wakeLock' in navigator && !drzanie) {
+      const d = await navigator.wakeLock.request('screen');
+      if (!drzat || drzanie) { await d.release(); return; } // medzitým sa režim skončil
+      drzanie = d; d.addEventListener('release', () => { if (drzanie === d) drzanie = null; });
+    }
     if (!zapni && drzanie) { const d = drzanie; drzanie = null; await d.release(); }
   } catch (e) { drzanie = null; }
 }
 // v pozadí telefón čítanie aj odpočet zastaví, preto pauza (inak by appka potichu preskakovala vety)
 document.addEventListener('visibilitychange', () => {
   if (!st.auto) return;
-  if (!document.hidden) drzObrazovku(true);
+  if (!document.hidden) { if (st.auto.stav !== 'koniec' || st.auto.odpocet) drzObrazovku(true); }
   else if (st.auto.stav === 'hovori' || st.auto.stav === 'caka') Auto.ovladaj('pauza');
 });
 document.addEventListener('change', e => {
@@ -41,19 +47,22 @@ function autoPlan(t) {
   pridaj('vlajka', 'Hotovo', [], [{ typ: 'koniec' }]);
   return { segs, kroky };
 }
-function povedzAuto(text, hotovo) {
+// zlyhal: hlas sa vôbec neozval (chyba alebo telefón bez hlasu); nahlásený koniec aj vypršaná poistka po začatej vete idú ďalej
+function povedzAuto(text, hotovo, zlyhal = hotovo) {
   const casti = Array.isArray(text) ? text : [text], veta = spojVety(casti);
-  let hotove = false;
-  const koniec = () => { if (hotove) return; hotove = true; clearTimeout(poistka); hotovo(); };
-  const poistka = setTimeout(koniec, 3000 + veta.length * 110); // niektoré telefóny koniec vety neohlásia
-  if (Nahravky.moze(casti)) { Nahravky.hraj(casti, koniec, () => povedzAuto(veta, hotovo)); return; }
+  let hotove = false, zacala = false;
+  const raz = fn => () => { if (hotove) return; hotove = true; clearTimeout(poistka); fn(); };
+  const koniec = raz(hotovo), nejde = raz(zlyhal);
+  const poistka = setTimeout(() => { let hra = zacala; try { hra = hra || speechSynthesis.speaking; } catch (e) {} (hra ? koniec : nejde)(); }, 3000 + veta.length * 110); // niektoré telefóny koniec vety neohlásia
+  if (Nahravky.moze(casti)) { zacala = true; Nahravky.hraj(casti, koniec, raz(() => povedzAuto(veta, hotovo, zlyhal))); return; }
   try {
     const u = new SpeechSynthesisUtterance(veta), v = hlasSk();
     u.lang = 'sk-SK'; u.rate = .95; if (v) u.voice = v;
+    u.onstart = () => { zacala = true; };
     u.onend = koniec;
-    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') koniec(); };
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') nejde(); };
     speechSynthesis.speak(u);
-  } catch (e) { koniec(); }
+  } catch (e) { nejde(); }
 }
 function dokonciAuto(t) {
   if (Precvic.je(st.auto)) return Precvic.prazdne();
@@ -104,7 +113,7 @@ const Auto = {
     const dalej = () => { if (st.auto !== a || a.gen !== gen) return; a.k++; this.hraj(); };
     if (krok.typ === 'koniec') { this.koniec(); return; }
     if (a.stav === 'rucne') { obnovAuto(); return; } // bez hlasu: celý text na obrazovke, ďalej ťuknutím
-    if (krok.typ === 'veta') { a.stav = 'hovori'; obnovAuto(); povedzAuto(krok.text, dalej); }
+    if (krok.typ === 'veta') { a.stav = 'hovori'; obnovAuto(); povedzAuto(krok.text, dalej, () => { if (st.auto === a && a.gen === gen) this.bezHlasu(); }); }
     else if (krok.typ === 'pauza') {
       a.stav = 'caka'; a.zostava = krok.s; obnovAuto();
       a.odpocet = setInterval(() => {
@@ -114,6 +123,11 @@ const Auto = {
         if (a.zostava <= 0) { clearInterval(a.odpocet); a.odpocet = null; a.stav = 'hovori'; dalej(); }
       }, 1000);
     } else if (krok.typ === 'zvuk') { Zvuk.play(krok.z); setTimeout(dalej, 700); }
+  },
+  // hlas zlyhal: téma sa nesmie sama potichu preskákať až po hviezdy, ďalej sa ide ťuknutím
+  bezHlasu() {
+    this.zrus(); st.auto.stav = 'rucne'; obnovAuto();
+    toast('Hlas sa nepodarilo spustiť. Text si prečítajte a ťuknite na Ďalej.');
   },
   koniec() {
     const a = st.auto, t = byId(a.tid);
@@ -125,10 +139,12 @@ const Auto = {
       + v.noveOdznaky.map(o => ` Nový odznak: ${o.n}.`).join('') + v.noveOdmeny.map(r => ` Pre postavičku máš ${NAZVY_ODMIEN[r.kluc]}.`).join('') + (v.noveHry || []).map(x => ` Odomkla sa nová hra ${x.n}.`).join('')
       + (a.pokracovat && a.dalsia && !a.precvic ? ' O chvíľu pokračujeme ďalšou témou.' : '');
     const pokracuj = () => {
-      if (st.auto !== a || a.gen !== gen || !a.pokracovat || !a.dalsia || a.precvic) return;
+      if (st.auto !== a || a.gen !== gen) return;
+      if (!a.pokracovat || !a.dalsia || a.precvic) { drzObrazovku(false); return; }
       a.zostava = 10; obnovKoniecAuto();
       a.odpocet = setInterval(() => {
         if (st.auto !== a || a.gen !== gen) { clearInterval(a.odpocet); return; }
+        if (document.hidden) return; // v pozadí sa ďalšia téma sama nespustí
         a.zostava--; obnovKoniecAuto();
         if (a.zostava <= 0) { clearInterval(a.odpocet); a.odpocet = null; Auto.start(a.dalsia); }
       }, 1000);
@@ -146,8 +162,9 @@ const Auto = {
     if (co === 'dalsia') { if (a.dalsia) this.start(a.dalsia); return; }
     if (a.stav === 'koniec') return;
     if (co === 'pauza') {
-      if (a.stav === 'pauza') { a.stav = 'hovori'; this.hraj(); }
-      else if (a.stav !== 'rucne') { this.zrus(); a.stav = 'pauza'; obnovAuto(); }
+      if (a.stav === 'rucne' && !('speechSynthesis' in window)) toast('Tento telefón nevie čítať nahlas.');
+      else if (a.stav === 'pauza' || a.stav === 'rucne') { a.stav = 'hovori'; this.hraj(); } // bez hlasu: skúsi ho ešte raz
+      else { this.zrus(); a.stav = 'pauza'; obnovAuto(); }
       return;
     }
     const seg = (a.kroky[a.k] || a.kroky[a.kroky.length - 1]).seg, zaciatok = i => a.kroky.findIndex(k => k.seg === i);
@@ -196,7 +213,7 @@ function obnovAuto() {
   cesta.style.setProperty('--p', p.toFixed(3));
   cesta.setAttribute('aria-valuenow', Math.round(p * 100)); cesta.setAttribute('aria-valuetext', AUTO_USEKY[Math.min(u, 3)]);
   el('auto-useky').querySelectorAll('span').forEach((s, i) => { s.classList.toggle('h', i < u); s.classList.toggle('tu', i === u); });
-  const pz = el('auto-pauza'), stoji = a.stav === 'pauza';
+  const pz = el('auto-pauza'), stoji = a.stav === 'pauza' || a.stav === 'rucne';
   if (pz.dataset.stoji !== String(stoji)) { pz.dataset.stoji = stoji; pz.innerHTML = stoji ? ikn('hraj') + '<span>Pokračovať</span>' : ikn('pauza') + '<span>Pauza</span>'; }
 }
 function obnovKoniecAuto() {

@@ -18,7 +18,7 @@ zvierata|fish|ryba|fiš|1
 zvierata|horse|kôň|hórs|1
 zvierata|cow|krava|kau|1
 zvierata|pig|prasiatko|pig|1
-zvierata|rabbit|zajac|rebit|1
+zvierata|rabbit|králik|rebit|1
 zvierata|mouse|myš|maus|1
 zvierata|duck|kačka|dak|1
 zvierata|sheep|ovca|šíp|2
@@ -211,7 +211,7 @@ skola|story|príbeh|stóri|1
 skola|letter|písmeno|letr|2
 skola|word|slovo|wörd|1
 skola|map|mapa|mep|1
-telo|arm|rameno|ám|1
+telo|arm|paža, celá ruka|ám|1
 telo|leg|noha|leg|1
 telo|finger|prst|fingr|1
 telo|tooth|zub|túth|2
@@ -256,7 +256,7 @@ slovesa|wash|umývať|woš|2
 slovesa|listen|počúvať|lisn|2
 slovesa|climb|liezť|klajm|2
 slovesa|fly|lietať|flaj|1
-slovesa|throw|hodiť|srou|2
+slovesa|throw|hodiť|throu|2
 slovesa|catch|chytiť|keč|2
 priroda|sky|obloha|skaj|1
 priroda|forest|les|forist|2
@@ -313,7 +313,7 @@ cas|spring|jar|spring|1
 cas|autumn|jeseň|ótm|2
 cas|sunny|slnečno|sani|1
 cas|warm|teplý|wórm|1
-cas|birthday|narodeniny|bördej|1
+cas|birthday|narodeniny|börthdej|1
 cas|hour|hodina|auer|2
 cas|minute|minúta|minit|2
 pocity|happy|šťastný|hepi|1
@@ -882,7 +882,7 @@ The monkey eats a banana.|Opica papá banán.|banana|jedlo|2
 It is snowing and the wind is cold.|Sneží a vietor je studený.|wind|cas|2
 My grandpa reads in the kitchen.|Môj dedko číta v kuchyni.|kitchen|domov|2
 The train is faster than the bus.|Vlak je rýchlejší ako autobus.|train|mesto|2
-I have a little rabbit.|Mám malého zajaca.|rabbit|zvierata|1
+I have a little rabbit.|Mám malého králika.|rabbit|zvierata|1
 She is my best friend.|Ona je moja najlepšia kamarátka.|friend|ludia|2
 We eat bread and cheese.|Jeme chlieb a syr.|cheese|jedlo|1
 The lion is a big cat.|Lev je veľká mačka.|lion|zvierata|2
@@ -1031,7 +1031,7 @@ The candle is on the cake.|Sviečka je na torte.|candle|veci|1
 The bottle is empty.|Fľaša je prázdna.|bottle|veci|1
 Dad uses a hammer.|Otec používa kladivo.|hammer|veci|2
 A snail is very slow.|Slimák je veľmi pomalý.|slow|opacne|1
-A rabbit is fast.|Zajac je rýchly.|fast|opacne|1
+A rabbit is fast.|Králik je rýchly.|fast|opacne|1
 The giraffe is tall.|Žirafa je vysoká.|tall|opacne|1
 My grandpa is old.|Môj dedko je starý.|old|opacne|1
 A lemon is sour.|Citrón je kyslý.|sour|opacne|2

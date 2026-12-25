@@ -825,7 +825,7 @@ const KV_HRY = {
     const dlhe = vsetky.filter(x => x.s.length >= 6), ok = dlhe.length >= KV_KOL ? dlhe : vsetky; // starší dostanú dlhšie slová
     return mix(ok.length).slice(0, KV_KOL).map(i => {
       const x = ok[i], p = [...x.s.toLocaleUpperCase('sk')];
-      let ml; do ml = mix(p.length); while (ml.every((x, j) => x === j));
+      let ml; do ml = mix(p.length); while (ml.every((x, j) => p[x] === p[j])); // KAKTUS s vymenenými K by bol poskladaný hneď
       return { prompt: `<div class="frame hadaj-obr">${x.obr()}</div>`, otazka: 'Poskladaj slovo z písmen', moz: ml.map(j => ({ z: p[j], html: p[j], sl: p[j] })), sprav: p, sloty: true, tm: 'pismena', tr: 'obraz' };
     });
   },

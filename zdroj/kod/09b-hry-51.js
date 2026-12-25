@@ -392,8 +392,8 @@ const HRY51 = {
 };
 
 /* Kto sa skryl?: ciele (kresby Dedinky) a ich mená (koho hľadáme / všetky) */
-const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježkov'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíkov'],
-  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiakov'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
+const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježky'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíky'],
+  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiaky'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
 const SKR_CIELE = Object.keys(SKR_MENA).filter(k => k !== 'huby');
 const SKR_INE = ['sliepka', 'kacka', 'zajac', 'jez', 'macka', 'ovca', 'pes', 'studna', 'strasiak', 'sud', 'hojdacka', 'slnecnica', 'kvety', 'kamene', 'seno', 'lavicka', 'tulipany', 'huby', 'schranka'];
 const SKR_STROMY = ['gulaty', 'smrek', 'breza', 'jablon', 'ceresna'];
@@ -472,11 +472,11 @@ const SLAB_SL = [
 
 /* I alebo Y?: {písmeno} je medzera; y a i podľa úrovne */
 const YPS_SL = [
-  { y: ['d{y}m', 't{y}č', 'k{y}tica', 'ch{y}ba', 'ch{y}tať', 'd{y}ňa', 't{ý}ždeň', 'k{y}slý', 'd{ý}chať'], i: ['ž{i}rafa', 'š{i}ška', 'č{i}apka', 'c{i}tron', 'č{í}slo', 'š{i}kovný', 'c{i}bula', 'ž{i}ak', 'š{í}p', 'č{i}stý', 'c{í}tiť'] },
-  { y: ['b{y}ť', 'b{y}t', 'ob{y}vateľ', 'b{y}dlisko', 'nab{y}tok', 'dob{y}tok', 'kob{y}la', 'b{ý}k', 'b{y}strý', 'b{y}lina', 'príb{y}tok'], i: ['b{i}cykel', 'b{i}č', 'b{i}ť', 'b{i}tka', 'b{i}ely', 'ob{i}lie', 'b{i}zón'] },
-  { y: ['m{y}', 'm{y}š', 'm{y}dlo', 'm{y}slieť', 'hm{y}z', 'm{ý}liť sa', 'm{y}kať', 'm{ý}to', 'p{y}cha', 'p{y}sk', 'p{ý}tať sa', 'kop{y}to', 'slep{ý}š', 'p{y}tliak'], i: ['m{i}lý', 'm{i}nca', 'm{i}sa', 'm{i}núta', 'p{i}vo', 'p{í}smeno', 'p{í}la', 'p{i}ť', 'p{i}škóta'] },
-  { y: ['r{y}ba', 'r{ý}chly', 'r{y}ža', 'r{y}ť', 'kr{y}ť', 'hr{ý}zť', 'r{y}s', 'r{y}tier', 's{y}n', 's{y}r', 's{ý}ty', 's{y}pať', 's{ý}korka', 's{y}čať'], i: ['r{í}bezle', 'r{i}ad', 'kr{i}eda', 'kr{í}dlo', 's{i}la', 's{i}lný', 's{i}to', 's{i}vý', 's{i}rota'] },
-  { y: ['v{y}', 'v{y}soký', 'v{ý}let', 'v{ý}r', 'zv{y}k', 'v{y}ť', 'jaz{y}k', 'naz{ý}vať', 'l{y}že', 'l{y}žica', 'ml{y}n', 'pl{y}tký', 'bl{ý}skať', 'l{ý}tko', 'l{y}sý', 'pl{y}n'], i: ['v{i}dlička', 'v{i}dieť', 'z{i}ma', 'l{i}st', 'l{í}ška', 'l{i}pa', 'v{i}nič', 'z{i}nok'] },
+  { y: ['d{y}m', 't{y}č', 'k{y}tica', 'ch{y}ba', 'ch{y}tať', 'd{y}ňa', 't{ý}ždeň', 'k{y}slý', 'd{ý}chať'], i: ['ž{i}rafa', 'š{i}ška', 'č{i}apka', 'c{i}trón', 'č{í}slo', 'š{i}kovný', 'c{i}buľa', 'ž{i}ak', 'š{í}p', 'č{i}stý', 'c{í}tiť'] },
+  { y: ['b{y}ť malý', 'b{y}tovka', 'ob{y}vateľ', 'b{y}dlisko', 'náb{y}tok', 'dob{y}tok', 'kob{y}la', 'b{ý}k', 'b{y}strý', 'b{y}lina', 'príb{y}tok'], i: ['b{i}cykel', 'b{i}č', 'b{i}ť sa', 'b{i}tka', 'b{i}ely', 'ob{i}lie', 'b{i}zón'] },
+  { y: ['m{y}š', 'm{y}dlo', 'm{y}slieť', 'hm{y}z', 'm{ý}liť sa', 'm{y}kať', 'm{ý}to', 'p{ý}cha', 'p{y}sk', 'p{ý}tať sa', 'kop{y}to', 'slep{ý}š', 'p{y}tliak'], i: ['m{i}lý', 'm{i}nca', 'm{i}sa', 'm{i}núta', 'p{i}vo', 'p{í}smeno', 'p{í}la', 'p{i}ť', 'p{i}škóta'] },
+  { y: ['r{y}ba', 'r{ý}chly', 'r{y}ža', 'kr{y}ť', 'hr{ý}zť', 'r{y}s', 'r{y}tier', 's{y}n', 's{y}r', 's{ý}ty', 's{y}pať', 's{ý}korka', 's{y}čať'], i: ['r{í}bezle', 'r{i}ad', 'kr{i}eda', 'kr{í}dlo', 's{i}la', 's{i}lný', 's{i}to', 's{i}vý', 's{i}rota'] },
+  { y: ['v{y}', 'v{y}soký', 'v{ý}let', 'zv{y}k', 'jaz{y}k', 'naz{ý}vať', 'l{y}žovať', 'l{y}žica', 'ml{y}n', 'pl{y}tký', 'bl{ý}skať', 'l{ý}tko', 'l{y}sý', 'pl{y}n'], i: ['v{i}dlička', 'v{i}dieť', 'z{i}ma', 'l{i}st', 'l{í}ška', 'l{i}pa', 'v{i}nič', 'z{i}nok'] },
 ];
 
 /* Cestička: mapa n × n, 0 tráva, 1 prekážka; BFS overí, že sa dá prejsť, a spočíta najkratšiu cestu */
@@ -520,6 +520,7 @@ const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[
 const cesDoma = (h, k) => h.hv && h.poz[0] === k.g[0] && h.poz[1] === k.g[1];
 // plán: Múdra prejde kroky jeden po druhom; pri náraze alebo mimo domčeka sa vráti na štart a plán ostane na opravu
 function cesChod(h, k) {
+  clearTimeout(h.dalsia); // návrat na štart po pokazenom pláne by Múdru vrátil uprostred novej cesty
   h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('start'); Hra51.obnov();
   const krok = () => {
     if (st.hra !== h) return;

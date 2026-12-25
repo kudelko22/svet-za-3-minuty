@@ -7,6 +7,12 @@ const Ang = {
   splnenaDnes() { return !!this.data().dni[key(new Date())]; },
   rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
   mix(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  /* Dva preklady, ktoré by mohli byť obidva správne (ťažký / ťažký, náročný; vysoký / vysoko; mesto / veľkomesto): nesmú stáť vedľa seba v možnostiach */
+  blizke: [['smart', 'clever'], ['town', 'city'], ['home', 'house'], ['job', 'work'], ['tall', 'big'], ['high', 'big'], ['see', 'look'], ['say', 'speak'], ['thanks', 'thank you'], ['stone', 'rock'], ['tummy', 'stomach'], ['pupil', 'student']],
+  podobne(a, b) {
+    const kor = w => w.sk ? w.sk.toLowerCase().split(/[ ,]+/).filter(x => x.length > 3).map(x => x.slice(0, 5)) : [], kb = kor(b);
+    return kor(a).some(x => kb.includes(x)) || this.blizke.some(p => p.includes(a.en) && p.includes(b.en));
+  },
   /* 6 otázok na daný deň; extra = ďalšie kolo navyše (bez bodov) */
   otazky(den, extra = 0, skup = '') {
     const mlad = st.vek !== 'starsi', W = ANG_SLOVA.filter(w => !mlad || w.u === 1), V = ANG_VETY.filter(v => !mlad || v.u === 1);
@@ -19,7 +25,7 @@ const Ang = {
     const ws = this.mix(WG, this.rng(11 + sz)), vs = this.mix(VG, this.rng(23 + sz)), r = this.rng(den * 31 + extra * 977 + 5 + sz);
     const w = i => ws[(den * 4 + extra * 4 + i) % ws.length], v = i => vs[(den * 2 + extra * 2 + i) % vs.length];
     const vyber = (spravne, pool, f) => {
-      const ine = this.mix(pool.filter(x => f(x) !== f(spravne)), r), dobre = [...ine.filter(x => x.g === spravne.g), ...ine.filter(x => x.g !== spravne.g)];
+      const ine = this.mix(pool.filter(x => f(x) !== f(spravne) && !this.podobne(x, spravne)), r), dobre = [...ine.filter(x => x.g === spravne.g), ...ine.filter(x => x.g !== spravne.g)];
       const uniq = []; for (const x of dobre) if (!uniq.some(y => f(y) === f(x))) uniq.push(x);
       return this.mix([spravne, ...uniq.slice(0, 2)], r);
     };
@@ -34,7 +40,7 @@ const Ang = {
       const viacOdpovedi = ['farby', 'cisla', 'pocity'].includes(x.g) || (x.g === 'cas' && !['week', 'wind', 'birthday'].includes(x.v));
       if (medzera && !viacOdpovedi && re.test(x.en)) {
         const sl = ANG_SLOVA.find(y => y.en === x.v && y.g === x.g) || { g: x.g, en: x.v }, zdroj = W.filter(y => y.g === x.g).length >= 3 ? W : ANG_SLOVA, o = vyber(sl, zdroj, y => y.en).map(y => y.en);
-        return { t: 'Doplň chýbajúce slovo', slovo: x.en.replace(re, '_____'), o, s: o.indexOf(x.v), vys: `${x.en} znamená: ${x.sk}` };
+        return { t: `Doplň chýbajúce slovo: ${x.sk}`, slovo: x.en.replace(re, '_____'), o, s: o.indexOf(x.v), vys: `${x.en} znamená: ${x.sk}` };
       }
       const o = this.mix([x, ...this.mix(V.filter(y => y.sk !== x.sk), r).slice(0, 2)], r).map(y => y.sk);
       return { t: 'Čo znamená veta', slovo: x.en, o, s: o.indexOf(x.sk), vys: `${x.en} znamená: ${x.sk}` };
@@ -67,7 +73,7 @@ const Ang = {
   },
   kvizKarta(ik, nazov, pocet, hotovo, atr, i, farba) {
     return `<button class="ang-kv${hotovo ? ' hotova' : ''}" ${atr} style="--i:${i};--c:${farba}"><span class="ang-ik">${ik}</span>
-      <span class="ang-kv-t"><b>${esc(nazov)}</b><small>${pocet} otázok</small></span>${hotovo ? `<span class="badge ok" aria-label="Hotovo">✓</span>` : '<span class="badge new">Nové</span>'}</button>`;
+      <span class="ang-kv-t"><b>${esc(nazov)}</b><small>${pocet} ${pocet === 1 ? 'otázka' : pocet > 1 && pocet < 5 ? 'otázky' : 'otázok'}</small></span>${hotovo ? `<span class="badge ok" aria-label="Hotovo">✓</span>` : '<span class="badge new">Nové</span>'}</button>`;
   },
   hub() {
     const ok = this.splnenaDnes(), s = this.sucet(), lek = ANGT(), d = this.data(), sk = d.skup || {};
@@ -83,7 +89,7 @@ const Ang = {
         <div class="ang-stats"><div class="card mini" style="--c:var(--coral-l)"><b>${s.n}</b><small>${s.n === 1 ? 'kvízik' : s.n > 1 && s.n < 5 ? 'kvíziky' : 'kvízikov'}</small></div>
         <div class="card mini" style="--c:var(--leaf-l)"><b>${s.bezChyby}</b><small>bez chyby</small></div></div></section>
       <section class="sec"><h2 class="h2">Anglické lekcie</h2><p class="muted">Pôvodné anglické témy s kvízom, otvor si ktorúkoľvek.</p>
-        <div class="ang-kvizy">${lek.map(t => this.kvizKarta(IK_KAT.anglictina, t.t, (t.z || []).length, st.done.includes(t.id), `data-start="${t.id}"`, n++, 'var(--coral-l)')).join('')}</div></section>`;
+        <div class="ang-kvizy">${lek.map(t => this.kvizKarta(IK_KAT.anglictina, t.t, (t.z || []).filter(pre).length, st.done.includes(t.id), `data-start="${t.id}"`, n++, 'var(--coral-l)')).join('')}</div></section>`;
   },
   render() {
     const q = st.ang;
@@ -92,7 +98,7 @@ const Ang = {
     const pokrok = `<div class="ang-pokrok" aria-label="Otázka ${q.i + 1} z ${q.qs.length}">${q.qs.map((_, i) => `<i class="${i < q.i || (i === q.i && q.spravne) ? 'ok' : i === q.i ? 'ted' : ''}"></i>`).join('')}</div>`;
     const top = `<div class="hra-top"><button class="btn kruh dve" data-ang-spat aria-label="Späť na angličtinu">${ikn('zavriet')}</button><b class="hra-nazov">${q.skup ? esc(ANG_SKUPINY[q.skup]) : 'Kvízik z angličtiny'}</b></div>`;
     if (k) return `${top}<section class="card misia-pribeh ang-koniec" style="text-align:center">${q.precvic ? '<div>' + Precvic.stitok() + '</div>' : ''}<b class="misia-typ">${q.precvic ? 'Dobre si si to zopakoval' : 'Hotovo!'}</b><p>${q.chyby ? 'Chyby sú v poriadku, tak sa človek učí.' : 'Bez chyby.'} ${q.precvic ? '' : q.skup ? 'Môžeš si ho zahrať znova, otázky sa menia.' : 'Zajtra príde nový kvízik.'}</p></section>
-      ${q.precvic ? '<p class="muted">Len na precvičenie: hviezdičky ani séria sa nezmenili. Ten deň ti ostáva vynechaný.</p>' : k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : '<p class="muted">Hviezdy za dnes už máš. Tu ide hlavne o učenie.</p>'}
+      ${q.precvic ? '<p class="muted">Len na precvičenie: hviezdičky ani séria sa nezmenili. Ten deň ti ostáva vynechaný.</p>' : k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : `<p class="muted">${this.data().bodyDen === key(new Date()) ? 'Hviezdy za dnes už máš.' : 'Tento kvíz bol bez hviezd. Tie čakajú v kvíziku dňa.'} Tu ide hlavne o učenie.</p>`}
       ${odmenyHtml(k)}<button class="btn wide cta" data-ang-spat>Späť na angličtinu</button>`;
     return `${top}${pokrok}${q.precvic ? Precvic.stitok() + Precvic.poznamka() : q.nahliad ? '<p class="muted">Tento kvízik sa počíta bez hviezd.</p>' : ''}
       <section class="card ang-otazka"><span>${esc(o.t)}</span><span class="ang-slovo">${esc(o.slovo)}</span></section>
