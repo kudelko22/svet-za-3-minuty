@@ -123,6 +123,7 @@ Object.assign(Cloud, {
       for (const d of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
         await zmazPriatelov(d.id);
         await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'dedinka'));
+        await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'postup'));
         await deleteDoc(d.ref);
       }
       for (const c of [['rodiny', uid, 'rodic', 'profil'], ['rodiny', uid, 'rodic', 'suhlas'], ['pokrok', uid], ['statistiky', uid]]) await deleteDoc(doc(db, ...c));
@@ -142,7 +143,7 @@ Object.assign(Cloud, {
       const rodic = await jeden('rodiny', uid, 'rodic', 'profil'); if (rodic) delete rodic.pin;
       const deti = [];
       for (const x of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
+        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), misieAnglictinaHry: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'postup'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
         if (d.profilPrePriatelov) {
           d.ziadostiOPriatelstvo = await zoznam('profily', x.id, 'ziadosti');
           d.priatelia = [];

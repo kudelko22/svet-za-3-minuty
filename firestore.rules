@@ -80,6 +80,19 @@ service cloud.firestore {
     function platneZiadosti(d) {
       return d.keys().hasOnly(['komu', 'upravene']) && d.komu is map && d.komu.size() <= 60 && d.upravene == request.time;
     }
+    // Misie, angličtina a hry (5.17): hra/postup, samostatný dokument, ktorý staršia appka nepozná a neprepíše. Obsah máp sa kontroluje len veľkosťou.
+    function platnyPostup(d) {
+      return d.keys().hasOnly(['v', 'mis', 'mu', 'ang', 'skup', 'hry', 'ur', 'poc', 'hv', 'zn', 'upravene'])
+        && d.v is int && d.v == 1
+        && d.mis is map && d.mis.keys().hasOnly(['hot', 'den', 'dnes']) && d.mis.hot is map && d.mis.hot.size() <= 500
+        && d.mis.den is string && d.mis.den.size() <= 10 && d.mis.dnes is string && d.mis.dnes.size() <= 20
+        && d.mu is int && d.mu >= 0 && d.mu <= 3
+        && d.ang is map && d.ang.keys().hasOnly(['dni', 'den']) && d.ang.dni is map && d.ang.dni.size() <= 1000 && d.ang.den is string && d.ang.den.size() <= 10
+        && d.skup is map && d.skup.size() <= 60 && d.hry is map && d.hry.size() <= 80 && d.ur is map && d.ur.size() <= 80
+        && d.poc is int && d.poc >= 0 && d.poc <= 1000000
+        && d.hv is map && d.hv.size() <= 200 && d.zn is string && d.zn.size() <= 400
+        && d.upravene == request.time;
+    }
     match /rodiny/{uid}/deti/{dieta}/hra/{dok} {
       allow read, delete: if jeMoj(uid);
       allow create, update: if smiePisat(uid) && dieta.matches('^[a-z0-9]{6,32}$')
@@ -87,7 +100,8 @@ service cloud.firestore {
         && ((dok == 'dedinka' && platnaDedinka(request.resource.data, uid, dieta)
           // štart (hviezdy pri založení dedinky) sa už nemení, inak by sa dal mešec nafúknuť
           && (resource == null || request.resource.data.start == resource.data.start))
-          || (dok == 'ziadosti' && platneZiadosti(request.resource.data)));
+          || (dok == 'ziadosti' && platneZiadosti(request.resource.data))
+          || (dok == 'postup' && platnyPostup(request.resource.data)));
     }
 
     // ---- Profil rodiča (verzia 3.5): jeden na rodinu, PIN len ako PBKDF2 hash; nikdy sa nezverejňuje (nie je v profily, kody ani správach) ----

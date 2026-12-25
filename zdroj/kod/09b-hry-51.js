@@ -77,7 +77,7 @@ const Hra51 = {
   koniec(h) {
     const mam = this.odomknute(h.id, h.mal), vs = this.urovne(h.id, h.mal);
     h.noveUr = null;
-    if (h.spravne >= Math.ceil(h.kola.length * H51_DOBRE) && h.uroven === mam && mam < vs.length) { S.set(h51Kluc(h.id), mam + 1); h.noveUr = mam + 1; }
+    if (h.spravne >= Math.ceil(h.kola.length * H51_DOBRE) && h.uroven === mam && mam < vs.length) { Postup.zmen(st.dietaId, () => S.set(h51Kluc(h.id), mam + 1)); h.noveUr = mam + 1; }
     Hra.koniec(false, h.spravne);
   },
   // po dohratej úrovni je h.i za posledným kolom: prekreslenie (napríklad po uložení z cloudu) nesmie spadnúť, ostane posledné kolo

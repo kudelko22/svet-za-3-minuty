@@ -74,6 +74,7 @@ const otlacok = d => JSON.stringify([d.meno, d.vek, zoradene({ ...AV_ZAKLAD, ...
 let odber = null, odberRodic = null, casovac = null;
 let zaklad = null; // stav aktívneho dieťaťa, od ktorého sa ráta, čo treba poslať do cloudu (32-cloud-ukladanie.js)
 let odberDedinky = null, dedinkaId = null, casovacDedinky = null; // dedinka aktívneho dieťaťa
+let odberPostupu = null, postupId = null, casovacPostupu = null; // misie, angličtina a hry aktívneho dieťaťa (hra/postup)
 // prihlásenie cez Google v appke na ploche odchádza na stránku Googlu a vracia sa späť (do 3 minút)
 let dokoncujeGoogle = Date.now() - (S.get('presmerovanie', 0) || 0) < 180000;
 
@@ -166,7 +167,7 @@ const Cloud = {
     casovac = setTimeout(ulozAktivne, 800);
     pokrokOznac(); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne odoslať
   },
-  ulozHned() { if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
+  ulozHned() { postupHned = true; if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
   // dedinka dieťaťa (rodiny/<uid>/deti/<id>/hra/dedinka): zmena sa uloží o chvíľu; pred zápisom sa uloží aj pokrok (pravidlá porovnávajú minuté hviezdy s `body`)
   naplanujDedinku(id) {
     if (!this.pouzivatel || !id || Dedinka.id !== id || !Dedinka.d) return;
@@ -272,10 +273,10 @@ const Cloud = {
   zmazDieta(id) {
     Rodic.zamkni();
     if (dedinkaId === id) dedinkaStop();
-    delete caka.pokrok[id]; delete caka.dedinka[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
+    delete caka.pokrok[id]; delete caka.dedinka[id]; delete caka.postup[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
     S.set('pokrok-hotovo-' + this.pouzivatel.uid, true);
     this.deti = this.deti.filter(x => x.id !== id);
-    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(kde); // naraz, aby po dieťati neostala dedinka
+    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(doc(kde, 'hra', 'postup')); zm.delete(kde); // naraz, aby po dieťati nič neostalo
     zm.commit().catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
     // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže

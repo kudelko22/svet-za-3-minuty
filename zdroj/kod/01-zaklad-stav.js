@@ -13,7 +13,7 @@ const TBG = ['#D6E6FF', '#D9F8E6', '#FFE3C7'];
 const POCHVALA = ['Presne tak!', 'To je ono!', 'Sedí!', 'Trafené!', 'Tak je to!', 'Dobre!'];
 const tiche = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Pokrok dieťaťa ukladá Cloud (modul Firebase dole) do jeho profilu; v telefóne ostávajú len nastavenia
+// Pokrok dieťaťa ukladá Cloud (modul Firebase dole) do jeho profilu; misie, angličtina a rekordy hier idú do účtu cez Postup (17b)
 const SYNC = ['meno', 'vek', 'body', 'done', 'fav', 'dni', 'odznaky', 'kedy', 'chyby', 'vybrate'];
 /* 5.0: pozadie appky je vždy papier atlasu (bez výberu a bez pohybu). Staré uložené voľby (pozadie-*, pozadie-styl-*, pozadie-farba-*)
    sa ticho ignorujú, kľúče ostávajú nedotknuté. */
