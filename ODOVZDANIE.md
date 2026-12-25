@@ -3270,3 +3270,10 @@ Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priat
   8x dlhšie skrytý úsek, 1 zalomenie pri dverách).
 - **Neoverené:** skutočný telefón, tablet a iPhone. Emulátor bežal pred poslednými úpravami kresby a žltého miesta.
 - **Čaká na vlastníka:** voľné písanie správ pre rodiča a dve hviezdičkové meny, zámerne nezmenené.
+
+## 5.17 Dedinka (vetva `claude/v517-dedinka-7e094d`, NENASADENÉ, nepushnuté, verzia NEZVÝŠENÁ, bez `NOVINKY`)
+
+Nová krajina, cesty ku kresleným dverám, vlastné vstupy domčekov a hier (`DS_DVOR`, `dsVstup()`), dvorčeky, život vo vlastných malých
+vrstvách (`26b-dedinka-zivot.js`), dym len z komína, pokojnejšie stavanie, noc a vstup bez bliknutia. Uložená dedinka má rovnaký formát,
+miesta sa neposunuli. Vstupy vybral vlastník: dom B, chalúpka A, zámoček B. Skúšky: `zdroj/test.js` a `node zdroj/skusky-cesty.js 200 1`
+(`DIETA=1` pre dedinky ako od dieťaťa). Neoverené: skutočný iPhone, Safari a slabý telefón.

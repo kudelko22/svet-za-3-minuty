@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-0C+o7PdBhlhLexEsxAonh7V1Nu4UQjE0jW5/R6BR8DE=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-grvy+4JtMQobjrkoq+xVPfvNd5ggSQIaaeziJEcjuNw=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -3019,6 +3019,7 @@ body:has(> .novinky) > .dz-sova { visibility: hidden; }
   --dv-breza: #B5E27F; --dv-zem2: #7A5238; --dv-kamen-m: #B9CBE8; --dv-kamen-p: #EBD8BE; --dv-kamen-d: #A79FCB; --dv-lis: var(--leaf); --dv-lis-d: var(--leaf-d); --dv-lis-l: var(--leaf-l);
   --dv-oblak: #FFFFFF; --dv-cesta: #F5E0B0; --dv-nebo: #BFE3FF; --dv-kopec1: #AEDDB0; --dv-kopec2: #8FCF8C; --dv-kopec3: #74C077; --dv-kopec4: #62B56B; --dv-zem: #54AA61;
   --dv-karta: var(--card); --dv-j-sun: var(--sun-l); --dv-j-coral: var(--coral-l); --dv-j-teal: var(--teal-l); --dv-j-sky: var(--sky-l); --dv-j-violet: var(--violet-l); --dv-j-leaf: var(--leaf-l); --dv-j-sand: var(--sand);
+  --dv-dym: #FFFFFF; --dv-zaves: var(--dv-biela); --dv-zaves-o: var(--ink); --dv-fk1: var(--coral); --dv-fk2: var(--sun); --dv-fk3: var(--dv-ruzova); /* dym, závesy v oknách, kvety pri dverách */
   --dv-okno: var(--sky-l); --dv-svetlo: var(--sun-l); --dv-lesenie: var(--sand);
   /* 5.2 farby: sýtejšie omietky stien (obrazky.js stF) a farebné polia na kopcoch (26-dedinka-scena.js) */
   --dv-st-sun: #FFD98C; --dv-st-coral: #FFB79C; --dv-st-sky: #A3D5FF; --dv-st-teal: #8FE3D2; --dv-st-leaf: #B9E89E; --dv-st-violet: #CBB9FF; --dv-st-krem: #FFF0D4;
@@ -3029,7 +3030,9 @@ body:has(> .novinky) > .dz-sova { visibility: hidden; }
   --dv-breza: #6FBE78; --dv-zem2: #4A3446; --dv-kamen-m: #6F86B8; --dv-kamen-p: #9C8A92; --dv-kamen-d: #625C92; --dv-lis: #3FA36A; --dv-lis-d: #2A7A55; --dv-lis-l: #9AD4B0;
   --dv-oblak: #5B55A6; --dv-cesta: #4A4A7A; --dv-nebo: #211C4E; --dv-kopec1: #2E3C73; --dv-kopec2: #2A4A6E; --dv-kopec3: #245566; --dv-kopec4: #1F5F5A; --dv-zem: #1C5A50;
   --dv-karta: #DCD4F4; --dv-j-sun: #F3DB9A; --dv-j-coral: #F4AA9C; --dv-j-teal: #93D9CB; --dv-j-sky: #A8CBF0; --dv-j-violet: #BDB0F2; --dv-j-leaf: #A6D8A6; --dv-j-sand: #CDB99C;
-  --dv-okno: #FFD766; --dv-svetlo: #FFD766; --dv-lesenie: #3A3570;
+  /* 5.17 noc: závesy presvitajú svetlom izby, kvety pri dverách sú tlmené, aby najviac svietili okná; dym je v mesačnom svetle bledý */
+  --dv-dym: #C3BCEE; --dv-zaves: #F5AE58; --dv-zaves-o: #F5AE58; --dv-fk1: #C76073; --dv-fk2: #C09852; --dv-fk3: #A87F9E;
+  --dv-okno: #FFDB70; --dv-svetlo: #FFD766; --dv-lesenie: #3A3570;
   --dv-st-sun: #8C7752; --dv-st-coral: #8C5466; --dv-st-sky: #41619E; --dv-st-teal: #2E706C; --dv-st-leaf: #4B7A50; --dv-st-violet: #5E50A6; --dv-st-krem: #5C5182;
   --ds-pole1: #5E6A4C; --ds-pole2: #4A4790; --ds-pole3: #5E5560; --ds-pole4: #2F6458; --ds-pole5: #5E4670; --ds-pole-d: #0B0824;
 }
@@ -3069,7 +3072,14 @@ body.ded-v { overflow-x: hidden; }
 body.ded-v main.gut { padding-block: 0; gap: 0; }
 .ds { position: relative; }
 /* nástup scény nesmie po skončení nechať transform: inak sa pevný šuflík stavania ráta od scény a na šírku (alebo po otočení) je mimo obrazovky */
-.anim > .ds { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
+/* 5.17: veľká kresba sa prvýkrát maľuje aj pol sekundy a dovtedy vidno farbu stránky (v noci čierne, cez deň krémové bliknutie medzi Domovom a dedinkou).
+   Stránka má preto v dedinke hneď farbu trávy a prelína sa len kresba. */
+body.ded-kraj { background-image: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); } /* obrázok, nie farba: tá sa na stránke prelína 0,35 s */
+body.ded-kraj .blobs { display: none; }
+.ds:not(.ds-izba) { background: linear-gradient(var(--dv-nebo) 25%, var(--dv-zem) 55%); }
+.anim > .ds:not(.ds-izba) { animation: none; } /* nie rise: posun by pokazil meranie výšky scény */
+.anim > .ds:not(.ds-izba) :is(.ds-svg, .ds-nebo) { animation: dsIn .3s ease-out backwards; }
+.anim > .ds-izba { animation: dsIn .45s ease-out both; } /* len prelínanie: posun (rise) by počas nástupu pokazil meranie výšky scény aj pevný šuflík */
 @keyframes dsIn { from { opacity: 0; } }
 .ds-scena { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100vw; margin-inline: calc(50% - 50vw); height: calc(100vh - 160px); height: calc(100dvh - 160px); overflow-x: auto; overflow-y: hidden;
   background: var(--dv-nebo); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
@@ -12391,6 +12401,7 @@ function render(tichy) {
   document.body.classList.toggle('dm-rezim', dm);
   document.body.classList.toggle('hra-rezim', hra);
   document.body.classList.toggle('ded-v', !brana && !auto && !hra && !flow && (st.view === 'dedinka' || st.view === 'izba')); // 5.1: dedinka na celú obrazovku
+  document.body.classList.toggle('ded-kraj', !brana && !auto && !hra && !flow && st.view === 'dedinka'); // 5.17: farba stránky pod krajinou (61-dedinka-scena.css)
   if (DedStav && st.view !== 'dedinka' && st.view !== 'izba') DedStav.zap = false; // 5.1: stavanie sa končí odchodom z dedinky
   document.body.classList.toggle('ded-stav', !brana && !auto && !hra && !flow && (st.view === 'dedinka' || st.view === 'izba') && !!DedStav && DedStav.zap); // pri stavaní bez hornej lišty a menu
   if (brana || auto || hra || flow || st.view !== 'domov') document.body.classList.remove('domov-v'); // 5.17: hneď tu, nie až v paintHead po vykreslení (zmena triedy na body prepočítava celú stránku). Od 5.0 nesmie ostať ani v téme, kvíze, hre a aute
@@ -13301,7 +13312,7 @@ const dsVstup = (typ, x, y, s, zrk, k = 1, bok = 0, mal = null) => { // bok: 0 c
   const el = (a, b, p, q) => `M${n(a - p)} ${n(b)}a${p} ${q} 0 1 1 ${2 * p} 0a${p} ${q} 0 1 1 ${-2 * p} 0z`, tien = z => z.length ? P(z.map(k => el(...k)).join(''), 'var(--dv-zem2)', ' opacity=".26"') : '';
   const kruhy = (z, f) => I(z.map(k => el(...k)).join(''), f, 1.500);
   // kvety: guľaté hlávky s obrysom a stredom, z = [x, y, farba 0–2]
-  const FK = ['var(--coral)', 'var(--sun)', 'var(--dv-ruzova)'], bod = z => z.map(([a, b]) => `M${n(a)} ${n(b)}h.01`).join('');
+  const FK = ['var(--dv-fk1)', 'var(--dv-fk2)', 'var(--dv-fk3)'], bod = z => z.map(([a, b]) => `M${n(a)} ${n(b)}h.01`).join('');
   const kvety = (z, r = 6) => C(bod(z), 'var(--ink)', r + 2.6) + FK.map((f, i) => { const q = z.filter(k => k[2] === i); return q.length ? C(bod(q), f, r) : ''; }).join('') + C(bod(z), 'var(--dv-krem)', r * .34);
   // oblý krík s obrysom, svetlejší vrch
   const krik = (a, b, p, q) => I(`M${a - p} ${b}q${n(-p * .22)} ${n(-q * .75)} ${n(p * .42)} ${n(-q * .82)}q${n(p * .58)} ${n(-q * .5)} ${n(p * 1.16)} 0q${n(p * .64)} ${n(q * .07)} ${n(p * .42)} ${n(q * .82)}z`, 'var(--dv-lis)') + C(`M${n(a - p * .6)} ${n(b - q * .72)}q${n(p * .5)} ${n(-q * .4)} ${n(p)} ${n(-q * .06)}`, 'var(--dv-lis-l)', 2);
@@ -13868,7 +13879,7 @@ const DedScena = {
   motyle() {
     const sv = [[dsSx(120), 470], [dsSx(240), 520], [dsSx(380), 440], [dsSx(520), 590], [dsSx(610), 480], [dsSx(760), 560], [dsSx(880), 470], [dsSx(980), 530], [dsSx(1040), 600], [dsSx(80), 600], [dsSx(330), 610], [dsSx(800), 410]]
       .map(([x, y], i) => `<g class="ds-svet" style="--d:${((i * 0.73) % 3).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y}" r="13" fill="url(#ds-svetluska)"/><circle cx="${x.toFixed(0)}" cy="${y}" r="2" fill="#FBFFD9"/></g>`).join('');
-    return `<g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".5" stop-color="#FFC95E" stop-opacity=".24"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
+    return `<g class="dv-noc" stroke="none"><defs><radialGradient id="ds-svetlo"><stop offset="0" stop-color="#FFD98A" stop-opacity=".78"/><stop offset=".5" stop-color="#FFBE55" stop-opacity=".3"/><stop offset="1" stop-color="#FFC95E" stop-opacity="0"/></radialGradient><radialGradient id="ds-svetluska"><stop offset="0" stop-color="#F3FFA8" stop-opacity=".7"/><stop offset=".4" stop-color="#E6FF8C" stop-opacity=".22"/><stop offset="1" stop-color="#E6FF8C" stop-opacity="0"/></radialGradient></defs>${sv}</g>`;
   },
   // vlajočky medzi lampami námestia; v noci medzi nimi svietia žiarovky. Šnúra je priviazaná na stĺpoch lámp tesne pod tienidlom (lampa x ± 100, päta 418, mierka .58).
   // 5.17: visí ZA stromom (kreslí ju namestie() pred stromom) a v strede nemá vlajočky, aby nezakrývala kmeň ani semienko
@@ -14280,7 +14291,7 @@ const DED_REAKCIE = {
 
 // malé kresby častíc (stred 0, 0)
 const DED_CASTICE = {
-  dym: '<path d="M-5.4 3.2a3.5 3.5 0 0 1 .2-7a4.6 4.6 0 0 1 8.6-1a4 4 0 0 1 2 8z" fill="var(--dv-oblak)" stroke-width="1.3"/>',
+  dym: '<path d="M-5.4 3.2a3.5 3.5 0 0 1 .2-7a4.6 4.6 0 0 1 8.6-1a4 4 0 0 1 2 8z" fill="var(--dv-dym)" stroke-width="1.3"/>',
   srdce: '<path d="M0 6c-5-3.4-7-6-7-8.4a3.5 3.5 0 0 1 7-1.4a3.5 3.5 0 0 1 7 1.4c0 2.4-2 5-7 8.4z" fill="var(--coral)" stroke-width="1.3"/>',
   kvapka: '<path d="M0 -4.4c2.6 3.2 3.4 4.6 3.4 6a3.4 3.4 0 0 1-6.800 0c0-1.400.8-2.800 3.400-6z" fill="var(--ds-voda-l)" stroke-width="1.2"/>',
   vlocka: '<g fill="none"><path d="M0 -4V4M-3.500 -2L3.500 2M-3.500 2L3.500 -2" stroke-width="3.400" opacity=".55"/><path d="M0 -4V4M-3.500 -2L3.500 2M-3.500 2L3.500 -2" stroke="#fff" stroke-width="1.700"/></g>',
