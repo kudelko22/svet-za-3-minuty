@@ -3196,7 +3196,7 @@ Kritická kontrola Dedinky (390×780, 800×1280, 1440×900; deň, noc, prázdna 
 - Bez nových animácií, počet prvkov takmer rovnaký (výkon nezhoršený).
 - Neurobené / nezmenené: animácia truhly (už má trasenie, odskok veka, lúče, trblietky, nezasahoval som), tmavá stúpajúca Cesta mesiaca (kresba ciest patrí session v515-cesticky), nové detaily domčekov. Snímky pred/po: `dedinka-515/kresby/` v poznámkach hlavnej session (`pred-*`, `po4-*`). Neskúšané na skutočnom zariadení ani v Mesačnom režime.
 
-## 5.16 cestičky a umiestňovanie (vetva `claude/v516-cesty-a2d63f`, verzia NEZMENENÁ, nenasadené)
+## 5.16 cestičky a umiestňovanie (vetva `claude/v516-cesty-a2d63f`, verzia NEZMENENÁ, vydané v 5.16)
 Nová skúška `zdroj\spusti.cmd test:cesty` (`zdroj/skusky-cesty.js [počet] [semeno]`, 300 zostáv asi 6 s): náhodné dedinky, veci sa kladú, odoberajú a presúvajú skutočnými volaniami `Dedinka.*`. `PRIKLADY=1`, `DBG=1`, `DUMP=n` + `DUMPDIR` ukážu príklady. To isté meradlo na starom kóde (900 zostáv, semená 1–3) a na novom (1 800 zostáv, semená 1–3 a 21–23): `side-session-notes/…/dedinka-516/cesty/cisla-pred.txt`, `cisla-po.txt`, snímky v `snimky/`.
 - **Hranaté zákruty:** v zadných radoch padal začiatok chodníka na zakázané políčko vlastnej päty, preto sa každá vyhladená krivka zamietla a kreslila sa cesta po mriežke. Teraz sa začína na prvom voľnom políčku a vyhladzuje sa po bodoch: bod sa pohne, len ak ani on, ani susedné úseky nezasiahnu vec či jazierko (`hlad`, `volny`, `zakaz` v `chodniky()`).
 - **Schodík:** od dverí ide chodník kúsok rovno dole a mäkkým oblúkom do strany (`vychod`). **Napojenie:** chodník príde na stred druhého a kúsok ide s ním smerom k ceste (`pritiahni`), spoj je oblúk.
@@ -3206,7 +3206,7 @@ Nová skúška `zdroj\spusti.cmd test:cesty` (`zdroj/skusky-cesty.js [počet] [s
 - **Čísla** (starý kód 900 zostáv → nový 1 800 zostáv): chodník cez pätu domu alebo hry 90 → 0, bez spojenia 158 → 0, široká vec na ceste 190 → 0 a na námestí 87 → 0, ostré zákruty asi 18 000 → 3 (61 stupňov, hranica je 60). Čas výpočtu v Node 12 → 14 ms, plná dedinka 22 → 30 ms (len pri zmene, inak platí cache).
 - Zostáva (na 100 zostáv): asi 5 väčších obchádzok (4,6; predtým 26), 3 dlhšie skryté úseky za vecou (predtým 8) a 13 dverí, pred ktorými stojí iná veľká vec (predtým 18). Vznikajú v natesno plných radoch.
 - Neoverené: skutočný telefón a tablet; prihlásený účet (skúšané bez účtu na vlastnom porte, lebo 5050 používala iná session).
-## 5.16 kresby vecí (vetva `claude/v516-kresby-1788bf`, verzia NEZMENENÁ, nenasadené)
+## 5.16 kresby vecí (vetva `claude/v516-kresby-1788bf`, verzia NEZMENENÁ, vydané v 5.16)
 Dve kolá. Prvé (`522a048`) prekreslilo len palmu, brezu, huby, záhradku, mostík a polienka a jeho hodnotenie „v poriadku“ bolo príliš mierne; aj týchto šesť bolo v druhom kole prekreslených znova. Druhé kolo: každá vec vo veľkom, v malom (ikona v zásuvke), deň aj noc, voľby a ročné obdobia, potom celá Dedinka.
 - **Spoločné** (`obrazky.js`, `dedinkaKresby`): hrúbka obrysu podľa veľkosti a vzdialenosti veci (`HRUBKA`, `hrubka()`; predtým všade 2,2, preto boli tenké veci čierne), `korunaP` (koruna stromu z obrysu, s tieňom a svetlom), `jazero`, `trstina`, `listJ`, lepšie steny, strechy, dvere, kvety (jedna cesta namiesto piatich kruhov).
 - **Noc**: svetlé odtiene (`--sun-l`, `--card`…) sa v Mesačnom režime menia na tmavé, takže strašiak mal čiernu tvár a čísla na kartách nebolo vidno. Kresby majú vlastné `--dv-j-*` a `--dv-karta` (`60-dedinka-kresby.css`): vo dne rovnaké, v noci len stlmené. V kresbách vždy `D.sunL`, `D.card` a pod., nie `var(--sun-l)`.
@@ -3217,7 +3217,7 @@ Dve kolá. Prvé (`522a048`) prekreslilo len palmu, brezu, huby, záhradku, most
 - **Výkon** (procesor 4x pomalší, 800x1280, striedavo 5.15 a nová, 12 vstupov každá): medián vstupu do Dedinky 960 a 901 ms, výkyvy v oboch radoch sú väčšie než rozdiel, čiže rovnaké. Prvkov v scéne plnej prekreslených vecí 4657 oproti 4465 (+4 %), kód kresby 511 tisíc znakov oproti 465 tisícom (+10 %). Merané na jednom rozložení vo dne. Žiadne filtre ani nové pohyby.
 - **Pri zlúčení**: zmenil sa `obrazky.js`, treba zvýšiť cache v `sw.js`.
 - Snímky: poznámky hlavnej session `dedinka-516/kresby/` (`pred-2kolo-*`, `po-2kolo-*`). Z farebných volieb pozretá vždy jedna iná farba, nie všetky. Neskúšané na skutočnom telefóne ani tablete.
-## 5.16 Cesta mesiaca, noc a pohyb (vetva `claude/v516-mesiac-noc-2c06e4`, NENASADENÉ, verzia nezmenená)
+## 5.16 Cesta mesiaca, noc a pohyb (vetva `claude/v516-mesiac-noc-2c06e4`, vydané v 5.16, verzia nezmenená)
 - **Sekanie na Ceste:** v kresbe Cesty (jedno veľké SVG) bežalo 189 stálych pohybov a každý ju prekresľoval celú. Teraz sa v nej nehýbe nič; dýchajúca žiara a 13 hviezd sú samostatné prvky ZA kresbou (`DedCestaNoc.svetla()`, `.ct-dych`, `.ct-iskra`), mení sa len priehľadnosť. Do `.ct-scena-svg` nepridávať stály pohyb (stráži `test.js`).
 - **Mesiac:** bez tmavého obrysu a tieňa (vyzeral ako panvica), silnejšia žiara, cesta vchádza do oblakov pod ním; prejdená cesta má väčšiu žiaru a text „Si pri mesiaci!“. Dlažba cesty prekreslená, na začiatku (0 krokov) už nie je kus cesty zlatý.
 - **Tlačidlo „K mesiacu“ / „Moja zastávka“** (`DedCesta.viest()`): pomaly prevedie hore k mesiacu a späť; dotyk jazdu zastaví. Kvôli `position: fixed` má `.ct-noc` `animation-fill-mode: backwards`.
@@ -3228,7 +3228,7 @@ Dve kolá. Prvé (`522a048`) prekreslilo len palmu, brezu, huby, záhradku, most
 - Merania, snímky a skript `skus.js`: `dedinka-516/mesiac-noc/` v poznámkach hlavnej session. Cesta v pokoji pri 4× spomalení: mobil 25 → 57, tablet 25 → 33 snímok/s; spotreba procesora na mobile polovičná, na tablete 63 → 6 % jadra. Prechod do Cesty sa nezrýchlil (stavba stránky 0,4 s, zakrytá nocou).
 - **Zámerne stojí:** vtáky, dym, voda, listy a motýle v Dedinke (5.11.8, každý stály pohyb v kresbe seká). Nezapínať späť.
 - **Overené:** skutočné kliky na emulátore pri 390×780 (účet, Dedinka, Cesta, jazda hore a späť, truhla, odmena, prepnutie noci); ostatné veľkosti (360×640, 800×1280, 1280×800, 1440×900) skriptom a snímkami. Neoverené: skutočný telefón a tablet, meranie s grafickou kartou.
-## 5.16 stavanie, sprievodca, vstup (v516-stavanie, vetva `claude/v516-stavanie-043791` z 5.15, NENASADENÉ, verzia nezmenená)
+## 5.16 stavanie, sprievodca, vstup (v516-stavanie, vetva `claude/v516-stavanie-043791` z 5.15, vydané v 5.16, verzia nezmenená)
 Skúšané skutočnými dotykmi (CDP `dispatchTouchEvent`) na 320×568, 360×640, 390×780, 800×1280, 844×390, 1440×900. Skripty, snímky pred/po: `dedinka-516/stavanie/` (`d.js` základ, `tok2.js` celý tok, `vstupy.js` vstupy, sprievodca a truhly, `opica2.js` náhodné ťukanie, `vykon.js` rýchlosť, `snim.js` prehľady `po516-*-prehlad.jpg`).
 - **Stratené ťuknutia (hlavná chyba):** ťuk na žlté miesto do asi 220 ms po výbere veci sa potichu zahodil, lebo posun scény po vykreslení sa rátal ako posun prstom. Ráta sa už len prst, myš a koliesko (`_prst` v `27-dedinka-stavanie.js`).
 - **Tolerancia:** s vecou v ruke platí aj ťuk kúsok vedľa žltého miesta (`blizko`).
@@ -3241,7 +3241,7 @@ Skúšané skutočnými dotykmi (CDP `dispatchTouchEvent`) na 320×568, 360×640
 - **Sprievodca „Vyber si“:** nestmavuje scénu, kratší text, ťuknutia idú cez kartičku; kým má dieťa vybranú vec, kartička sa schová. Svieti len Hotovo.
 - **Truhla:** drevená a uvítacia 1 ťuk, strieborná a zlatá 2; dvojité ťuknutie nepreskočí otváranie; po „Toto chcem“ sa zavrie sama; bez konfiet.
 - **Neoverené:** skutočný telefón a tablet, iPhone, emulátor s cloudom (porty držala iná session; vyskúšané len „dáta ešte neprišli“ náhradou). Pravidlá miest a chodníky som nemenil.
-## 5.16 Priatelia a Ja (vetva `claude/v516-priatelia-ee8a75` z 5.15, NENASADENÉ, verzia nezmenená)
+## 5.16 Priatelia a Ja (vetva `claude/v516-priatelia-ee8a75` z 5.15, vydané v 5.16, verzia nezmenená)
 - **Ja:** jeden zoznam s deliacimi čiarami (`.ja-zoznam`: Uložené témy, Mesačný režim, Zvuky na iPhone, Pre rodiča bez účtu rodiča, Rodina a účet) namiesto kariet pod sebou. Kategórie sú v bloku Prebraté témy. „Pridajte si appku na plochu“ je v Rodina a účet (bez zdvojeného tlačidla). Sprievodca je fialový. Na 360 px má karta asi 1530 px namiesto 1780.
 - **Stĺpce na širokom displeji:** `.ja-st` sú dva pevné stĺpce (na telefóne `display: contents`), rozbalenie riadku už nič nepresúva. Predtým `column-count` v `75-tablet.css`.
 - **Priatelia:** preč je druhý zoznam kamarátov nad záložkami. Zamknutý stav je krátky, podrobnosti pre rodiča sú zvinuté, nové tlačidlo „Zapnúť s rodičom“ (`data-soc-rodic` v `22-zaklad-udalosti.js`) ide cez PIN rovno k prepínaču v prehľade dieťaťa.
@@ -3252,7 +3252,7 @@ Skúšané skutočnými dotykmi (CDP `dispatchTouchEvent`) na 320×568, 360×640
 - Ďalej: po odmietnutí žiadosti vidí odosielateľ stále „Čaká sa, kým prijme“. Tlačidlo zvuku v hornej lište má na telefóne 40 px (spoločná lišta).
 - **Neskúšané:** skutočný telefón, riadok Zvuky na iPhone, poslanie témy a srdiečko na správu, rozhovor na 800×1280. Krok sprievodcu „Appka na ploche“ sa preskočí, kým je Rodina a účet zvinuté.
 
-## 5.16 – zlúčenie piatich vetiev (vetva claude/v516-zlucenie-fd7ef6, NENASADENÉ, nepushnuté)
+## 5.16 – zlúčenie piatich vetiev (vetva claude/v516-zlucenie-fd7ef6, vydané v 5.16, na webe)
 
 Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priatelia. `VERZIA_APPKY` 102, cache `svet3-v66`, 3 novinky.
 
@@ -3305,3 +3305,26 @@ miesta sa neposunuli. Vstupy vybral vlastník: dom B, chalúpka A, zámoček B. 
 
 ## 5.17, skupina Obrázky (vetva `claude/v517-obrazky-e7aa44`, NENASADENÉ, verzia nezmenená)
 Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglictina.js`), spoločné postavy a pozadia, ikony, postavička, pečiatky a kresby v hrách. Prehľad: `node zdroj/nahlad-tem.js <priečinok>` (`--orez 1` ukáže, čo odreže zoznam 4:3); podstatné veci držať v x 46–274, najviac 150 tvarov a 14 000 znakov na obrázok. `svg()` si hotový obrázok pamätá a zoznam Tém ich dopĺňa cez `doplnObrazky` (`13-priatelia.js`): viditeľné hneď, ostatné po častiach, v pokoji sa karta aj vopred dopočíta (`getBoundingClientRect` na kresbe), pri posúvaní sa hlavne rýchlo vypĺňa, aby nič nebolo prázdne. Vzdialenosť merať na karte `.row`, nie na `.thumb` (inak prehliadač naraz spočíta vnútro všetkých kariet). Kresby skladá do pamäte v pokoji `poskladajVopred`. Keď sa nestiahne `temy.js`, `obrazky.js`, `rodic-brana.js` alebo `rodic-panel.js`, skript v `appka.html` za hlavným kódom ukáže hlášku so Skúsiť znova (štýl `.uvod-chyba` v `23-zaklad-uvod.css`). `obrazky.js` sa nedá načítať neskôr bez rozdelenia súboru: pri štarte ho potrebuje `anglictina.js` (`ART`) aj hlavný kód a Domov kreslí obrázok témy dňa. Pri vydaní: zvýšiť cache v `sw.js`, `obrazky.js` má po stlačení 368 kB (predtým 134), prvé načítanie na pomalej sieti je asi o 1,4 s dlhšie.
+
+## 5.17 – zlúčenie troch vetiev (vetva claude/v517-zlucenie-69a815, NENASADENÉ, nepushnuté)
+
+Základ 8c9cecc (5.16, tá je na webe). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
+`svet3-v67`, 3 novinky. Strety boli len v `ODOVZDANIE.md` a `index.html` (ten vždy z `build`). V kóde nebolo treba nič opravovať.
+
+- **Texty schválené vlastníkom:** `sukromie.html` (misie, angličtina a rekordy v účte, voľné písanie) a zoznam pri mazaní účtu. Veta o zálohách,
+  znenie súhlasu a `[DOPLŇ …]` sú nezmenené. Dátum účinnosti v stránke nie je vyplnený.
+- **Testy:** `test`, `test:cesty`, `test:zaloha` 50, `test:rules` 254/254, `build`, 6 odtlačkov CSP sedí.
+- **Skúšky na emulátore, skutočné ťuky:** 64 obrazoviek odfotených v 390x844, 360x640, 800x1280, 1280x800 a 1440x900, deň aj noc (640 snímok);
+  na 390x844 ťuknuté na najviac 14 druhov prvkov každej obrazovky (na tablete a počítači len Dedinka, zvyšok preklikala kontrola pred zlúčením); Späť 35 z 35; stavanie, presun a návrat 39 krokov v 6 zobrazeniach, predaj v 3; priatelia, žiadosť, správa a voľné
+  písanie s dvoma účtami; nový účet; Cesta mesiaca, izba, Režim do auta. Pod ostrou CSP bez porušenia (okrem rámu emulátora).
+- **Údaje:** prechod z 5.16, dve zariadenia, offline, stratená odpoveď, mazanie, odhlásenie, staré aj nové pravidlá, 5.16 vedľa novej: bez straty a bez
+  dvojitých hviezd.
+- **Plynulosť, procesor 4x spomalený, 5.16 → 5.17:** vstup do Dedinky telefón 1358 → 1200 ms, tablet 1342 → 900 ms; let Múdrej 33 → 42 a 31 → 40 sn/s;
+  stavanie na tablete 20 → 50 sn/s; posúvanie Tém 14 → 0 dlhých zaseknutí. Prvé načítanie pri 1,6 Mb/s 6,9 → 8,6 s (väčší `obrazky.js`).
+- **Známe, zriedkavé (aj v 5.16):** pri prvom otvorení sa raz za čas nestiahne `temy.js` alebo `obrazky.js`, príčina neznáma, raz pri zaťaženom počítači,
+  cielene sa to nezopakovalo (0 z 232). Dieťa dostane hlášku so Skúsiť znova. Keď sa appka zavrie do pár sekúnd po úplne prvom otvorení, bez internetu sa nemusí spustiť.
+- **Nasadenie:** pravidlá pred appkou alebo spolu s ňou (`spusti.cmd deploy` robí oboje), hneď vyskúšať prihlásenie cez Google, push až potom.
+- **Pred zlúčením do `main`:** v hlavnom priečinku sú neuložené `.gitignore` a `firebase.json` vlastníka. Git zlúčenie odmietne, kým sa neodložia:
+  `video/**` už vo `firebase.json` je, z `.gitignore` treba zachovať dva riadky `video/*` a `!video/README.md`.
+- **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
+- **Neoverené:** skutočný telefón, tablet, iPhone, Safari, prihlásenie cez Google.
