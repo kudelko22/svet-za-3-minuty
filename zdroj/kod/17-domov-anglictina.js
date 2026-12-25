@@ -52,13 +52,13 @@ const Ang = {
   body: ch => ch > 2 ? 5 : 8,
   dokonci() {
     const q = st.ang, dnes = key(new Date()), d = this.data(), pred = st.body;
-    let zisk = 0;
+    let zisk = 0, odmena = null;
     if (q.precvic) {
       q.koniec = Precvic.prazdne(); Zvuk.play('ok'); render(); scrollTo(0, 0); return;
     }
-    if (q.skup) { d.skup = d.skup || {}; const z = d.skup[q.skup] || { n: 0 }; d.skup[q.skup] = { n: z.n + 1, ch: q.chyby }; S.set(this.kluc(), d); }
-    if (!q.nahliad && d.bodyDen !== dnes) { zisk = this.body(q.chyby); d.bodyDen = dnes; pripisBody(zisk); }
-    if (!q.nahliad) { d.dni[dnes] = { ch: q.chyby }; if (!q.chyby) d.bezChyby = (d.bezChyby || 0) + 1; S.set(this.kluc(), d); }
+    if (q.skup) { d.skup = d.skup || {}; const z = d.skup[q.skup] || { n: 0 }; d.skup[q.skup] = { n: z.n + 1, ch: q.chyby }; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d)); }
+    if (!q.nahliad && d.bodyDen !== dnes) { zisk = this.body(q.chyby); d.bodyDen = dnes; if (pripisBody(zisk)) odmena = { k: 'a' + dnes, n: zisk }; }
+    if (!q.nahliad) { d.dni[dnes] = { ch: q.chyby }; if (!q.chyby) d.bezChyby = (d.bezChyby || 0) + 1; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d), odmena); }
     const odznaky = noveOdznaky('anglictina');
     q.koniec = { zisk, noveOdznaky: odznaky, noveOdmeny: noveOdmeny(pred, st.body), noveHry: noveHry(pred, st.body) };
     Zvuk.play('win'); vibruj([40, 30, 40]); FX.burst(innerWidth / 2, innerHeight / 3, 30, ['star', 'dot']);

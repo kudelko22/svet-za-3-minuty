@@ -31,10 +31,10 @@ const Misie = {
   nova(m, nahliad) { return { m, ind: 1, chyby: 0, zle: [], videl: [], vysl: null, koniec: null, nahliad: !!nahliad, anim: '' }; },
   dokonci() {
     const q = st.misia, m = q.m, dnes = key(new Date()), d = this.data(), pred = st.body;
-    let zisk = 0;
+    let zisk = 0, odmena = null;
     const bez = q.nahliad || q.precvic;
-    if (!bez && d.bodyDen !== dnes) { zisk = this.body(m, q.chyby); d.bodyDen = dnes; d.dnesMisia = m.id; pripisBody(zisk); }
-    if (!bez) { d.hotove[m.id] = { kedy: dnes, t: m.t }; S.set(this.kluc(), d); }
+    if (!bez && d.bodyDen !== dnes) { zisk = this.body(m, q.chyby); d.bodyDen = dnes; d.dnesMisia = m.id; if (pripisBody(zisk)) odmena = { k: 'm' + dnes, n: zisk }; }
+    if (!bez) { d.hotove[m.id] = { kedy: dnes, t: m.t }; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d), odmena); }
     const odznaky = bez ? [] : noveOdznaky('misia');
     q.koniec = { zisk, noveOdznaky: odznaky, noveOdmeny: noveOdmeny(pred, st.body), noveHry: noveHry(pred, st.body) };
     Zvuk.play('win'); vibruj([40, 30, 40]); FX.burst(innerWidth / 2, innerHeight / 3, 30, ['star', 'dot']);
@@ -129,7 +129,7 @@ const Misie = {
     const q = st.misia;
     if (d.miStart !== undefined) { Zvuk.play('start'); Hlas.stop(); st.flow = null; st.view = 'misia'; const hotDnes = this.splnenaDnes(); st.misia = this.nova((hotDnes && MISIE.find(x => x.id === this.data().dnesMisia)) || this.dnesna(), hotDnes); render(); scrollTo(0, 0); return true; }
     if (d.miHist) { const m = MISIE.find(x => x.id === d.miHist); if (m) { Zvuk.play('pop'); st.misia = this.nova(m, true); render(); scrollTo(0, 0); } return true; }
-    if (d.miU) { S.set('misie-uroven-' + st.dietaId, +d.miU); Zvuk.play('tap'); render(true); return true; }
+    if (d.miU) { Postup.zmen(st.dietaId, () => S.set('misie-uroven-' + st.dietaId, +d.miU)); Zvuk.play('tap'); render(true); return true; }
     if (d.miSpat !== undefined) { Zvuk.play('whoosh'); st.misia = null; render(); scrollTo(0, 0); return true; }
     if (!q || q.koniec) return false;
     if (d.miInd !== undefined) { q.ind++; q.anim = 'ind'; Zvuk.play('pop'); render(true); return true; }

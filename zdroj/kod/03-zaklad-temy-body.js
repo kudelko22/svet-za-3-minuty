@@ -45,6 +45,31 @@ const Zluc = {
     return r.body || Object.keys(r.pridaj).length ? r : null;
   },
   kan: x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v),
+  /* Misie, angličtina a hry (Postup v 17b): z = spoločný základ, m = moje, s = v cloude. Splnené misie a dni angličtiny sa zjednotia, rekord a úroveň hry
+     sú lepšie z oboch, počty sa spočítajú, náročnosť misií platí tá, ktorá sa zmenila. Nič z toho nikdy neubúda. */
+  postup(z, m, s) {
+    const C = x => Postup.cisti(x), B = C(z), L = C(m), R = C(s), v = C(s), plus = (l, b, r) => (r || 0) + Math.max(0, (l || 0) - (b || 0));
+    const spoj = (a, b, f) => { const o = { ...b }; for (const k of Object.keys(a)) o[k] = k in b ? f(a[k], b[k], k) : a[k]; return o; };
+    v.mis = { hot: spoj(L.mis.hot, R.mis.hot, (a, b) => a > b ? a : b), ...(L.mis.den > R.mis.den || (L.mis.den === R.mis.den && !R.mis.dnes) ? { den: L.mis.den, dnes: L.mis.dnes } : { den: R.mis.den, dnes: R.mis.dnes }) };
+    if (L.mu && L.mu !== B.mu) v.mu = L.mu;
+    v.ang = { dni: spoj(L.ang.dni, R.ang.dni, Math.min), den: L.ang.den > R.ang.den ? L.ang.den : R.ang.den };
+    for (const g of Object.keys(L.skup)) { const l = L.skup[g], b = B.skup[g] || { n: 0 }; if (l.n > b.n || !R.skup[g]) v.skup[g] = { n: Math.max(1, plus(l.n, b.n, (R.skup[g] || {}).n)), ch: l.ch }; }
+    v.hry = spoj(L.hry, R.hry, (a, b, k) => Postup.MENEJ.includes(k) ? Math.min(a, b) : Math.max(a, b)); v.ur = spoj(L.ur, R.ur, Math.max); v.poc = plus(L.poc, B.poc, R.poc);
+    return C(v);
+  },
+  /* Hviezdy za misiu a kvízik dňa: hv = { 'm2026-12-25': 'značka:hviezdy značka:hviezdy' } v poradí, v akom prišli. Za jeden deň platí najvyššia odmena,
+     takže každý ďalší má nárok len na to, o čo mal viac. Výsledok nezávisí od toho, koľkokrát sa zápis zopakuje. */
+  odmeny(hv, moje) {
+    const v = { ...(hv || {}) }, zn = x => x.split(':')[0];
+    for (const [k, t] of Object.entries(moje || {})) { const je = String(v[k] || '').split(' ').filter(Boolean); v[k] = [...je, ...String(t).split(' ').filter(x => x && !je.some(y => zn(y) === zn(x)))].slice(0, 12).join(' '); }
+    return Object.fromEntries(Object.entries(v).sort((a, b) => a[0].slice(1) < b[0].slice(1) ? -1 : 1).slice(-200));
+  },
+  // koľko z mojich pripísaných hviezd už za ten deň dalo iné zariadenie
+  navyse(moje, hv) {
+    let n = 0;
+    for (const [k, t] of Object.entries(moje || {})) { const ja = String(t).split(' '); let naj = 0; for (const x of String((hv || {})[k] || '').split(' ')) { const h = +x.split(':')[1] || 0; if (ja.includes(x)) n += Math.min(h, naj); naj = Math.max(naj, h); } }
+    return n;
+  },
   /* Prepísala dedinku stará appka (do 5.16 posielala celú)? Kroky v mesiaci, truhličky a darované hviezdy nikdy neubúdajú, takže menej v cloude (s)
      ako naposledy (m) znamená prepísanie. Základ na zlúčenie je potom to, čo majú obe spoločné: z každej veci ostane viac. */
   prepisana(m, s) { const L = Dedinka.cisti(m), R = Dedinka.cisti(s); return R.cesta.mes < L.cesta.mes || (R.cesta.mes === L.cesta.mes && R.cesta.kroky < L.cesta.kroky) || R.truhly.otv < L.truhly.otv || R.truhly.temy < L.truhly.temy || R.dar < L.dar; },
