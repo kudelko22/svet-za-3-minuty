@@ -3309,7 +3309,7 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
 ## 5.17 – zlúčenie troch vetiev (vetva claude/v517-zlucenie-69a815, NENASADENÉ, nepushnuté)
 
 Základ 8c9cecc (5.16, tá je na webe). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
-`svet3-v67`, 3 novinky. Strety boli len v `ODOVZDANIE.md` a `index.html` (ten vždy z `build`). V kóde nebolo treba nič opravovať.
+`svet3-v67`, 3 novinky. Strety boli len v `ODOVZDANIE.md` a `index.html` (ten vždy z `build`). V kóde appky nebolo treba nič opravovať; do `firebase.json` pribudli vzory pre zálohy a kľúče, aby nešli na web.
 
 - **Texty schválené vlastníkom:** `sukromie.html` (misie, angličtina a rekordy v účte, voľné písanie) a zoznam pri mazaní účtu. Veta o zálohách,
   znenie súhlasu a `[DOPLŇ …]` sú nezmenené. Dátum účinnosti v stránke nie je vyplnený.
@@ -3317,13 +3317,15 @@ Základ 8c9cecc (5.16, tá je na webe). Zlúčené: kontrola, dedinka, obrázky 
 - **Skúšky na emulátore, skutočné ťuky:** 64 obrazoviek odfotených v 390x844, 360x640, 800x1280, 1280x800 a 1440x900, deň aj noc (640 snímok);
   na 390x844 ťuknuté na najviac 14 druhov prvkov každej obrazovky (na tablete a počítači len Dedinka, zvyšok preklikala kontrola pred zlúčením); Späť 35 z 35; stavanie, presun a návrat 39 krokov v 6 zobrazeniach, predaj v 3; priatelia, žiadosť, správa a voľné
   písanie s dvoma účtami; nový účet; Cesta mesiaca, izba, Režim do auta. Pod ostrou CSP bez porušenia (okrem rámu emulátora).
-- **Údaje:** prechod z 5.16, dve zariadenia, offline, stratená odpoveď, mazanie, odhlásenie, staré aj nové pravidlá, 5.16 vedľa novej: bez straty a bez
-  dvojitých hviezd.
+- **Údaje:** prechod z 5.16, dve zariadenia, offline, stratená odpoveď, mazanie, odhlásenie, staré aj nové pravidlá, 5.16 vedľa novej. Medzi dvoma
+  zariadeniami s 5.17 sa odmena za misiu a kvízik dňa nezdvojí. Známe medzery ostávajú: zariadenie s 5.16 môže dostať odmenu dňa druhýkrát a prepísať časť postupu,
+  dvojitá odmena je možná aj v deň aktualizácie, kvíz témy dáva hviezdy v každom zariadení zvlášť.
 - **Plynulosť, procesor 4x spomalený, 5.16 → 5.17:** vstup do Dedinky telefón 1358 → 1200 ms, tablet 1342 → 900 ms; let Múdrej 33 → 42 a 31 → 40 sn/s;
   stavanie na tablete 20 → 50 sn/s; posúvanie Tém 14 → 0 dlhých zaseknutí. Prvé načítanie pri 1,6 Mb/s 6,9 → 8,6 s (väčší `obrazky.js`).
 - **Známe, zriedkavé (aj v 5.16):** pri prvom otvorení sa raz za čas nestiahne `temy.js` alebo `obrazky.js`, príčina neznáma, raz pri zaťaženom počítači,
   cielene sa to nezopakovalo (0 z 232). Dieťa dostane hlášku so Skúsiť znova. Keď sa appka zavrie do pár sekúnd po úplne prvom otvorení, bez internetu sa nemusí spustiť.
-- **Nasadenie:** pravidlá pred appkou alebo spolu s ňou (`spusti.cmd deploy` robí oboje), hneď vyskúšať prihlásenie cez Google, push až potom.
+- **Nasadenie:** z tejto worktree alebo z `main` až po posunutí (v hlavnom priečinku je starý `main` 7e8a423, `deploy` odtiaľ by vrátil 5.1!); pravidlá pred
+  appkou alebo spolu s ňou (`spusti.cmd deploy` robí oboje), hneď vyskúšať prihlásenie cez Google, push až potom.
 - **Pred zlúčením do `main`:** v hlavnom priečinku sú neuložené `.gitignore` a `firebase.json` vlastníka. Git zlúčenie odmietne, kým sa neodložia:
   `video/**` už vo `firebase.json` je, z `.gitignore` treba zachovať dva riadky `video/*` a `!video/README.md`.
 - **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
