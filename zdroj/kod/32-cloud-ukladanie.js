@@ -32,9 +32,9 @@ function dedinkaOznac(id) { const d = Zluc.kopia(Dedinka.telo()); caka.dedinka[i
 /* Misie, angličtina a hry (Postup v 17b) sú v zariadení vo svojich kľúčoch. postup-stav- je stav, ktorý už je zaradený alebo v cloude; čo je v kľúčoch navyše,
    sa zaradí. Tak sa prenesú údaje spred 5.17 (stav ešte nie je) aj to, čo zapísala stará appka v inej karte. */
 function postupZarad(id) {
-  const k = 'postup-stav-' + id, d = Postup.stav(id), stav = S.get(k, null), z = stav || Postup.prazdny(), c = caka.postup[id]; if (rovnake(z, d)) return false;
+  const k = 'postup-stav-' + id, d = Postup.stav(id), z = S.get(k, null) || Postup.prazdny(), c = caka.postup[id]; if (rovnake(z, d)) return false;
   const n = c ? { ...c, d: Zluc.postup(z, d, c.d) } : { z, d }; caka.postup[id] = n; cakaUloz('postup', id); S.set(k, d);
-  if (!stav && !c && k in S.mem) { n.z = { ...n.z, poc: d.poc, skup: d.skup }; cakaUloz('postup', id); } // plná pamäť: stav sa nezapísal, po otvorení by sa počty pripočítali znova
+  if (k in S.mem) { if (c) n.d = { ...n.d, poc: c.d.poc, skup: c.d.skup }; else n.z = { ...n.z, poc: d.poc, skup: d.skup }; cakaUloz('postup', id); } // plná pamäť: stav sa nezapísal a po otvorení by sa počty pripočítali znova, preto počkajú
   return true;
 }
 // samotné počítadlo hier nestojí za zápis po každej hre: ide s ďalšou zmenou, po piatich hrách alebo pri odchode z appky
@@ -79,7 +79,7 @@ async function posliPostup(u, id) {
   }, { maxAttempts: 1 });
   const teraz = caka.postup[id]; if (!teraz) return;
   const ostalo = !rovnake(teraz.d, c.d), vysledok = ostalo ? Zluc.postup(c.d, teraz.d, nove) : nove; // čo pribudlo počas odosielania
-  if (ostalo) caka.postup[id] = { z: nove, d: vysledok }; else { delete caka.postup[id]; postupHned = false; }
+  if (ostalo) caka.postup[id] = { z: nove, d: vysledok }; else delete caka.postup[id]; if (!Object.keys(caka.postup).length) postupHned = false;
   cakaUloz('postup', id); postupPrevezmi(id, vysledok);
 }
 function postupPrevezmi(id, v) {
@@ -95,7 +95,7 @@ function postupStart(id) {
   odberPostupu = onSnapshot(doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id, 'hra', 'postup'), s => {
     if (postupId !== id) return; const c = caka.postup[id];
     if (s.exists()) { const x = s.data(); postupPrevezmi(id, c ? Zluc.postup(Zluc.presiel(x.zn, c.p) ? c.p.d : c.z, c.d, x) : x); return; }
-    const d = Postup.stav(id); if (!s.metadata.fromCache && !c && !rovnake(d, Postup.prazdny())) { caka.postup[id] = { z: Postup.prazdny(), d }; cakaUloz('postup', id); posli(); } // v cloude nie je nič, v zariadení áno
+    const d = Postup.stav(id); if (!s.metadata.fromCache && !c && Cloud.dieta(id) && !rovnake(d, Postup.prazdny())) { caka.postup[id] = { z: Postup.prazdny(), d }; cakaUloz('postup', id); posli(); } // v cloude nie je nič, v zariadení áno
   }, () => { /* bez spojenia: v zariadení ostáva, čo tam je */ });
 }
 /* Pokrok. Ak sú v ňom hviezdy za misiu alebo kvízik dňa (c.hv), v tom istom zápise sa pozrie a doplní aj hra/postup: čo za ten deň už dalo iné zariadenie,
@@ -393,7 +393,7 @@ onAuthStateChanged(auth, u => {
     const a = deti.find(x => x.id === st.dietaId);
     if (st.faza === 'appka' && st.dietaId && !a && !snap.metadata.hasPendingWrites) {
       // dieťa odstránené na inom telefóne
-      delete caka.pokrok[st.dietaId]; delete caka.dedinka[st.dietaId]; cakaUloz('pokrok', st.dietaId); cakaUloz('dedinka', st.dietaId);
+      delete caka.pokrok[st.dietaId]; delete caka.dedinka[st.dietaId]; cakaUloz('pokrok', st.dietaId); cakaUloz('dedinka', st.dietaId); dedinkaStop();
       Object.assign(st, { dietaId: null, flow: null, faza: deti.length ? 'vyber' : 'tvorba' });
       if (!deti.length) st.upravuje = noveUpravovanie(false);
       render(); return;
