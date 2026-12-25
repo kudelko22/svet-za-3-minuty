@@ -1276,7 +1276,9 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
   // v štýloch scény musí mať v 80-pokoj-bez-pohybu.css vypnutie s predponou .ds; život je v 26b-dedinka-zivot.js vo vlastných vrstvách.
   const posl = s => (s.match(/\.[\w-]+(?=[^.]*$)/) || [s])[0], vyp = new Set([...vypnute].map(posl)), stale = [];
   for (const f of ['60-dedinka-kresby.css', '61-dedinka-scena.css', '61b-dedinka-zivot.css', '62-dedinka-stavanie.css']) for (const r of pravidla(f)) if (/animation[^:;]*:[^;]*\binfinite\b/.test(r.telo)) for (const s of r.sel) if (!vyp.has(posl(s))) stale.push(f + ': ' + s);
-  if (stale.length) { console.log('CHYBY pohyb: stála animácia vo veľkej kresbe Dedinky', stale); process.exit(1); } }
+  if (stale.length) { console.log('CHYBY pohyb: stála animácia vo veľkej kresbe Dedinky', stale); process.exit(1); }
+  // na .ds pri vstupe nesmie platiť všeobecné vysunutie (.anim > * { rise }), výška scény by sa zmerala o pár bodov zle
+  if (!pravidla('61-dedinka-scena.css').some(r => r.sel.includes('.anim > .ds:not(.ds-izba)') && /animation:\s*none/.test(r.telo))) { console.log('CHYBY pohyb: scéna Dedinky sa pri vstupe posúva'); process.exit(1); } }
 // 5.17: miesta v dedinke majú vlastný vzhľad, veta pre dieťa ich nesmie volať podľa starej farby
 { const kod = html.slice(html.indexOf('var DedStav'), html.indexOf("document.addEventListener('pointerdown', e => { DedStav._xy")).replace(/\/\/ [^\n]*/g, ''); if (!kod || /(žlté|biele) miest/i.test(kod)) { console.log('CHYBY stavanie: veta s farbou miesta'); process.exit(1); } }
 // 5.13: v pokoji nesmie vnútri kresby Múdrej bežať nekonečná animácia (prekresľovala stránku 60-krát za sekundu, appka sekala)
