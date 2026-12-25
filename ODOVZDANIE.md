@@ -3330,3 +3330,16 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
   `video/**` už vo `firebase.json` je, z `.gitignore` treba zachovať dva riadky `video/*` a `!video/README.md`.
 - **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari, prihlásenie cez Google.
+
+## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, NENASADENÉ, verzia, NOVINKY ani cache NEZVÝŠENÉ)
+
+- **Čo je nové:** všetky spoločné zvuky majú nový charakter (drevo, papier, kalimba, struna, píšťalka, voda) a každá z 20 hier má vlastnú sadu
+  (hlavná akcia, správne, nesprávne, výhra a typické zvuky). Zoznam, pravidlá a návod pre novú hru: `zdroj/zvuky.md`.
+- **Kód:** recepty `02a-zvuky-nastroje.js` a `02b-zvuky-hier.js` (nové riadky v `zdroj/appka.html` pred `02-…`), prehrávanie `02-zaklad-zvuk-hlas-efekty.js`.
+  Zvuk sa raz vypočíta a potom sa už len prehráva. V hrách sa zmenili len volania zvuku. Odomknutie na iPhone, hlas Múdrej, `sova-*`, `krid` a hudba Dedinky sú bez zmeny.
+- **Zvieromix:** `zm-cvak`, `zm-ozije`, `zm-krok`, `zm-skok`, `zm-plav`, `zm-kotul`, `zm-strek`, `zm-blato`, `zm-prekazka`, `zm-ciel`, `zm-album` sú hotové.
+  Spoločný kód (`Hra.koniec`) ich nájde cez `ZVUK_SADY.zvieromix`; ak má hra v `HRY` iné id, treba tam kľúč premenovať (inak test povie „hra bez sady zvukov“).
+- **Pri zlúčení:** obe vetvy menia `09-hry.js` a `appka.html`; `index.html` nanovo zostaviť. Súbory `z/*.wav` a `zdroj/zvuky.js` už appka nepoužíva,
+  dajú sa zmazať aj s riadkami v `JADRO` v `sw.js` (nechané, lebo cache sa tu nezvyšuje).
+- **Overené:** testy, 250 tlačidiel posluchovej stránky, všetkých 20 hier odohraných ťuknutiami v Chrome bez chyby v konzole, žiadne orezanie ani pri zvukoch cez seba,
+  plynulosť pri 4× spomalení rovnaká ako 5.17. **Neoverené:** ako to naozaj znie (posúdi vlastník), skutočný telefón a iPhone.

@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-hBSkAsk2q97WeL521aGuFfSONmi3yRiNJJ9QjyDfgf8=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-7Vtb3DVZwPxvyfE/M1qtsFtUJ75UFc9OmPr4YrGYtY0=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5696,14 +5696,335 @@ const Rezim = {
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Rezim.vyber() === 'auto') { Rezim.pouzi(); Pozadie.pouzi(); } }); } catch (e) {}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* Zvuky 5.0: jeden nástroj (kalimba, drevené paličky, zvončeky) v jednej tónine (C dur, päťtónová stupnica)
-   sa skladá priamo v prehliadači; štyri krátke nahrávky (lístok, strana, pečiatka, Múdra) sú v z/*.wav (skript zdroj/zvuky.js).
-   Rozhranie: Zvuk.hraj('peciatka') alebo Zvuk.play('ok'); zoznam mien a kde znejú je v zvuky-50.md. */
+/* Zvuky 5.18: dielňa na zvuky. Jeden rukopis pre celú appku: drevo, papier, kalimba, struna, píšťalka, voda a hlina, všetko v C dur (päťtónová
+   stupnica C D E G A), aby zvuky ladili cez seba aj s hudbou Dedinky.
+   Zvuk sa raz „nakreslí“ do poľa vzoriek (čistý výpočet, pár milisekúnd) a potom sa už len prehráva, preto je časté ťukanie lacné.
+   Recept: ZvukDielna.pridaj('krtko-ok', dĺžka v s, úroveň, { nastavenia }, (p, k) => { p.drevo(0, 520); … });
+   k je číslo obmeny (alebo stupňa). Zoznam zvukov a kde znejú: zdroj/zvuky.md. Prehrávanie je v 02-zaklad-zvuk-hlas-efekty.js, sady hier v 02b-zvuky-hier.js. */
+const ZvukDielna = (() => {
+  const SR = 32000, PI2 = Math.PI * 2, R = Object.create(null);
+  const N = { G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093 };
+  // Hlasitosť podľa úlohy zvuku (efektívna hodnota nad 500 Hz, teda to, čo zahrá aj malý reproduktor telefónu).
+  const UROVEN = { sum: .028, tuk: .052, bezny: .09, sprava: .122, oslava: .132 };
+
+  class Platno {
+    constructor(dl, semeno) { this.n = Math.ceil(dl * SR); this.d = new Float32Array(this.n); this.s = semeno % 2147483646 + 1; }
+    r() { return (this.s = this.s * 16807 % 2147483647) / 2147483647; }
+    // okolo hodnoty x, najviac o podiel k
+    o(x, k = .04) { return x * (1 + (this.r() * 2 - 1) * k); }
+    // znejúce teleso: zoznam vlastných tónov [násobok, sila, dĺžka]; tau je čas útlmu základného tónu
+    mody(t, f, v, tau, M, nabeh = .0012) {
+      const a0 = Math.floor(t * SR), na = Math.max(1, nabeh * SR);
+      for (const [k, s, kt] of M) {
+        const w = PI2 * f * k / SR; if (w > 2.4) continue;
+        const r = Math.exp(-1 / (tau * kt * SR)), c = 2 * r * Math.cos(w), r2 = r * r, n = Math.min(this.n - a0, Math.ceil(tau * kt * 8 * SR));
+        let y1 = -Math.sin(w) / r * v * s, y2 = -Math.sin(2 * w) / r2 * v * s; // začína v nule, bez lupnutia
+        for (let i = 0; i < n; i++) { const y = c * y1 - r2 * y2; y2 = y1; y1 = y; this.d[a0 + i] += i < na ? y * i / na : y; }
+      }
+    }
+    // šum cez pásmový filter, ktorý sa posúva z f1 na f2. tvar: 'uder' (hneď a preč) alebo 'vlna' (nabehne a zhasne)
+    sum(t, d, v, f1, f2 = f1, q = 1, tvar = 'uder') {
+      const a0 = Math.floor(t * SR), n = Math.min(this.n - a0, Math.floor(d * SR)); let lo = 0, ba = 0;
+      for (let i = 0; i < n; i++) {
+        const x = i / (d * SR), f = f1 * Math.pow(f2 / f1, x), g = 2 * Math.sin(Math.min(.24, f / SR) * Math.PI), hi = this.r() * 2 - 1 - lo - ba / q;
+        ba += g * hi; lo += g * ba;
+        const e = tvar === 'vlna' ? Math.sin(Math.PI * Math.pow(x, .7)) ** 2 : Math.min(1, i / 24) * Math.exp(-5.5 * x) * (1 - x);
+        this.d[a0 + i] += ba * e * v;
+      }
+    }
+    // zrniečka: praskanie papiera, šuchot lístia, sypanie hliny
+    zrnka(t, d, v, f1, f2, pocet, tau = .0016) {
+      for (let i = 0; i < pocet; i++) { const x = (i + this.r()) / pocet; this.mody(t + x * d, f1 + (f2 - f1) * this.r(), v * (.3 + .7 * this.r()) * Math.sin(Math.PI * (.12 + .82 * x)), tau * (.6 + this.r()), [[1, 1, 1], [1.73, .5, .7]], .0004); }
+    }
+    // spievaný alebo pískaný tón: fn(podiel, sekundy) vráti výšku, harm sú sily alikvót
+    ton(t, d, fn, v, harm = [1, .25, .08], nabeh = .02, doznenie = .06) {
+      const a0 = Math.floor(t * SR), n = Math.min(this.n - a0, Math.floor(d * SR)), na = nabeh * SR, nd = doznenie * SR; let f = 0;
+      for (let i = 0; i < n; i++) {
+        f += PI2 * (typeof fn === 'function' ? fn(i / n, i / SR) : fn) / SR; let y = 0;
+        for (let h = 0; h < harm.length; h++) y += harm[h] * Math.sin(f * (h + 1));
+        this.d[a0 + i] += y * v * Math.min(1, i / na) * Math.min(1, (n - i) / nd);
+      }
+    }
+    // --- nástroje ---
+    // kalimba: jazýček s teplým základom, tlmeným kovovým nádychom a drevenou skrinkou
+    kal(t, f, v = 1, tau = .24) {
+      this.mody(t, f, v * .72, tau, [[1, 1, 1], [2, .13, .5], [5.42, .07, .1]]); this.mody(t, f * 1.0022, v * .3, tau * 1.3, [[1, 1, 1]]);
+      this.mody(t, 268, v * .22, .022, [[1, 1, 1], [2.31, .5, .6]]); this.sum(t, .01, v * .3, 2300, 1500, 1.4);
+    }
+    // marimba: drevená doštička ladená do stupnice, mäkká palička
+    mar(t, f, v = 1, tau = .1) { this.mody(t, f, v * .9, tau, [[1, 1, 1], [3.93, .2, .22], [9.4, .04, .08]], .0018); this.sum(t, .014, v * .35, 1500, 900, 1.1); }
+    // drievko: krátke suché ťuknutie bez jasnej výšky
+    drevo(t, f, v = 1, tau = .012) { this.mody(t, f, v * .7, tau, [[1, 1, 1], [1.52, .55, .75], [2.36, .32, .5], [3.71, .13, .3]], .0007); this.sum(t, .006, v * .35, 2600, 2000, 1.3); }
+    // mäkký úder: brucho zvuku je nízko, ale „koža“ okolo 600 Hz ho nesie aj z telefónu
+    buch(t, v = 1, f = 120, koza = 620) { this.ton(t, .16, x => f * (1 + 1.3 * Math.exp(-x * 9)), v * .3, [1, .35, .15], .002, .13); this.mody(t, koza, v * .62, .016, [[1, 1, 1], [1.62, .5, .7]]); this.sum(t, .03, v * .4, 900, 420, .8); }
+    // struna brnknutá prstom (pizzicato)
+    str(t, f, v = 1, tau = .16, jas = .5) {
+      const m1 = .5 + jas * .5, a0 = Math.floor(t * SR), P = SR / f - (1 - m1) / m1, L = Math.floor(P), z = P - L, b = new Float32Array(L + 1), n = Math.min(this.n - a0, Math.floor(tau * 7 * SR)), g = Math.exp(-P / (tau * SR)); let m = 0, pr = 0; // dĺžka slučky je opravená o oneskorenie filtra, inak by struna znela nízko
+      for (let i = 0; i < b.length; i++) { m += (this.r() * 2 - 1 - m) * (.25 + .6 * jas); b[i] = m; } let s = 0; for (const x of b) s += x; s /= b.length; for (let i = 0; i < b.length; i++) b[i] -= s;
+      for (let i = 0, j = 0; i < n; i++) { const a = b[j], c = b[(j + 1) % b.length], y = a * z + c * (1 - z); pr = y * m1 + pr * (1 - m1); b[j] = pr * g; j = (j + 1) % b.length; this.d[a0 + i] += y * v * 1.7 * Math.min(1, i / 20); }
+    }
+    // drevená píšťalka s dychom
+    pis(t, f, d, v = 1, f2 = f, vib = .006) { this.ton(t, d, (x, s) => f * Math.pow(f2 / f, x) * (1 + vib * Math.sin(s * 34) * Math.min(1, x * 3)), v * .6, [1, .16, .1, .03], .022, Math.min(.09, d * .5)); this.sum(t, d, v * .1, f * 2, f2 * 2, 2.5, 'vlna'); }
+    // bublina alebo kvapka: tón, ktorý sa pri doznievaní dvíha
+    kvapka(t, f, v = 1, tau = .035, dvih = 1.2) { this.ton(t, tau * 5, x => f * (1 + dvih * x * x + dvih * .35 * x), v * .8, [1, .12], .0025, tau * 4.8); }
+    // sklo a zvonček, mäkko, bez ostrých výšok
+    sklo(t, f, v = 1, tau = .16) { this.mody(t, f, v * .7, tau, [[1, 1, 1], [2.76, .16, .4], [5.4, .03, .2]], .002); }
+    papier(t, d, v = 1, f1 = 1500, f2 = 3800) { this.sum(t, d, v * .8, f1, f2, .9, 'vlna'); this.zrnka(t, d, v * .35, f1 * 1.2, f2 * 1.3, Math.ceil(d * 90)); }
+    listie(t, d, v = 1) { this.sum(t, d, v * .35, 2400, 3900, .8, 'vlna'); this.zrnka(t, d, v * .5, 1900, 5200, Math.ceil(d * 120), .0022); }
+    hlina(t, d, v = 1) { this.sum(t, d, v * .8, 620, 340, .7); this.zrnka(t, d * 1.6, v * .5, 480, 1700, Math.ceil(d * 110), .003); }
+    // melódia: [čas, tón, sila]
+    hraj(nastroj, noty, v = 1, tau) { for (const [t, f, s = 1] of noty) this[nastroj](t, f, v * s, tau); }
+  }
+
+  // nastavenia: v = koľko obmien, stup = obmeny sú stupne stúpajúce po sebe, lad = o koľko sa smie zakaždým pohnúť výška,
+  // drobny = pri tlačenici sa vynechá, oslava = dve cez seba nie, zaklad = zvuk, ktorý ho zastúpi na iPhone v režime súborov
+  function pridaj(meno, dl, uroven, nast, kresba) { R[meno] = Object.assign({ v: 1, lad: 0, bufy: [], posl: -1 }, nast, { meno, dl, uroven, kresba }); }
+
+  // nakreslí jednu obmenu a vyrovná ju: hlasitosť podľa toho, čo zahrá telefón, špička najviac .8
+  function kresli(meno, k = 0) {
+    const z = R[meno]; let sem = 7 + k * 911; for (const c of meno) sem = (sem * 31 + c.charCodeAt(0)) % 2147483000;
+    const p = new Platno(z.dl, sem); z.kresba(p, k);
+    const d = p.d, n = d.length, okno = SR * .1 | 0, krok = okno >> 1, a = Math.exp(-PI2 * 500 / SR);
+    let x1 = 0, y1 = 0, naj = 1e-9, spic = 1e-9, s = 0, s1 = 0;
+    for (let i = 0; i < n; i++) {
+      const y = a * (y1 + d[i] - x1); x1 = d[i]; y1 = y; s += y * y; const ab = Math.abs(d[i]); if (ab > spic) spic = ab;
+      if ((i + 1) % krok === 0) { naj = Math.max(naj, s + s1); s1 = s; s = 0; }
+    }
+    naj = Math.max(naj, s + s1);
+    const g = Math.min(UROVEN[z.uroven] / Math.sqrt(naj / okno), .8 / spic), kon = Math.min(n * .22, SR * .22) | 0;
+    for (let i = 0; i < n; i++) d[i] *= g * (i >= n - kon ? (n - i) / kon : 1);
+    return d;
+  }
+  return { SR, N, R, UROVEN, pridaj, kresli };
+})();
+
+/* Základné zvuky appky: rovnaká úloha a miesto ako v 5.17, nový charakter */
+(() => {
+  const { N, pridaj: P } = ZvukDielna, { C5, D5, E5, G5, A5, C6, D6, E6, G6, A6, C7 } = N;
+  // Ťuk: bruško prsta na drevenej škatuľke. Štyri obmeny, skoro bez výšky, aby neunavoval.
+  P('tap', .1, 'tuk', { v: 4, lad: .05, drobny: 1 }, (p, k) => { p.drevo(0, [640, 700, 610, 740][k], 1, .013); p.mody(0, 330, .5, .014, [[1, 1, 1]]); });
+  P('tick', .07, 'sum', { v: 3, lad: .04, drobny: 1 }, (p, k) => p.drevo(0, [1320, 1480, 1240][k], 1, .006));
+  // Plod: šťavnaté puk a krátke brnknutie
+  P('pop', .32, 'bezny', { v: 3, lad: .03, drobny: 1 }, (p, k) => { p.kvapka(0, [430, 470, 400][k], 1, .026, 1.5); p.str(.045, [G5, A5, E5][k], .32, .05, .3); });
+  // Odraz: brnknuté pravítko na hrane stola, ktoré sa rozkmitá nahor
+  P('boing', .5, 'bezny', { v: 2, lad: .03 }, (p, k) => { p.drevo(0, 520, .5); p.ton(0, .42, (x, s) => (k ? 235 : 215) * (1 + .75 * x) * (1 + .11 * Math.exp(-x * 3) * Math.sin(s * 118)), .8, [1, .7, .5, .3, .16], .003, .38); });
+  // Strana: list knihy sa prehne a dosadne
+  P('whoosh', .4, 'bezny', { v: 3, lad: .05, drobny: 1 }, (p, k) => { p.papier(0, .25 + k * .02, 1, 900, 3000); p.sum(.24 + k * .02, .05, .6, 1100, 600, .8); p.drevo(.245 + k * .02, 480, .2); });
+  P('listok', .36, 'bezny', { v: 2, lad: .04 }, p => { p.papier(0, .2, 1, 1600, 4200); p.zrnka(.03, .16, 1, 2200, 5200, 26, .0012); p.sum(.2, .06, .7, 2600, 1100, .9); });
+  // Začiatok: odtrhnutý lístok a dve noty, ktoré sa pýtajú „tak čo, ideme?“
+  P('start', 1.05, 'sprava', {}, p => { p.papier(0, .17, .5, 1600, 4000); p.zrnka(.02, .14, .4, 2200, 5000, 20, .0012); p.mar(.19, G5, .5, .09); p.kal(.19, G5, .55, .16); p.kal(.31, C6, .9, .22); p.str(.31, C5, .3, .14, .3); });
+  // Správne: kalimba G a C, pod ňou drevená doštička. Hovorí „tak je!“
+  P('ok', 1.05, 'sprava', { v: 3 }, (p, k) => { p.mar(0, G5, .55, .08); p.kal(0, G5, .7, .15); p.kal(.1, C6, 1, .22); p.mar(.1, C5, .45, .11); p.kal(.19, [E6, G6, E6][k], [.28, .24, 0][k], .16); });
+  // Body: korálik spadne do drevenej misky, každý ďalší o stupeň vyššie
+  P('coin', .55, 'bezny', { v: 6, stup: 1, drobny: 1 }, (p, k) => { const f = [G5, A5, C6, D6, E6, G6][k]; p.drevo(0, 900 + k * 70, .5, .008); p.kal(.008, f, .9, .12); p.drevo(.075, 1050 + k * 70, .16, .006); });
+  // Skús znova: drevená skrinka povie „uh-oh“. Žiadny bzučiak.
+  P('bad', .55, 'bezny', { v: 2 }, (p, k) => { p.mar(0, E5, .7, .06); p.ton(.0, .1, x => 640 - 40 * x, .16, [1, .2], .012, .06); p.mar(.15, k ? D5 : C5, .8, .08); p.ton(.15, .2, x => (k ? 575 : 512) * (1 - .1 * x), .22, [1, .2], .015, .14); p.drevo(.27, 420, .12); });
+  // Hviezda: sklenená guľôčka, po sebe idúce stúpajú
+  P('star', .75, 'bezny', { v: 6, stup: 1, drobny: 1 }, (p, k) => { const f = [C6, D6, E6, G6, A6, C7][k]; p.kal(0, f, .75, .16); p.sklo(.05, f, .4, .16); p.sklo(.11, f * 1.5 > 3000 ? f : f * 1.5, .22, .14); p.kal(0, f / 2, .3, .12); });
+  // Fanfára (za ňou húkne Múdra, to pridáva 02-…): marimba beží hore schodmi, kalimba ju dobehne, dolu to drží struna
+  P('win', 1.5, 'oslava', { oslava: 1, zaklad: 'win' }, p => {
+    p.hraj('mar', [[0, C5], [.1, E5], [.2, G5], [.3, C6], [.4, E6, .8]], .7, .1); p.hraj('str', [[0, C5 / 2], [.2, G5 / 2], [.4, C5]], .5, .22);
+    p.hraj('kal', [[.4, C6, .8], [.4, E5, .5], [.4, G5, .5], [.52, G6, .4]], .8, .3); p.zrnka(.4, .3, .12, 3000, 5000, 12);
+  });
+  // Srdiečko: tu-dum a dva teplé tóny
+  P('heart', .8, 'bezny', { v: 2 }, (p, k) => { p.buch(0, .35, 150, 560); p.buch(.13, .25, 135, 520); p.kal(.05, [E5, G5][k], .7, .2); p.kal(.18, [G5, C6][k], .8, .24); });
+  P('bum', .4, 'bezny', { v: 2, lad: .04 }, (p, k) => { p.buch(0, 1, k ? 118 : 128, 560); p.drevo(.05, 470, .35); p.drevo(.11, 540, .2); p.drevo(.16, 600, .1); });
+  // Opakuj po mne: štyri tóny ďaleko od seba a každý z iného materiálu (doštička, struna, píšťalka, sklo)
+  P('ton0', .75, 'sprava', {}, p => { p.mar(0, C5, 1, .17); p.drevo(0, 520, .3); });
+  P('ton1', .75, 'sprava', {}, p => { p.str(0, E5, .9, .16, .75); p.kal(0, E5, .35, .16); });
+  P('ton2', .6, 'sprava', {}, p => p.pis(0, G5, .4, 1));
+  P('ton3', .85, 'sprava', {}, p => { p.sklo(0, C6, 1, .19); p.sklo(0, C6 * 2, .22, .12); p.kal(0, C6, .3, .16); });
+  // Odomknutie: kľúčik potiahne hraciu skrinku a tá zahrá tri tóny
+  P('cink', 1.15, 'sprava', {}, p => { [0, .035, .07].forEach(t => p.drevo(t, 1500, .22, .004)); p.hraj('sklo', [[.12, E6], [.2, G6], [.29, C7, .8]], .7, .2); p.hraj('kal', [[.12, E5], [.2, G5], [.29, C6]], .55, .22); });
+  // Séria: vietor v lístí a štyri kroky nahor
+  P('seria', 1.6, 'oslava', { oslava: 1 }, p => { p.listie(0, .42, .8); p.hraj('mar', [[.12, C5], [.25, E5], [.38, G5]], .8, .1); p.hraj('kal', [[.12, C5, .6], [.25, E5, .7], [.38, G5, .8], [.52, C6, 1]], .8, .28); p.str(.52, C5, .5, .24); p.sklo(.6, E6, .25, .2); });
+  // Strom rastie: drevo sa natiahne, vyrazí púčik, list sa rozvinie
+  P('rast', 1.6, 'sprava', {}, p => { p.ton(0, .36, (x, s) => 190 + 210 * x * x + 9 * Math.sin(s * 95), .22, [1, .8, .7, .45, .3], .06, .06); [.05, .13, .2, .26].forEach((t, i) => p.drevo(t, 460 + i * 90, .25)); p.kvapka(.38, 430, .8, .026, 1.5); p.listie(.46, .34, .55); p.kal(.52, E5, .7, .24); p.kal(.7, A5, .85, .3); p.sklo(.8, E6, .16, .2); });
+  // Pečiatka: drevená rukoväť, guma na papieri, stôl
+  P('dopad1', .32, 'sprava', { v: 2, lad: .03 }, p => { p.buch(0, 1, 125, 540); p.sum(0, .05, .5, 1900, 800, .8); p.drevo(.012, 760, .3); p.papier(.07, .1, .1, 1800, 2600); });
+  P('dopad2', .8, 'sprava', {}, p => { p.buch(0, 1, 112, 500); p.sum(0, .06, .5, 1700, 700, .8); p.drevo(.012, 690, .35); p.mar(.05, C5, .55, .13); p.kal(.05, G5, .3, .18); });
+  // Zámok: visiaci zámok na drevených dvierkach, cvak-cvak
+  P('zamok', .22, 'tuk', { v: 2, lad: .02 }, p => { for (const [t, v] of [[0, 1], [.075, .75]]) { p.mody(t, 1650, .5 * v, .008, [[1, 1, 1], [1.83, .5, .6], [2.9, .2, .4]]); p.drevo(t + .004, 560, .7 * v); } });
+  P('okno', .5, 'tuk', { drobny: 1 }, p => { p.drevo(0, 520, .7); p.drevo(.045, 690, .4); p.kal(.05, G5, .35, .1); p.kal(.12, C6, .3, .1); });
+  P('zavri', .4, 'tuk', { drobny: 1 }, p => { p.kal(0, G5, .3, .08); p.drevo(.05, 600, .5); p.drevo(.1, 450, .8); });
+  P('karta', .14, 'tuk', { v: 3, lad: .04, drobny: 1 }, (p, k) => { p.sum(0, .045, 1, 1700 + k * 200, 3600, .9, 'vlna'); p.drevo(.036, 820 + k * 60, .5, .007); });
+  P('iskra', .6, 'tuk', { v: 3, drobny: 1 }, (p, k) => { p.sklo(0, [E6, G6, A6][k], .8, .13); p.sklo(.06, [G6, A6, C7][k], .4, .12); });
+  P('oslava-mala', .85, 'sprava', {}, p => { p.hraj('mar', [[0, C5], [.08, E5], [.16, G5]], .6, .08); p.hraj('kal', [[0, C6, .6], [.08, E6, .6], [.16, G6, .7]], .7, .16); });
+  P('oslava-stredna', 1.35, 'oslava', { oslava: 1 }, p => { p.buch(0, .9, 118, 520); p.sum(0, .05, .4, 1800, 800, .8); p.hraj('mar', [[.18, E5], [.28, G5], [.38, C6]], .7, .1); p.hraj('kal', [[.18, E5], [.28, G5], [.38, C6, 1.1]], .7, .28); p.str(.38, C5, .4, .22); });
+  P('oslava-velka', 1.7, 'oslava', { oslava: 1 }, p => {
+    p.hraj('mar', [[0, G5], [.09, C6], [.18, E6], [.3, C6], [.39, E6], [.48, G6, .8]], .65, .1); p.hraj('str', [[0, C5 / 2], [.3, G5 / 2], [.48, C5]], .5, .24);
+    p.hraj('kal', [[.48, C6], [.48, E5, .6], [.6, G5, .6], [.7, E6, .5]], .8, .32); p.zrnka(.5, .4, .12, 3000, 5000, 16);
+  });
+})();
+/* Zvuky hier 5.18: každá hra má vlastný materiál a vlastnú malú sadu. Mená sú <sada>-<úloha>; úlohy tuk, ok, zle, kolo (nové kolo, nepovinné) a vyhra volá aj spoločný kód
+   hier cez Zvuk.hra(úloha). Nesprávna odpoveď je vždy jemná a trochu vtipná. Nová hra: pridať recepty a riadok do ZVUK_SADY. */
+const ZVUK_SADY = {
+  pexeso: 'pexeso', pocitaj: 'pocitaj', iny: 'iny', hadaj: 'hadaj', tien: 'tien', sova: 'let', hviezdy: 'hviezdy', poradie: 'poradie', krtko: 'krtko', ine: 'ine',
+  opakuj: 'opakuj', bubliny: 'bubliny', slovo: 'slovo', skladacka: 'skladacka', kosiky: 'kosiky', skryte: 'skryte', slabiky: 'slabiky', ypsilon: 'ypsilon', cesticka: 'cesticka', hodiny: 'hodiny',
+  zvieromix: { tuk: 'zm-cvak', ok: 'zm-prekazka', zle: 'zm-blato', vyhra: 'zm-ciel' }, // 5.18 Zvieromix volá mená zm-* priamo, toto je pre spoločný kód
+};
+(() => {
+  const { N, pridaj: P } = ZvukDielna, { G4, A4, C5, D5, E5, G5, A5, C6, D6, E6, G6, A6, C7 } = N;
+  const ok = (n, dl, o, f) => P(n + '-ok', dl, 'sprava', { v: 2, zaklad: 'ok', ...o }, f), zle = (n, dl, o, f) => P(n + '-zle', dl, 'bezny', { v: 2, lad: .02, zaklad: 'bad', ...o }, f);
+  const vyhra = (n, dl, f) => P(n + '-vyhra', dl, 'oslava', { oslava: 1, zaklad: 'win' }, f), tuk = (n, dl, o, f) => P(n + '-tuk', dl, 'tuk', { v: 3, lad: .04, drobny: 1, zaklad: 'tap', ...o }, f);
+
+  // Pexeso: hrubé kartičky na stole
+  tuk('pexeso', .2, { v: 4 }, (p, k) => { p.sum(0, .075, 1, 1300 + k * 120, 3000, .9, 'vlna'); p.sum(.07, .03, .9, 1200, 700, .9); p.drevo(.07, 560 + k * 35, .6); });
+  ok('pexeso', .95, {}, (p, k) => { p.drevo(0, 620, .5); p.drevo(.05, 700, .5); p.hraj('str', [[.07, E5], [.07, G5, .8], [.2, k ? G5 : A5], [.2, C6, .9]], .7, .13); p.kal(.2, C6, .5, .2); });
+  zle('pexeso', .5, {}, (p, k) => { p.sum(0, .08, .7, 2600, 1300, .9, 'vlna'); p.str(.02, k ? D5 : E5, .7, .07, .3); p.sum(.13, .09, .7, 2300, 1100, .9, 'vlna'); p.str(.16, C5, .7, .09, .3); });
+  P('pexeso-lupa', .9, 'bezny', { zaklad: 'star' }, p => { p.hraj('sklo', [[0, C6], [.07, D6], [.14, E6], [.21, G6], [.3, A6, .7]], .55, .15); p.sum(0, .4, .12, 1500, 4200, 2, 'vlna'); });
+  vyhra('pexeso', 1.5, p => { for (let i = 0; i < 9; i++) { p.sum(i * .042, .04, .5, 1700 + i * 130, 3400, 1, 'vlna'); p.drevo(i * .042 + .03, 560 + i * 45, .28); } p.hraj('str', [[.4, C5], [.5, E5], [.6, G5], [.7, C6, 1.1], [.7, E5, .6]], .8, .2); p.hraj('kal', [[.7, C6], [.82, E6, .5]], .6, .28); });
+
+  // Koľko ich je?: počítadlo s drevenými guľôčkami
+  P('pocitaj-kolo', .3, 'tuk', { v: 3, drobny: 1, zaklad: 'tap' }, (p, k) => { p.sum(0, .13, .25, 900, 1500, 2, 'vlna'); p.drevo(.12, 900, .8); p.drevo(.155, 1010 + k * 40, .5); });
+  ok('pocitaj', .95, {}, (p, k) => { p.drevo(0, 880, .7); p.drevo(.06, 980, .6); p.mar(.06, G5, .7, .08); p.drevo(.16, 1100, .5); p.mar(.16, C6, 1, .13); p.kal(.16, k ? E5 : G5, .4, .2); });
+  zle('pocitaj', .5, {}, (p, k) => { p.drevo(0, 900, .6); for (let i = 0; i < 4; i++) p.drevo(.09 + i * .055 + i * i * .006, 820 - i * 75, .5 - i * .08); p.mar(.09, k ? D5 : E5, .5, .06); p.mar(.24, C5, .5, .07); });
+  vyhra('pocitaj', 1.45, p => { [G5, A5, C6, D6, E6].forEach((f, i) => { p.drevo(i * .1, 850 + i * 80, .5); p.mar(i * .1, f, .75, .09); }); p.mar(.58, C6, .9, .16); p.mar(.58, E5, .6, .16); p.kal(.58, G5, .6, .3); p.drevo(.58, 700, .5); p.kal(.7, G6, .3, .2); });
+
+  // Ktorý je iný?: tri rovnaké kocky a jedna iná
+  P('iny-kolo', .5, 'tuk', { v: 2, drobny: 1, zaklad: 'tap' }, (p, k) => { [0, .09, .18].forEach(t => p.drevo(t, 640, .7)); p.drevo(.3, k ? 1020 : 960, .8, .015); });
+  ok('iny', .9, {}, (p, k) => { p.drevo(0, 640, .7); p.kvapka(.05, 520, .55, .03, 1.3); p.mar(.13, k ? E5 : G5, .7, .08); p.mar(.23, C6, 1, .12); p.str(.23, E6 / 2, .4, .13); });
+  zle('iny', .5, {}, (p, k) => { p.drevo(0, 640, .7); p.ton(.05, .3, (x, s) => (k ? 430 : 460) * (1 - .18 * x) * (1 + .07 * Math.sin(s * 62)), .3, [1, .5, .25], .02, .2); p.drevo(.3, 480, .35); });
+  vyhra('iny', 1.4, p => { [0, .1, .2].forEach(t => p.mar(t, G5, .7, .07)); p.mar(.32, C6, 1, .13); [.46, .54, .62].forEach((t, i) => p.mar(t, [A5, C6, D6][i], .7, .08)); p.mar(.74, E6, .8, .16); p.kal(.74, C6, .7, .3); p.kal(.74, G5, .5, .3); p.drevo(.74, 640, .4); });
+
+  // Hádaj tému: záhada v obrázku, píšťalka sa pýta a odpovedá
+  P('hadaj-kolo', .5, 'tuk', { v: 2, drobny: 1, zaklad: 'whoosh' }, (p, k) => { p.papier(0, .16, .5, 1000, 2600); p.pis(.13, k ? D5 : C5, .11, .5); p.pis(.24, k ? A5 : G5, .15, .5, (k ? A5 : G5) * 1.05); });
+  ok('hadaj', .85, {}, (p, k) => { p.pis(0, G5, .09, .8); p.pis(.1, C6, .24, .9, C6); p.mar(0, G5, .4, .07); p.mar(.1, C5, .6, .12); p.kal(.1, k ? G5 : E5, .45, .2); });
+  zle('hadaj', .55, {}, (p, k) => { p.pis(0, k ? 610 : 640, .14, .6, k ? 660 : 690); p.pis(.2, 590, .24, .6, 505, .012); });
+  vyhra('hadaj', 1.45, p => { p.hraj('mar', [[0, C5], [.2, E5], [.4, G5], [.62, C5]], .5, .13); p.pis(0, G5, .1, .7); p.pis(.12, A5, .08, .6); p.pis(.2, C6, .16, .8); p.pis(.4, E6, .1, .55); p.pis(.52, D6, .08, .5); p.pis(.62, C6, .4, .8); p.kal(.62, E5, .5, .3); p.kal(.62, G5, .5, .3); });
+
+  // Nájdi tieň: ticho, zamat a jemné sklo
+  P('tien-kolo', .5, 'tuk', { v: 2, drobny: 1, zaklad: 'whoosh' }, (p, k) => { p.sum(0, .36, .7, 500, 1000, 1.6, 'vlna'); p.sklo(.2, k ? E5 : D5, .3, .1); });
+  ok('tien', 1, {}, (p, k) => { p.sum(0, .16, .55, 700, 1700, 1.4, 'vlna'); p.sklo(.12, k ? G5 : A5, .7, .16); p.sklo(.22, C6, .9, .2); p.str(.12, C5, .45, .16, .2); p.drevo(.12, 520, .3); });
+  zle('tien', .5, {}, (p, k) => { p.sum(0, .3, .8, 1300, 480, 1.3, 'vlna'); p.sklo(.05, E5, .5, .07); p.sklo(.19, k ? D5 : C5, .5, .1); });
+  vyhra('tien', 1.6, p => { p.sum(0, .5, .35, 500, 2200, 1.3, 'vlna'); p.hraj('sklo', [[.1, G5], [.24, C6], [.38, E6], [.52, D6], [.68, G6, .7]], .7, .24); p.hraj('str', [[.1, C5], [.38, G4], [.68, C5]], .55, .26, .3); p.kal(.68, C6, .5, .3); });
+
+  // Lietajúca sova: perie, vietor a ceruzky. Mávnutie je tiché, znie stále.
+  P('let-tuk', .2, 'sum', { v: 3, lad: .06, drobny: 1, zaklad: 'krid' }, (p, k) => { p.sum(0, .13, 1, 560 + k * 50, 1350, .9, 'vlna'); p.sum(.03, .08, .35, 1800, 2600, 1, 'vlna'); });
+  P('let-bod', .22, 'tuk', { v: 3, lad: .02, drobny: 1, zaklad: 'pop' }, (p, k) => { p.drevo(0, 1150 + k * 60, .6, .008); p.mar(.01, [G5, A5, C6][k], .5, .045); });
+  P('let-ok', .6, 'bezny', { v: 6, stup: 1, drobny: 1, zaklad: 'coin' }, (p, k) => { const f = [G5, A5, C6, D6, E6, G6][k]; p.kal(0, f, .8, .12); p.pis(.02, f, .1, .3, f * 1.03); p.sum(0, .12, .2, 1200, 2600, 1, 'vlna'); });
+  P('let-stit', .45, 'bezny', { zaklad: 'whoosh' }, p => { p.mar(0, G4, .7, .07); p.sum(0, .22, .6, 1700, 700, 1, 'vlna'); p.kal(.04, G5, .4, .1); });
+  P('let-bonus', .8, 'sprava', { zaklad: 'star' }, p => { p.sum(0, .35, .4, 700, 3000, 1.2, 'vlna'); [G5, C6, E6].forEach((f, i) => { p.pis(i * .085, f, .09, .5); p.kal(i * .085, f, .6, .16); }); });
+  zle('let', .5, { zaklad: 'bad' }, (p, k) => { p.drevo(0, 760, 1, .016); p.buch(0, .5, 150, 600); p.ton(.05, .3, (x, s) => (k ? 560 : 600) * (1 - .3 * x) * (1 + .06 * Math.sin(s * 75)), .2, [1, .3], .02, .2); p.zrnka(.08, .25, .25, 1800, 3600, 12, .002); });
+  P('let-koniec', .75, 'bezny', { zaklad: 'bum' }, p => { [0, .11, .21, .3].forEach((t, i) => p.sum(t, .1, .7 - i * .1, 1200 - i * 160, 620 - i * 60, 1, 'vlna')); p.buch(.42, .9, 130, 540); p.listie(.44, .2, .35); });
+  vyhra('let', 1.5, p => { p.sum(0, .55, .4, 600, 2600, 1.1, 'vlna'); p.pis(0, C5, .11, .6); p.pis(.12, G5, .11, .7); p.pis(.24, C6, .11, .7); p.pis(.36, E6, .3, .7, E6); p.hraj('kal', [[.12, C5], [.24, E5], [.36, G5], [.36, C6], [.7, G6, .4]], .7, .3); });
+
+  // Chytaj hviezdičky: sklenené hviezdy do košíka, búrka len zabručí a spadne pár kvapiek
+  P('hviezdy-ok', .5, 'bezny', { v: 6, stup: 1, zaklad: 'coin' }, (p, k) => { const f = [C6, D6, E6, G6, A6, C7][k]; p.sklo(0, f, .8, .1); p.kal(0, f / 2, .5, .09); p.drevo(.06, 700, .3); });
+  P('hviezdy-velka', .9, 'sprava', { zaklad: 'star' }, p => { p.hraj('sklo', [[0, C6], [.05, E6], [.1, G6], [.16, C7, .8]], .6, .18); p.kal(.1, C6, .6, .22); p.kal(0, G5, .5, .18); p.drevo(.18, 600, .3); });
+  zle('hviezdy', .6, {}, (p, k) => { p.sum(0, .4, 1, 520, 260, .8); p.sum(.07, .3, .6, 760, 330, .9); [.2, .29, .36].forEach((t, i) => p.kvapka(t, 900 + (k ? i : 2 - i) * 170, .3, .014, .7)); });
+  P('hviezdy-stit', .4, 'bezny', { zaklad: 'whoosh' }, p => { p.mar(0, G4, .7, .07); p.sum(0, .2, .5, 1600, 600, 1, 'vlna'); p.sklo(.05, E6, .35, .1); });
+  vyhra('hviezdy', 1.6, p => { [C6, E6, G6, D6, G6, C7].forEach((f, i) => p.sklo(i * .085, f, .5, .18)); p.hraj('kal', [[0, C5], [.17, G5], [.34, D5], [.55, C6], [.55, E5, .7]], .7, .3); p.sklo(.55, E6, .5, .24); for (let i = 0; i < 5; i++) p.drevo(.62 + i * .05, 640 + i * 60, .18); });
+
+  // Zoraď čísla: drevený xylofón, čísla sú schody
+  tuk('poradie', .4, { v: 6, stup: 1, lad: 0, drobny: 0, zaklad: 'pop' }, (p, k) => { p.mar(0, [C5, D5, E5, G5, A5, C6][k], 1, .085); p.drevo(0, 760, .3); });
+  ok('poradie', 1, {}, (p, k) => { [G5, A5, C6].forEach((f, i) => p.mar(i * .065, f, .7, .07)); p.mar(.2, k ? E6 : C6, .9, .14); p.mar(.2, G5, .5, .14); p.kal(.2, C6, .4, .22); });
+  zle('poradie', .5, {}, (p, k) => { p.mar(0, E5, .7, .05); p.mody(.01, E5 * 1.06, .5, .05, [[1, 1, 1], [2.7, .3, .4]]); p.drevo(.12, 520, .5); p.drevo(.19, 600, .35); p.drevo(.245, k ? 560 : 660, .22); });
+  vyhra('poradie', 1.5, p => { [C5, D5, E5, G5, A5, C6, D6, E6].forEach((f, i) => p.mar(i * .06, f, .6 + i * .03, .08)); p.mar(.56, G5, .7, .16); p.mar(.56, C6, .8, .16); p.mar(.72, G6, .6, .16); p.kal(.72, C6, .6, .3); p.kal(.72, E5, .5, .3); });
+
+  // Ťukaj krtkov: hlina, tráva, drevené kladivko a malé píp krtka
+  P('krtko-vykuk', .2, 'sum', { v: 4, lad: .06, drobny: 1, zaklad: 'tick' }, (p, k) => { p.hlina(0, .07 + k * .008, .8); p.zrnka(.03, .1, .5, 1500, 3000, 8, .002); });
+  P('krtko-ok', .42, 'bezny', { v: 4, lad: .03, zaklad: 'coin' }, (p, k) => { p.drevo(0, [600, 640, 570, 680][k], 1, .02); p.buch(0, .45, 145, 560); p.ton(.055, .11, x => [760, 840, 700, 900][k] * (1 + .45 * Math.sin(Math.PI * x)), .32, [1, .35, .12], .012, .06); p.hlina(.08, .06, .3); });
+  P('krtko-zlaty', .85, 'sprava', { zaklad: 'star' }, p => { p.drevo(0, 640, .8, .02); p.buch(0, .35, 145, 560); p.ton(.05, .1, x => 900 * (1 + .4 * x), .25, [1, .3], .012, .05); p.hraj('kal', [[.12, G5], [.2, C6], [.28, E6]], .75, .18); p.sklo(.28, C7, .2, .14); });
+  zle('krtko', .3, { drobny: 1, zaklad: 'tap', v: 3 }, (p, k) => { p.hlina(0, .1, 1); p.buch(0, .4, 120, 480 + k * 40); p.drevo(.02, 420, .2); });
+  vyhra('krtko', 1.5, p => { [[0, 600], [.1, 600], [.2, 760], [.4, 600], [.5, 600], [.6, 760]].forEach(([t, f]) => p.drevo(t, f, .55, .018)); p.hraj('str', [[0, C5], [.1, E5], [.2, G5], [.4, D5], [.5, G5], [.6, C6]], .75, .13); [820, 960, 1100].forEach((f, i) => p.ton(.74 + i * .07, .07, x => f * (1 + .25 * x), .2, [1, .3], .01, .04)); p.kal(.74, C6, .6, .3); p.kal(.74, G5, .5, .3); });
+
+  // Čo je iné?: zásuvka s kartičkami, správna dostane pečiatku
+  P('ine-kolo', .4, 'tuk', { v: 2, drobny: 1, zaklad: 'karta' }, (p, k) => { [0, .06, .12, .18].forEach((t, i) => { p.sum(t, .05, .7, 1500 + i * 180, 2900, 1, 'vlna'); p.drevo(t + .035, 620 + i * (k ? 30 : 45), .35); }); });
+  ok('ine', .95, {}, (p, k) => { p.buch(0, .8, 128, 560); p.sum(0, .045, .4, 1800, 800, .9); p.kal(.11, k ? A5 : G5, .7, .15); p.kal(.21, C6, .9, .22); p.str(.21, C5, .4, .15); });
+  zle('ine', .5, {}, (p, k) => { p.sum(0, .16, .5, 700, 1300, 1.6, 'vlna'); p.drevo(.14, 460, .9, .018); p.drevo(.2, 520, .4); p.str(.14, k ? D5 : E5, .55, .07, .3); p.str(.27, C5, .5, .08, .3); });
+  vyhra('ine', 1.5, p => { [0, .16, .32].forEach((t, i) => { p.buch(t, .55, 125 + i * 12, 540 + i * 50); p.kal(t, [C5, E5, G5][i], .7, .18); }); p.buch(.5, .8, 130, 600); p.hraj('kal', [[.5, C6], [.5, G5, .7], [.62, E6, .6], [.74, G6, .4]], .8, .3); p.str(.5, C5, .5, .24); });
+
+  // Opakuj po mne: celé kolo zahrá tie isté štyri materiály; pauza na začiatku nechá dozvučať posledný tón dieťaťa
+  ok('opakuj', 1, { v: 1 }, p => { p.mar(.24, C5, .5, .09); p.str(.3, E5, .5, .1, .6); p.sklo(.42, C6, .7, .17); p.kal(.36, G5, .6, .15); });
+  zle('opakuj', .7, { v: 1, lad: 0 }, p => { p.str(.14, E5, .8, .07, .5); p.pis(.24, 610, .28, .55, 470, .02); p.mar(.48, C5, .6, .08); });
+  P('opakuj-sanca', 1, 'bezny', { zaklad: 'heart' }, p => { p.buch(.22, .3, 150, 560); p.buch(.34, .22, 135, 520); p.kal(.24, G5, .7, .18); p.kal(.38, E5, .6, .18); p.sklo(.52, C6, .6, .2); });
+  vyhra('opakuj', 1.6, p => { p.mar(0, C5, .8, .14); p.str(.14, E5, .75, .15, .7); p.pis(.28, G5, .15, .7); p.sklo(.44, C6, .9, .24); p.mar(.62, C5, .6, .14); p.str(.62, E5, .5, .18, .6); p.pis(.62, G5, .3, .4); p.sklo(.62, C6, .7, .26); p.kal(.78, E6, .4, .24); });
+
+  // Bubliny s počtami: voda a mydlové bubliny
+  P('bubliny-kolo', .4, 'tuk', { v: 3, drobny: 1, zaklad: 'pop' }, (p, k) => { [0, .07, .13, .18].forEach((t, i) => p.kvapka(t, [420, 560, 480, 660][(i + k) % 4], .5, .022, .9)); });
+  P('bubliny-ok', .55, 'bezny', { v: 6, stup: 1, zaklad: 'coin' }, (p, k) => { p.sum(0, .012, .6, 2600, 1800, .8); p.kvapka(.004, 520 + k * 40, 1, .02, 1.8); p.kal(.09, [G5, A5, C6, D6, E6, G6][k], .7, .12); p.kvapka(.16, 900, .16, .014, .8); });
+  zle('bubliny', .55, {}, (p, k) => { p.ton(0, .34, (x, s) => (k ? 420 : 460) * (1 - .25 * x) * (1 + .14 * Math.sin(s * 48)), .45, [1, .45, .2], .015, .2); p.kvapka(.3, 420, .5, .03, .5); p.kvapka(.39, 340, .4, .03, .5); });
+  P('bubliny-stit', .4, 'bezny', { zaklad: 'whoosh' }, p => { p.kvapka(0, 600, .7, .04, .4); p.mar(0, G4, .5, .06); p.sklo(.05, E6, .3, .1); });
+  vyhra('bubliny', 1.5, p => { [0, .1, .2, .3, .4].forEach((t, i) => { p.kvapka(t, 420 + i * 90, .7, .024, 1.5); p.kal(t + .02, [C5, E5, G5, A5, C6][i], .6, .16); }); p.hraj('kal', [[.56, C6], [.56, E5, .7], [.56, G5, .7], [.68, G6, .4]], .8, .3); [.7, .78, .84, .9].forEach((t, i) => p.kvapka(t, 700 + i * 160, .22, .016, 1.1)); });
+
+  // Poskladaj slovo: drevené kocky s písmenami
+  tuk('slovo', .35, { v: 6, stup: 1, lad: 0, drobny: 0, zaklad: 'pop' }, (p, k) => { p.drevo(0, 560 + k * 45, 1, .016); p.drevo(.045, 640 + k * 45, .4); p.str(.005, [C5, D5, E5, G5, A5, C6][k], .4, .07, .4); });
+  ok('slovo', 1, {}, (p, k) => { for (let i = 0; i < 5; i++) p.drevo(i * .035, 560 + i * 70, .5); p.str(.19, G5, .7, .12); p.str(.28, C6, .9, .16); p.mar(.28, C5, .6, .13); p.kal(.28, k ? G5 : E5, .4, .2); });
+  zle('slovo', .5, {}, (p, k) => { p.drevo(0, 620, .8, .016); [.1, .19, .25, .285].forEach((t, i) => p.drevo(t, 540 - i * 25, .65 - i * .12, .016)); p.str(.1, k ? E5 : D5, .45, .07, .3); p.str(.25, C5, .4, .08, .3); });
+  vyhra('slovo', 1.5, p => { [C5, G5, E5, A5, G5, C6].forEach((f, i) => { p.str(i * .1, f, .75, .13, .55); p.drevo(i * .1, 560 + i * 50, .35); }); p.str(.64, C6, .9, .24, .5); p.str(.64, E5, .6, .24, .4); p.kal(.64, G5, .6, .3); p.kal(.76, E6, .35, .2); });
+
+  // Skladačka: dielik sa zdvihne, posunie a s cvaknutím zapadne
+  tuk('skladacka', .16, {}, (p, k) => { p.sum(0, .03, .4, 1900, 2900, 1, 'vlna'); p.drevo(.012, 820 + k * 60, .8, .009); });
+  P('skladacka-poloz', .16, 'tuk', { v: 2, lad: .04, drobny: 1, zaklad: 'tap' }, (p, k) => { p.drevo(0, 520 + k * 40, .9, .012); p.sum(0, .03, .4, 1400, 700, .9); });
+  zle('skladacka', .4, { v: 3, zaklad: 'whoosh' }, (p, k) => { p.sum(0, .2, .6, 900 + k * 80, 1900, 1.2, 'vlna'); p.zrnka(.02, .16, .25, 900, 2200, 12, .002); p.drevo(.19, 520, .5); p.drevo(.235, 470, .3); });
+  ok('skladacka', .85, { v: 3 }, (p, k) => { p.sum(0, .09, .35, 1000, 2000, 1.2, 'vlna'); p.drevo(.08, 940, 1, .008); p.drevo(.1, 520, .9, .016); p.mar(.11, [G5, A5, E5][k], .6, .09); p.kal(.19, C6, .7, .2); });
+  vyhra('skladacka', 1.55, p => { [0, .09, .17, .24, .3].forEach((t, i) => { p.drevo(t, 900 + i * 60, .6, .008); p.drevo(t + .015, 520 + i * 30, .5, .014); p.mar(t, [C5, E5, G5, A5, C6][i], .55, .09); }); p.hraj('kal', [[.46, G5], [.58, C6], [.58, E5, .7], [.7, E6, .5]], .85, .32); p.str(.58, C5, .5, .24); });
+
+  // Do košíkov: prútený košík, ovocie a hračky
+  // hneď prvý tón, vec letí pol sekundy a potom žuchne do košíka
+  ok('kosiky', 1.15, { v: 3 }, (p, k) => { p.kal(0, [E5, G5, D5][k], .7, .12); p.sum(.05, .42, .16, 700, 1500, 1.2, 'vlna'); p.buch(.5, .6, 150, 600); p.zrnka(.5, .14, .5, 900, 2300, 14, .0025); p.kal(.53, G5, .6, .13); p.kal(.61, C6, .9, .16); });
+  zle('kosiky', .55, {}, (p, k) => { p.zrnka(0, .1, .6, 800, 1900, 10, .003); p.kvapka(.1, 330, .6, .04, .8); p.buch(.26, .4, 140, 540); p.buch(.38, .22, 150, 580); p.str(.1, k ? E5 : D5, .4, .07, .3); p.str(.26, C5, .4, .08, .3); });
+  P('kosiky-kolo', .22, 'tuk', { v: 2, lad: .04, drobny: 1, zaklad: 'tap' }, p => { p.zrnka(0, .11, .8, 900, 2200, 13, .0025); p.drevo(.03, 560, .4); });
+  vyhra('kosiky', 1.5, p => { [0, .14, .28, .42].forEach((t, i) => { p.buch(t, .5, 150 + i * 14, 580 + i * 40); p.zrnka(t, .07, .4, 900, 2300, 6, .0025); p.str(t, [C5, E5, D5, G5][i], .75, .15, .5); }); p.hraj('kal', [[.6, C6], [.6, E5, .7], [.6, G5, .7], [.74, E6, .45]], .85, .3); p.str(.6, C5, .5, .24); });
+
+  // Kto sa skryl?: krík zašuchoce a niekto vykukne
+  tuk('skryte', .5, { v: 3, lad: .02, drobny: 0, zaklad: 'pop' }, (p, k) => { p.listie(0, .14, .7); p.pis(.12, [G5, A5, E5][k], .07, .6, [A5, C6, G5][k]); p.pis(.21, [C6, D6, A5][k], .09, .5); });
+  ok('skryte', 1, {}, (p, k) => { p.listie(0, .15, .6); p.pis(.1, G5, .07, .6, A5); p.pis(.18, k ? D6 : C6, .1, .6); p.kal(.3, G5, .6, .15); p.kal(.38, C6, .9, .2); p.str(.38, C5, .4, .15); });
+  zle('skryte', .5, {}, (p, k) => { p.listie(0, .26, .9); p.str(.12, k ? D5 : E5, .55, .07, .25); p.str(.26, C5, .5, .08, .25); });
+  vyhra('skryte', 1.55, p => { p.listie(0, .2, .4); [[.1, G5], [.18, C6], [.3, G5], [.38, D6], [.5, E6]].forEach(([t, f]) => p.pis(t, f, .08, .55)); p.hraj('kal', [[.1, C5], [.3, D5], [.5, G5], [.64, C6], [.64, E5, .7]], .75, .3); p.listie(.62, .25, .3); p.pis(.72, G6, .06, .25); p.pis(.8, G6, .08, .25); });
+
+  // Slabikový vláčik: vagónik sa pripojí, správne slovo odpíska a odíde
+  tuk('slabiky', .35, { v: 4, stup: 1, lad: 0, drobny: 0, zaklad: 'pop' }, (p, k) => { p.drevo(0, 520 + k * 50, .9, .018); p.mody(.04, 1250 + k * 60, .22, .02, [[1, 1, 1], [1.6, .5, .7]]); p.drevo(.05, 700, .5); p.str(.01, [C5, E5, G5, A5][k], .5, .08, .4); });
+  ok('slabiky', 1.45, { v: 1 }, p => { p.drevo(0, 620, .6, .018); for (const t of [.12, .36]) { const d = t > .2 ? .3 : .16; p.pis(t, G5, d, .5); p.pis(t, C6, d, .45); } [.72, .86, .98, 1.09, 1.19].forEach((t, i) => { p.sum(t, .08, .55 - i * .08, 1300, 700, .8); p.drevo(t, 480 + i * 20, .3 - i * .04); }); });
+  zle('slabiky', .5, {}, (p, k) => { p.drevo(0, 480, .8, .02); p.drevo(.07, 540, .5, .02); p.sum(.1, .26, .5, 2100, 1200, 1.4, 'vlna'); p.str(.12, k ? E5 : D5, .4, .07, .3); p.str(.26, C5, .4, .08, .3); });
+  vyhra('slabiky', 1.7, p => { for (let i = 0; i < 8; i++) { p.sum(i * .09, .06, i % 2 ? .3 : .5, 1300, 750, .9); p.drevo(i * .09, i % 2 ? 640 : 500, .35); } p.hraj('mar', [[0, C5], [.18, E5], [.36, G5], [.54, E5], [.72, C6]], .75, .11); p.pis(.74, G5, .13, .45); p.pis(.74, C6, .13, .45); p.pis(.92, G5, .38, .5); p.pis(.92, C6, .38, .5); p.kal(.92, E5, .5, .3); });
+
+  // I alebo Y?: krieda a tabuľa
+  P('ypsilon-kolo', .3, 'tuk', { v: 3, lad: .04, drobny: 1, zaklad: 'tap' }, (p, k) => { p.drevo(0, 820, .6, .008); p.sum(.01, .08, .6, 1900 + k * 150, 2700, 2, 'vlna'); p.drevo(.12, 860, .4, .008); p.sum(.13, .06, .45, 2700, 2000, 2, 'vlna'); });
+  // hneď prvý tón, písmeno doletí a krieda ho dopíše
+  ok('ypsilon', 1.2, {}, (p, k) => { p.kal(0, G5, .7, .13); p.sum(.05, .42, .1, 1000, 2000, 1.2, 'vlna'); p.drevo(.5, 780, .7, .01); p.sum(.52, .11, .4, 1900, 2700, 2, 'vlna'); p.kal(.52, C6, .9, .2); p.mar(.52, k ? E5 : C5, .5, .13); });
+  zle('ypsilon', .6, {}, (p, k) => { p.drevo(0, 760, .5, .008); p.sum(.06, .15, .7, 1500, 900, 1, 'vlna'); p.sum(.22, .16, .6, 900, 1400, 1, 'vlna'); p.mar(.08, k ? D5 : E5, .5, .06); p.mar(.24, C5, .5, .08); });
+  vyhra('ypsilon', 1.5, p => { [0, .09, .22, .31].forEach((t, i) => { p.drevo(t, 800 + (i % 2) * 90, .4, .008); p.sum(t, .07, .3, 1900, 2700, 2, 'vlna'); }); p.hraj('mar', [[0, E5], [.09, G5], [.22, A5], [.31, G5], [.46, C6], [.6, E6, .8]], .75, .1); p.hraj('kal', [[.6, C6], [.6, G5, .7], [.6, C5, .7], [.74, G6, .35]], .8, .3); });
+
+  // Cestička: šípka na kamienku, krôčiky v tráve, klopanie na dvere domčeka
+  tuk('cesticka', .18, {}, (p, k) => { p.drevo(0, 900 + k * 70, .9, .011); p.mar(0, G5, .25, .03); });
+  P('cesticka-krok', .2, 'tuk', { v: 4, lad: .04, drobny: 1, zaklad: 'pop' }, (p, k) => { p.listie(0, .07, .6); p.buch(.01, .5, 150, k % 2 ? 640 : 560); p.mar(.012, k % 2 ? A5 : G5, .4, .035); });
+  P('cesticka-zmaz', .22, 'tuk', { v: 2, lad: .03, drobny: 1, zaklad: 'whoosh' }, p => { p.sum(0, .12, .6, 2000, 1000, 1.2, 'vlna'); p.drevo(.11, 620, .6); });
+  P('cesticka-chod', .6, 'bezny', { zaklad: 'start' }, p => { p.drevo(0, 640, .6); p.pis(.04, C5, .09, .6); p.pis(.15, G5, .16, .7); p.str(.15, C5, .4, .13); });
+  P('cesticka-hviezda', .65, 'bezny', { zaklad: 'coin' }, p => { p.sklo(0, E6, .7, .14); p.sklo(.07, A6, .5, .14); p.kal(0, A5, .6, .15); });
+  zle('cesticka', .5, {}, (p, k) => { p.buch(0, .8, 135, 520); p.listie(.03, .2, .7); p.ton(.1, .22, (x, s) => (k ? 590 : 620) * (1 - .2 * x) * (1 + .05 * Math.sin(s * 70)), .25, [1, .3], .02, .14); });
+  ok('cesticka', 1.05, {}, (p, k) => { p.drevo(0, 540, .9, .02); p.drevo(.1, 540, .7, .02); p.drevo(.17, 580, .8, .02); p.kal(.27, k ? E5 : G5, .7, .16); p.kal(.36, C6, .95, .22); p.str(.36, C5, .4, .16); });
+  vyhra('cesticka', 1.5, p => { [0, .12, .24, .36].forEach((t, i) => { p.buch(t, .3, 150, i % 2 ? 640 : 560); p.listie(t, .05, .25); }); p.hraj('str', [[0, G5], [.12, E5], [.24, G5], [.36, C6], [.52, E5], [.62, G5]], .75, .13); p.pis(.52, E6, .08, .4); p.pis(.62, D6, .08, .4); p.pis(.72, C6, .34, .55); p.kal(.72, C6, .7, .3); p.kal(.72, E5, .6, .3); });
+
+  // Koľko je hodín?: drevené hodiny, kolieska a jemný gong
+  P('hodiny-kolo', 1.05, 'tuk', { zaklad: 'tick' }, p => { for (let i = 0; i < 9; i++) p.drevo(i * .1 + i * i * .0022, i % 2 ? 980 : 780, .7 - i * .02, .009); });
+  ok('hodiny', 1.25, {}, (p, k) => { p.drevo(0, 860, .5, .009); p.mody(.05, G5, .7, .2, [[1, 1, 1], [2.01, .35, .7], [2.98, .2, .5], [4.1, .06, .3]], .002); p.mody(.25, C6, .8, .26, [[1, 1, 1], [2.01, .3, .7], [2.98, .15, .5]], .002); p.kal(.25, k ? E5 : C5, .5, .26); });
+  zle('hodiny', .55, {}, (p, k) => { p.drevo(0, 860, .6, .009); p.ton(.04, .36, (x, s) => (k ? 500 : 540) * (1 - .12 * x) * (1 + .1 * Math.exp(-2.5 * x) * Math.sin(s * 105)), .32, [1, .6, .35, .2], .004, .3); p.drevo(.36, 640, .3); });
+  vyhra('hodiny', 1.7, p => { const g = (t, f, v) => p.mody(t, f, v, .24, [[1, 1, 1], [2.01, .32, .7], [2.98, .17, .5], [4.1, .05, .3]], .002); g(0, E5, .7); g(.17, C5, .7); g(.34, D5, .7); g(.51, G4, .8); g(.76, C6, .7); g(.76, E5, .6); g(.76, C5, .5); for (let i = 0; i < 8; i++) p.drevo(i * .17, i % 2 ? 980 : 780, .22, .008); p.kal(.93, G6, .3, .22); });
+
+  // Zvieromix (hra 5.18): súčiastka, zviera, prekážky. Mená volá jej kód priamo.
+  P('zm-cvak', .3, 'bezny', { v: 4, lad: .03, zaklad: 'tap' }, (p, k) => { p.drevo(0, 1000 + k * 60, .6, .007); p.drevo(.022, 540 + k * 25, 1, .017); p.kvapka(.03, 470, .35, .018, 1.2); p.str(.03, [C5, E5, G5, A5][k], .3, .05, .3); });
+  P('zm-ozije', 1.25, 'sprava', { zaklad: 'win' }, p => { p.drevo(0, 540, .4); [0, .07, .13, .18].forEach((t, i) => p.kvapka(t, 360 + i * 90, .4, .024, 1.2)); p.ton(.27, .2, x => 480 + 520 * x, .3, [1, .5, .25, .1], .02, .05); p.ton(.52, .14, x => 900 + 180 * Math.sin(Math.PI * x), .28, [1, .4, .2], .015, .07); p.hraj('kal', [[.27, G5], [.37, C6], [.52, E6, .8]], .7, .24); p.str(.52, C5, .4, .2); });
+  P('zm-krok', .16, 'tuk', { v: 4, lad: .06, drobny: 1, zaklad: 'tick' }, (p, k) => { p.buch(0, .7, 150 + k * 8, 520 + k * 45); p.zrnka(.005, .05, .3, 900, 2200, 5, .002); });
+  P('zm-skok', .4, 'bezny', { v: 3, lad: .03, drobny: 1, zaklad: 'boing' }, (p, k) => { p.str(0, [C5, D5, E5][k], .4, .08, .5); p.ton(0, .24, (x, s) => (300 + k * 25) * (1 + 1.1 * x) * (1 + .05 * Math.sin(s * 110)), .6, [1, .6, .3, .12], .004, .16); });
+  P('zm-plav', .45, 'tuk', { v: 3, lad: .05, drobny: 1, zaklad: 'krid' }, (p, k) => { p.sum(0, .3, .8, 520, 1300 + k * 120, 1.3, 'vlna'); p.kvapka(.14, 520 + k * 70, .35, .03, .9); p.kvapka(.23, 700 + k * 60, .25, .022, 1); });
+  P('zm-kotul', .55, 'bezny', { v: 2, lad: .03, drobny: 1, zaklad: 'whoosh' }, (p, k) => { for (let i = 0; i < 7; i++) { p.buch(i * .062, .5 - i * .04, 135, 520 + 90 * Math.sin(i * 1.6 + k)); p.drevo(i * .062 + .02, 480 + (i % 2) * 90, .25); } p.sum(0, .45, .3, 600, 1100, 1.2, 'vlna'); });
+  P('zm-strek', .5, 'bezny', { v: 3, lad: .05, drobny: 1, zaklad: 'pop' }, (p, k) => { p.sum(0, .28, .8, 1500, 3000, .8, 'vlna'); p.sum(0, .06, .5, 900, 1800, .8); for (let i = 0; i < 6; i++) p.kvapka(.08 + i * .05, 700 + p.r() * 700, .3 - i * .03, .014, 1); p.kvapka(0, 420 + k * 40, .4, .03, 1.4); });
+  // blato: pľas, dlhé mľask a na konci bublinka
+  P('zm-blato', .75, 'bezny', { v: 2, lad: .03, zaklad: 'bad' }, (p, k) => { p.sum(0, .14, 1, 1000, 380, .7); p.buch(0, .7, 120, 480); p.ton(.12, .26, (x, s) => (k ? 330 : 300) * (1 - .35 * x + .5 * x * x) * (1 + .12 * Math.sin(s * 60)), .5, [1, .8, .6, .35, .2], .03, .1); p.sum(.14, .22, .5, 500, 1100, 1.6, 'vlna'); p.kvapka(.42, 340, .5, .03, 1.4); p.kvapka(.53, 460, .35, .024, 1.4); });
+  P('zm-prekazka', .8, 'sprava', { v: 3, zaklad: 'ok' }, (p, k) => { p.drevo(0, 600, .5); p.str(0, [E5, G5, D5][k], .7, .1); p.str(.09, [G5, A5, G5][k], .75, .12); p.kal(.18, [C6, D6, C6][k], .85, .18); p.sum(0, .2, .12, 1200, 2800, 1.2, 'vlna'); });
+  P('zm-ciel', 1.7, 'oslava', { oslava: 1, zaklad: 'win' }, p => { [[0, 560], [.12, 560], [.18, 640], [.3, 560], [.42, 700], [.6, 560]].forEach(([t, f]) => { p.drevo(t, f, .5, .018); p.buch(t, .25, 140, 540); }); p.hraj('str', [[0, C5], [.12, G5], [.18, E5], [.3, A5], [.42, G5]], .8, .13); p.hraj('mar', [[.6, C6], [.6, E5], [.72, E6, .7]], .7, .15); p.kal(.6, G5, .7, .32); p.kal(.72, C6, .6, .32); p.ton(.86, .16, x => 760 + 320 * Math.sin(Math.PI * x), .2, [1, .4, .2], .015, .08); });
+  P('zm-album', 1.2, 'sprava', { zaklad: 'cink' }, p => { p.papier(0, .2, .55, 1000, 3000); p.buch(.22, .6, 130, 560); p.hraj('kal', [[.32, E5], [.41, G5], [.5, C6]], .75, .24); p.sklo(.5, E6, .35, .2); p.sklo(.6, G6, .22, .18); });
+})();
+/* Zvuky appky. 5.18: samotné zvuky (recepty) sú v 02a-zvuky-nastroje.js (spoločné) a 02b-zvuky-hier.js (sady hier), tu je ich prehrávanie,
+   hlas Múdrej a odomykanie zvuku na iPhone. Rozhranie: Zvuk.play('ok') alebo Zvuk.hraj('peciatka'); v hrách Zvuk.hra('ok') zahrá zvuk práve
+   otvorenej hry. Zoznam mien a kde znejú je v zdroj/zvuky.md. */
 const Zvuk = (() => {
   let ctx = null, out = null, on = S.get('zvuk', true);
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let sposob = S.get('zvuk-sposob', 'web'); // na iPhone: 'web' (Web Audio) alebo 'subor' (krátke súbory)
-  const D = { chyba: '', slucka: 'nespustená', posledny: '' };
+  const D = { chyba: '', slucka: 'nespustená', posledny: '', nezname: {} };
 
   // Reťaz: zvuk -> (dozvuk malej drevenej izby) -> jemný kompresor -> reproduktor
   function dozvukIR(c) {
@@ -5722,7 +6043,7 @@ const Zvuk = (() => {
     vstup.connect(dry); dry.connect(comp); vstup.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
     return vstup;
   }
-  let vstup = null;
+  let vstup = null, posun = 0; // posun: súbor pre iPhone sa kreslí až po rozbehu kompresora, ten na úplnom začiatku zvuk stíši
   function ac() {
     if (!on) return null;
     try {
@@ -5745,72 +6066,75 @@ const Zvuk = (() => {
   }
 
   // --- nástroje ---
-  const N = { D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093 };
   function osc(c, typ, f, t0, gain, dl, utlm = .004, f2) {
     const o = c.createOscillator(), g = c.createGain();
     o.type = typ; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dl);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + utlm); g.gain.exponentialRampToValueAtTime(.0001, t0 + dl);
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dl + .05);
   }
-  // kalimba: základný tón s dlhým doznievaním, rýchlo zhasínajúce kovové alikvoty jazýčka a mäkký nábeh prsta
-  function kal(c, f, t, v = .25, dl = 1.1, makka) {
-    const t0 = c.currentTime + t;
-    osc(c, 'sine', f, t0, v, dl);
-    osc(c, 'sine', f * 2.01, t0, v * .07, dl * .35);
-    if (!makka && f * 5.93 < 9000) osc(c, 'sine', f * 5.93, t0, v * .16, .09, .002);
-    osc(c, 'triangle', f * 3, t0, v * .08, .025, .001);
-  }
   // drevená palička: krátky tón s malým poklesom a drevené klepnutie
   function drevo(c, f, t, v = .14, dl = .07) {
-    const t0 = c.currentTime + t;
+    const t0 = c.currentTime + posun + t;
     osc(c, 'sine', f, t0, v, dl, .002, f * .9);
     osc(c, 'sine', f * 3.95, t0, v * .22, dl * .35, .001);
     sum(c, t, .014, v * .5, 2600, 2200, 3);
-  }
-  // zvonček: neharmonické alikvoty ako kovová doštička
-  function zvon(c, f, t, v = .1, dl = .8) {
-    const t0 = c.currentTime + t;
-    [[1, 1, 1], [2.76, .32, .45], [5.4, .12, .25], [8.93, .05, .12]].forEach(([k, a, d]) => { if (f * k < 10000) osc(c, 'sine', f * k, t0, v * a, dl * d, .002); });
   }
   function sum(c, t, d, v, f1, f2, q = 1.2) {
     // šum sa vyrobí raz pre každú dĺžku (mávnutie krídel v hre ho pri každom ťuknutí nevyrába znova)
     const pamat = c.sumy || (c.sumy = {});
     let buf = pamat[d];
     if (!buf) { const len = Math.max(1, Math.floor(c.sampleRate * d)), ch = (buf = pamat[d] = c.createBuffer(1, len, c.sampleRate)).getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1; }
-    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + t;
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + posun + t;
     s.buffer = buf; fl.type = 'bandpass'; fl.Q.value = q;
     fl.frequency.setValueAtTime(f1, t0); fl.frequency.exponentialRampToValueAtTime(f2, t0 + d);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + Math.min(.01, d * .3)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
     s.connect(fl); fl.connect(g); g.connect(out); s.start(t0); s.stop(t0 + d);
   }
-  // nahrávky z/*.wav: načítajú sa až po štarte appky; kým nie sú, hrá podobný skladaný zvuk
-  const nahr = {}, NAHRAVKY = ['listok', 'strana', 'peciatka', 'mudra'];
-  function nahravka(c, m, t, v = .7, rychlost = 1) {
-    if (!nahr[m]) return false;
-    const s = c.createBufferSource(), g = c.createGain(), t0 = c.currentTime + t;
-    s.buffer = nahr[m]; s.playbackRate.value = rychlost; g.gain.value = v;
-    s.connect(g); g.connect(out); s.start(t0);
-    return true;
+  // 5.18: hotový zvuk z receptu. Prvé zahranie ho nakreslí (pár ms), potom sa už len prehráva; zásobník prežije aj nový zvukový kontext.
+  const R = ZvukDielna.R, ma = n => typeof n === 'string' && (Object.prototype.hasOwnProperty.call(zvuky, n) || !!R[n]);
+  function bufer(c, n, k) {
+    const z = R[n];
+    if (!z.bufy[k]) { const d = ZvukDielna.kresli(n, k), b = c.createBuffer(1, d.length, ZvukDielna.SR); b.getChannelData(0).set(d); z.bufy[k] = b; }
+    return z.bufy[k];
   }
-  let nacitane = null;
-  function nacitajNahravky() {
-    if (nacitane) return nacitane;
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OC || !window.fetch) return (nacitane = Promise.resolve());
-    const dek = new OC(1, 1, 44100);
-    const dekoduj = ab => new Promise((res, rej) => { const p = dek.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-    return (nacitane = Promise.all(NAHRAVKY.map(m => fetch('z/' + m + '.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(dekoduj)
-      .then(b => { nahr[m] = b; }, e => { D.chyba = 'nahrávka ' + m + ': ' + (e && e.name || e); }))));
+  function znova(c, n) {
+    const z = R[n], s = c.createBufferSource(), g = c.createGain();
+    // stúpajúce zvuky idú po stupňoch; ostatné si vyberú inú obmenu ako naposledy
+    let k = z.stup ? Math.min(z.v - 1, dalsiStup(c, n)) : z.v > 1 ? Math.floor(Math.random() * (z.v - (z.posl < 0 ? 0 : 1))) : 0;
+    if (!z.stup && z.posl >= 0 && z.v > 1 && k >= z.posl) k++;
+    z.posl = k; s.buffer = bufer(c, n, k);
+    s.playbackRate.value = 1 + (Math.random() * 2 - 1) * (z.lad || .002); g.gain.value = .92 + Math.random() * .14;
+    s.connect(g); g.connect(out); s.start(c.currentTime + posun);
+  }
+  // zvuky, ktoré prídu na rad, sa nakreslia dopredu po jednom vo voľných chvíľach, aby prvé ťuknutie nič nezdržalo
+  let rad = [], kresli1 = false;
+  function vopred(mena) {
+    if (!on) return;
+    for (const n of mena) if (R[n]) for (let k = 0; k < R[n].v; k++) if (!R[n].bufy[k]) rad.push([n, k]);
+    if (rad.length && !kresli1) { kresli1 = true; dalsi1(); }
+  }
+  const pokoj = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 40);
+  let pomocny = null;
+  function dalsi1() {
+    pokoj(() => {
+      const x = rad.shift();
+      try {
+        const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (x && OC) bufer(pomocny || (pomocny = new OC(1, 1, 44100)), x[0], x[1]);
+      } catch (e) { D.chyba = 'príprava: ' + e.name; rad = []; }
+      if (rad.length) dalsi1(); else kresli1 = false;
+    });
   }
 
   // stúpajúce tóny: hviezdy a body idúce po sebe znejú stále o kúsok vyššie (po chvíli ticha sa začína odznova)
-  let stup = 0, stupCas = 0;
-  const dalsiStup = c => { const t = c.currentTime; stup = t - stupCas < 1.2 ? Math.min(stup + 1, 5) : 0; stupCas = t; return stup; };
+  let stupen = null; // stupeň, ktorý si vypýtala hra (tretie číslo v poradí, druhá slabika…)
+  const stupne = {};
+  const dalsiStup = (c, n) => { if (stupen != null) return stupen; const t = performance.now() / 1000, x = stupne[n] || (stupne[n] = { k: 0, t: -9 }); x.k = t - x.t < 1.2 ? x.k + 1 : 0; x.t = t; return x.k; };
 
   // Húknutie Múdrej: mäkké „hú-húú“ ako malá sovička. Tón je vyšší a má alikvoty (dutý hlas cez trojuholník a dych),
   // aby ho bolo počuť aj z malého reproduktora telefónu (starý hlboký tón G4 telefón skoro nezahral). Výška sa zakaždým nepatrne mení.
   function sovaTon(c, f, t, dl, v) {
-    const t0 = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+    const t0 = c.currentTime + posun + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
     o.type = 'triangle'; o2.type = 'sine';
     o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .06); o.frequency.exponentialRampToValueAtTime(f * .94, t0 + dl);
     o2.frequency.setValueAtTime(f * 2.12, t0); o2.frequency.exponentialRampToValueAtTime(f * 2, t0 + .06); o2.frequency.exponentialRampToValueAtTime(f * 1.88, t0 + dl);
@@ -5823,96 +6147,32 @@ const Zvuk = (() => {
     sum(c, t, Math.min(.18, dl), v * .22, f * 2.2, f * 1.6, 1.4); // dych na začiatku
   }
   const hu = (c, t, v = .7) => { const f = 560 * (.97 + Math.random() * .06); sovaTon(c, f, t, .2, .3 * v); sovaTon(c, f * .89, t + .3, .46, .34 * v); };
+  // Zvuky, ktoré sa neskladajú z receptu: hlas a krídla Múdrej (schválené, nemenia sa) a fanfáry, za ktorými Múdra húkne
   const zvuky = {
-    // Ťuk: každé tlačidlo. Krátke tiché ťuknutie do dreva, výška sa nepatrne mení, aby neunavovalo.
-    tap: c => drevo(c, 1180 * (.96 + Math.random() * .08), 0, .12, .06),
-    // Plod: nový plod, nová správa, malé „áno“. Šťavnaté puk.
-    pop: c => { const t0 = c.currentTime; osc(c, 'sine', 360, t0, .26, .09, .003, 980); kal(c, N.G5, .02, .06, .3, true); },
-    // Odraz: skok, hopsanie v hrách
-    boing: c => { const t0 = c.currentTime; osc(c, 'sine', 160, t0, .24, .28, .004, 420); kal(c, N.G4, .0, .1, .4, true); },
-    // Strana: ďalší krok témy, prechod medzi obrazovkami
-    whoosh: c => nahravka(c, 'strana', 0, .5) || sum(c, 0, .3, .12, 600, 2600, .8),
-    // Lístok: „Poďme na to!“, začiatok témy, kvízu a hry. Odtrhnutie papiera a jeden tón nahor.
-    start: c => { nahravka(c, 'listok', 0, .6) || sum(c, 0, .22, .14, 1800, 4200, 1); kal(c, N.C6, .2, .2, .9); },
-    // Správne: dva tóny kalimby nahor (G a vyššie C, ako „to je ono“)
-    ok: c => { kal(c, N.G5, 0, .24, .9); kal(c, N.C6, .1, .26, 1.1); zvon(c, N.C7, .12, .025, .5); },
-    // Body: krátky tón, každý ďalší o stupeň vyššie
-    coin: c => kal(c, [N.G5, N.A5, N.C6, N.D6, N.E6, N.G6][dalsiStup(c)], 0, .17, .6),
-    // Skús znova: jeden mäkký nízky tón, bez kovu, žiadny bzučiak
-    bad: c => { kal(c, N.D4, 0, .2, .55, true); osc(c, 'sine', N.D4 * 1.5, c.currentTime, .03, .25); },
-    // Hviezda: letí do počítadla, každá o kúsok vyššie, so zvončekom
-    star: c => { const f = [N.C6, N.D6, N.E6, N.G6, N.A6, N.C7][dalsiStup(c)]; kal(c, f, 0, .2, .8); zvon(c, f * 2, .03, .03, .4); },
-    // Fanfára: koniec témy, výhra v hre. Štyri tóny kalimby a húknutie Múdrej, do 1,5 sekundy.
-    win: c => {
-      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => kal(c, f, i * .11, .24, 1.1));
-      kal(c, N.E5, .33, .1, 1); kal(c, N.G5, .33, .1, 1);
-      [N.G6, N.C7].forEach((f, i) => zvon(c, f, .4 + i * .07, .04, .6));
-      hu(c, .58, .55);
-    },
-    // Húknutie Múdrej: otvorenie appky, Múdra hovorí, ťuknutie na Múdru
     hoot: c => hu(c, 0),
-    // Tikanie času v hrách: ledva počuteľné drievko
-    tick: c => drevo(c, 1700 + Math.random() * 120, 0, .05, .035),
-    // Srdiečko (priatelia): dva mäkké zvončeky
-    heart: c => { zvon(c, N.E6, 0, .1, .7); zvon(c, N.G6, .1, .1, .8); },
-    // Mäkký drevený úder: náraz v hre, koniec hry
-    bum: c => { drevo(c, 150, 0, .28, .16); osc(c, 'sine', 90, c.currentTime, .2, .2, .003, 60); },
-    // Tóny hier (Opakuj po mne, plody na strome): štyri tóny kalimby
-    ton0: c => kal(c, N.C5, 0, .3, 1), ton1: c => kal(c, N.E5, 0, .3, 1), ton2: c => kal(c, N.G5, 0, .3, 1), ton3: c => kal(c, N.A5, 0, .3, 1),
-    // Krídla sovy: mäkké mávnutie
+    mudra: c => hu(c, 0),
     krid: c => sum(c, 0, .09, .09, 700, 1500, .9),
     // Múdra vzlietne: dve tiché mávnutia perím; pristane: jedno mäkké mávnutie a ťuk pazúrikov o drevo
     'sova-vzlet': c => { sum(c, 0, .11, .07, 600, 1500, .8); sum(c, .15, .1, .05, 700, 1600, .8); },
     'sova-pristan': c => { sum(c, 0, .1, .05, 1400, 700, .8); drevo(c, 1500, .1, .035, .03); },
-    // Odomknutie, prevzatá odmena: hracia skrinka, tri zvončeky nahor
-    cink: c => [N.E6, N.G6, N.C7].forEach((f, i) => { zvon(c, f, i * .07, .1, .9); kal(c, f / 2, i * .07, .06, .5, true); }),
-    // Strom rastie, séria: šuchot lístia a tri tóny nahor
-    seria: c => {
-      for (let k = 0; k < 7; k++) sum(c, k * .06, .07, .05 + k * .006, 2400 + Math.random() * 1600, 4200, 2);
-      [N.C5, N.E5, N.G5].forEach((f, i) => kal(c, f, .12 + i * .13, .24, 1));
-      kal(c, N.C6, .51, .22, 1.2); zvon(c, N.C7, .55, .05, .7);
-    },
-    // 5.9 Strom rastie: konárik sa natiahne (mäkký drevený tón stúpa a dvakrát ťukne), vyrazí púčik (puk),
-    // list sa rozvinie (šuchot lístia nahor) a zaznejú dva tóny kalimby so zvončekom
-    rast: c => {
-      const t0 = c.currentTime;
-      osc(c, 'triangle', 150, t0, .05, .36, .03, 330); drevo(c, 520, .04, .05, .05); drevo(c, 660, .17, .04, .05);
-      osc(c, 'sine', 420, t0 + .38, .09, .12, .003, 980);
-      sum(c, .48, .34, .06, 900, 3600, 1.4); sum(c, .6, .26, .04, 1600, 4800, 1.8);
-      kal(c, N.E5, .5, .2, .9); kal(c, N.A5, .68, .22, 1.1); zvon(c, N.E6 * 2, .78, .03, .6);
-    },
-    // Pečiatka: nový odznak, pečiatka „Hotovo“
-    dopad1: c => nahravka(c, 'peciatka', 0, .85) || drevo(c, 120, 0, .3, .15),
-    dopad2: c => { nahravka(c, 'peciatka', 0, .9, .9) || drevo(c, 110, 0, .3, .16); kal(c, N.C5, .04, .12, .8, true); },
-    // Zámok: ťuknutie na zamknutú vec, krátke kovové cvak-cvak
-    zamok: c => { sum(c, 0, .012, .12, 4200, 3800, 3); osc(c, 'sine', 2400, c.currentTime, .05, .03, .001); sum(c, .05, .012, .09, 3000, 2800, 3); osc(c, 'sine', 1800, c.currentTime + .05, .04, .03, .001); },
-    // Okno sa otvorí / zavrie, prepnutie karty: tiché, aby rámovali pohyb, nie rušili
-    okno: c => { drevo(c, 880, 0, .06, .05); kal(c, N.C6, .03, .07, .4, true); },
-    zavri: c => { drevo(c, 700, 0, .06, .05); kal(c, N.G5, .02, .06, .3, true); },
-    karta: c => drevo(c, 1400, 0, .08, .045),
-    // Iskra ohňostroja: tichý vysoký zvonček z tej istej stupnice
-    iskra: c => zvon(c, [N.G6, N.A6, N.C7][Math.floor(Math.random() * 3)], 0, .035, .6),
-    // Oslavy: malá (malý úspech), stredná (pečiatka a tri tóny), veľká (fanfára so zvončekmi)
-    'oslava-mala': c => { [N.C6, N.E6, N.G6].forEach((f, i) => kal(c, f, i * .07, .16, .8)); zvon(c, N.C7, .2, .04, .6); },
-    'oslava-stredna': c => { zvuky.dopad2(c); [N.E5, N.G5, N.C6].forEach((f, i) => kal(c, f, .2 + i * .1, .2, 1)); },
-    'oslava-velka': c => { zvuky.win(c); [N.C7, N.G6, N.A6, N.C7].forEach((f, i) => zvon(c, f, .5 + i * .09, .03, .5)); },
-    // samotné nahrávky
-    listok: c => nahravka(c, 'listok', 0, .6) || sum(c, 0, .22, .14, 1800, 4200, 1),
-    strana: c => zvuky.whoosh(c),
-    peciatka: c => zvuky.dopad1(c),
-    mudra: c => hu(c, 0),
+    win: c => { znova(c, 'win'); hu(c, .62, .55); },
+    'oslava-velka': c => { znova(c, 'oslava-velka'); hu(c, .8, .55); },
   };
   // slovenské mená pre nové volania
-  const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
-  const meno = n => zvuky[n] ? n : MENA[n];
-  // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, rast: 1.8, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start', strana: 'whoosh', peciatka: 'dopad1' };
+  const meno = n => ma(n) ? n : Object.prototype.hasOwnProperty.call(MENA, n) ? MENA[n] : '';
+  const zahraj = (c, n) => zvuky[n] ? zvuky[n](c) : znova(c, n);
+  // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie; zvuky z receptu majú svoju dĺžku v recepte
+  const DLZKA = { hoot: .8, mudra: .8, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, win: 1.5, 'oslava-velka': 1.7 };
+  const dlzka = n => DLZKA[n] || R[n].dl;
+  // na iPhone sa do súborov vopred pripravia len spoločné zvuky; zvuk hry tam v režime súborov zastúpi jeho základ (R[n].zaklad)
+  const SUBORY = [...new Set([...Object.keys(DLZKA), ...Object.keys(R).filter(n => !n.includes('-') || n.startsWith('oslava-'))])];
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
-  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
-  const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
-  // vyrovnanie hlasitosti (drobné zvuky tichšie ako oslavy, ale počuteľné)
-  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: 1, mudra: 1, ok: 1.1 };
-  let znie = [], naposledy = {};
+  const drobny = n => n === 'krid' || n === 'sova-vzlet' || n === 'sova-pristan' || !!(R[n] && R[n].drobny);
+  const oslavny = n => !!(R[n] && R[n].oslava);
+  // vyrovnanie hlasitosti: recepty sú vyrovnané už pri kreslení (ZvukDielna.UROVEN), tu sú len zvuky Múdrej
+  const HL = { krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, hoot: 1, mudra: 1 };
+  let znie = [], naposledy = {}, rychlo = 0;
 
   // --- iPhone ---
   function wav(d, sr) {
@@ -5950,16 +6210,15 @@ const Zvuk = (() => {
   async function subor(n) {
     const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OC) throw new Error('OfflineAudioContext chýba');
-    await nacitajNahravky();
-    const oc = new OC(1, Math.ceil(44100 * (DLZKA[n] + .25)), 44100), g = oc.createGain();
+    const oc = new OC(1, Math.ceil(44100 * (dlzka(n) + .25 + .2)), 44100), g = oc.createGain();
     g.gain.value = .8 * (HL[n] || 1); g.connect(retaz(oc));
     const zivy = out; out = g;
-    try { zvuky[n](oc); } finally { out = zivy; }
+    try { posun = .2; zahraj(oc, n); } finally { out = zivy; posun = 0; }
     const buf = await vykresli(oc);
-    return wav(buf.getChannelData(0), buf.sampleRate);
+    return wav(buf.getChannelData(0).subarray(8820), buf.sampleRate);
   }
   async function priprav() {
-    for (const n of Object.keys(DLZKA)) {
+    for (const n of SUBORY) {
       try { urly[n] = dataUrl(await subor(n)); } catch (e) { D.chyba = 'súbor ' + n + ': ' + e.name; }
     }
   }
@@ -5987,8 +6246,8 @@ const Zvuk = (() => {
     D.slucka = 'pozastavená';
     if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
   });
-  // nahrávky (82 kB) sa načítajú až chvíľu po štarte, aby nezdržali otvorenie appky
-  setTimeout(() => { nacitajNahravky().then(() => { if (ios) priprav(); }); }, 1500);
+  // zvuky sa pripravia až chvíľu po štarte, aby nezdržali otvorenie appky
+  setTimeout(() => { if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
 
   // hlasitosť: v Mesačnom režime tichšie, počas hlasu témy ešte tichšie (hlas sa neprerušuje)
   function hlasitost() {
@@ -6002,24 +6261,28 @@ const Zvuk = (() => {
     if (!c) return false;
     const g = c.createGain(); g.gain.value = .8 * v * (HL[n] || 1); g.connect(vstup);
     const zivy = out; out = g;
-    try { zvuky[n](c); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
+    try { zahraj(c, n); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
   }
 
-  function hraj(m) {
+  function hraj(m, krok) {
     const n = meno(m);
-    if (!on || !n || (typeof document !== 'undefined' && document.hidden)) return;
+    if (!n) { D.nezname[m] = 1; return; } // neznáme meno nič nezhodí, vidí ho len test
+    if (!on || (typeof document !== 'undefined' && document.hidden)) return;
     const t = performance.now();
     // ten istý zvuk dvakrát v tej istej chvíli neznie (napr. ťuk a dvojklik)
     if (t - (naposledy[n] || -1e9) < (n === 'tap' || n === 'tick' ? 45 : 70)) return;
     znie = znie.filter(k => k.do > t);
     // naraz znejú najviac štyri zvuky; drobné sa radšej vynechajú
-    if (znie.length >= 4 && DROBNE.has(n)) return;
+    if (znie.length >= 4 && drobny(n)) return;
     // dve veľké oslavy cez seba nie
-    if (OSLAVY.has(n) && znie.some(k => OSLAVY.has(k.n) && k.do - t > 600)) return;
-    naposledy[n] = t; znie.push({ n, do: t + DLZKA[n] * 1000 });
-    const v = hlasitost();
-    if (ios && sposob === 'subor' && hrajSubor(n, v)) { D.posledny = 'súbor'; return; }
-    hrajWeb(n, v);
+    if (oslavny(n) && znie.some(k => oslavny(k.n) && k.do - t > 600)) return;
+    const predtym = naposledy[n] || -1e9; naposledy[n] = t; znie.push({ n, do: t + dlzka(n) * 1000 });
+    // to isté drobné ťuknutie rýchlo po sebe je o kúsok tichšie, aby nešlo na nervy
+    rychlo = drobny(n) && !(R[n] && R[n].stup) && t - predtym < 320 ? Math.min(5, rychlo + 1) : 0;
+    const v = hlasitost() * (1 - rychlo * .08);
+    if (ios && sposob === 'subor' && (hrajSubor(n, v) || (R[n] && R[n].zaklad && hrajSubor(R[n].zaklad, v)))) { D.posledny = 'súbor'; return; }
+    stupen = krok >= 0 ? krok : null;
+    try { hrajWeb(n, v); } finally { stupen = null; }
   }
 
   return {
@@ -6027,7 +6290,15 @@ const Zvuk = (() => {
     get sposob() { return sposob; },
     set sposob(s) { sposob = s; S.set('zvuk-sposob', s); },
     hraj, play: hraj,
-    mena: () => Object.keys(zvuky),
+    // zvuk práve otvorenej hry: hra('ok') v Pexese je 'pexeso-ok'. Hra bez vlastného zvuku dostane spoločný. krok: stupeň pri stúpajúcich zvukoch.
+    hra(uloha, krok) {
+      const s = ZVUK_SADY[(typeof st !== 'undefined' && st.hra || {}).id], n = s && typeof s === 'object' ? s[uloha] : s + '-' + uloha;
+      if (ma(n)) hraj(n, krok); else if (uloha !== 'kolo') hraj({ tuk: 'tap', ok: 'ok', zle: 'bad', vyhra: 'win' }[uloha] || uloha);
+    },
+    // pri otvorení hry sa jej zvuky nachystajú dopredu
+    sada(id) { const s = ZVUK_SADY[id]; if (s) { const z = typeof s === 'string' ? s : 'zm'; vopred(Object.keys(R).filter(n => n.startsWith(z + '-') || (z === 'opakuj' && /^ton\d$/.test(n))).concat('tick')); } },
+    mena: () => [...new Set([...Object.keys(zvuky), ...Object.keys(R)])],
+    ma: n => !!meno(n), nezname: () => Object.keys(D.nezname),
     subor,
     test(s) {
       if (!on) this.toggle();
@@ -6042,9 +6313,9 @@ const Zvuk = (() => {
         'iPhone: ' + (ios ? 'áno' : 'nie'),
         'appka na ploche: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'áno' : 'nie'),
         'Web Audio: ' + (ctx ? ctx.state : '–'),
-        'nahrávky: ' + Object.keys(nahr).length + '/' + NAHRAVKY.length,
+        'pripravené zvuky: ' + Object.keys(R).filter(n => R[n].bufy[0]).length + '/' + Object.keys(R).length,
         ios ? 'tichá slučka: ' + D.slucka : '',
-        ios ? 'súbory: ' + Object.keys(urly).length + '/' + Object.keys(DLZKA).length : '',
+        ios ? 'súbory: ' + Object.keys(urly).length + '/' + SUBORY.length : '',
         'naposledy: ' + (D.posledny || '–'),
         'chyba: ' + (D.chyba || 'žiadna'),
       ].filter(Boolean).join(' · ');
@@ -7842,7 +8113,7 @@ const Hra = {
       let p; do p = mix(sl * ri); while (p.every((x, i) => x === i));
       st.hra = { id, t: temyDoHry(1)[0].id, sl, ri, p, vyber: null, tahy: 0 };
     }
-    Zvuk.play('start'); render(); scrollTo(0, 0);
+    Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0);
   },
   zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); } st.hra = null; },
   koniec(menejJeLepsie, hodnota) {
@@ -7852,7 +8123,7 @@ const Hra = {
     const odznaky = noveOdznaky('', { hra: h.id, hodnota, pary: h.karty ? h.karty.length / 2 : 0, dieliky: h.p ? h.p.length : 0 });
     const zisk = Dedinka.hraKoniec(h.id, hodnota, { mene: menejJeLepsie, zaklad: h.karty ? h.karty.length / 2 : h.p ? h.p.length : 0, z: h.kola ? h.kola.length : 0 }); // 1 až 5 hviezd, najviac 20 za deň
     h.hotovo = { hodnota, novy: lepsi && stary != null, prvy: stary == null && hodnota > 0, stary, odznaky, zisk };
-    Zvuk.play('win'); FX.ohnostroj(3); vibruj([40, 60, 40]);
+    Zvuk.hra('vyhra'); FX.ohnostroj(3); vibruj([40, 60, 40]);
     if (h.id === 'skladacka') obnovSklad();
     if (!main.querySelector('.hra')) return;
     ukazVysledok(h);
@@ -7887,16 +8158,16 @@ const Hra = {
     if (!h || h.id !== 'sova' || h.hotovo || h.zivoty <= 0) return;
     if (!h.beh) { this.sovaStart(); return; }
     if (h.ef && h.ef.raketa) return;
-    h.vy = h.skok; h.mava = .2; Zvuk.play('krid');
+    h.vy = h.skok; h.mava = .2; Zvuk.play('let-tuk');
   },
   sovaUdalost(h, u) {
-    if (u === 'bod') { Zvuk.play(h.skore % 10 === 0 ? 'star' : 'pop'); obnovStavHry(); }
-    else if (u === 'hviezda') { Zvuk.play('coin'); obnovStavHry(); }
-    else if (u.startsWith('bonus:')) { Zvuk.play(u === 'bonus:raketa' ? 'whoosh' : u === 'bonus:srdce' ? 'heart' : 'star'); vibruj(30); obnovStavHry(); if (u === 'bonus:hviezda' || u === 'bonus:srdce') mudraHra('oslava', 1000); else mudraHra('radost', 1000); }
-    else if (u === 'stit') { Zvuk.play('whoosh'); vibruj(50); mudraHra('radost', 900); }
-    else if (u === 'naraz') { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie'); }
+    if (u === 'bod') { Zvuk.play(h.skore % 10 === 0 ? 'let-bonus' : 'let-bod'); obnovStavHry(); }
+    else if (u === 'hviezda') { Zvuk.play('let-ok'); obnovStavHry(); }
+    else if (u.startsWith('bonus:')) { Zvuk.play(u === 'bonus:srdce' ? 'heart' : 'let-bonus'); vibruj(30); obnovStavHry(); if (u === 'bonus:hviezda' || u === 'bonus:srdce') mudraHra('oslava', 1000); else mudraHra('radost', 1000); }
+    else if (u === 'stit') { Zvuk.play('let-stit'); vibruj(50); mudraHra('radost', 900); }
+    else if (u === 'naraz') { Zvuk.play('let-zle'); vibruj(80); mudraHra('povzbudenie'); }
     else if (u === 'koniec') {
-      h.beh = false; Zvuk.play('bum'); vibruj([60, 40, 60]); this.sovaKresli(h);
+      h.beh = false; Zvuk.play('let-koniec'); vibruj([60, 40, 60]); this.sovaKresli(h);
       setTimeout(() => { if (st.hra === h && !h.hotovo) this.koniec(false, h.skore); }, 800);
     }
   },
@@ -8022,20 +8293,21 @@ const Hra = {
   pex(i, b) {
     const h = st.hra;
     if (!h || h.hotovo || h.zamok || h.otocene.includes(i) || h.najdene.includes(h.karty[i])) return;
-    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('tap');
+    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('pexeso-tuk');
     if (h.otocene.length < 2) return;
     h.tahy++; obnovStavHry();
     const [a, c] = h.otocene, karty = [...main.querySelectorAll('.pex')];
     if (h.karty[a] === h.karty[c]) {
       h.najdene.push(h.karty[a]); h.otocene = [];
-      if (!h.lupa && h.najdene.length === pexLupaOd(h)) { h.lupa = 'mam'; pexLupa(h); Zvuk.play('star'); }
+      if (!h.lupa && h.najdene.length === pexLupaOd(h)) { h.lupa = 'mam'; pexLupa(h); setTimeout(() => { if (st.hra === h) Zvuk.play('pexeso-lupa'); }, 350); }
       [a, c].forEach(j => karty[j] && karty[j].classList.add('najdena'));
-      Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
+      Zvuk.play('pexeso-ok'); Haptika.hraj('spravne'); mudraHra('radost', 1100); const [x, y] = stred(b); FX.burst(x, y, 16, ['star', 'dot'], 6);
       if (h.najdene.length * 2 === h.karty.length) h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(true, h.tahy); }, 600);
     } else {
       h.zamok = true;
       h.dalsia = setTimeout(() => {
         if (st.hra !== h) return;
+        Zvuk.play('pexeso-zle'); // dvojica to nebola, karty sa otočia späť
         [a, c].forEach(j => karty[j] && karty[j].classList.remove('otocena'));
         h.otocene = []; h.zamok = false;
       }, 1000);
@@ -8045,7 +8317,7 @@ const Hra = {
   lupa() {
     const h = st.hra;
     if (!h || h.id !== 'pexeso' || h.lupa !== 'mam' || h.zamok || h.hotovo) return;
-    h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('whoosh'); mudraHra('radost', 1200);
+    h.lupa = 'bola'; h.zamok = true; pexLupa(h); Zvuk.play('pexeso-lupa'); mudraHra('radost', 1200);
     const vsetky = [...main.querySelectorAll('.pex')], skryte = vsetky.map((k, i) => i).filter(i => !h.otocene.includes(i) && !h.najdene.includes(h.karty[i])), zn = skryte.map(i => h.karty[i]);
     const dvojice = [...new Set(zn)].filter(z => zn.filter(x => x === z).length === 2), vyber = dvojice.length ? dvojice[Math.floor(Math.random() * dvojice.length)] : null;
     const karty = vyber === null ? [] : skryte.filter(i => h.karty[i] === vyber).map(i => vsetky[i]);
@@ -8093,12 +8365,12 @@ const Hra = {
     const h = st.hra;
     if (!h || !h.beh || b.classList.contains('prec')) return;
     const typ = b.dataset.hv;
-    if (typ === 'burka' && Bonus.ma(h, 'stit')) { Zvuk.play('whoosh'); b.classList.add('prec'); setTimeout(() => b.remove(), 260); return; } // štít: búrka neuberie
+    if (typ === 'burka' && Bonus.ma(h, 'stit')) { Zvuk.play('hviezdy-stit'); b.classList.add('prec'); setTimeout(() => b.remove(), 260); return; } // štít: búrka neuberie
     const body = Bonus.body(h, typ === 'velka' ? 3 : typ === 'burka' ? -2 : 1);
     h.skore = Math.max(0, h.skore + body); obnovStavHry();
     const [x, y] = stred(b);
-    if (body > 0) { const v = typ === 'velka'; Zvuk.play(v ? 'star' : 'coin'); FX.burst(x, y, v ? 18 : 8, ['star', 'dot'], 5); if (v) mudraHra('oslava', 1200); }
-    else { Zvuk.play('bad'); vibruj(80); mudraHra('povzbudenie', 1100); }
+    if (body > 0) { const v = typ === 'velka'; Zvuk.play(v ? 'hviezdy-velka' : 'hviezdy-ok'); FX.burst(x, y, v ? 18 : 8, ['star', 'dot'], 5); if (v) mudraHra('oslava', 1200); }
+    else { Zvuk.play('hviezdy-zle'); vibruj(80); mudraHra('povzbudenie', 1100); }
     const s = document.createElement('span');
     s.className = 'hv-plus' + (body < 0 ? ' minus' : ''); s.textContent = (body > 0 ? '+' : '−') + Math.abs(body);
     s.style.left = b.style.left; s.style.top = b.style.top;
@@ -8134,18 +8406,18 @@ const Hra = {
     const diery = [...main.querySelectorAll('.diera')], volne = diery.map((_, i) => i).filter(i => !h.hore[i]);
     if (!volne.length) return;
     const i = volne[nahodne(volne.length)], zlaty = Math.random() < (h.mal ? .12 : .08), el = diery[i], k = { zlaty };
-    h.hore[i] = k; el.classList.toggle('zlaty', zlaty); el.classList.add('hore');
+    h.hore[i] = k; el.classList.toggle('zlaty', zlaty); el.classList.add('hore'); Zvuk.play('krtko-vykuk');
     k.to = setTimeout(() => { if (h.hore[i] === k) { delete h.hore[i]; el.classList.remove('hore', 'zlaty'); } }, Math.max(h.mal ? 850 : 520, (h.mal ? 1800 : 1000) - Math.max(0, 30 - h.zostava) * (h.mal ? 14 : 16)) * (Bonus.ma(h, 'slimak') ? 1.8 : 1));
   },
   krt(i, b) {
     const h = st.hra;
     if (!h || h.id !== 'krtko' || !h.beh) return;
     const k = h.hore[i];
-    if (!k) { Zvuk.play('tap'); return; } // prázdna diera, nič sa nestane
+    if (!k) { Zvuk.play('krtko-zle'); return; } // prázdna diera, nič sa nestane
     clearTimeout(k.to); delete h.hore[i];
     const body = Bonus.body(h, k.zlaty ? 3 : 1); h.skore += body; obnovStavHry();
     b.classList.remove('hore', 'zlaty', 'buch'); void b.offsetWidth; b.classList.add('buch'); setTimeout(() => b.classList.remove('buch'), 450);
-    Zvuk.play(k.zlaty ? 'star' : 'coin'); Haptika.hraj(k.zlaty ? 'hviezdicka' : 'tuk'); if (k.zlaty) mudraHra('oslava', 1200);
+    Zvuk.play(k.zlaty ? 'krtko-zlaty' : 'krtko-ok'); Haptika.hraj(k.zlaty ? 'hviezdicka' : 'tuk'); if (k.zlaty) mudraHra('oslava', 1200);
     const [x, y] = stred(b); FX.burst(x, y, k.zlaty ? 16 : 8, ['star', 'dot'], 5);
     const luka = b.parentElement;
     if (luka) {
@@ -8160,14 +8432,14 @@ const Hra = {
     const h = st.hra;
     if (!h || h.id !== 'pocitaj' || h.odp || h.hotovo) return;
     n = +n;
-    if (n !== h.kola[h.i]) { h.chyba = true; h.zle.push(n); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie'); obnovPocitaj(); return; }
+    if (n !== h.kola[h.i]) { h.chyba = true; h.zle.push(n); Zvuk.play('pocitaj-zle'); vibruj(60); mudraHra('povzbudenie'); obnovPocitaj(); return; }
     if (!h.chyba) h.spravne++;
-    h.odp = n; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1000); obnovStavHry(); obnovPocitaj();
+    h.odp = n; Zvuk.play('pocitaj-ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1000); obnovStavHry(); obnovPocitaj();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = null; h.chyba = false; h.zle = [];
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
-      h.moznosti = moznostiPocitaj(h); obnovPocitaj();
+      h.moznosti = moznostiPocitaj(h); Zvuk.play('pocitaj-kolo'); obnovPocitaj();
     }, 900);
   },
   hadaj(id) {
@@ -8175,13 +8447,13 @@ const Hra = {
     if (!h || h.id !== 'hadaj' || h.odp || h.hotovo) return;
     const ok = id === h.kola[h.i];
     h.odp = id;
-    if (ok) { h.spravne++; Zvuk.play('ok'); Haptika.hraj('spravne'); mudraHra('oslava', 1000); } else { Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1800); }
+    if (ok) { h.spravne++; Zvuk.play('hadaj-ok'); Haptika.hraj('spravne'); mudraHra('oslava', 1000); } else { Zvuk.play('hadaj-zle'); vibruj(60); mudraHra('povzbudenie', 1800); }
     obnovStavHry(); obnovHadaj();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = null;
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
-      h.moznosti = moznostiHadaj(h); obnovHadaj();
+      h.moznosti = moznostiHadaj(h); Zvuk.play('hadaj-kolo'); obnovHadaj();
     }, ok ? 900 : 1800);
   },
   // Nové hry (4.1): jedno kolo = obrázok, možnosti a poradie správnych ťuknutí (aj jedno)
@@ -8191,19 +8463,20 @@ const Hra = {
     j = +j; const k = h.kola[h.i];
     if (!k.moz[j] || h.vzate.includes(j) || h.zle.includes(j)) return;
     if (k.moz[j].z !== k.sprav[h.krok]) {
-      h.chyba = true; Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie');
+      h.chyba = true; Zvuk.hra('zle'); vibruj(60); mudraHra('povzbudenie');
       if (k.sloty) { const el = main.querySelector(`[data-kv="${j}"]`); if (el) { el.classList.add('zle'); setTimeout(() => el.classList.remove('zle'), 450); } }
       else { h.zle.push(j); obnovKv(); }
       return;
     }
     h.vzate.push(j); h.krok++;
-    if (h.krok < k.sprav.length) { Zvuk.play('pop'); obnovKv(); return; }
+    if (h.krok < k.sprav.length) { Zvuk.hra('tuk', h.krok - 1); obnovKv(); return; }
     if (!h.chyba) h.spravne++;
-    h.odp = true; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne'); obnovStavHry(); obnovKv();
+    h.odp = true; Zvuk.hra('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne'); obnovStavHry(); obnovKv();
     h.dalsia = setTimeout(() => {
       if (st.hra !== h) return;
       h.i++; h.odp = false; h.krok = 0; h.vzate = []; h.zle = []; h.chyba = false;
       if (h.i >= h.kola.length) { this.koniec(false, h.spravne); return; }
+      Zvuk.hra('kolo');
       obnovKv();
     }, k.x ? (h.id === 'ine' && !h.mal ? 3200 : 2400) : 900);
   },
@@ -8240,12 +8513,12 @@ const Hra = {
     const [x, y] = stred(b);
     if (Number(b.dataset.bub) === h.vysl) {
       h.skore += Bonus.body(h, 1); obnovStavHry(); b.classList.add('praskla');
-      Zvuk.play('pop'); setTimeout(() => Zvuk.play('coin'), 120); FX.burst(x, y, 14, ['dot', 'star'], 6);
-      clearTimeout(h.dalsia); h.dalsia = setTimeout(() => { if (st.hra === h && h.beh) this.novyPriklad(h); }, 380);
+      Zvuk.play('bubliny-ok'); FX.burst(x, y, 14, ['dot', 'star'], 6);
+      clearTimeout(h.dalsia); h.dalsia = setTimeout(() => { if (st.hra === h && h.beh) { Zvuk.play('bubliny-kolo'); this.novyPriklad(h); } }, 380);
     } else {
       const stit = Bonus.ma(h, 'stit'); // štít: chyba neuberie
       if (!stit) h.skore = Math.max(0, h.skore - 1);
-      obnovStavHry(); Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie', 1000);
+      obnovStavHry(); Zvuk.play(stit ? 'bubliny-stit' : 'bubliny-zle'); vibruj(60); mudraHra('povzbudenie', 1000);
       b.classList.remove('zle'); void b.offsetWidth; b.classList.add('zle');
       if (stit) return;
       const m = document.createElement('span'); m.className = 'hv-plus minus'; m.textContent = '−1';
@@ -8278,18 +8551,19 @@ const Hra = {
     zasviet(n, 260);
     if (n !== h.seq[h.krok]) {
       if (h.sanca) { // srdiečko z hry: tú istú radu ukáž ešte raz
-        h.sanca = false; h.sancaBola = true; h.faza = 'cakaj'; Zvuk.play('whoosh'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
+        h.sanca = false; h.sancaBola = true; h.faza = 'cakaj'; Zvuk.play('opakuj-zle'); vibruj(60); simonSanca(h); simonStav('Nevadí, pozri sa ešte raz!'); mudraHra('povzbudenie', 1200);
         h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 1300);
         return;
       }
-      h.faza = 'koniec'; Zvuk.play('bad'); vibruj(120); simonStav('Ups, to nebola tá farba.'); mudraHra('povzbudenie');
+      h.faza = 'koniec'; Zvuk.play('opakuj-zle'); vibruj(120); simonStav('Ups, to nebola tá farba.'); mudraHra('povzbudenie');
       h.dalsia = setTimeout(() => { if (st.hra === h) this.koniec(false, h.seq.length - 1); }, 800);
       return;
     }
     h.krok++;
     if (h.krok === h.seq.length) {
       h.faza = 'cakaj'; simonStav('Sedí!'); mudraHra('radost', 900);
-      if (!h.sanca && !h.sancaBola && h.seq.length === 5) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); Zvuk.play('heart'); mudraHra('oslava', 900); } // raz za hru, po 5. rade (5.11.2: predtým po každých troch, to bolo príliš silné)
+      Zvuk.play(!h.sanca && !h.sancaBola && h.seq.length === 5 ? 'opakuj-sanca' : 'opakuj-ok');
+      if (!h.sanca && !h.sancaBola && h.seq.length === 5) { h.sanca = true; simonSanca(h); simonStav('Získavaš druhú šancu!'); mudraHra('oslava', 900); } // raz za hru, po 5. rade (5.11.2: predtým po každých troch, to bolo príliš silné)
       h.dalsia = setTimeout(() => { if (st.hra !== h) return; h.seq.push(Math.floor(Math.random() * 4)); this.ukaz(h); }, 850);
     }
   },
@@ -8299,15 +8573,15 @@ const Hra = {
     if (!h || h.hotovo) return;
     h.nove = [];
     let flip = null;
-    if (h.vyber === null) { h.vyber = poz; Zvuk.play('tap'); }
-    else if (h.vyber === poz) { h.vyber = null; Zvuk.play('pop'); }
+    if (h.vyber === null) { h.vyber = poz; Zvuk.play('skladacka-tuk'); }
+    else if (h.vyber === poz) { h.vyber = null; Zvuk.play('skladacka-poloz'); }
     else {
       const a = h.vyber; h.vyber = null;
       const el = [...document.querySelectorAll('.diel')], ra = el[a] && el[a].getBoundingClientRect(), rb = el[poz] && el[poz].getBoundingClientRect();
       if (ra && rb) flip = { a, poz, dx: rb.left - ra.left, dy: rb.top - ra.top };
       [h.p[a], h.p[poz]] = [h.p[poz], h.p[a]]; h.tahy++; obnovStavHry();
       h.nove = [a, poz].filter(j => h.p[j] === j);
-      Zvuk.play(h.nove.length ? 'ok' : 'whoosh'); if (h.nove.length) mudraHra('radost', 900);
+      Zvuk.play(h.nove.length ? 'skladacka-ok' : 'skladacka-zle'); if (h.nove.length) mudraHra('radost', 900);
       if (h.p.every((x, i) => x === i)) { this.koniec(true, h.tahy); return; }
     }
     obnovSklad(flip);
@@ -8639,7 +8913,7 @@ const Hra51 = {
   // kolo hotové: ak bez chyby, ráta sa „hneď správne“; o chvíľu ďalšie kolo alebo koniec
   dobre(h, ms = 900) {
     if (!h.chyba) h.spravne++;
-    h.odp = true; Zvuk.play('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne');
+    h.odp = true; Zvuk.hra('ok'); mudraHra(h.chyba ? 'radost' : 'oslava', 1200); if (!h.chyba) Haptika.hraj('spravne');
     obnovStavHry(); this.obnov();
     clearTimeout(h.dalsia);
     h.dalsia = setTimeout(() => this.dalej(h), ms);
@@ -8649,10 +8923,11 @@ const Hra51 = {
     Object.assign(h, { i: h.i + 1, odp: false, chyba: false, krok: 0, vzate: [], zle: [] });
     if (h.i >= h.kola.length) { this.koniec(h); return; }
     if (HRY51[h.id].nove) HRY51[h.id].nove(h);
+    if (h.id !== 'hodiny') Zvuk.hra('kolo'); // hodiny si koliesko pustia, až keď sa točia ručičky
     this.obnov();
   },
   zle(h, el) {
-    h.chyba = true; Zvuk.play('bad'); vibruj(60); mudraHra('povzbudenie');
+    h.chyba = true; Zvuk.hra('zle'); vibruj(60); mudraHra('povzbudenie');
     if (el && el.classList) { el.classList.remove('h51-tras'); void el.offsetWidth; el.classList.add('h51-tras'); }
   },
   koniec(h) {
@@ -8831,7 +9106,7 @@ const HRY51 = {
       if (h.vzate.includes(i)) return;
       if (k.ciele.includes(i)) {
         h.vzate.push(i);
-        if (h.vzate.length < k.ciele.length) { Zvuk.play('pop'); mudraHra('radost', 700); Hra51.obnov(); return; }
+        if (h.vzate.length < k.ciele.length) { Zvuk.play('skryte-tuk'); mudraHra('radost', 700); Hra51.obnov(); return; }
         Hra51.dobre(h, 1000); return;
       }
       const v = k.veci.find(x => x.i === i); h.zle = [[v.x, v.y - 12 * v.s]]; Hra51.zle(h); Hra51.obnov();
@@ -8862,8 +9137,8 @@ const HRY51 = {
       if (h.vzate.includes(j)) return;
       if (k.moz[j] !== k.sl[h.krok]) { Hra51.zle(h, b); return; }
       h.vzate.push(j); h.krok++;
-      if (h.krok < k.sl.length) { Zvuk.play('pop'); Hra51.obnov(); return; }
-      Hra51.dobre(h, 1400); Zvuk.play('whoosh');
+      if (h.krok < k.sl.length) { Zvuk.play('slabiky-tuk', h.krok - 1); Hra51.obnov(); return; }
+      Hra51.dobre(h, 1400); // vláčik zapíska a odíde: to je celé v zvuku slabiky-ok
     },
   },
 
@@ -8919,14 +9194,14 @@ const HRY51 = {
       const k = h.kola[h.i];
       if (h.ide) return;
       if (d.h51 === 'sip') {
-        if (k.plan) { if (h.plan.length < 14) { h.plan.push(d.s); Zvuk.play('tap'); Hra51.obnov(); } return; }
+        if (k.plan) { if (h.plan.length < 14) { h.plan.push(d.s); Zvuk.play('cesticka-tuk'); Hra51.obnov(); } return; }
         const n = cesKrok(k, h.poz, d.s); h.kroky++;
         if (!n) { Hra51.zle(h, b); Hra51.obnov(); return; }
-        h.poz = n; Zvuk.play('pop'); cesVezmi(h, k);
+        h.poz = n; Zvuk.play('cesticka-krok'); cesVezmi(h, k);
         if (cesDoma(h, k)) { if (h.kroky > k.opt) h.chyba = true; Hra51.dobre(h, 1100); return; }
         Hra51.obnov(); return;
       }
-      if (d.h51 === 'zmaz' && k.plan) { h.plan.pop(); Zvuk.play('whoosh'); Hra51.obnov(); return; }
+      if (d.h51 === 'zmaz' && k.plan) { h.plan.pop(); Zvuk.play('cesticka-zmaz'); Hra51.obnov(); return; }
       if (d.h51 === 'chod' && k.plan && h.plan.length) cesChod(h, k);
     },
   },
@@ -8966,7 +9241,7 @@ const HRY51 = {
       el.dataset.kolo = String(h.i); ot.replaceWith(t.querySelector('.hadaj-otazka')); sv.setAttribute('aria-label', 'Hodiny ukazujú ' + hodText(k.hod, k.min));
       if (pohyb) nm.classList.add('hod-caka'); moz.replaceWith(nm);
       const [ah, am] = hodUhly(k.hod, k.min); hodOtoc(hh, ah, pohyb && ms); hodOtoc(mm, am, pohyb && ms, true);
-      if (pohyb) { Zvuk.play('pop'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
+      if (pohyb) { Zvuk.play('hodiny-kolo'); setTimeout(() => { if (st.hra === h && h.i === +el.dataset.kolo) { nm.classList.remove('hod-caka'); nm.classList.add('hod-vyskoc'); } }, ms - 80); }
       return true;
     },
   },
@@ -9097,12 +9372,12 @@ function cesMapa(n, prek, shv, plan, min) {
   return { n, m: Array.from({ length: n }, () => Array(n).fill(0)), s: [0, 0], g: [n - 1, n - 1], hv: null, plan: !!plan, min: false, opt: 2 * n - 2 };
 }
 const cesKrok = (k, [x, y], s) => { const [dx, dy] = CES_SMER[s], nx = x + dx, ny = y + dy; return nx < 0 || ny < 0 || nx >= k.n || ny >= k.n || k.m[ny][nx] ? null : [nx, ny]; };
-const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[1] === k.hv[1]) { h.hv = true; Zvuk.play('coin'); } };
+const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[1] === k.hv[1]) { h.hv = true; Zvuk.play('cesticka-hviezda'); } };
 const cesDoma = (h, k) => h.hv && h.poz[0] === k.g[0] && h.poz[1] === k.g[1];
 // plán: Múdra prejde kroky jeden po druhom; pri náraze alebo mimo domčeka sa vráti na štart a plán ostane na opravu
 function cesChod(h, k) {
   clearTimeout(h.dalsia); // návrat na štart po pokazenom pláne by Múdru vrátil uprostred novej cesty
-  h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('start'); Hra51.obnov();
+  h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('cesticka-chod'); Hra51.obnov();
   const krok = () => {
     if (st.hra !== h) return;
     if (h.ideI >= h.plan.length) {
@@ -9113,7 +9388,7 @@ function cesChod(h, k) {
     }
     const n = cesKrok(k, h.poz, h.plan[h.ideI]);
     if (!n) { h.ide = false; Hra51.zle(h); toast('Bum! Tam sa nedá ísť.'); h.dalsia = setTimeout(() => { if (st.hra === h) { h.poz = k.s.slice(); h.hv = !k.hv; Hra51.obnov(); } }, 700); Hra51.obnov(); return; }
-    h.poz = n; cesVezmi(h, k); Zvuk.play('pop'); h.ideI++; Hra51.obnov();
+    h.poz = n; cesVezmi(h, k); Zvuk.play('cesticka-krok'); h.ideI++; Hra51.obnov();
     h.dalsia = setTimeout(krok, 380);
   };
   h.cesKrok = krok; h.dalsia = setTimeout(krok, 300);

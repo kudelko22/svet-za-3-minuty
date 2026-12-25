@@ -42,7 +42,7 @@ const ZVUK_SADY = {
   vyhra('tien', 1.6, p => { p.sum(0, .5, .35, 500, 2200, 1.3, 'vlna'); p.hraj('sklo', [[.1, G5], [.24, C6], [.38, E6], [.52, D6], [.68, G6, .7]], .7, .24); p.hraj('str', [[.1, C5], [.38, G4], [.68, C5]], .55, .26, .3); p.kal(.68, C6, .5, .3); });
 
   // Lietajúca sova: perie, vietor a ceruzky. Mávnutie je tiché, znie stále.
-  tuk('let', .2, { zaklad: 'krid', lad: .06 }, (p, k) => { p.sum(0, .13, 1, 560 + k * 50, 1350, .9, 'vlna'); p.sum(.03, .08, .35, 1800, 2600, 1, 'vlna'); });
+  P('let-tuk', .2, 'sum', { v: 3, lad: .06, drobny: 1, zaklad: 'krid' }, (p, k) => { p.sum(0, .13, 1, 560 + k * 50, 1350, .9, 'vlna'); p.sum(.03, .08, .35, 1800, 2600, 1, 'vlna'); });
   P('let-bod', .22, 'tuk', { v: 3, lad: .02, drobny: 1, zaklad: 'pop' }, (p, k) => { p.drevo(0, 1150 + k * 60, .6, .008); p.mar(.01, [G5, A5, C6][k], .5, .045); });
   P('let-ok', .6, 'bezny', { v: 6, stup: 1, drobny: 1, zaklad: 'coin' }, (p, k) => { const f = [G5, A5, C6, D6, E6, G6][k]; p.kal(0, f, .8, .12); p.pis(.02, f, .1, .3, f * 1.03); p.sum(0, .12, .2, 1200, 2600, 1, 'vlna'); });
   P('let-stit', .45, 'bezny', { zaklad: 'whoosh' }, p => { p.mar(0, G4, .7, .07); p.sum(0, .22, .6, 1700, 700, 1, 'vlna'); p.kal(.04, G5, .4, .1); });

@@ -24,7 +24,7 @@ const Zvuk = (() => {
     vstup.connect(dry); dry.connect(comp); vstup.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
     return vstup;
   }
-  let vstup = null;
+  let vstup = null, posun = 0; // posun: súbor pre iPhone sa kreslí až po rozbehu kompresora, ten na úplnom začiatku zvuk stíši
   function ac() {
     if (!on) return null;
     try {
@@ -55,7 +55,7 @@ const Zvuk = (() => {
   }
   // drevená palička: krátky tón s malým poklesom a drevené klepnutie
   function drevo(c, f, t, v = .14, dl = .07) {
-    const t0 = c.currentTime + t;
+    const t0 = c.currentTime + posun + t;
     osc(c, 'sine', f, t0, v, dl, .002, f * .9);
     osc(c, 'sine', f * 3.95, t0, v * .22, dl * .35, .001);
     sum(c, t, .014, v * .5, 2600, 2200, 3);
@@ -65,7 +65,7 @@ const Zvuk = (() => {
     const pamat = c.sumy || (c.sumy = {});
     let buf = pamat[d];
     if (!buf) { const len = Math.max(1, Math.floor(c.sampleRate * d)), ch = (buf = pamat[d] = c.createBuffer(1, len, c.sampleRate)).getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1; }
-    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + t;
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + posun + t;
     s.buffer = buf; fl.type = 'bandpass'; fl.Q.value = q;
     fl.frequency.setValueAtTime(f1, t0); fl.frequency.exponentialRampToValueAtTime(f2, t0 + d);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + Math.min(.01, d * .3)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
@@ -85,7 +85,7 @@ const Zvuk = (() => {
     if (!z.stup && z.posl >= 0 && z.v > 1 && k >= z.posl) k++;
     z.posl = k; s.buffer = bufer(c, n, k);
     s.playbackRate.value = 1 + (Math.random() * 2 - 1) * (z.lad || .002); g.gain.value = .92 + Math.random() * .14;
-    s.connect(g); g.connect(out); s.start(c.currentTime);
+    s.connect(g); g.connect(out); s.start(c.currentTime + posun);
   }
   // zvuky, ktoré prídu na rad, sa nakreslia dopredu po jednom vo voľných chvíľach, aby prvé ťuknutie nič nezdržalo
   let rad = [], kresli1 = false;
@@ -115,7 +115,7 @@ const Zvuk = (() => {
   // Húknutie Múdrej: mäkké „hú-húú“ ako malá sovička. Tón je vyšší a má alikvoty (dutý hlas cez trojuholník a dych),
   // aby ho bolo počuť aj z malého reproduktora telefónu (starý hlboký tón G4 telefón skoro nezahral). Výška sa zakaždým nepatrne mení.
   function sovaTon(c, f, t, dl, v) {
-    const t0 = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+    const t0 = c.currentTime + posun + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
     o.type = 'triangle'; o2.type = 'sine';
     o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .06); o.frequency.exponentialRampToValueAtTime(f * .94, t0 + dl);
     o2.frequency.setValueAtTime(f * 2.12, t0); o2.frequency.exponentialRampToValueAtTime(f * 2, t0 + .06); o2.frequency.exponentialRampToValueAtTime(f * 1.88, t0 + dl);
@@ -191,12 +191,12 @@ const Zvuk = (() => {
   async function subor(n) {
     const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OC) throw new Error('OfflineAudioContext chýba');
-    const oc = new OC(1, Math.ceil(44100 * (dlzka(n) + .25)), 44100), g = oc.createGain();
+    const oc = new OC(1, Math.ceil(44100 * (dlzka(n) + .25 + .2)), 44100), g = oc.createGain();
     g.gain.value = .8 * (HL[n] || 1); g.connect(retaz(oc));
     const zivy = out; out = g;
-    try { zahraj(oc, n); } finally { out = zivy; }
+    try { posun = .2; zahraj(oc, n); } finally { out = zivy; posun = 0; }
     const buf = await vykresli(oc);
-    return wav(buf.getChannelData(0), buf.sampleRate);
+    return wav(buf.getChannelData(0).subarray(8820), buf.sampleRate);
   }
   async function priprav() {
     for (const n of SUBORY) {

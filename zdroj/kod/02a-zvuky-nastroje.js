@@ -7,7 +7,7 @@ const ZvukDielna = (() => {
   const SR = 32000, PI2 = Math.PI * 2, R = Object.create(null);
   const N = { G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093 };
   // Hlasitosť podľa úlohy zvuku (efektívna hodnota nad 500 Hz, teda to, čo zahrá aj malý reproduktor telefónu).
-  const UROVEN = { sum: .022, tuk: .04, bezny: .07, sprava: .095, oslava: .115 };
+  const UROVEN = { sum: .028, tuk: .052, bezny: .09, sprava: .122, oslava: .132 };
 
   class Platno {
     constructor(dl, semeno) { this.n = Math.ceil(dl * SR); this.d = new Float32Array(this.n); this.s = semeno % 2147483646 + 1; }
@@ -61,9 +61,9 @@ const ZvukDielna = (() => {
     buch(t, v = 1, f = 120, koza = 620) { this.ton(t, .16, x => f * (1 + 1.3 * Math.exp(-x * 9)), v * .3, [1, .35, .15], .002, .13); this.mody(t, koza, v * .62, .016, [[1, 1, 1], [1.62, .5, .7]]); this.sum(t, .03, v * .4, 900, 420, .8); }
     // struna brnknutá prstom (pizzicato)
     str(t, f, v = 1, tau = .16, jas = .5) {
-      const a0 = Math.floor(t * SR), P = SR / f, L = Math.floor(P), z = P - L, b = new Float32Array(L + 2), n = Math.min(this.n - a0, Math.floor(tau * 7 * SR)), g = Math.exp(-P / (tau * SR)); let m = 0, pr = 0;
+      const m1 = .5 + jas * .5, a0 = Math.floor(t * SR), P = SR / f - (1 - m1) / m1, L = Math.floor(P), z = P - L, b = new Float32Array(L + 1), n = Math.min(this.n - a0, Math.floor(tau * 7 * SR)), g = Math.exp(-P / (tau * SR)); let m = 0, pr = 0; // dĺžka slučky je opravená o oneskorenie filtra, inak by struna znela nízko
       for (let i = 0; i < b.length; i++) { m += (this.r() * 2 - 1 - m) * (.25 + .6 * jas); b[i] = m; } let s = 0; for (const x of b) s += x; s /= b.length; for (let i = 0; i < b.length; i++) b[i] -= s;
-      for (let i = 0, j = 0; i < n; i++) { const a = b[j], c = b[(j + 1) % b.length], y = a * z + c * (1 - z); pr = y * (.5 + jas * .5) + pr * (.5 - jas * .5); b[j] = pr * g; j = (j + 1) % b.length; this.d[a0 + i] += y * v * 1.7 * Math.min(1, i / 20); }
+      for (let i = 0, j = 0; i < n; i++) { const a = b[j], c = b[(j + 1) % b.length], y = a * z + c * (1 - z); pr = y * m1 + pr * (1 - m1); b[j] = pr * g; j = (j + 1) % b.length; this.d[a0 + i] += y * v * 1.7 * Math.min(1, i / 20); }
     }
     // drevená píšťalka s dychom
     pis(t, f, d, v = 1, f2 = f, vib = .006) { this.ton(t, d, (x, s) => f * Math.pow(f2 / f, x) * (1 + vib * Math.sin(s * 34) * Math.min(1, x * 3)), v * .6, [1, .16, .1, .03], .022, Math.min(.09, d * .5)); this.sum(t, d, v * .1, f * 2, f2 * 2, 2.5, 'vlna'); }
@@ -150,7 +150,7 @@ const ZvukDielna = (() => {
   P('okno', .5, 'tuk', { drobny: 1 }, p => { p.drevo(0, 520, .7); p.drevo(.045, 690, .4); p.kal(.05, G5, .35, .1); p.kal(.12, C6, .3, .1); });
   P('zavri', .4, 'tuk', { drobny: 1 }, p => { p.kal(0, G5, .3, .08); p.drevo(.05, 600, .5); p.drevo(.1, 450, .8); });
   P('karta', .14, 'tuk', { v: 3, lad: .04, drobny: 1 }, (p, k) => { p.sum(0, .045, 1, 1700 + k * 200, 3600, .9, 'vlna'); p.drevo(.036, 820 + k * 60, .5, .007); });
-  P('iskra', .6, 'sum', { v: 3, drobny: 1 }, (p, k) => { p.sklo(0, [E6, G6, A6][k], .8, .13); p.sklo(.06, [G6, A6, C7][k], .4, .12); });
+  P('iskra', .6, 'tuk', { v: 3, drobny: 1 }, (p, k) => { p.sklo(0, [E6, G6, A6][k], .8, .13); p.sklo(.06, [G6, A6, C7][k], .4, .12); });
   P('oslava-mala', .85, 'sprava', {}, p => { p.hraj('mar', [[0, C5], [.08, E5], [.16, G5]], .6, .08); p.hraj('kal', [[0, C6, .6], [.08, E6, .6], [.16, G6, .7]], .7, .16); });
   P('oslava-stredna', 1.35, 'oslava', { oslava: 1 }, p => { p.buch(0, .9, 118, 520); p.sum(0, .05, .4, 1800, 800, .8); p.hraj('mar', [[.18, E5], [.28, G5], [.38, C6]], .7, .1); p.hraj('kal', [[.18, E5], [.28, G5], [.38, C6, 1.1]], .7, .28); p.str(.38, C5, .4, .22); });
   P('oslava-velka', 1.7, 'oslava', { oslava: 1 }, p => {
