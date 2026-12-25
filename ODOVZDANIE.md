@@ -3271,7 +3271,7 @@ Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priat
 - **Neoverené:** skutočný telefón, tablet a iPhone. Emulátor bežal pred poslednými úpravami kresby a žltého miesta.
 - **Čaká na vlastníka:** voľné písanie správ pre rodiča a dve hviezdičkové meny, zámerne nezmenené.
 
-## 5.17 – kontrola: chyby, ukladanie, bezpečnosť (vetva claude/v517-kontrola-0d139f, NENASADENÉ, nepushnuté)
+## 5.17 – kontrola: chyby, ukladanie, bezpečnosť (vetva claude/v517-kontrola-0d139f, vydané v 5.17, na webe)
 
 Základ 8c9cecc (5.16). Verzia, `NOVINKY` a cache v `sw.js` nezmenené, to spraví záverečné zlúčenie.
 
@@ -3296,19 +3296,19 @@ Základ 8c9cecc (5.16). Verzia, `NOVINKY` a cache v `sw.js` nezmenené, to sprav
 - **Report, návrhy viet a rozhodnutia vlastníka:** zdieľané poznámky, `517-kontrola/report.md`.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari.
 
-## 5.17 Dedinka (vetva `claude/v517-dedinka-7e094d`, NENASADENÉ, nepushnuté, verzia NEZVÝŠENÁ, bez `NOVINKY`)
+## 5.17 Dedinka (vetva `claude/v517-dedinka-7e094d`, vydané v 5.17, na webe, verzia NEZVÝŠENÁ, bez `NOVINKY`)
 
 Nová krajina, cesty ku kresleným dverám, vlastné vstupy domčekov a hier (`DS_DVOR`, `dsVstup()`), dvorčeky, život vo vlastných malých
 vrstvách (`26b-dedinka-zivot.js`), dym len z komína, pokojnejšie stavanie, noc a vstup bez bliknutia. Uložená dedinka má rovnaký formát,
 miesta sa neposunuli. Vstupy vybral vlastník: dom B, chalúpka A, zámoček B. Skúšky: `zdroj/test.js` a `node zdroj/skusky-cesty.js 200 1`
 (`DIETA=1` pre dedinky ako od dieťaťa). Neoverené: skutočný iPhone, Safari a slabý telefón.
 
-## 5.17, skupina Obrázky (vetva `claude/v517-obrazky-e7aa44`, NENASADENÉ, verzia nezmenená)
+## 5.17, skupina Obrázky (vetva `claude/v517-obrazky-e7aa44`, vydané v 5.17, na webe, verzia nezmenená)
 Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglictina.js`), spoločné postavy a pozadia, ikony, postavička, pečiatky a kresby v hrách. Prehľad: `node zdroj/nahlad-tem.js <priečinok>` (`--orez 1` ukáže, čo odreže zoznam 4:3); podstatné veci držať v x 46–274, najviac 150 tvarov a 14 000 znakov na obrázok. `svg()` si hotový obrázok pamätá a zoznam Tém ich dopĺňa cez `doplnObrazky` (`13-priatelia.js`): viditeľné hneď, ostatné po častiach, v pokoji sa karta aj vopred dopočíta (`getBoundingClientRect` na kresbe), pri posúvaní sa hlavne rýchlo vypĺňa, aby nič nebolo prázdne. Vzdialenosť merať na karte `.row`, nie na `.thumb` (inak prehliadač naraz spočíta vnútro všetkých kariet). Kresby skladá do pamäte v pokoji `poskladajVopred`. Keď sa nestiahne `temy.js`, `obrazky.js`, `rodic-brana.js` alebo `rodic-panel.js`, skript v `appka.html` za hlavným kódom ukáže hlášku so Skúsiť znova (štýl `.uvod-chyba` v `23-zaklad-uvod.css`). `obrazky.js` sa nedá načítať neskôr bez rozdelenia súboru: pri štarte ho potrebuje `anglictina.js` (`ART`) aj hlavný kód a Domov kreslí obrázok témy dňa. Pri vydaní: zvýšiť cache v `sw.js`, `obrazky.js` má po stlačení 368 kB (predtým 134), prvé načítanie na pomalej sieti je asi o 1,4 s dlhšie.
 
-## 5.17 – zlúčenie troch vetiev (vetva claude/v517-zlucenie-69a815, NENASADENÉ, nepushnuté)
+## 5.17 – zlúčenie troch vetiev (vetva claude/v517-zlucenie-69a815, vydané v 5.17, na webe)
 
-Základ 8c9cecc (5.16, tá je na webe). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
+**Nasadené 25. 12. 2026** (web, pravidlá), živé súbory zhodné s vetvou, štart aj offline v Chrome overené. Neoverené: prihlásenie cez Google naostro. Základ 8c9cecc (5.16). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
 `svet3-v67`, 3 novinky. Strety boli len v `ODOVZDANIE.md` a `index.html` (ten vždy z `build`). V kóde appky nebolo treba nič opravovať; do `firebase.json` pribudli vzory pre zálohy a kľúče, aby nešli na web.
 
 - **Texty schválené vlastníkom:** `sukromie.html` (misie, angličtina a rekordy v účte, voľné písanie) a zoznam pri mazaní účtu. Veta o zálohách,
