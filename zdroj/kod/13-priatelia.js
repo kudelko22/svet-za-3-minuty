@@ -214,7 +214,7 @@ const vPokoji = () => performance.now() - posunKedy > 150;
 function doplnObrazky(z) {
   const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t) o.innerHTML = svg(t); };
   const dopocitaj = o => { const s = o.firstElementChild; if (s) s.getBoundingClientRect(); }; // mimo obrazovky ho prehliadač inak počíta až pri odkrytí
-  const odObrazovky = o => { const r = o.getBoundingClientRect(); return r.height ? Math.max(0, r.top - innerHeight, -r.bottom) : 1e6; };
+  const odObrazovky = o => { const r = o.parentNode.getBoundingClientRect(); /* karta, nie náhľad: ten by donútil spočítať vnútro všetkých kariet */ return r.height ? Math.max(0, r.top - innerHeight, -r.bottom) : 1e6; };
   let prazdne = [...z.querySelectorAll('.thumb[data-obr]')], caka = [...prazdne];
   // spracuje zoznam od najbližších: do vzdialenosti hned vždy, ďalej najviac ms a len do vzdialenosti kam; vráti, čo ostalo
   const rob = (co, zoznam, hned, ms, kam) => {
@@ -224,8 +224,11 @@ function doplnObrazky(z) {
   };
   const dalej = () => {
     if (!z.isConnected || !caka.length || !caka[0].isConnected) return;
-    if (prazdne.length) prazdne = rob(napln, prazdne, innerHeight / 3, 8, 1e9);
-    else caka = rob(dopocitaj, caka, -1, 6, vPokoji() ? 1e9 : innerHeight / 2);
+    if (vPokoji()) { // karta sa vyplní a hneď aj dopočíta, po častiach, aby sa otvorenie nezaseklo
+      caka = rob(o => { if (o.dataset.obr) napln(o); dopocitaj(o); }, caka, -1, 8, 1e9);
+      prazdne = rob(napln, prazdne.filter(o => o.dataset.obr), 40, 0, 40);
+    } else if (prazdne.length) prazdne = rob(napln, prazdne, innerHeight / 3, 5, 1e9); // posúva sa: hlavne nič prázdne
+    else caka = rob(dopocitaj, caka, -1, 6, innerHeight / 2);
     requestAnimationFrame(dalej);
   };
   prazdne = rob(napln, prazdne, 40, 0, 40);
