@@ -1,6 +1,10 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.17: Dedinka, obrázky tém, postup v účte, voľné písanie (25. 12.)
+  { v: 103, obr: () => mudra('radost'), n: 'Dedinka ožila', p: 'Domčeky majú dvorčeky a vlastné dvere, z komínov sa dymí a v noci svietia okná.' },
+  { v: 103, obr: () => ikn('hviezda'), n: 'Nové obrázky tém', p: 'Všetky obrázky pri témach sú nakreslené nanovo.' },
+  { v: 103, obr: () => ikn('hry'), n: 'Misie a rekordy idú s tebou', p: 'Misie, angličtinu a rekordy z hier nájdeš aj na druhom telefóne či tablete. Vlastné slová priateľom zapína a vypína rodič v paneli rodiča.' },
   // 5.16: Dedinka, Cesta mesiaca, Priatelia a Ja (23. 12.)
   { v: 102, obr: () => mudra('radost'), n: 'Krajšia Dedinka', p: 'Chodníky sú oblé a vedú až k dverám. Domčeky, stromy a ozdoby sú nakreslené nanovo.' },
   { v: 102, obr: () => ikn('mesiac'), n: 'Cesta mesiaca', p: 'Ťukni na „K mesiacu“ a preletíš celú cestu až hore. V noci v Dedinke svietia lampy aj domčeky.' },

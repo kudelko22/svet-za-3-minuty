@@ -132,7 +132,7 @@ brany.rodicZmazat = () => {
   const google = !!(u && u.providerData && u.providerData.some(x => x.providerId === 'google.com'));
   return `<div class="brana rd">${rodicHlava('data-pr-zmaz-spat', 'Zmazať účet')}<div class="rd-telo">
     <div><h1 class="rd-n">Zmazať účet a všetky údaje</h1><p class="rd-p">Zmaže sa to natrvalo a nedá sa to vrátiť.</p></div>
-    <div class="rd-blok"><ul class="zk-zoznam"><li>účet rodiča <b>${esc(u && u.email || '')}</b></li><li>všetky deti, ich hviezdy, odznaky a dedinky</li><li>priatelia, žiadosti a správy, aj u priateľov</li><li>údaje uložené v tomto zariadení</li></ul></div>
+    <div class="rd-blok"><ul class="zk-zoznam"><li>účet rodiča <b>${esc(u && u.email || '')}</b></li><li>všetky deti, ich hviezdy, odznaky, misie, rekordy a dedinky</li><li>priatelia, žiadosti a správy, aj u priateľov</li><li>údaje uložené v tomto zariadení</li></ul></div>
     <div class="rd-blok rd-form">${google ? '<p class="rd-p">Pred zmazaním potvrdíte cez Google, že ste to vy.</p>' : '<div class="pole"><label class="vs-lbl" for="pr-heslo">Heslo účtu</label><input id="pr-heslo" class="input" type="password" autocomplete="current-password"></div>'}
       ${z.chyba ? `<p class="chyba" role="alert">${esc(z.chyba)}</p>` : ''}
       <button type="button" class="btn zle wide" data-pr-zmaz-ano${z.pracuje ? ' disabled' : ''}>${z.pracuje ? '<span class="koliesko"></span>Mažem účet…' : 'Natrvalo zmazať účet'}</button></div></div></div>`;
