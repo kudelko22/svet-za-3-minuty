@@ -206,28 +206,29 @@ function fillTemy() {
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
   if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
 }
-// 5.17: obrázky, ktoré vidno, sa doplnia hneď, ostatné postupne. Pri posúvaní zdržiavalo prvé odkrytie karty (štýl a rozloženie
-// zložitej kresby), preto sa karta pripraví vopred. Kým sa dieťa posúva, len najbližšie karty; ostatné, keď zastane.
+// 5.17: obrázky, ktoré vidno (a kúsok okolo), sa doplnia hneď, ostatné v najbližších snímkach od najbližších. Pri posúvaní zdržiavalo
+// prvé odkrytie karty (štýl a rozloženie zložitej kresby), preto sa potom každá karta dopočíta vopred; kým sa dieťa posúva, len blízke.
 let posunKedy = -1e4;
 document.addEventListener('scroll', () => { posunKedy = performance.now(); }, { capture: true, passive: true });
 const vPokoji = () => performance.now() - posunKedy > 150;
 function doplnObrazky(z) {
   const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t) o.innerHTML = svg(t); };
-  const priprav = k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); const s = k.querySelector('.thumb > svg'); if (s) s.getBoundingClientRect(); };
-  const odObrazovky = k => { const r = k.getBoundingClientRect(); return Math.max(0, r.top - innerHeight, -r.bottom); };
-  let karty = [...z.querySelectorAll('.row')];
-  const hned = karty.filter(k => odObrazovky(k) < 40);
-  hned.forEach(k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); });
-  karty = karty.filter(k => !hned.includes(k));
+  const dopocitaj = o => { const s = o.firstElementChild; if (s) s.getBoundingClientRect(); }; // mimo obrazovky ho prehliadač inak počíta až pri odkrytí
+  const odObrazovky = o => { const r = o.getBoundingClientRect(); return r.height ? Math.max(0, r.top - innerHeight, -r.bottom) : 1e6; };
+  let prazdne = [...z.querySelectorAll('.thumb[data-obr]')], caka = [...prazdne];
+  // spracuje zoznam od najbližších: do vzdialenosti hned vždy, ďalej najviac ms a len do vzdialenosti kam; vráti, čo ostalo
+  const rob = (co, zoznam, hned, ms, kam) => {
+    const od = performance.now(), v = zoznam.map(o => [odObrazovky(o), o]).sort((x, y) => x[0] - y[0]); let i = 0;
+    while (i < v.length && v[i][0] <= kam && (v[i][0] <= hned || performance.now() - od < ms)) co(v[i++][1]);
+    return v.slice(i).map(x => x[1]);
+  };
   const dalej = () => {
-    if (!karty.length || !karty[0].isConnected) return;
-    const od = performance.now(), kde = karty.map(odObrazovky);
-    do {
-      const i = kde.indexOf(Math.min(...kde)); if (kde[i] > innerHeight / 2 && !vPokoji()) break;
-      priprav(karty[i]); karty.splice(i, 1); kde.splice(i, 1);
-    } while (karty.length && performance.now() - od < 6);
+    if (!z.isConnected || !caka.length || !caka[0].isConnected) return;
+    if (prazdne.length) prazdne = rob(napln, prazdne, innerHeight / 3, 8, 1e9);
+    else caka = rob(dopocitaj, caka, -1, 6, vPokoji() ? 1e9 : innerHeight / 2);
     requestAnimationFrame(dalej);
   };
+  prazdne = rob(napln, prazdne, 40, 0, 40);
   requestAnimationFrame(dalej);
 }
 // kresby sa poskladajú vopred po jednej, keď prehliadač nič nerobí (bez stránky, len text do pamäte), aby Témy otvorilo hneď

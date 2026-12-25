@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-uBGXlk7YVIb0f09NoW6aRmL/4hMFvM4tmAjvYCMJ0tk=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-+kWK1q6Ufwf04NuWBDbONsq8VSu9RpEKgJL1zLQ3FA0=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -9710,28 +9710,29 @@ function fillTemy() {
   const hz = html || `<div class="empty">${owl('oops')}<span>${st.kat === 'fav' ? 'Zatiaľ nič uložené.' : 'Takú tému zatiaľ nemáme.'}</span></div>`;
   if (z._h !== hz) { z.innerHTML = hz; z._h = hz; doplnObrazky(z); }
 }
-// 5.17: obrázky, ktoré vidno, sa doplnia hneď, ostatné postupne. Pri posúvaní zdržiavalo prvé odkrytie karty (štýl a rozloženie
-// zložitej kresby), preto sa karta pripraví vopred. Kým sa dieťa posúva, len najbližšie karty; ostatné, keď zastane.
+// 5.17: obrázky, ktoré vidno (a kúsok okolo), sa doplnia hneď, ostatné v najbližších snímkach od najbližších. Pri posúvaní zdržiavalo
+// prvé odkrytie karty (štýl a rozloženie zložitej kresby), preto sa potom každá karta dopočíta vopred; kým sa dieťa posúva, len blízke.
 let posunKedy = -1e4;
 document.addEventListener('scroll', () => { posunKedy = performance.now(); }, { capture: true, passive: true });
 const vPokoji = () => performance.now() - posunKedy > 150;
 function doplnObrazky(z) {
   const napln = o => { const t = byId(o.dataset.obr); o.removeAttribute('data-obr'); if (t) o.innerHTML = svg(t); };
-  const priprav = k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); const s = k.querySelector('.thumb > svg'); if (s) s.getBoundingClientRect(); };
-  const odObrazovky = k => { const r = k.getBoundingClientRect(); return Math.max(0, r.top - innerHeight, -r.bottom); };
-  let karty = [...z.querySelectorAll('.row')];
-  const hned = karty.filter(k => odObrazovky(k) < 40);
-  hned.forEach(k => { const o = k.querySelector('.thumb[data-obr]'); if (o) napln(o); });
-  karty = karty.filter(k => !hned.includes(k));
+  const dopocitaj = o => { const s = o.firstElementChild; if (s) s.getBoundingClientRect(); }; // mimo obrazovky ho prehliadač inak počíta až pri odkrytí
+  const odObrazovky = o => { const r = o.getBoundingClientRect(); return r.height ? Math.max(0, r.top - innerHeight, -r.bottom) : 1e6; };
+  let prazdne = [...z.querySelectorAll('.thumb[data-obr]')], caka = [...prazdne];
+  // spracuje zoznam od najbližších: do vzdialenosti hned vždy, ďalej najviac ms a len do vzdialenosti kam; vráti, čo ostalo
+  const rob = (co, zoznam, hned, ms, kam) => {
+    const od = performance.now(), v = zoznam.map(o => [odObrazovky(o), o]).sort((x, y) => x[0] - y[0]); let i = 0;
+    while (i < v.length && v[i][0] <= kam && (v[i][0] <= hned || performance.now() - od < ms)) co(v[i++][1]);
+    return v.slice(i).map(x => x[1]);
+  };
   const dalej = () => {
-    if (!karty.length || !karty[0].isConnected) return;
-    const od = performance.now(), kde = karty.map(odObrazovky);
-    do {
-      const i = kde.indexOf(Math.min(...kde)); if (kde[i] > innerHeight / 2 && !vPokoji()) break;
-      priprav(karty[i]); karty.splice(i, 1); kde.splice(i, 1);
-    } while (karty.length && performance.now() - od < 6);
+    if (!z.isConnected || !caka.length || !caka[0].isConnected) return;
+    if (prazdne.length) prazdne = rob(napln, prazdne, innerHeight / 3, 8, 1e9);
+    else caka = rob(dopocitaj, caka, -1, 6, vPokoji() ? 1e9 : innerHeight / 2);
     requestAnimationFrame(dalej);
   };
+  prazdne = rob(napln, prazdne, 40, 0, 40);
   requestAnimationFrame(dalej);
 }
 // kresby sa poskladajú vopred po jednej, keď prehliadač nič nerobí (bez stránky, len text do pamäte), aby Témy otvorilo hneď
