@@ -3280,12 +3280,18 @@ Základ 8c9cecc (5.16). Verzia, `NOVINKY` a cache v `sw.js` nezmenené, to sprav
 - **Misie, angličtina a rekordy v účte:** nový dokument `rodiny/<uid>/deti/<id>/hra/postup` (`Postup` v 17b). Každú zmenu týchto kľúčov
   robiť cez `Postup.zmen`. Hviezdy za misiu a kvízik dňa platia raz za deň aj z dvoch zariadení.
 - **Voľné písanie:** prepínač v paneli rodiča pri každom dieťati, mení ho len `Soc.pisanie` s časom `pisanieKedy`. Predvolene vypnuté.
-- **Téma dňa v Režime do auta** sa ráta do truhličky, len keď odznela celá, raz za deň.
+- **Téma dňa v Režime do auta** sa ráta do truhličky, len keď odznela celá, raz za deň. Známa medzera: keď jedno zariadenie
+  dokončí témy offline vo viacerých dňoch a druhé v jednom z nich, ten deň sa môže zarátať dvakrát (`Zluc.dedinka` pozná len posledný deň).
 - **Späť, Escape a dvojité ťuknutie:** `Spat` a `Dvojtuk` v 22. Nové okno treba pridať do `Spat`.
 - **Ďalej:** kvízy a angličtina bez dvojakých odpovedí, hry, animácie zatvárania, rozhovor a hry na šírku telefónu.
 - **Záloha:** `zdroj\zaloha.cmd`, návod `zdroj/zaloha-navod.md`, na ostro neskúšané.
 - **Testy:** `test`, `test:cesty`, `test:zaloha`, `build`, `test:rules` 254/254. Na emulátore dve zariadenia, offline, prechod z 5.16,
-  staré aj nové pravidlá. Všetkých 64 obrazoviek na 800x1280 a 1440x900.
+  staré aj nové pravidlá. Automat preklikal 64 obrazoviek na 800x1280 a 1440x900 s napodobneným prihlásením (na 360cad2, v Dedinke
+  len prvých 14 prvkov); Priatelia, panel rodiča a Ja zopakované na konečnej zostave so všetkými prvkami.
 - **Nasadenie:** `firestore.rules` pred appkou alebo spolu s ňou, push až potom. Prvé vyskúšať prihlásenie cez Google (užšia CSP).
-- **Pred vydaním:** `sukromie.html` (misie a rekordy v účte, voľné písanie, zálohy) schvaľuje vlastník, návrhy viet sú v poznámkach.
+- **Pred vydaním:** `sukromie.html` (misie a rekordy v účte, voľné písanie, zálohy) schvaľuje vlastník. Doplniť aj zoznam pri
+  mazaní účtu v `10b-rodic-pravne.js:135` a rozhodnúť, či nový druh údajov potrebuje nové znenie súhlasu.
+- **Pri zlúčení pozor:** vetva mení `firebase.json` a vlastník má v hlavnom priečinku v tom istom súbore neuložené zmeny. Zvýšiť verziu, aby sa
+  nenačítal starý `rodic-panel.js` (je v ňom obsluha prepínača).
+- **Report, návrhy viet a rozhodnutia vlastníka:** zdieľané poznámky, `517-kontrola/report.md`.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari.
