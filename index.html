@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-fh+/RLlG71+UMoD8uPLhubPq4cxnbVDz2+cuMXtN2p8=' 'sha256-Rjgve6NuQgIFgimEMuc3LT0NAAvpZ+KDXevN2eOlSVA=' 'sha256-OdMA5ZtLBr4OKK5DqWl0KMqqKAtwa5DvOpgCfP6uebA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-mbXdp3Fvi/fnESoxCOkfx3sIDEar5AdjhmQ3XHjCHyM=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .blobs > i { display: none; }
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
-.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 61; translate: -50% 0; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 16px 18px 18px 5px; background: var(--card); border: var(--obrys); box-shadow: 0 4px 0 var(--ink); font: 600 1rem/1.3 var(--fd); animation: rise .45s var(--spring) both; }
+.toast { position: fixed; pointer-events: none; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 61; translate: -50% 0; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 16px 18px 18px 5px; background: var(--card); border: var(--obrys); box-shadow: 0 4px 0 var(--ink); font: 600 1rem/1.3 var(--fd); animation: rise .45s var(--spring) both; }
 .float-pts { position: fixed; z-index: 61; translate: -50% -50%; pointer-events: none; font: 700 2rem/1 var(--fd); color: var(--sun); -webkit-text-stroke: 2.5px var(--dk); paint-order: stroke fill; text-shadow: 0 3px 0 var(--dk); animation: ptsUp 1.1s ease-out forwards; }
 @keyframes ptsUp { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.35); opacity: 1; } 100% { transform: translateY(-80px) scale(1); opacity: 0; } }
 
@@ -646,6 +646,12 @@ main.ang-mizne { opacity: 0; transform: translateY(-6px); transition: opacity .1
 /* hádaj tému */
 .hadaj { display: grid; gap: 12px; }
 .hadaj-obr svg { display: block; width: 100%; aspect-ratio: 16 / 9; }
+/* tablet naležato: obrázok sa zmenší tak, aby bola na obrazovke aj štvrtá odpoveď */
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 900px) {
+  .hadaj-obr:has(~ .hadaj-moz) { width: fit-content; justify-self: center; }
+  .hadaj-obr:has(~ .hadaj-moz) svg { width: auto; height: clamp(150px, calc(100dvh - var(--ine, 480px)), 360px); }
+  .hadaj-obr:has(~ .hadaj-moz > :nth-child(4)) { --ine: 562px; }
+}
 .hadaj-otazka { margin: 0; text-align: center; font: 700 1.25rem/1.2 var(--fd); }
 .hadaj-moz { display: grid; gap: 10px; }
 .btn.hadaj-btn { font-size: 1.05rem; }
@@ -1183,7 +1189,7 @@ html[data-rezim="mesacny"] { --st-z0: #5DB59A; --st-z1: #3A9A7E; --st-z2: #24705
 
 /* okno Môj strom: karta zdola nad stmaveným Domovom */
 .strom-okno { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgb(24 20 63 / .55); animation: zavojIn .25s ease-out both; }
-.strom-okno.pryc { opacity: 0; transition: opacity .3s; }
+.strom-okno.pryc { animation: zavojOut .3s ease-in both; }
 .ms-karta { position: relative; width: min(100%, 480px); max-height: calc(100dvh - env(safe-area-inset-top) - 12px); overflow: auto; overscroll-behavior: contain;
   padding: 8px 16px calc(env(safe-area-inset-bottom) + 18px); background: var(--fon); border: var(--obrys); border-bottom: 0; border-radius: 28px 28px 0 0; animation: msIn .45s cubic-bezier(.2, 1.15, .35, 1) both; }
 .strom-okno.pryc .ms-karta { animation: msOut .3s ease-in both; }
@@ -1229,7 +1235,7 @@ button.ms-den:active .kv svg { transform: translateY(2px); }
 .okruh-tl-ik { flex: none; display: grid; place-items: center; width: 22px; height: 22px; }
 .okruh-tl-ik svg, .okruh-ik svg { width: 100%; height: 100%; }
 .okruh-okno { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgb(24 20 63 / .6); animation: zavojIn .25s ease-out both; }
-.okruh-okno.pryc { opacity: 0; transition: opacity .25s; }
+.okruh-okno.pryc { animation: zavojOut .25s ease-in both; }
 .okruh-karta { position: relative; display: grid; gap: 12px; width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 16px 16px; border: var(--obrys); border-radius: 24px 26px 24px 28px; background: var(--card); color: var(--text); box-shadow: 0 6px 0 var(--ink); animation: oknoIn .35s var(--spring) both; }
 .okruh-karta > .tx { color: var(--muted); }
 .tyzs-hl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -1337,6 +1343,8 @@ button.tp-den { cursor: pointer; } button.tp-den:active { transform: translateY(
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* bez animácie by zatvorené okno ostalo na obrazovke celé, kým sa neodstráni */
+  :is(.oslava, .os-stredna, .novinky, .strom-okno, .okruh-okno, .spr, .akt, .uvod, .soc-ozn).pryc { opacity: 0; }
 }
 /* 4.1 D: dlhé mená a texty nesmú pretekať ani prekrývať okolie */
 /* 4.4 typografia: slová sa lámu len medzi slovami, v strede slova až keď sa inak nezmestí (break-word nemení šírku boxov ako anywhere) */
@@ -1471,6 +1479,7 @@ button.nalepka:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--in
 .okno { position: relative; display: grid; gap: 12px; width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow: auto; background: var(--card); border: var(--obrys); border-radius: 24px 26px 24px 28px; box-shadow: 0 6px 0 var(--ink); padding: 20px 16px 16px; animation: oknoIn .35s var(--spring) both; }
 .okno-x { position: absolute; right: 10px; top: 10px; }
 @keyframes zavojIn { from { opacity: 0; } }
+@keyframes zavojOut { to { opacity: 0; } }
 @keyframes oknoIn { from { opacity: 0; transform: translateY(18px) scale(.94); } }
 
 /* Logo a podtitul */
@@ -2312,7 +2321,14 @@ body:has(main > .ihrisko) .blobs { display: none; }
 .dm-nalepky::-webkit-scrollbar, .dm-vety::-webkit-scrollbar, .dm-temy::-webkit-scrollbar { display: none; }
 @media (min-width: 600px) { .dm-nalepky, .dm-vety { flex-wrap: wrap; overflow: visible; } }
 .dm-pisanie:has(#soc-text:focus) .dm-nalepky, .dm-pisanie:has(#soc-text:focus) .dm-vety { display: none; }
-@media (max-height: 460px) { .dm-nalepky, .dm-vety { display: none; } }
+/* telefón na šírku: nálepky a vety ostanú (bez voľného písania by sa inak nedalo poslať nič), sú vedľa seba v jednom nízkom riadku */
+@media (max-height: 460px) {
+  .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .dm-pisanie > * { min-width: 0; } .dm-temy, .dm-text, .dm-vyp { grid-column: 1 / -1; } .dm-vety { align-items: center; }
+  .dm-nalepky, .dm-vety { flex-wrap: nowrap; overflow: auto hidden; }
+  .dm-text { order: 3; } .dm-nalepky .nal { width: 48px; height: 48px; }
+  .dm-hlava { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 7px; } .dm-kto .pr-av { --s: 40px; }
+}
 .nal { flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 6px; border: var(--obrys-m); border-radius: 16px 18px 15px 17px; background: var(--fon); box-shadow: 0 3px 0 var(--ink); }
 .nal > svg { width: 100%; height: 100%; }
 .nal:active { transform: translateY(2px) scale(.95); box-shadow: 0 1px 0 var(--ink); }
@@ -4635,6 +4651,7 @@ body.hra-rezim main.gut, main.gut:has(> .hra) { padding-bottom: max(16px, env(sa
 .pr-tien, .pr-kostra span { animation-duration: 2.8s; }
 .pr-neskoro { opacity: 0; visibility: hidden; animation: prNeskoro .01s 8s forwards; }
 @keyframes prNeskoro { to { opacity: 1; visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { .pr-neskoro { animation: prNeskoro .01s 8s forwards !important; } } /* nie je to pohyb, len oneskorené ukázanie dôvodu */
 /* 5.5: appka sa na telefóne správa ako natívna, nie ako webstránka. Len globálne správanie, vzhľad sa nemení.
    Pravidlá tried (.kod, ťahanie v hrách a v dedinke) majú vyššiu špecifickosť, takže tu nič nerozbijú. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
@@ -4998,6 +5015,14 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
 .sv-pravo { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .sv-pravo .pruh { width: 130px; }
 .sv-mriezka i { font-size: 13px; }
+
+/* telefón na šírku: celé ihrisko je naraz na obrazovke (krtkovia bežia na čas, pri Opakuj po mne treba vidieť všetky štyri farby) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hra .luka { min-height: 0; grid-template-columns: repeat(3, minmax(0, 118px)); justify-content: space-evenly; gap: 4px 8px; padding: 6px 8px; }
+  .hra .luka .diera { aspect-ratio: auto; height: max(52px, calc((100dvh - 176px) / 3)); }
+  .hra .simon { aspect-ratio: auto; grid-template-rows: repeat(2, minmax(0, 1fr)); height: max(150px, calc(100dvh - 206px)); }
+  .hra .simon .pad { min-height: 0; } .hra .simon .pad svg { width: 52px; height: 52px; } .hra .simon .hv-start { width: 104px; height: 104px; }
+}
 /* ===== 5.9 Tablet a väčšie obrazovky =====
    Od šírky 700 px a výšky 600 px (tablet na výšku aj na šírku, počítač) sa horná lišta, obsah a menu zväčšia cez zoom:
    písmo, kresby a tlačidlá rastú spolu a pomery ostanú ako na telefóne. Na výšku (napr. 800 × 1280) sa stĺpec roztiahne skoro
@@ -5114,6 +5139,10 @@ html.ms-zamok, html.ms-zamok body { overflow: hidden; }
   .brana.rd .rd-telo { display: block; column-count: 2; column-gap: 28px; }
   .brana.rd .rd-telo > * { break-inside: avoid; margin-bottom: 18px; }
   .brana.rd .rd-telo > :first-child:has(> h1) { column-span: all; }
+  /* Prehľad dieťaťa: bloky v dvoch stĺpcoch, meno nad nimi */
+  .brana.rd .rd-telo:has(> .rd-prehlad) { column-count: 1; }
+  .brana.rd .rd-prehlad { display: block; column-count: 2; column-gap: 28px; }
+  .brana.rd .rd-prehlad > * { break-inside: avoid; margin-bottom: 18px; }
 }
 
 /* Veľká obrazovka počítača na šírku: o niečo väčšie */
@@ -5343,6 +5372,9 @@ body.domov-v.domov-uzsie:not(.domov-tesno) .dom-tri .nalepka { min-height: max(7
 .soc-viac[open] > summary .ikn { rotate: 180deg; }
 .soc-viac p + p { margin-top: 10px; }
 .soc-intro .cta { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* vlastné slová sa práve vypli: krátke vysvetlenie na mieste poľa */
+.dm-vyp { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border: var(--obrys-m); border-radius: 14px 16px 13px 15px; background: var(--fon); font: 700 .95rem/1.3 var(--fb); color: var(--text); }
+.dm-vyp .ikn { flex: none; width: 24px; height: 24px; }
 /* v rozhovore je hlásenie hore, inak zakrýva pole na písanie */
 body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0px)); }
 :root[data-rezim="mesacny"] .search.bez-lupy { background-image: none; }
@@ -5350,7 +5382,7 @@ body:has(.dm) .toast { bottom: auto; top: calc(92px + env(safe-area-inset-top, 0
 @media (min-width: 900px) and (min-height: 461px) {
   .dm { --dm-o: max(12px, calc((100% - 980px) / 2)); }
   .dm-pisanie { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
-  .dm-pisanie > :is(.dm-text, .dm-temy) { grid-column: 1 / -1; order: -1; }
+  .dm-pisanie > :is(.dm-text, .dm-vyp, .dm-temy) { grid-column: 1 / -1; order: -1; }
   .dm-nalepky .nal { width: 46px; height: 46px; padding: 4px; }
   .dm-vety { max-height: 160px; overflow-y: auto; scrollbar-width: thin; }
 }
@@ -5536,7 +5568,7 @@ const TBG = ['#D6E6FF', '#D9F8E6', '#FFE3C7'];
 const POCHVALA = ['Presne tak!', 'To je ono!', 'Sedí!', 'Trafené!', 'Tak je to!', 'Dobre!'];
 const tiche = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Pokrok dieťaťa ukladá Cloud (modul Firebase dole) do jeho profilu; v telefóne ostávajú len nastavenia
+// Pokrok dieťaťa ukladá Cloud (modul Firebase dole) do jeho profilu; misie, angličtina a rekordy hier idú do účtu cez Postup (17b)
 const SYNC = ['meno', 'vek', 'body', 'done', 'fav', 'dni', 'odznaky', 'kedy', 'chyby', 'vybrate'];
 /* 5.0: pozadie appky je vždy papier atlasu (bez výberu a bez pohybu). Staré uložené voľby (pozadie-*, pozadie-styl-*, pozadie-farba-*)
    sa ticho ignorujú, kľúče ostávajú nedotknuté. */
@@ -5549,10 +5581,12 @@ const Pozadie = {
   karta: () => '',
 };
 const S = {
-  get(k, d) { try { const v = localStorage.getItem('svet3:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  mem: {}, // čo sa do pamäte zariadenia nezmestilo (plná alebo vypnutá), platí aspoň do zatvorenia; inak by sa napríklad odmena za dnešnú misiu dala zobrať znova
+  get(k, d) { if (k in S.mem) return JSON.parse(S.mem[k]); try { const v = localStorage.getItem('svet3:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) {
     if (SYNC.includes(k)) { if (window.Cloud && !window.Cloud.ticho) window.Cloud.naplanuj(); return; }
-    try { localStorage.setItem('svet3:' + k, JSON.stringify(v)); } catch (e) {}
+    const t = JSON.stringify(v);
+    try { localStorage.setItem('svet3:' + k, t); delete S.mem[k]; } catch (e) { if (t) S.mem[k] = t; }
   },
 };
 /* Mesačný režim: voľba je v zariadení (nie v profile dieťaťa); 'svetly' | 'mesacny' | 'auto' (podľa systému). Neplatná hodnota = svetlý. */
@@ -5997,7 +6031,7 @@ const Nahravky = {
 };
 Nahravky.nacitaj();
 const Hlas = {
-  hovori: false,
+  hovori: false, gen: 0, poistka: null,
   citaj(text, btn) {
     if (this.hovori) { this.stop(); return; }
     const casti = (Array.isArray(text) ? text : vetyZ(normVeta(text))).filter(Boolean);
@@ -6012,18 +6046,25 @@ const Hlas = {
     try {
       const s = window.speechSynthesis;
       if (!s) { toast('Tento telefón nevie čítať nahlas.'); return; }
-      const u = new SpeechSynthesisUtterance(text), v = hlasSk();
+      const u = new SpeechSynthesisUtterance(text), v = hlasSk(), g = ++this.gen, moj = () => g === this.gen; // koniec staršieho čítania nesmie zhasnúť novšie
+      const nejde = () => { if (!moj()) return; this.hotovo(); toast('Čítanie nahlas sa nepodarilo spustiť.'); };
+      let zacal = false;
       u.lang = 'sk-SK'; u.rate = .95; if (v) u.voice = v;
       if (!v && s.getVoices().length) toast('Slovenský hlas v telefóne chýba, číta sa iným hlasom.');
-      u.onend = u.onerror = () => this.hotovo();
+      u.onstart = () => { zacal = true; };
+      u.onend = () => { if (moj()) this.hotovo(); };
+      u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) { if (moj()) this.hotovo(); } else nejde(); };
+      // niektoré telefóny koniec ani chybu neohlásia: tlačidlo by ostalo svietiť a zvuky stíšené
+      clearTimeout(this.poistka);
+      this.poistka = setTimeout(() => { if (!moj()) return; if (zacal || s.speaking) this.hotovo(); else nejde(); }, 3000 + text.length * 160);
       this.hovori = true; if (btn) btn.classList.add('on');
       // Safari na iPhone niekedy nič neprečíta, keď sa cancel() zavolá tesne pred speak()
       if (s.speaking || s.pending) s.cancel();
       s.speak(u);
     } catch (e) { toast('Čítanie nahlas sa nepodarilo spustiť.'); }
   },
-  hotovo() { this.hovori = false; document.querySelectorAll('.read.on').forEach(b => b.classList.remove('on')); },
-  stop() { Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
+  hotovo() { this.hovori = false; clearTimeout(this.poistka); document.querySelectorAll('.citaj.on, .spr-citaj.on').forEach(b => b.classList.remove('on')); },
+  stop() { this.gen++; Nahravky.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} this.hotovo(); },
 };
 
 /* Efekty: jemné hviezdičky (iskričky) a srdiečka na plátne cez celú obrazovku. Konfety v appke nie sú (vlastník ich nechce, 12/2026):
@@ -6089,8 +6130,157 @@ const STARY = { meno: S.get('meno', ''), vek: S.get('vek', 'mladsi'), body: S.ge
   odznaky: S.get('odznaky', []), kedy: S.get('kedy', {}), chyby: S.get('chyby', []), vybrate: S.get('vybrate', []) }; // 5.1: aj odznaky a ich vyzdvihnutie
 // 5.1: z čoho dostane dieťa v účte pokrok: aktívne dieťa, už uložené dieťa, alebo (len prvé dieťa, raz na zariadení) starý lokálny pokrok
 const zakladPokroku = (u, id, stare) => id === st.dietaId ? st : stare || (u.prve && staryOk() && (STARY.body || STARY.done.length || STARY.odznaky.length) ? STARY : { body: 0, done: [], fav: [], dni: [] });
+const bezZnacky = k => { const { _, ...x } = k || {}; return x; }; // kedy._ nie je téma, ale značky posledných zápisov (Zluc.presiel)
 const pokrokDieta = z => ({ body: Math.max(0, Math.round(z.body || 0)), done: [...(z.done || [])], fav: [...(z.fav || [])], dni: (z.dni || []).slice(-400), odznaky: [...(z.odznaky || [])],
-  kedy: { ...(z.kedy || {}) }, chyby: [...(z.chyby || [])], vybrate: [...(z.vybrate || [])] });
+  kedy: bezZnacky(z.kedy), chyby: [...(z.chyby || [])], vybrate: [...(z.vybrate || [])] });
+/* 5.17: jedno dieťa na dvoch zariadeniach. Do cloudu nejde celý profil (posledný zápis by zmazal postup z druhého zariadenia), ale len to,
+   čo sa na tomto zariadení zmenilo od spoločného základu; cloud zmeny z oboch zariadení spočíta (32-cloud-ukladanie.js).
+   Tu sú len výpočty bez databázy, skúša ich test.js. */
+const ZLUC_ZOZNAMY = { done: 500, fav: 500, odznaky: 200, vybrate: 200, dni: 400 }; // pole: najviac koľko (firestore.rules)
+const Zluc = {
+  kopia: x => JSON.parse(JSON.stringify(x)),
+  odtlac: d => Zluc.kopia({ meno: d.meno || '', vek: d.vek, avatar: d.avatar || {}, ...pokrokDieta(d) }),
+  // čo pribudlo medzi základom z a stavom d; null = nič
+  rozdiel(z, d) {
+    z = Zluc.odtlac(z); d = Zluc.odtlac(d); const r = { nastav: {}, body: d.body - z.body, pridaj: {}, uber: {}, kedy: {} };
+    for (const k of ['meno', 'vek']) if (d[k] !== z[k]) r.nastav[k] = d[k];
+    const av = a => JSON.stringify(Object.keys(a).sort().map(k => [k, a[k]]));
+    if (av(d.avatar) !== av(z.avatar)) r.nastav.avatar = d.avatar;
+    if (JSON.stringify(d.chyby) !== JSON.stringify(z.chyby)) r.nastav.chyby = d.chyby.slice(-60); // otázky na zopakovanie: platí posledný zoznam
+    for (const k of Object.keys(ZLUC_ZOZNAMY)) {
+      const nove = [...new Set(d[k])].filter(x => !z[k].includes(x)), prec = k === 'fav' ? z[k].filter(x => !d[k].includes(x)) : [];
+      if (nove.length) r.pridaj[k] = nove; if (prec.length) r.uber[k] = prec;
+    }
+    for (const k of Object.keys(d.kedy)) if (d.kedy[k] !== z.kedy[k]) r.kedy[k] = d.kedy[k];
+    return r.body || [r.nastav, r.pridaj, r.uber, r.kedy].some(x => Object.keys(x).length) ? r : null;
+  },
+  // rozdiel r pripočítaný k stavu s (null = bez zmeny); výsledok je celý platný profil, zoznamy v dĺžke, akú cloud dovolí
+  pouzi(s, r) {
+    const v = Zluc.odtlac(s); if (!r) return v;
+    Object.assign(v, Zluc.kopia(r.nastav)); v.body = Math.max(0, v.body + r.body); Object.assign(v.kedy, r.kedy);
+    for (const k of Object.keys(ZLUC_ZOZNAMY)) { const m = ZLUC_ZOZNAMY[k], p = r.pridaj[k] || [], x = [...new Set([...v[k].filter(y => !(r.uber[k] || []).includes(y)), ...p])]; v[k] = k === 'dni' ? (p.length ? x.sort() : x).slice(-m) : x.slice(0, m); }
+    return v;
+  },
+  // každý zápis má značku a v cloude ostáva posledných 20: keď sa odpoveď cloudu stratí, podľa nej sa isto vie, či zápis p prešiel
+  znacka: (zn, i) => [...String(zn || '').split(' ').filter(Boolean), i].slice(-20).join(' '),
+  presiel: (zn, p) => !!(p && p.i) && String(zn || '').split(' ').includes(p.i),
+  // novší pokrok o, ktorý v cloude (s) prepísala stará appka: vráti rozdiel na doplnenie, null = nič nechýba. Opakovanie nič nepridá.
+  chyba(o, s) {
+    const r = Zluc.rozdiel(s, { ...o, meno: s.meno, vek: s.vek, avatar: s.avatar, chyby: s.chyby, fav: s.fav, dni: (s.dni || []).length >= 400 ? s.dni : o.dni }); if (!r) return null;
+    r.body = Math.max(0, r.body); r.kedy = Object.fromEntries(Object.entries(r.kedy).filter(([k]) => !(s.kedy || {})[k]));
+    return r.body || Object.keys(r.pridaj).length ? r : null;
+  },
+  kan: x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v),
+  /* Misie, angličtina a hry (Postup v 17b): z = spoločný základ, m = moje, s = v cloude. Splnené misie a dni angličtiny sa zjednotia, rekord a úroveň hry
+     sú lepšie z oboch, počty sa spočítajú, náročnosť misií platí tá, ktorá sa zmenila. Nič z toho nikdy neubúda. */
+  postup(z, m, s) {
+    const C = x => Postup.cisti(x), B = C(z), L = C(m), R = C(s), v = C(s), plus = (l, b, r) => (r || 0) + Math.max(0, (l || 0) - (b || 0));
+    const spoj = (a, b, f) => { const o = { ...b }; for (const k of Object.keys(a)) o[k] = k in b ? f(a[k], b[k], k) : a[k]; return o; };
+    v.mis = { hot: spoj(L.mis.hot, R.mis.hot, (a, b) => a > b ? a : b), ...(L.mis.den > R.mis.den || (L.mis.den === R.mis.den && !R.mis.dnes) ? { den: L.mis.den, dnes: L.mis.dnes } : { den: R.mis.den, dnes: R.mis.dnes }) };
+    if (L.mu && L.mu !== B.mu) v.mu = L.mu;
+    v.ang = { dni: spoj(L.ang.dni, R.ang.dni, (a, b) => Math.min(a, b)), den: L.ang.den > R.ang.den ? L.ang.den : R.ang.den };
+    for (const g of Object.keys(L.skup)) { const l = L.skup[g], b = B.skup[g] || { n: 0 }; if (l.n > b.n || !R.skup[g]) v.skup[g] = { n: Math.max(1, plus(l.n, b.n, (R.skup[g] || {}).n)), ch: l.ch }; }
+    v.hry = spoj(L.hry, R.hry, (a, b, k) => Postup.MENEJ.includes(k) ? Math.min(a, b) : Math.max(a, b)); v.ur = spoj(L.ur, R.ur, (a, b) => Math.max(a, b)); v.poc = plus(L.poc, B.poc, R.poc);
+    return C(v);
+  },
+  /* Hviezdy za misiu a kvízik dňa: hv = { 'm2026-12-25': 'značka:hviezdy značka:hviezdy' } v poradí, v akom prišli. Za jeden deň platí najvyššia odmena,
+     takže každý ďalší má nárok len na to, o čo mal viac. Výsledok nezávisí od toho, koľkokrát sa zápis zopakuje. */
+  odmeny(hv, moje) {
+    const v = { ...(hv || {}) }, zn = x => x.split(':')[0];
+    for (const [k, t] of Object.entries(moje || {})) { const je = String(v[k] || '').split(' ').filter(Boolean); v[k] = [...je, ...String(t).split(' ').filter(x => x && !je.some(y => zn(y) === zn(x)))].slice(0, 12).join(' '); }
+    return Object.fromEntries(Object.entries(v).sort((a, b) => a[0].slice(1) < b[0].slice(1) ? -1 : 1).slice(-200));
+  },
+  // koľko z mojich pripísaných hviezd už za ten deň dalo iné zariadenie
+  navyse(moje, hv) {
+    let n = 0;
+    for (const [k, t] of Object.entries(moje || {})) { const ja = String(t).split(' '); let naj = 0; for (const x of String((hv || {})[k] || '').split(' ')) { const h = +x.split(':')[1] || 0; if (ja.includes(x)) n += Math.min(h, naj); naj = Math.max(naj, h); } }
+    return n;
+  },
+  // odmeny, ktoré ešte nie sú v zozname ine
+  odmenyBez(hv, ine) {
+    const v = {}; for (const [k, t] of Object.entries(hv || {})) { const je = String((ine || {})[k] || '').split(' '), x = t.split(' ').filter(y => y && !je.includes(y)); if (x.length) v[k] = x.join(' '); }
+    return v;
+  },
+  /* Prepísala dedinku stará appka (do 5.16 posielala celú)? Kroky v mesiaci, truhličky a darované hviezdy nikdy neubúdajú, takže menej v cloude (s)
+     ako naposledy (m) znamená prepísanie. Základ na zlúčenie je potom to, čo majú obe spoločné: z každej veci ostane viac. */
+  prepisana(m, s) { const L = Dedinka.cisti(m), R = Dedinka.cisti(s); return R.cesta.mes < L.cesta.mes || (R.cesta.mes === L.cesta.mes && R.cesta.kroky < L.cesta.kroky) || R.truhly.otv < L.truhly.otv || R.truhly.temy < L.truhly.temy || R.dar < L.dar; },
+  spolocne(m, s) {
+    const L = Dedinka.cisti(m), R = Dedinka.cisti(s), v = Dedinka.cisti(s), rovn = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    for (const k of ['dar', 'minute', 'zem']) v[k] = Math.min(L[k], R[k]); v.hryHv = L.hryDen === R.hryDen ? Math.min(L.hryHv, R.hryHv) : 0;
+    for (const c of ['miesta', 'izba']) for (const k of Object.keys(v[c])) if (!rovn(L[c][k], R[c][k])) delete v[c][k];
+    const vsetky = d => { const o = { ...d.batoh }; for (const x of [...Object.values(d.miesta), ...Object.values(d.izba)]) o[x[0]] = (o[x[0]] || 0) + 1; return o; }, l = vsetky(L), r = vsetky(R), p = vsetky({ ...v, batoh: {} });
+    v.batoh = {}; for (const id of Object.keys(r)) { const n = Math.min(l[id] || 0, r[id]) - (p[id] || 0); if (n > 0) v.batoh[id] = n; }
+    for (const id of Object.keys(v.dary)) { v.dary[id] = Math.min(v.dary[id], L.dary[id] || 0); if (!v.dary[id]) delete v.dary[id]; }
+    const mes = d => ({ ...(d.cesta.min || {}), [d.cesta.mes]: { s: d.cesta.kroky, v: d.cesta.vzate } }), a = mes(L), b = mes(R); v.cesta = { mes: L.cesta.mes < R.cesta.mes ? L.cesta.mes : R.cesta.mes, kroky: 0, vzate: [], min: {} };
+    for (const k of Object.keys(a)) if (b[k]) { const s0 = Math.min(a[k].s, b[k].s), vz = (a[k].v || []).filter(x => (b[k].v || []).includes(x)); if (k === v.cesta.mes) { v.cesta.kroky = s0; v.cesta.vzate = vz; } else v.cesta.min[k] = { s: s0, v: vz }; }
+    if (L.cesta.ul && R.cesta.ul && L.cesta.ul.t === R.cesta.ul.t) { const x = L.cesta.ul, y = R.cesta.ul; v.cesta.ul = { t: x.t, p: Object.fromEntries(Object.keys(x.p).filter(k => y.p[k]).map(k => [k, Math.min(x.p[k], y.p[k])])), h: x.h.filter(k => y.h.includes(k)), hry: x.hry.filter(k => y.hry.includes(k)) }; }
+    for (const k of ['temy', 'otv', 'stupen']) v.truhly[k] = Math.min(L.truhly[k], R.truhly[k]);
+    v.truhly.cakaju = []; for (const t of Object.keys(DED_TRUHLY)) for (let i = Math.min(...[L, R].map(d => d.truhly.cakaju.filter(x => x === t).length)); i > 0; i--) v.truhly.cakaju.push(t);
+    return v;
+  },
+  /* Dedinka: z = spoločný základ, m = moja, s = v cloude. Pravidlo: žiadna vec ani hviezda sa nestratí. Počty kusov, minuté a darované hviezdy,
+     kroky a truhličky sa spočítajú; keď obe zariadenia postavili niečo na to isté miesto, moja vec ide do batohu. */
+  dedinka(z, m, s) {
+    const C = x => Dedinka.cisti(x), B = C(z), L = C(m), R = C(s), v = C(s), plus = (l, b, r) => Math.max(0, (r || 0) + (l || 0) - (b || 0)), obe = (a, b) => [...new Set([...a, ...b])];
+    v.minute = plus(L.minute, B.minute, R.minute); v.dar = plus(L.dar, B.dar, R.dar); v.zem = Math.max(L.zem, R.zem);
+    const kusy = (d, batoh) => { const o = batoh ? { ...d.batoh } : {}; for (const x of [...Object.values(d.miesta), ...Object.values(d.izba)]) o[x[0]] = (o[x[0]] || 0) + 1; return o; };
+    const kb = kusy(B, true), kl = kusy(L, true), kr = kusy(R, true), mam = {};
+    for (const id of obe(Object.keys(kl), Object.keys(kr))) {
+      let n = plus(kl[id], kb[id], kr[id]); const dl = (L.dary[id] || 0) - (B.dary[id] || 0), dr = (R.dary[id] || 0) - (B.dary[id] || 0);
+      // vec, ktorá sa dá mať len raz, kúpená na oboch zariadeniach: ostane jedna a cena druhej sa vráti
+      if (!DED_VEC[id].viac && n > 1 && (kl[id] || 0) > (kb[id] || 0) && (kr[id] || 0) > (kb[id] || 0)) { n = 1; if (dl + dr < 2) v.minute = Math.max(0, v.minute - DED_VEC[id].cena); }
+      mam[id] = n; const g = Math.min(n, plus(L.dary[id], B.dary[id], R.dary[id])); if (g > 0) v.dary[id] = g; else delete v.dary[id];
+    }
+    // miesta: najprv to, čo som ja odobral alebo zmenil a druhý nechal tak, potom moje nové, kým sú voľné a kým ich mám čím obsadiť
+    const rovn = (a, b) => JSON.stringify(a) === JSON.stringify(b), bunky = (k, id) => { const x = DED_KLUC.exec(k); return x && x[2] && DED_VEC[id].sirka === 2 ? [k, 'r' + x[1] + 'c' + (+x[2] + 1)] : [k]; }, nove = [];
+    for (const cast of ['miesta', 'izba']) {
+      for (const k of Object.keys(B[cast])) if (!rovn(L[cast][k], B[cast][k]) && rovn(R[cast][k], B[cast][k])) { if (L[cast][k] && L[cast][k][0] === B[cast][k][0]) v[cast][k] = L[cast][k]; else delete v[cast][k]; }
+      for (const k of Object.keys(L[cast])) if (!B[cast][k] || B[cast][k][0] !== L[cast][k][0]) nove.push([cast, k]);
+    }
+    for (const [cast, k] of nove) {
+      const x = L[cast][k], plne = new Set(Object.keys(v[cast]).flatMap(q => bunky(q, v[cast][q][0])));
+      if ((kusy(v)[x[0]] || 0) < (mam[x[0]] || 0) && !bunky(k, x[0]).some(q => plne.has(q))) v[cast][k] = x;
+    }
+    const polozene = kusy(v); v.batoh = {};
+    for (const id of obe(Object.keys(mam), Object.keys(polozene))) {
+      const n = mam[id] || 0;
+      for (const cast of ['miesta', 'izba']) for (const k of Object.keys(v[cast])) if (v[cast][k][0] === id && polozene[id] > n) { delete v[cast][k]; polozene[id]--; } // predané na druhom zariadení
+      if (n > (polozene[id] || 0)) v.batoh[id] = n - (polozene[id] || 0);
+    }
+    // cesta: každý mesiac zvlášť
+    const mesiace = d => { const o = { ...(d.cesta.min || {}) }; if (d.cesta.mes) o[d.cesta.mes] = { s: d.cesta.kroky, v: d.cesta.vzate }; return o; };
+    const mb = mesiace(B), ml = mesiace(L), mr = mesiace(R), mm = {}, posl = [L.cesta.mes, R.cesta.mes].sort()[1];
+    for (const k of obe(Object.keys(ml), Object.keys(mr))) {
+      const b = mb[k] || { s: 0, v: [] }, l = ml[k], r = mr[k];
+      if (l && r) mm[k] = { s: plus(l.s, b.s, r.s), v: obe(r.v || [], l.v || []) }; else if (!mb[k] || (l || r).s !== b.s || k === posl) mm[k] = l || r; // chýba len na jednom: tam je už celý vyzdvihnutý
+    }
+    // tú istú tému dňa dokončili obe zariadenia v ten istý deň: ráta sa raz
+    const raz = L.truhly.den && L.truhly.den === R.truhly.den && B.truhly.den !== L.truhly.den ? 1 : 0;
+    const ul = [L, R].map(d => d.cesta.ul).filter(Boolean).sort((a, b) => a.t < b.t ? -1 : 1).pop(), h = mm[posl] || { s: 0, v: [] };
+    v.cesta = { mes: posl, kroky: Math.min(1e5, h.s), vzate: h.v.slice(0, DED_ZASTAVOK) };
+    const stare = Object.keys(mm).filter(k => k !== posl && Math.floor(mm[k].s / DED_KROKOV) > (mm[k].v || []).length).sort().slice(-6);
+    if (stare.length) v.cesta.min = Object.fromEntries(stare.map(k => [k, mm[k]]));
+    if (ul) {
+      const w = d => d.cesta.ul && d.cesta.ul.t === ul.t ? d.cesta.ul : { p: {}, h: [], hry: [] }, a = w(L), b = w(B), c = w(R);
+      const u = { t: ul.t, p: {}, h: obe(c.h, a.h), hry: obe(c.hry || [], a.hry || []).slice(0, 20) };
+      for (const x of DED_ULOHY) { const n = Math.max(0, plus(a.p[x.id], b.p[x.id], c.p[x.id]) - (raz && x.id === 'temy3' && a.p.temy3 > (b.p.temy3 || 0) && c.p.temy3 > (b.p.temy3 || 0) ? 1 : 0)); if (n) u.p[x.id] = n; if (n >= x.ciel && !u.h.includes(x.id)) { u.h.push(x.id); v.cesta.kroky = Math.min(1e5, v.cesta.kroky + x.kroky); } }
+      v.cesta.ul = u;
+    }
+    // truhličky: čakajúce podľa druhu; za každé 3 témy dňa drevená, aj keď trojka vznikla až spočítaním; zlatá za ten istý stupeň stromu len raz
+    const pocet = (d, t) => d.truhly.cakaju.filter(x => x === t).length, tri = d => Math.floor(d.truhly.temy / 3), t = v.truhly;
+    t.temy = Math.max(L.truhly.temy, R.truhly.temy, plus(L.truhly.temy, B.truhly.temy, R.truhly.temy) - raz); t.otv = plus(L.truhly.otv, B.truhly.otv, R.truhly.otv); t.stupen = Math.max(L.truhly.stupen, R.truhly.stupen);
+    const den = [L.truhly.den, R.truhly.den].filter(Boolean).sort().pop(); if (den) t.den = den;
+    for (const typ of Object.keys(DED_TRUHLY)) {
+      let n = plus(pocet(L, typ), pocet(B, typ), pocet(R, typ));
+      if (typ === 'drevo') n = Math.max(0, n + Math.max(-raz, Math.floor(t.temy / 3) - tri(R) - tri(L) + tri(B)));
+      if (typ === 'zlato') for (let i = Math.max(2, B.truhly.stupen + 1); i <= Math.min(L.truhly.stupen, R.truhly.stupen); i++) n = Math.max(0, n - 1);
+      for (let i = pocet(R, typ); i < n && t.cakaju.length < 50; i++) t.cakaju.push(typ);
+      for (let i = pocet(R, typ); i > n; i--) t.cakaju.splice(t.cakaju.indexOf(typ), 1);
+    }
+    v.hryDen = [L.hryDen, R.hryDen].sort()[1]; const hv = d => d.hryDen === v.hryDen ? d.hryHv : 0; v.hryHv = Math.min(1000, plus(hv(L), hv(B), hv(R)));
+    return v;
+  },
+};
 const st = {
   meno: '', vek: 'mladsi', fav: [], done: [], dni: [], body: 0, odznaky: [], kedy: {}, chyby: [], vybrate: [], dietaId: null, avatar: null,
   faza: 'nacitava', upravuje: null, view: 'domov', kat: '', skupina: '', q: '', flow: null, priatel: null, socTab: 'spravy', socTemy: false,
@@ -6279,7 +6469,7 @@ const brany = {
     const C = window.Cloud, deti = C ? C.deti : [];
     return `<div class="brana vstup vs-vyber">${vstupHlava(-1, 0, '')}<div class="vs-telo">
       ${vstupNadpis('', 'Kto sa dnes učí?', 'Ťukni na svoju postavičku.', 'radost')}
-      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${d.avatar.pozadie}">${postavicka(d.avatar)}</span>
+      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(d.avatar)}</span>
           <b>${esc(d.meno)}</b><small>${vekText(d.vek)}</small><span class="st cis">${ikn('hviezda')}${d.body || 0}</span></button>`).join('')}
         ${deti.length < 4 ? `<button class="dieta nove" data-nove-dieta><span class="dieta-plus">${ikn('plus')}</span><b>Pridať dieťa</b><small>najviac 4 deti</small></button>` : ''}</div>
       <!--rodic-->
@@ -6320,7 +6510,7 @@ const brany = {
 function satnik(uprava, vlozka = '') {
   const u = st.upravuje;
   return `<div class="up-javisko"><svg class="up-luce" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M100 100L${(100 + 160 * Math.cos((i * 30 - 6) * Math.PI / 180)).toFixed(1)} ${(100 + 160 * Math.sin((i * 30 - 6) * Math.PI / 180)).toFixed(1)}L${(100 + 160 * Math.cos((i * 30 + 6) * Math.PI / 180)).toFixed(1)} ${(100 + 160 * Math.sin((i * 30 + 6) * Math.PI / 180)).toFixed(1)}Z"/>`).join('')}</svg>
-      <div class="av-nahlad kruh-av" id="av-nahlad" style="--bg:${u.avatar.pozadie}"><div id="av-velky">${postavicka(u.avatar)}</div></div>
+      <div class="av-nahlad kruh-av" id="av-nahlad" style="--bg:${esc(u.avatar.pozadie)}"><div id="av-velky">${postavicka(u.avatar)}</div></div>
       <button class="btn kruh dve kocka" data-nahodne aria-label="Náhodná postavička">${ikn('kocka')}</button></div>
     ${vlozka}
     <div class="up-taby" id="av-tabs">${avTaby()}</div>
@@ -6344,7 +6534,7 @@ function avMoznosti() {
     const dolu = na ? 'Na sebe' : zam ? `<span class="cena">${ikn('hviezda')}${c}</span>` : c ? `${ikn('check')}Mám` : 'Zadarmo';
     // pri účese bez čiapky, inak by pod ňou všetky účesy vyzerali rovnako
     const obr = farba ? `<i class="vec-farba" style="--f:${v}"></i>`
-      : `<span class="kruh-av" style="--bg:${u.avatar.pozadie}">${postavicka({ ...u.avatar, [k]: v, ...(k === 'vlasy' ? { doplnok: 'ziadny' } : {}) })}</span>`;
+      : `<span class="kruh-av" style="--bg:${esc(u.avatar.pozadie)}">${postavicka({ ...u.avatar, [k]: v, ...(k === 'vlasy' ? { doplnok: 'ziadny' } : {}) })}</span>`;
     return `<button class="vec${farba ? ' farba' : ''}${na ? ' na' : ''}${zam ? ' zam' : ''}" data-cena="${c}" data-avvol="${v}" aria-pressed="${na}" aria-label="${esc(meno)}${zam ? `, odomkne sa pri ${c} hviezdach` : ''}">
       ${zam ? `<span class="zmk">${ikn('zamok')}</span>` : ''}<span class="vec-obr">${obr}</span><span class="dolu">${dolu}</span></button>`;
   }).join('');
@@ -6566,11 +6756,11 @@ const noveOdmeny = (pred, po) => ODMENY.filter(o => o.cena > pred && o.cena <= p
 const dalsiaOdmena = () => ODMENY.find(o => o.cena > st.body);
 function kartaDalsiaOdmena() {
   const o = dalsiaOdmena();
-  if (!o) return `<section class="card dalsia"><span class="kruh-av mini-av" style="--bg:${st.avatar.pozadie}">${postavicka(st.avatar)}</span>
+  if (!o) return `<section class="card dalsia"><span class="kruh-av mini-av" style="--bg:${esc(st.avatar.pozadie)}">${postavicka(st.avatar)}</span>
       <div><b>Všetko odomknuté! ${ii(IK.konfety)}</b><small>Máš všetky odmeny pre postavičku.</small></div></section>`;
   const pred = ODMENY.filter(x => x.cena <= st.body).pop(), od = pred ? pred.cena : 0;
   const pct = Math.max(4, Math.round((st.body - od) / (o.cena - od) * 100));
-  return `<section class="card dalsia"><span class="kruh-av mini-av" style="--bg:${st.avatar.pozadie}">${postavicka({ ...st.avatar, [o.k]: o.v })}</span>
+  return `<section class="card dalsia"><span class="kruh-av mini-av" style="--bg:${esc(st.avatar.pozadie)}">${postavicka({ ...st.avatar, [o.k]: o.v })}</span>
       <div><small class="lbl-mala">Ďalšia odmena</small><b>Ešte ${o.cena - st.body} ${ikn('hviezda')} a máš ${NAZVY_ODMIEN[o.kluc]}!</b>
       <div class="bar" style="--c:var(--sun)"><i style="width:${pct}%"></i></div></div></section>`;
 }
@@ -6579,7 +6769,7 @@ function odmenyHtml(f) {
   if (!o.length && !r.length && !h.length) return '';
   return `<div class="nove-odmeny">
       ${o.map((x, i) => `<div class="odmena-karta" style="--d:${1.9 + i * .25}s"><span class="odm-pec">${peciatka(x, 'ma')}</span><div><b>Nový odznak!</b><span>${esc(x.n)}</span></div></div>`).join('')}
-      ${r.map((x, i) => `<div class="odmena-karta" style="--d:${1.9 + (o.length + i) * .25}s"><span class="kruh-av mini-av" style="--bg:${st.avatar.pozadie}">${postavicka({ ...st.avatar, [x.k]: x.v })}</span><div><b>Odomknuté!</b><span>Máš ${NAZVY_ODMIEN[x.kluc]} pre postavičku</span></div></div>`).join('')}
+      ${r.map((x, i) => `<div class="odmena-karta" style="--d:${1.9 + (o.length + i) * .25}s"><span class="kruh-av mini-av" style="--bg:${esc(st.avatar.pozadie)}">${postavicka({ ...st.avatar, [x.k]: x.v })}</span><div><b>Odomknuté!</b><span>Máš ${NAZVY_ODMIEN[x.kluc]} pre postavičku</span></div></div>`).join('')}
       ${h.map((x, i) => `<div class="odmena-karta" style="--d:${1.9 + (o.length + r.length + i) * .25}s"><span class="hra-mini" style="--c:${x.c}">${OBR_HRY[x.id]}</span><div><b>Nová hra!</b><span>${esc(x.n)}</span></div></div>`).join('')}
       ${r.length ? `<button class="btn wide" data-upravit="${r[0].k}">${ikn('hviezda')} Obliecť postavičku</button>` : ''}
       ${h.length ? `<button class="btn wide mud" data-hra="${h[0].id}">Hrať: ${esc(h[0].n)}</button>` : ''}</div>`;
@@ -6606,10 +6796,10 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
   const ciel = document.getElementById('star-ico'), [cx, cy] = ciel ? stred(ciel) : [innerWidth - 40, 30], k = Math.min(n, 3);
   const t = document.createElement('span'); t.className = 'cena mala-plus'; t.innerHTML = `${ikn('hviezda')}+${n}`;
   t.style.left = x + 'px'; t.style.top = y + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 1100);
-  for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
+  let prislo = 0; for (let i = 0; i < k; i++) setTimeout(() => letHviezdu(x, y, cx, cy, i, () => {
     Zvuk.play(i ? 'dopad2' : 'dopad1');
     const b = document.getElementById('body'), s = document.getElementById('stars');
-    if (b) { b.textContent = hviezdyNaMinanie() - (k - 1 - i) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
+    if (b) { b.textContent = hviezdyNaMinanie() - (k - ++prislo) * Math.floor(n / k); b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
     if (s) { s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
     hotovo(i);
   }), 150 + i * 200);
@@ -6618,7 +6808,7 @@ function malaOslava(x, y, n = 2, hotovo = () => {}) {
 function letHviezdu(x, y, cx, cy, i, hotovo) {
   const h = document.createElement('span'); h.className = 'leti'; h.innerHTML = ikn('hviezda');
   h.style.left = x + 'px'; h.style.top = y + 'px'; document.body.appendChild(h);
-  if (!h.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); hotovo(); return; }
+  if (!h.animate || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); hotovo(); return; } // skrytá karta: hviezdičky nečakajú, po návrate by dopadli všetky naraz
   const dx = cx - x, dy = cy - y, bok = i ? -50 : 50;
   const a = h.animate([
     { transform: 'translate(0, 0) scale(.4)', opacity: 0 },
@@ -6752,18 +6942,24 @@ function oslavaOdznaku(nove) {
   });
 }
 /* Režim do auta: appka prečíta tému, príklad, otázky na rozhovor aj kvíz; rodič za volantom nemusí nič ťukať */
-const vetyZ = txt => txt.replace(/([.!?…])\s+/g, '$1\u0001').split('\u0001').filter(Boolean); // bez lookbehind (starší Safari)
-let drzanie = null; // obrazovka počas jazdy nezhasne
+// bez lookbehind (starší Safari); po radovej číslovke (19. storočie, 1. januára) sa veta nekončí
+const vetyZ = txt => txt.replace(/([.!?…])\s+/g, (x, z, i, s) => { const p = s[i + x.length] || ''; return z === '.' && /\d/.test(s[i - 1] || '') && p !== p.toUpperCase() ? x : z + '\u0001'; }).split('\u0001').filter(Boolean);
+let drzanie = null, drzat = false; // obrazovka počas jazdy nezhasne
 async function drzObrazovku(zapni) {
+  drzat = zapni;
   try {
-    if (zapni && 'wakeLock' in navigator && !drzanie) { drzanie = await navigator.wakeLock.request('screen'); drzanie.addEventListener('release', () => { drzanie = null; }); }
+    if (zapni && 'wakeLock' in navigator && !drzanie) {
+      const d = await navigator.wakeLock.request('screen');
+      if (!drzat || drzanie) { await d.release(); return; } // medzitým sa režim skončil
+      drzanie = d; d.addEventListener('release', () => { if (drzanie === d) drzanie = null; });
+    }
     if (!zapni && drzanie) { const d = drzanie; drzanie = null; await d.release(); }
   } catch (e) { drzanie = null; }
 }
 // v pozadí telefón čítanie aj odpočet zastaví, preto pauza (inak by appka potichu preskakovala vety)
 document.addEventListener('visibilitychange', () => {
   if (!st.auto) return;
-  if (!document.hidden) drzObrazovku(true);
+  if (!document.hidden) { if (st.auto.stav !== 'koniec' || st.auto.odpocet) drzObrazovku(true); }
   else if (st.auto.stav === 'hovori' || st.auto.stav === 'caka') Auto.ovladaj('pauza');
 });
 document.addEventListener('change', e => {
@@ -6794,28 +6990,36 @@ function autoPlan(t) {
   pridaj('vlajka', 'Hotovo', [], [{ typ: 'koniec' }]);
   return { segs, kroky };
 }
-function povedzAuto(text, hotovo) {
+// zlyhal: hlas sa vôbec neozval (chyba alebo telefón bez hlasu); nahlásený koniec aj vypršaná poistka po začatej vete idú ďalej
+function povedzAuto(text, hotovo, zlyhal = hotovo) {
   const casti = Array.isArray(text) ? text : [text], veta = spojVety(casti);
-  let hotove = false;
-  const koniec = () => { if (hotove) return; hotove = true; clearTimeout(poistka); hotovo(); };
-  const poistka = setTimeout(koniec, 3000 + veta.length * 110); // niektoré telefóny koniec vety neohlásia
-  if (Nahravky.moze(casti)) { Nahravky.hraj(casti, koniec, () => povedzAuto(veta, hotovo)); return; }
+  let hotove = false, zacala = false;
+  const raz = fn => () => { if (hotove) return; hotove = true; clearTimeout(poistka); fn(); };
+  const koniec = raz(hotovo), nejde = raz(zlyhal);
+  const poistka = setTimeout(() => { let hra = zacala; try { hra = hra || speechSynthesis.speaking; } catch (e) {} (hra ? koniec : nejde)(); }, 3000 + veta.length * 110); // niektoré telefóny koniec vety neohlásia
+  if (Nahravky.moze(casti)) { zacala = true; Nahravky.hraj(casti, koniec, raz(() => povedzAuto(veta, hotovo, zlyhal))); return; }
   try {
     const u = new SpeechSynthesisUtterance(veta), v = hlasSk();
     u.lang = 'sk-SK'; u.rate = .95; if (v) u.voice = v;
+    u.onstart = () => { zacala = true; };
     u.onend = koniec;
-    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') koniec(); };
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') nejde(); };
     speechSynthesis.speak(u);
-  } catch (e) { koniec(); }
+  } catch (e) { nejde(); }
 }
-function dokonciAuto(t) {
+// úloha z Cesty mesiaca splnená počas jazdy: hláška počká, kým sa z režimu odíde
+const poJazde = [];
+function potichu(fn) { const p = DedCesta.ulohaHotova; DedCesta.ulohaHotova = x => { poJazde.push(x); }; try { fn(); } finally { DedCesta.ulohaHotova = p; } }
+// vypocuta: téma odznela celá, nič sa nepreskočilo. Len vtedy sa téma dňa ráta do truhličky (raz za deň, stráži Dedinka.temaDna).
+function dokonciAuto(t, vypocuta = false) {
   if (Precvic.je(st.auto)) return Precvic.prazdne();
   const qn = t.z.filter(pre).length, bodyPred = st.body, dnes = key(new Date()), prvy = !st.done.includes(t.id);
   const zisk = Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
   if (prvy) { st.done.push(t.id); S.set('done', st.done); }
   zapisPrebrate(t.id);
   pripisBody(zisk);
-  if (!st.dni.includes(dnes)) { st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); }
+  const novyDen = !st.dni.includes(dnes); if (novyDen) { st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); }
+  if (vypocuta && t.id === temaDna().id) potichu(() => { Dedinka.temaDna(); if (novyDen) { Dedinka.denPribudol(); Dedinka.obnov(); } });
   return { zisk, noveOdznaky: noveOdznaky('auto', { uci: true }), noveOdmeny: noveOdmeny(bodyPred, st.body), noveHry: noveHry(bodyPred, st.body) };
 }
 function dalsiaTemaAuto(tid) {
@@ -6857,7 +7061,7 @@ const Auto = {
     const dalej = () => { if (st.auto !== a || a.gen !== gen) return; a.k++; this.hraj(); };
     if (krok.typ === 'koniec') { this.koniec(); return; }
     if (a.stav === 'rucne') { obnovAuto(); return; } // bez hlasu: celý text na obrazovke, ďalej ťuknutím
-    if (krok.typ === 'veta') { a.stav = 'hovori'; obnovAuto(); povedzAuto(krok.text, dalej); }
+    if (krok.typ === 'veta') { a.stav = 'hovori'; obnovAuto(); povedzAuto(krok.text, dalej, () => { if (st.auto === a && a.gen === gen) this.bezHlasu(); }); }
     else if (krok.typ === 'pauza') {
       a.stav = 'caka'; a.zostava = krok.s; obnovAuto();
       a.odpocet = setInterval(() => {
@@ -6868,9 +7072,14 @@ const Auto = {
       }, 1000);
     } else if (krok.typ === 'zvuk') { Zvuk.play(krok.z); setTimeout(dalej, 700); }
   },
+  // hlas zlyhal: téma sa nesmie sama potichu preskákať až po hviezdy, ďalej sa ide ťuknutím
+  bezHlasu() {
+    this.zrus(); st.auto.stav = 'rucne'; obnovAuto();
+    toast('Hlas sa nepodarilo spustiť. Text si prečítajte a ťuknite na Ďalej.');
+  },
   koniec() {
     const a = st.auto, t = byId(a.tid);
-    if (!a.vysledok) { a.vysledok = dokonciAuto(t); const d = dalsiaTemaAuto(t.id); a.dalsia = d && d.id; }
+    if (!a.vysledok) { a.vysledok = dokonciAuto(t, !a.preskocene); const d = dalsiaTemaAuto(t.id); a.dalsia = d && d.id; }
     const bezHlasu = a.stav === 'rucne', v = a.vysledok, gen = ++a.gen;
     a.stav = 'koniec'; a.zostava = null; renderAuto();
     Zvuk.play('win'); FX.rain(80);
@@ -6878,10 +7087,12 @@ const Auto = {
       + v.noveOdznaky.map(o => ` Nový odznak: ${o.n}.`).join('') + v.noveOdmeny.map(r => ` Pre postavičku máš ${NAZVY_ODMIEN[r.kluc]}.`).join('') + (v.noveHry || []).map(x => ` Odomkla sa nová hra ${x.n}.`).join('')
       + (a.pokracovat && a.dalsia && !a.precvic ? ' O chvíľu pokračujeme ďalšou témou.' : '');
     const pokracuj = () => {
-      if (st.auto !== a || a.gen !== gen || !a.pokracovat || !a.dalsia || a.precvic) return;
+      if (st.auto !== a || a.gen !== gen) return;
+      if (!a.pokracovat || !a.dalsia || a.precvic) { drzObrazovku(false); return; }
       a.zostava = 10; obnovKoniecAuto();
       a.odpocet = setInterval(() => {
         if (st.auto !== a || a.gen !== gen) { clearInterval(a.odpocet); return; }
+        if (document.hidden) return; // v pozadí sa ďalšia téma sama nespustí
         a.zostava--; obnovKoniecAuto();
         if (a.zostava <= 0) { clearInterval(a.odpocet); a.odpocet = null; Auto.start(a.dalsia); }
       }, 1000);
@@ -6899,13 +7110,15 @@ const Auto = {
     if (co === 'dalsia') { if (a.dalsia) this.start(a.dalsia); return; }
     if (a.stav === 'koniec') return;
     if (co === 'pauza') {
-      if (a.stav === 'pauza') { a.stav = 'hovori'; this.hraj(); }
-      else if (a.stav !== 'rucne') { this.zrus(); a.stav = 'pauza'; obnovAuto(); }
+      if (a.stav === 'rucne' && !('speechSynthesis' in window)) toast('Tento telefón nevie čítať nahlas.');
+      else if (a.stav === 'pauza' || a.stav === 'rucne') { a.stav = 'hovori'; this.hraj(); } // bez hlasu: skúsi ho ešte raz
+      else { this.zrus(); a.stav = 'pauza'; obnovAuto(); }
       return;
     }
     const seg = (a.kroky[a.k] || a.kroky[a.kroky.length - 1]).seg, zaciatok = i => a.kroky.findIndex(k => k.seg === i);
     this.zrus();
     if (co === 'znova') a.k = zaciatok(seg);
+    if (co === 'dalej') a.preskocene = true;
     if (co === 'dalej') a.k = seg + 1 < a.segs.length ? zaciatok(seg + 1) : a.kroky.length - 1;
     if (a.stav !== 'rucne') { a.stav = 'hovori'; obnovAuto(); a.neskor = setTimeout(() => this.hraj(), 150); } // Safari po zrušení reči potrebuje chvíľku
     else this.hraj();
@@ -6914,7 +7127,8 @@ const Auto = {
     this.zrus(); drzObrazovku(false);
     const spat = st.auto && st.auto.spat;
     st.auto = null; document.body.classList.remove('auto-rezim');
-    if (naspat) { st.view = spat || 'domov'; render(); scrollTo(0, 0); }
+    const splnena = poJazde.splice(0).pop();
+    if (naspat) { st.view = spat || 'domov'; render(); scrollTo(0, 0); if (splnena) DedCesta.ulohaHotova(splnena); }
   },
 };
 
@@ -6949,7 +7163,7 @@ function obnovAuto() {
   cesta.style.setProperty('--p', p.toFixed(3));
   cesta.setAttribute('aria-valuenow', Math.round(p * 100)); cesta.setAttribute('aria-valuetext', AUTO_USEKY[Math.min(u, 3)]);
   el('auto-useky').querySelectorAll('span').forEach((s, i) => { s.classList.toggle('h', i < u); s.classList.toggle('tu', i === u); });
-  const pz = el('auto-pauza'), stoji = a.stav === 'pauza';
+  const pz = el('auto-pauza'), stoji = a.stav === 'pauza' || a.stav === 'rucne';
   if (pz.dataset.stoji !== String(stoji)) { pz.dataset.stoji = stoji; pz.innerHTML = stoji ? ikn('hraj') + '<span>Pokračovať</span>' : ikn('pauza') + '<span>Pauza</span>'; }
 }
 function obnovKoniecAuto() {
@@ -7499,8 +7713,7 @@ const Hra = {
   koniec(menejJeLepsie, hodnota) {
     const h = st.hra; h.beh = false; const kl = rekordKluc(h.id), stary = S.get(kl, null);
     const lepsi = stary == null || (menejJeLepsie ? hodnota < stary : hodnota > stary);
-    if (lepsi && hodnota > 0) S.set(kl, hodnota);
-    S.set('hry-pocet-' + st.dietaId, S.get('hry-pocet-' + st.dietaId, 0) + 1);
+    Postup.zmen(st.dietaId, () => { if (lepsi && hodnota > 0) S.set(kl, hodnota); S.set('hry-pocet-' + st.dietaId, S.get('hry-pocet-' + st.dietaId, 0) + 1); });
     const odznaky = noveOdznaky('', { hra: h.id, hodnota, pary: h.karty ? h.karty.length / 2 : 0, dieliky: h.p ? h.p.length : 0 });
     const zisk = Dedinka.hraKoniec(h.id, hodnota, { mene: menejJeLepsie, zaklad: h.karty ? h.karty.length / 2 : h.p ? h.p.length : 0, z: h.kola ? h.kola.length : 0 }); // 1 až 5 hviezd, najviac 20 za deň
     h.hotovo = { hodnota, novy: lepsi && stary != null, prvy: stary == null && hodnota > 0, stary, odznaky, zisk };
@@ -7557,7 +7770,7 @@ const Hra = {
     const cv = document.getElementById('sova-cv');
     if (!cv || !cv.getContext || !h) return;
     const W = h.W || cv.clientWidth || 360, H = h.H || cv.clientHeight || 480, dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'), pos = h.posun || 0, zem = H - 26, cas = h.cas || 0;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK;
     if (h.rezimKresby !== hNoc()) { h.rezimKresby = hNoc(); sovaSprite.zabudni(); } // prepnutý Mesačný režim: bitmapy nakresliť nanovo
@@ -8073,7 +8286,7 @@ const KV_HRY = {
     const dlhe = vsetky.filter(x => x.s.length >= 6), ok = dlhe.length >= KV_KOL ? dlhe : vsetky; // starší dostanú dlhšie slová
     return mix(ok.length).slice(0, KV_KOL).map(i => {
       const x = ok[i], p = [...x.s.toLocaleUpperCase('sk')];
-      let ml; do ml = mix(p.length); while (ml.every((x, j) => x === j));
+      let ml; do ml = mix(p.length); while (ml.every((x, j) => p[x] === p[j])); // KAKTUS s vymenenými K by bol poskladaný hneď
       return { prompt: `<div class="frame hadaj-obr">${x.obr()}</div>`, otazka: 'Poskladaj slovo z písmen', moz: ml.map(j => ({ z: p[j], html: p[j], sl: p[j] })), sprav: p, sloty: true, tm: 'pismena', tr: 'obraz' };
     });
   },
@@ -8135,7 +8348,7 @@ function pexMriezka() {
   el.style.setProperty('--pc', naj.c); el.style.setProperty('--pr', naj.r);
 }
 let pexCas = 0;
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { if (st.hra && st.hra.id === 'pexeso') pexMriezka(); }, 80); });
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(pexCas); pexCas = setTimeout(() => { const h = st.hra; if (h && h.id === 'pexeso') pexMriezka(); else if (h && h.id === 'sova' && !h.beh && !h.hotovo) Hra.sovaKresli(h); }, 80); }); // sova pred štartom: otočený displej by plátno len roztiahol
 // výsledok hry: vyjde slnko, Múdra vyskočí, zospodu hárok s výsledkom a tlačidlami (ako pri kvíze)
 const ikonaHry = id => ['pexeso', 'skladacka'].includes(id) ? 'znova' : id === 'opakuj' ? 'hraj' : ['sova', 'krtko', 'hviezdy'].includes(id) ? 'hviezda' : 'check';
 function vysledokHry(h) {
@@ -8310,7 +8523,7 @@ const Hra51 = {
   koniec(h) {
     const mam = this.odomknute(h.id, h.mal), vs = this.urovne(h.id, h.mal);
     h.noveUr = null;
-    if (h.spravne >= Math.ceil(h.kola.length * H51_DOBRE) && h.uroven === mam && mam < vs.length) { S.set(h51Kluc(h.id), mam + 1); h.noveUr = mam + 1; }
+    if (h.spravne >= Math.ceil(h.kola.length * H51_DOBRE) && h.uroven === mam && mam < vs.length) { Postup.zmen(st.dietaId, () => S.set(h51Kluc(h.id), mam + 1)); h.noveUr = mam + 1; }
     Hra.koniec(false, h.spravne);
   },
   // po dohratej úrovni je h.i za posledným kolom: prekreslenie (napríklad po uložení z cloudu) nesmie spadnúť, ostane posledné kolo
@@ -8625,8 +8838,8 @@ const HRY51 = {
 };
 
 /* Kto sa skryl?: ciele (kresby Dedinky) a ich mená (koho hľadáme / všetky) */
-const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježkov'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíkov'],
-  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiakov'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
+const SKR_MENA = { sliepka: ['sliepku', 'sliepky'], kacka: ['kačku', 'kačky'], zajac: ['zajaca', 'zajace'], jez: ['ježka', 'ježky'], macka: ['mačku', 'mačky'], ovca: ['ovečku', 'ovečky'], pes: ['psíka', 'psíky'],
+  studna: ['studňu', 'studne'], strasiak: ['strašiaka', 'strašiaky'], sud: ['sud', 'sudy'], hojdacka: ['hojdačku', 'hojdačky'], slnecnica: ['slnečnicu', 'slnečnice'], huby: ['hríby', 'hríby'] };
 const SKR_CIELE = Object.keys(SKR_MENA).filter(k => k !== 'huby');
 const SKR_INE = ['sliepka', 'kacka', 'zajac', 'jez', 'macka', 'ovca', 'pes', 'studna', 'strasiak', 'sud', 'hojdacka', 'slnecnica', 'kvety', 'kamene', 'seno', 'lavicka', 'tulipany', 'huby', 'schranka'];
 const SKR_STROMY = ['gulaty', 'smrek', 'breza', 'jablon', 'ceresna'];
@@ -8705,11 +8918,11 @@ const SLAB_SL = [
 
 /* I alebo Y?: {písmeno} je medzera; y a i podľa úrovne */
 const YPS_SL = [
-  { y: ['d{y}m', 't{y}č', 'k{y}tica', 'ch{y}ba', 'ch{y}tať', 'd{y}ňa', 't{ý}ždeň', 'k{y}slý', 'd{ý}chať'], i: ['ž{i}rafa', 'š{i}ška', 'č{i}apka', 'c{i}tron', 'č{í}slo', 'š{i}kovný', 'c{i}bula', 'ž{i}ak', 'š{í}p', 'č{i}stý', 'c{í}tiť'] },
-  { y: ['b{y}ť', 'b{y}t', 'ob{y}vateľ', 'b{y}dlisko', 'nab{y}tok', 'dob{y}tok', 'kob{y}la', 'b{ý}k', 'b{y}strý', 'b{y}lina', 'príb{y}tok'], i: ['b{i}cykel', 'b{i}č', 'b{i}ť', 'b{i}tka', 'b{i}ely', 'ob{i}lie', 'b{i}zón'] },
-  { y: ['m{y}', 'm{y}š', 'm{y}dlo', 'm{y}slieť', 'hm{y}z', 'm{ý}liť sa', 'm{y}kať', 'm{ý}to', 'p{y}cha', 'p{y}sk', 'p{ý}tať sa', 'kop{y}to', 'slep{ý}š', 'p{y}tliak'], i: ['m{i}lý', 'm{i}nca', 'm{i}sa', 'm{i}núta', 'p{i}vo', 'p{í}smeno', 'p{í}la', 'p{i}ť', 'p{i}škóta'] },
-  { y: ['r{y}ba', 'r{ý}chly', 'r{y}ža', 'r{y}ť', 'kr{y}ť', 'hr{ý}zť', 'r{y}s', 'r{y}tier', 's{y}n', 's{y}r', 's{ý}ty', 's{y}pať', 's{ý}korka', 's{y}čať'], i: ['r{í}bezle', 'r{i}ad', 'kr{i}eda', 'kr{í}dlo', 's{i}la', 's{i}lný', 's{i}to', 's{i}vý', 's{i}rota'] },
-  { y: ['v{y}', 'v{y}soký', 'v{ý}let', 'v{ý}r', 'zv{y}k', 'v{y}ť', 'jaz{y}k', 'naz{ý}vať', 'l{y}že', 'l{y}žica', 'ml{y}n', 'pl{y}tký', 'bl{ý}skať', 'l{ý}tko', 'l{y}sý', 'pl{y}n'], i: ['v{i}dlička', 'v{i}dieť', 'z{i}ma', 'l{i}st', 'l{í}ška', 'l{i}pa', 'v{i}nič', 'z{i}nok'] },
+  { y: ['d{y}m', 't{y}č', 'k{y}tica', 'ch{y}ba', 'ch{y}tať', 'd{y}ňa', 't{ý}ždeň', 'k{y}slý', 'd{ý}chať'], i: ['ž{i}rafa', 'š{i}ška', 'č{i}apka', 'c{i}trón', 'č{í}slo', 'š{i}kovný', 'c{i}buľa', 'ž{i}ak', 'š{í}p', 'č{i}stý', 'c{í}tiť'] },
+  { y: ['b{y}ť malý', 'b{y}tovka', 'ob{y}vateľ', 'b{y}dlisko', 'náb{y}tok', 'dob{y}tok', 'kob{y}la', 'b{ý}k', 'b{y}strý', 'b{y}lina', 'príb{y}tok'], i: ['b{i}cykel', 'b{i}č', 'b{i}ť sa', 'b{i}tka', 'b{i}ely', 'ob{i}lie', 'b{i}zón'] },
+  { y: ['m{y}š', 'm{y}dlo', 'm{y}slieť', 'hm{y}z', 'm{ý}liť sa', 'm{y}kať', 'm{ý}to', 'p{ý}cha', 'p{y}sk', 'p{ý}tať sa', 'kop{y}to', 'slep{ý}š', 'p{y}tliak'], i: ['m{i}lý', 'm{i}nca', 'm{i}sa', 'm{i}núta', 'p{i}vo', 'p{í}smeno', 'p{í}la', 'p{i}ť', 'p{i}škóta'] },
+  { y: ['r{y}ba', 'r{ý}chly', 'r{y}ža', 'kr{y}ť', 'hr{ý}zť', 'r{y}s', 'r{y}tier', 's{y}n', 's{y}r', 's{ý}ty', 's{y}pať', 's{ý}korka', 's{y}čať'], i: ['r{í}bezle', 'r{i}ad', 'kr{i}eda', 'kr{í}dlo', 's{i}la', 's{i}lný', 's{i}to', 's{i}vý', 's{i}rota'] },
+  { y: ['v{y}', 'v{y}soký', 'v{ý}let', 'zv{y}k', 'jaz{y}k', 'naz{ý}vať', 'l{y}žovať', 'l{y}žica', 'ml{y}n', 'pl{y}tký', 'bl{ý}skať', 'l{ý}tko', 'l{y}sý', 'pl{y}n'], i: ['v{i}dlička', 'v{i}dieť', 'z{i}ma', 'l{i}st', 'l{í}ška', 'l{i}pa', 'v{i}nič', 'z{i}nok'] },
 ];
 
 /* Cestička: mapa n × n, 0 tráva, 1 prekážka; BFS overí, že sa dá prejsť, a spočíta najkratšiu cestu */
@@ -8753,6 +8966,7 @@ const cesVezmi = (h, k) => { if (k.hv && !h.hv && h.poz[0] === k.hv[0] && h.poz[
 const cesDoma = (h, k) => h.hv && h.poz[0] === k.g[0] && h.poz[1] === k.g[1];
 // plán: Múdra prejde kroky jeden po druhom; pri náraze alebo mimo domčeka sa vráti na štart a plán ostane na opravu
 function cesChod(h, k) {
+  clearTimeout(h.dalsia); // návrat na štart po pokazenom pláne by Múdru vrátil uprostred novej cesty
   h.ide = true; h.ideI = 0; h.poz = k.s.slice(); h.hv = !k.hv; Zvuk.play('start'); Hra51.obnov();
   const krok = () => {
     if (st.hra !== h) return;
@@ -8967,12 +9181,20 @@ function prehladHnitia(d = st) {
       ${rdPrep(zap, cloud ? `data-rp-hnitie="${esc(id)}"` : 'data-hnitie-prepni', 'Vädnutie stromu')}</div>
     <p class="rd-pozn">Po dvoch vynechaných dňoch strom vädne: hviezdičiek na odomykanie hier ubudne (najviac o 40 %) a najdrahšie hry sa dočasne zamknú. Po prvej téme sa všetko vráti. Platí ${cloud ? 'na všetkých zariadeniach' : 'na tomto zariadení'}.</p></section>`;
 }
+// voľné písanie jedného dieťaťa: prepínač ukazuje, čo platí na serveri (pri zmene bez spojenia sa neprepne)
+function prehladPisania(So, id, cloud) {
+  const zap = !!So.profil.pisanie, mena = Object.keys(So.priatelia).map(f => So.profily[f]).filter(p => p && p.pisanie && p.zapnute !== false).map(p => esc(p.meno));
+  const stav = So.pisanieCaka === id ? `Ukladá sa… Zatiaľ je ${zap ? 'zapnuté' : 'vypnuté'}.` : So.overene === false ? `Čaká sa na internet. Naposledy bolo ${zap ? 'zapnuté' : 'vypnuté'}.`
+    : !zap ? 'Vypnuté. Dieťa posiela len nálepky, témy a hotové vety.' : mena.length ? `Zapnuté. Má ho aj: ${mena.join(', ')}.` : 'Zapnuté. Z priateľov ho zatiaľ nemá nikto.';
+  return `<div class="rd-riadok">${ikn('ceruzka')}<span class="rd-t"><b>Voľné písanie</b><small aria-live="polite">${stav}</small></span>${cloud ? rdPrep(zap, `data-rp-socpisanie="${esc(id)}"`, 'Voľné písanie') : ''}</div>
+    <p class="rd-pozn">Dieťa môže priateľovi písať vlastné slová, najviac 200 znakov. Zapnúť to musí aj rodič priateľa. Appka zastaví bežné nadávky, telefónne čísla, <span style="white-space:nowrap">e-maily</span> a odkazy, nezachytí však všetko. Po vypnutí ostanú staršie správy v rozhovore.</p>`;
+}
 function prehladPriatelov(d = st) {
   const So = socC(), id = d.id || d.dietaId, meno = d.meno || '', cloud = !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);
   if (!So || !So.nacitane || (id && So.pid !== id)) return '';
   const blok = obsah => `<section class="rd-blok"><h2 class="rd-h">Priatelia</h2>${obsah}</section>`;
   if (!So.zapnute) return blok(cloud
-    ? `<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia vypnutí</b><small>Zapnúť ich môžete tu</small></span>${rdPrep(false, 'data-rp-soczapni', 'Priatelia')}</div>`
+    ? `<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia vypnutí</b><small>Zapnúť ich môžete tu</small></span>${rdPrep(false, 'data-rp-soczapni', 'Priatelia')}</div>${So.profil && So.profil.pisanie ? '<p class="rd-pozn">Voľné písanie ostalo zapnuté. Keď zapnete priateľov, bude platiť znova a vypnete ho tu.</p>' : ''}`
     : `<p class="rd-pozn">Vypnutí. Priateľov zapína rodič, najprv si vytvorte účet rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>`);
   const mena = Object.keys(So.priatelia).map(f => So.profily[f] && So.profily[f].meno).filter(Boolean);
   const spravy = Object.keys(So.spravy).flatMap(f => (So.spravy[f] || []).map(m => ({ ...m, f }))).sort((a, b) => b.kedy - a.kedy).slice(0, 6);
@@ -8981,10 +9203,10 @@ function prehladPriatelov(d = st) {
   return blok(`<div class="rd-riadok">${ikn('priatelia')}<span class="rd-t"><b>Priatelia zapnutí</b><small>Kód dieťaťa: <span class="cis">${esc(So.profil.kod)}</span></small></span>
       ${cloud ? rdPrep(true, 'data-rp-socvypni', 'Priatelia') : ''}</div>
     <div class="rd-riadok"><span class="rd-t"><b>${mena.length ? `${mena.length} ${mena.length === 1 ? 'priateľ' : mena.length < 5 ? 'priatelia' : 'priateľov'}` : 'Zatiaľ žiadni priatelia'}</b>${mena.length ? `<small>${mena.map(esc).join(', ')}</small>` : ''}</span></div>
-    ${spravy.length ? `<h3 class="rd-h rd-h2">Posledné správy</h3>${spravy.map(m => `<div class="rd-riadok"><span class="pr-ik">${m.n ? (NALEPKY[m.n] ? NALEPKY[m.n]() : '') : ik('bublina')}</span><span class="rd-t"><b>${kto(m)} → ${m.od === So.pid ? esc((So.profily[m.f] || {}).meno || '') : esc(meno)}</b><small>${m.x ? esc(m.x) : m.k ? esc(VETY[m.k] || '') : 'nálepka'} · ${casSpravy(m.kedy)}</small></span></div>`).join('')}` : ''}
-    <p class="rd-pozn"><b>Voľné písanie.</b> Vlastný text (najviac 200 znakov) môže dieťa písať len vtedy, keď ho zapnete vy aj rodič priateľa. Nevhodné slová, telefónne čísla a odkazy appka nepustí. Ak nechcete, aby si písali, vypnite priateľov.</p>
-    ${zabl.length ? `<h3 class="rd-h rd-h2">Zablokované správy</h3>${zabl.slice().reverse().map(m => `<div class="rd-riadok"><span class="pr-ik">${ik('bublina')}</span><span class="rd-t"><small>${esc(m.t)}</small></span></div>`).join('')}` : ''}
-    ${cloud ? '' : '<p class="rd-pozn">Zapnúť alebo vypnúť priateľov môže len rodič s účtom rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>'}`);
+    ${prehladPisania(So, So.pid, cloud)}
+    ${spravy.length ? `<h3 class="rd-h rd-h2">Posledné správy</h3>${spravy.map(m => `<div class="rd-riadok"><span class="pr-ik">${m.n ? (NALEPKY[m.n] ? NALEPKY[m.n]() : '') : ik('bublina')}</span><span class="rd-t"><b>${kto(m)} → ${m.od === So.pid ? esc((So.profily[m.f] || {}).meno || '') : esc(meno)}</b><small>${m.x ? esc(m.x) : m.k ? esc(VETY[m.k] || '') : m.t ? 'téma: ' + esc((byId(m.t) || {}).t || '') : 'nálepka'} · ${casSpravy(m.kedy)}</small></span></div>`).join('')}` : ''}
+    ${zabl.length ? `<h3 class="rd-h rd-h2">Zablokované správy</h3><p class="rd-pozn">Appka ich neposlala. Vidno len tie z tohto zariadenia.</p>${zabl.slice().reverse().map(m => `<div class="rd-riadok"><span class="pr-ik">${ik('bublina')}</span><span class="rd-t"><small>${esc(m.t)}</small></span></div>`).join('')}` : ''}
+    ${cloud ? '' : '<p class="rd-pozn">Priateľov a voľné písanie zapína a vypína len rodič s účtom rodiča.</p><div class="rd-vnutri"><button class="btn" data-rodic-novy>Vytvoriť účet rodiča</button></div>'}`);
 }
 const maRodica = () => !!(window.Cloud && window.Cloud.rodic && window.Cloud.rodic.profil);
 // d === st: prehľad v karte Ja (bez účtu rodiča) má nadpis Pre rodiča; v paneli rodiča je nadpis v lište
@@ -9338,7 +9560,7 @@ const Domov = {
   },
   odmena() {
     const o = dalsiaOdmena(), av = st.avatar;
-    const obr = av ? `<span class="kruh-av dom-odm-av" style="--bg:${av.pozadie}">${postavicka(o ? { ...av, [o.k]: o.v } : av)}</span>` : `<span class="ikb dom-odm-av">${ikn('darcek')}</span>`;
+    const obr = av ? `<span class="kruh-av dom-odm-av" style="--bg:${esc(av.pozadie)}">${postavicka(o ? { ...av, [o.k]: o.v } : av)}</span>` : `<span class="ikb dom-odm-av">${ikn('darcek')}</span>`;
     if (!o) return `<section class="karta dom-odmena"><span class="zal" style="--c:var(--teal)">Odmeny</span>${obr}<div><b>Všetko odomknuté!</b><small>Máš všetky odmeny pre postavičku.</small></div></section>`;
     const pred = ODMENY.filter(x => x.cena <= st.body).pop(), od = pred ? pred.cena : 0, pct = Math.max(4, Math.round((st.body - od) / (o.cena - od) * 100));
     return `<section class="karta dom-odmena"><span class="zal" style="--c:var(--teal)">Ďalšia odmena</span>${obr}<div><b>Ešte ${o.cena - st.body} ${ii(ikn('hviezda'))} a máš ${NAZVY_ODMIEN[o.kluc]}!</b><div class="pruh"><i style="width:${pct}%"></i></div><small class="cis">${st.body} z ${o.cena} ${ii(ikn('hviezda'))}</small></div></section>`;
@@ -9413,7 +9635,7 @@ const views = {
         <div class="ja-rad"><button class="btn dve maly" data-deti>${ikn('priatelia')}Zmeniť dieťa</button><button class="btn dve maly" data-ucet="odhlas">${ikn('odhlas')}Odhlásiť sa</button></div>
         <button class="btn dve maly wide" data-rodic-novy>${ikn('kluc')}Vytvoriť účet rodiča</button>`}${Plocha.karta() || (Plocha.naPloche() ? '' : `<button class="btn dve maly wide" data-plocha>${ikn('domov')}Pridať appku na plochu</button>`)}`;
     return `<div class="ja-st"><section class="ja-preukaz prof-top"><span class="dz-miesto dz-m-ja" data-miesto="ja" data-vyraz="ahoj"></span><div class="ja-preukaz-hl"><span>Preukaz objaviteľa</span>${logo()}</div>
-        <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${st.avatar.pozadie}">${postavicka(st.avatar)}</button>
+        <button class="ja-foto kruh-av" data-upravit aria-label="Upraviť postavičku" style="--bg:${esc(st.avatar.pozadie)}">${postavicka(st.avatar)}</button>
         <div class="ja-udaje"><h1 class="n0">${esc(st.meno)}</h1><span class="st">${vekText(st.vek)}</span>
           <span class="ja-rad"><span class="st cis">${ikn('hviezda')}${st.body} z učenia</span><span class="st cis">${ikn('plamen')}${s} ${dni(s)}</span></span></div>
         <button class="btn dve maly wide ja-uprav" data-upravit>${ikn('ceruzka')}Upraviť profil</button></section>
@@ -9458,8 +9680,10 @@ function socZnacka() { const b = document.getElementById('nav-priatelia'); if (b
 // strom priateľa: nová kresba stromu múdrosti podľa jeho série (stupeň aj plody)
 const stromPriatela = n => { const i = stromStupen(n); return `<span class="strom-mini">${stromSvg({ stupen: i, plody: Math.min(n, STROM_STUPNE[i].plody), kos: 0, novy: -1, zem: 'tien' })}</span>`; };
 const casSpravy = t => { const d = new Date(t), dnes = key(new Date()) === key(d); return (dnes ? '' : d.getDate() + '. ' + (d.getMonth() + 1) + '. ') + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+// vlastné slová: len keď ich má zapnuté dieťa aj jeho priateľ (kontrolujú to aj pravidlá)
+const socMozePisat = f => { const So = socC(), p = So && So.profily[f]; return !!(So && So.profil && So.profil.pisanie && p && p.pisanie); };
 /* Filter pre voľné písanie (slovenčina, čeština): jednoduchý zoznam zjavných nadávok, aj keď sú písané s bodkami, číslami alebo opakovanými písmenami,
-   a údaje, ktoré deti nemajú posielať (telefón, e-mail, odkaz). Nie je dokonalý: hlavná poistka je, že písanie zapína rodič a vidí všetky správy. */
+   a údaje, ktoré deti nemajú posielať (telefón, e-mail, odkaz). Nie je dokonalý: hlavná poistka je, že písanie zapína rodič a posledné správy vidí v prehľade. */
 const NEVH_PREDPONY = ['kokot', 'kurv', 'jeb', 'pojeb', 'chuj', 'buzer', 'buzik', 'hovn', 'hovado', 'srack', 'debil', 'idiot', 'kreten', 'blbec', 'blbc', 'zmrd', 'dopic', 'zasran', 'cigan', 'hitl', 'zdochn', 'zomri', 'sprost', 'nigg'];
 const NEVH_PRESNE = ['pica', 'pici', 'picu', 'pice', 'picovina', 'picoviny', 'kys', 'negr', 'negri', 'nazi', 'nazisti', 'nazista', 'curak', 'curaci', 'mrdat', 'mrdam', 'sex', 'sexy', 'porno'];
 const NEVH_SLITE = ['kokot', 'kurva', 'jebat', 'jebem', 'pojeban', 'chuj', 'buzera', 'hovno', 'srack', 'debil', 'idiot', 'zmrd', 'dopic', 'zasran', 'nigger'];
@@ -9473,8 +9697,10 @@ function socKontrola(txt) {
   return NEVH_SLITE.some(p => slite.includes(p)) ? 'slova' : '';
 }
 const socZablokovane = (pid, txt) => { const k = 'soc-zablok-' + pid, v = S.get(k, []); v.push({ k: Date.now(), t: String(txt).slice(0, 200) }); S.set(k, v.slice(-10)); };
+// nevhodná prijatá správa je skrytá rovnako v rozhovore, v zozname aj v bubline hore
+const skrytaSprava = (x, moja) => !moja && x.x && socKontrola(x.x) === 'slova' ? 'Správa je skrytá, lebo obsahuje nevhodné slová.' : '';
 const spravaObsah = (x, moja) => x.t ? (t => t ? `<span class="msg-tema"><span class="msg-tema-obr">${svg(t)}</span><small>${moja ? 'Poslal si tému' : 'Mám hotovú tému'}</small><b>${esc(t.t)}</b><span class="msg-hv">${[0, 1, 2].map(i => STAR(i < (x.h || 0) ? 'var(--sun)' : 'var(--sand)')).join('')}</span>${moja ? '' : `<button class="btn mud" data-start="${t.id}">Skúsiť tiež</button>`}</span>` : '')(byId(x.t))
-  : x.n ? `<span class="msg-nal">${NALEPKY[x.n] ? NALEPKY[x.n]() : ''}</span>` : (x.x ? (!moja && socKontrola(x.x) === 'slova' ? '<span class="msg-t msg-x"><i>Správa je skrytá, lebo obsahuje nevhodné slová.</i></span>' : `<span class="msg-t msg-x">${esc(x.x)}</span>`) : `<span class="msg-t">${esc(VETY[x.k] || '')}</span>`);
+  : x.n ? `<span class="msg-nal">${NALEPKY[x.n] ? NALEPKY[x.n]() : ''}</span>` : (x.x ? (skrytaSprava(x, moja) ? `<span class="msg-t msg-x"><i>${skrytaSprava(x, moja)}</i></span>` : `<span class="msg-t msg-x">${esc(x.x)}</span>`) : `<span class="msg-t">${esc(VETY[x.k] || '')}</span>`);
 /* 5.0: vzhľad Priateľov (logika a údaje sú rovnaké ako v 4.9). Každý priateľ má podklad postavičky v inej farbe podľa svojho id. */
 const PR_FARBY = ['sky', 'sun', 'leaf', 'violet', 'teal', 'coral'];
 const prFarba = id => { let h = 0; for (const c of String(id || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'var(--' + PR_FARBY[h % PR_FARBY.length] + '-l)'; };
@@ -9491,11 +9717,29 @@ function chatHtml(fid) {
       ${!moja ? `<span class="msg-av" style="--c:${prFarba(fid)}">${posledna ? avatarMaly(p && p.avatar) : ''}</span>` : ''}<span class="msg-obal">${spravaObsah(x, moja)}${x.r ? `<i class="msg-r">${IK.srdce}</i>` : ''}</span></div>`;
   }).join('') + (vid => vid ? `<div class="dm-videne">${ikn('check')}Videné</div>` : '')((ja => ja && (So.citane[fid] || 0) >= ja.kedy && m[m.length - 1] === ja)(m.filter(x => x.od === So.pid).slice(-1)[0]));
 }
+// pole na vlastné slová; keď sa vypli počas písania alebo správa neprešla, je na jeho mieste krátke vysvetlenie (do zatvorenia appky)
+const dmText = f => socMozePisat(f) ? '<form class="dm-text" data-soc-text-form><input id="soc-text" class="search bez-lupy" maxlength="200" placeholder="Napíš správu…" autocomplete="off" aria-label="Správa"><button class="btn" type="submit">Poslať</button></form>'
+  : st.socVyp === f ? `<p class="dm-vyp">${ikn('bublina')}<span>Vlastné slová sú teraz vypnuté. Pošli nálepku, tému alebo vetu.</span></p>` : '';
+// otvorený rozhovor: pole sa objaví alebo zmizne hneď, ako to rodič zmení
+function socPole() {
+  const pata = document.querySelector('.dm-pisanie'); if (!pata) return;
+  const pole = pata.querySelector('.dm-text'), moze = socMozePisat(st.priatel);
+  if (pole && !moze) { st.socVyp = st.priatel; toast('Vlastné slová sú teraz vypnuté.'); }
+  const html = dmText(st.priatel), bolo = pole || pata.querySelector('.dm-vyp');
+  if (!!pole === moze && (pole || !!bolo === !!html)) return; // nič sa nezmenilo, rozpísaný text ostane
+  if (bolo) bolo.remove();
+  pata.querySelector('.dm-vety').insertAdjacentHTML('beforebegin', html);
+}
+// cloud vlastný text odmietol: čo povedať dieťaťu
+function socTextNeodisiel(f, vypnute) {
+  if (vypnute) st.socVyp = f;
+  return vypnute ? 'Správa sa neposlala. Vlastné slová sú teraz vypnuté.' : 'Správa sa neposlala.';
+}
 // náhľad poslednej správy v zozname rozhovorov
 function nahladSpravy(f) {
   const So = socC(), m = (So.spravy[f] || []).slice(-1)[0];
   if (!m) return '<small class="muted">Napíš prvú správu</small>';
-  return `<small>${m.od === So.pid ? 'Ty: ' : ''}${m.t ? `${ikn('temy')} téma: ${esc((byId(m.t) || {}).t || '')}` : m.n ? `${NALEPKY[m.n] ? ii(NALEPKY[m.n]()) : ''} nálepka` : m.x ? esc(m.x.slice(0, 40)) : esc(VETY[m.k] || '')} · ${casSpravy(m.kedy)}</small>`;
+  return `<small>${m.od === So.pid ? 'Ty: ' : ''}${m.t ? `${ikn('temy')} téma: ${esc((byId(m.t) || {}).t || '')}` : m.n ? `${NALEPKY[m.n] ? ii(NALEPKY[m.n]()) : ''} nálepka` : m.x ? (skrytaSprava(m, m.od === So.pid) ? 'Skrytá správa' : esc(m.x.slice(0, 40))) : esc(VETY[m.k] || '')} · ${casSpravy(m.kedy)}</small>`;
 }
 // rebríček: stupne víťazov pre prvých troch (koruna len pre prvé miesto), ostatní v riadkoch pod nimi
 function rebricekHtml() {
@@ -9531,7 +9775,7 @@ Object.assign(views, {
     if (!So.zapnute) return `<div class="pr"><div class="pr-vrch">${prHlava(0)}</div>
       <section class="karta soc-intro"><span class="zal" style="--c:var(--sun)">${ikn('stit')}Pre rodiča</span>${prMudra('ahoj', 'Tu si budeš s kamarátmi posielať nálepky a vety.')}
         ${maRodica() ? `<p><b>Priateľov zapína rodič.</b> Popros ho, nech zadá PIN.</p><button class="btn wide cta" data-soc-rodic>${ikn('kluc')}Zapnúť s rodičom</button>` : '<p><b>Priateľov zapína rodič.</b> Najprv si vytvorí účet rodiča.</p><button class="btn wide cta" data-rodic-novy>Vytvoriť účet rodiča</button>'}
-        <details class="soc-viac"><summary>Čo má rodič vedieť${ikn('dole')}</summary><p>Priatelia si posielajú nálepky, hotové vety a s povolením rodičov aj vlastné slová. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
+        <details class="soc-viac"><summary>Čo má rodič vedieť${ikn('dole')}</summary><p>Priatelia si posielajú nálepky, témy a hotové vety. Vlastné slová si píšu, len keď to zapnú rodičia oboch detí. Vidia postavičku, meno, sériu, hviezdy, témy a odznaky, nikdy e-mail, vek ani fotku.</p>
         <p>Priateľa pridá dieťa len jeho kódom a druhý musí súhlasiť; deti sa nedajú vyhľadať. Rodič priateľov aj správy vidí a môže ich vypnúť.</p></details></section></div>`;
     const tab = st.socTab || 'spravy', caka = S.get('soc-caka-' + So.pid, []);
     const posl = f => ((So.spravy[f] || []).slice(-1)[0] || {}).kedy || 0;
@@ -9545,12 +9789,12 @@ Object.assign(views, {
         : So.ziadosti.length ? '' : `<div class="pr-prazdne"><div class="pr-kruhy" aria-hidden="true"><span>?</span><span>${ikn('plus')}</span><span>?</span></div>${prMudra('zvedava', 'Zatiaľ tu nikto nie je. Pošli kamarátovi svoj kód a budete si posielať nálepky!')}
           <button class="btn wide" data-soc-tab="pridat">${ikn('plus')}Pridať priateľa</button></div>`}`;
     else if (tab === 'rebricek') telo = rebricekHtml();
-    else telo = `<div class="listok soc-kod"><div class="pr-kod-h"><span class="dop">Môj kód priateľa</span><b class="kod">${esc(So.profil.kod)}</b><p>Povedz ho kamarátovi alebo mu ho pošli. S kódom ti pošle žiadosť.</p></div>
+    else { if (So.overCaka) So.overCaka(); telo = `<div class="listok soc-kod"><div class="pr-kod-h"><span class="dop">Môj kód priateľa</span><b class="kod">${esc(So.profil.kod)}</b><p>Povedz ho kamarátovi alebo mu ho pošli. S kódom ti pošle žiadosť.</p></div>
         <div class="perf"></div><div class="pr-kod-d"><button class="btn maly dve wide" data-soc-zdielaj>${ikn('obalka')}Poslať môj kód</button></div></div>
       <section class="karta soc-pridaj"><span class="zal" style="--c:var(--teal)">Mám kód kamaráta</span><label class="pr-mala" for="soc-kod">Napíš jeho kód a pošli mu žiadosť.</label>
         <div class="soc-riadok"><input id="soc-kod" class="search bez-lupy kod-vstup" placeholder="SOVA-K7M2" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Kód priateľa"><button class="btn" data-soc-pridaj>Pridať</button></div>
         ${caka.length ? `<div class="pr-caka"><span class="pr-mala">Čaká sa, kým prijme:</span>${caka.map(x => `<span class="st">${ikn('kalendar')}${esc(x.meno)}</span>`).join('')}</div>` : ''}</section>
-      <p class="pr-mala pr-bezp">${ikn('stit')}Kód dávaj len kamarátom, ktorých naozaj poznáš.</p>`;
+      <p class="pr-mala pr-bezp">${ikn('stit')}Kód dávaj len kamarátom, ktorých naozaj poznáš.</p>`; }
     return `<div class="pr pr-${tab}"><div class="pr-vrch">${prHlava(priatelia.length)}
       <div class="pr-taby">${taby.map(([id, n, poc, ik]) => `<button data-soc-tab="${id}" aria-pressed="${tab === id}">${ikn(ik)}<span>${n}</span>${poc ? `<i class="pr-poc" aria-label="Nové: ${poc}">${poc}</i>` : ''}</button>`).join('')}</div></div>${telo}</div>`;
   },
@@ -9561,7 +9805,7 @@ Object.assign(views, {
       <div class="dm-chat" id="chat">${p ? chatHtml(f) : '<div class="pr-kostra dm-kostra"><span></span><span></span><span></span></div>'}</div>
       <footer class="dm-pisanie">${st.socTemy ? `<div class="dm-temy">${st.done.slice(-12).reverse().map(byId).filter(Boolean).map(t => `<button class="dm-tema" data-soc-tema="${t.id}"><span>${svg(t)}</span><small>${esc(t.t)}</small></button>`).join('') || '<small class="pr-mala">Najprv preber nejakú tému.</small>'}</div>` : ''}
         <div class="dm-nalepky"><button class="nal dm-temy-btn${st.socTemy ? ' on' : ''}" data-soc-temy aria-label="Poslať tému" aria-pressed="${!!st.socTemy}">${ikn('temy')}</button>${Object.keys(NALEPKY).map(k => `<button class="nal" data-soc-nal="${k}" aria-label="Poslať nálepku">${NALEPKY[k]()}</button>`).join('')}</div>
-        ${p && So.profil && So.profil.pisanie && p.pisanie ? `<form class="dm-text" data-soc-text-form><input id="soc-text" class="search bez-lupy" maxlength="200" placeholder="Napíš správu…" autocomplete="off" aria-label="Správa"><button class="btn" type="submit">Poslať</button></form>` : ''}
+        ${dmText(f)}
         <div class="dm-vety">${Object.entries(VETY).map(([k, t]) => `<button class="veta" data-soc-veta="${k}">${esc(t)}</button>`).join('')}</div></footer></div>`;
   },
   priatelProfil() {
@@ -9589,6 +9833,7 @@ function socZmena() {
     if (ch && So && So.profily[st.priatel] && document.querySelector('.dm-kto')) {
       const dole = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 80;
       const t = document.createElement('div'); t.innerHTML = chatHtml(st.priatel); morph(ch, t, true); // pribudne len nová bublina, ostatné ostanú a neprehrajú animáciu
+      socPole();
       if (dole) ch.scrollTop = ch.scrollHeight;
       oznacVidene(st.priatel); socZnacka(); if (So.precitaj) So.precitaj(st.priatel);
     } else { render(); main.classList.remove('anim'); }
@@ -9660,7 +9905,8 @@ const KVIZY = {
 };
 const druhKvizu = f => f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'rychly';
 const kvizKluc = d => 'kviz-zamok-' + d + '-' + (st.dietaId || 'x');
-const kvizMinuty = d => Math.max(0, Math.ceil((S.get(kvizKluc(d), 0) - Date.now()) / 60000));
+// prestávka nikdy netrvá dlhšie ako má (posunuté hodiny v telefóne by ju predĺžili aj na dni)
+const kvizMinuty = d => { const m = Math.ceil((S.get(kvizKluc(d), 0) - Date.now()) / 60000); return m > 0 && m <= KVIZY[d].min ? m : 0; };
 const kvizZamkni = d => S.set(kvizKluc(d), Date.now() + KVIZY[d].min * 60000);
 const kvizPopis = (d, text) => kvizMinuty(d) ? `Znova o ${kvizMinuty(d)} min. Medzitým skús niečo iné!` : text;
 // téma bez jedinej správnej odpovede sa nezapíše a strom múdrosti nenarastie: treba skúsiť otázky ešte raz
@@ -9680,7 +9926,9 @@ function startKviz(druh = '') {
   const navyse = u => KVIZ_SADY.filter(s => u.includes(s.u) && TV().some(t => t.id === s.tid)).flatMap(s => s.z.map(q => ({ t: 'q', q, tid: s.tid })));
   const vsetky = vyzva ? [...VYZVA.filter(x => byId(x.tid)).map(q => ({ t: 'q', q, tid: q.tid })), ...navyse([3])]
     : [...TV().flatMap(t => t.z.filter(q => tazky ? q.v === 's' : pre(q)).map(naVek).map(q => ({ t: 'q', q, tid: t.id }))), ...navyse(tazky ? [2] : st.vek === 'starsi' ? [1, 2] : [1])];
-  const qs = mix(vsetky.length).slice(0, vyzva ? 10 : tazky ? 8 : 5).map(i => ({ ...vsetky[i], poradie: mix(vsetky[i].q.a.length) }));
+  // tá istá otázka je v niektorých témach aj sadách, v jednom kvíze má byť raz
+  const bolo = new Set(), rozne = mix(vsetky.length).filter(i => !bolo.has(vsetky[i].q.q) && bolo.add(vsetky[i].q.q));
+  const qs = rozne.slice(0, vyzva ? 10 : tazky ? 8 : 5).map(i => ({ ...vsetky[i], poradie: mix(vsetky[i].q.a.length) }));
   st.flow = { typ: 'kviz', tazky, vyzva, zivoty: KVIZY[d].zivoty, maxZivoty: KVIZY[d].zivoty, i: 0, odp: {}, from: st.view, kroky: [...qs, { t: 'koniec' }] };
   Zvuk.play('start'); render(); window.scrollTo(0, 0);
 }
@@ -10329,10 +10577,10 @@ const Misie = {
   nova(m, nahliad) { return { m, ind: 1, chyby: 0, zle: [], videl: [], vysl: null, koniec: null, nahliad: !!nahliad, anim: '' }; },
   dokonci() {
     const q = st.misia, m = q.m, dnes = key(new Date()), d = this.data(), pred = st.body;
-    let zisk = 0;
+    let zisk = 0, odmena = null;
     const bez = q.nahliad || q.precvic;
-    if (!bez && d.bodyDen !== dnes) { zisk = this.body(m, q.chyby); d.bodyDen = dnes; d.dnesMisia = m.id; pripisBody(zisk); }
-    if (!bez) { d.hotove[m.id] = { kedy: dnes, t: m.t }; S.set(this.kluc(), d); }
+    if (!bez && d.bodyDen !== dnes) { zisk = this.body(m, q.chyby); d.bodyDen = dnes; d.dnesMisia = m.id; if (pripisBody(zisk)) odmena = { k: 'm' + dnes, n: zisk }; }
+    if (!bez) { d.hotove[m.id] = { kedy: dnes, t: m.t }; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d), odmena); }
     const odznaky = bez ? [] : noveOdznaky('misia');
     q.koniec = { zisk, noveOdznaky: odznaky, noveOdmeny: noveOdmeny(pred, st.body), noveHry: noveHry(pred, st.body) };
     Zvuk.play('win'); vibruj([40, 30, 40]); FX.burst(innerWidth / 2, innerHeight / 3, 30, ['star', 'dot']);
@@ -10408,7 +10656,7 @@ const Misie = {
     return `${m.vys ? `<div class="card misia-vys"><small class="lbl-mala">Vysvetlenie</small><p>${esc(m.vys)}</p></div>` : ''}
       <div class="card misia-fakt"><small class="lbl-mala">Zaujímavosť</small><p>${ikn('hviezda')} ${esc(m.fakt)}</p></div>
       <div class="card misia-rodic"><span class="misia-rodic-ik">${IK.rodina}</span><div><small class="lbl-mala">Pre rodiča</small><p>${esc(m.rodic)}</p></div></div>
-      ${k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : '<p class="muted">Hviezdy za dnes už máš. Tu ide hlavne o objavovanie.</p>'}
+      ${k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : `<p class="muted">${this.data().bodyDen === key(new Date()) ? 'Hviezdy za dnes už máš.' : 'Táto misia bola bez hviezd. Tie čakajú v misii dňa.'} Tu ide hlavne o objavovanie.</p>`}
       ${odmenyHtml(k)}
       <div class="card misia-von"><small class="lbl-mala">Mimo appky</small><p>${esc(m.von || T.von)}</p></div>
       <button class="btn wide cta" data-go="domov">Hotovo, idem objavovať</button>`;
@@ -10427,7 +10675,7 @@ const Misie = {
     const q = st.misia;
     if (d.miStart !== undefined) { Zvuk.play('start'); Hlas.stop(); st.flow = null; st.view = 'misia'; const hotDnes = this.splnenaDnes(); st.misia = this.nova((hotDnes && MISIE.find(x => x.id === this.data().dnesMisia)) || this.dnesna(), hotDnes); render(); scrollTo(0, 0); return true; }
     if (d.miHist) { const m = MISIE.find(x => x.id === d.miHist); if (m) { Zvuk.play('pop'); st.misia = this.nova(m, true); render(); scrollTo(0, 0); } return true; }
-    if (d.miU) { S.set('misie-uroven-' + st.dietaId, +d.miU); Zvuk.play('tap'); render(true); return true; }
+    if (d.miU) { Postup.zmen(st.dietaId, () => S.set('misie-uroven-' + st.dietaId, +d.miU)); Zvuk.play('tap'); render(true); return true; }
     if (d.miSpat !== undefined) { Zvuk.play('whoosh'); st.misia = null; render(); scrollTo(0, 0); return true; }
     if (!q || q.koniec) return false;
     if (d.miInd !== undefined) { q.ind++; q.anim = 'ind'; Zvuk.play('pop'); render(true); return true; }
@@ -10465,6 +10713,12 @@ const Ang = {
   splnenaDnes() { return !!this.data().dni[key(new Date())]; },
   rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; },
   mix(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  /* Dva preklady, ktoré by mohli byť obidva správne (ťažký / ťažký, náročný; vysoký / vysoko; mesto / veľkomesto): nesmú stáť vedľa seba v možnostiach */
+  blizke: [['smart', 'clever'], ['town', 'city'], ['home', 'house'], ['job', 'work'], ['tall', 'big'], ['high', 'big'], ['see', 'look'], ['say', 'speak'], ['thanks', 'thank you'], ['stone', 'rock'], ['tummy', 'stomach'], ['pupil', 'student']],
+  podobne(a, b) {
+    const kor = w => w.sk ? w.sk.toLowerCase().split(/[ ,]+/).filter(x => x.length > 3).map(x => x.slice(0, 5)) : [], kb = kor(b);
+    return kor(a).some(x => kb.includes(x)) || this.blizke.some(p => p.includes(a.en) && p.includes(b.en));
+  },
   /* 6 otázok na daný deň; extra = ďalšie kolo navyše (bez bodov) */
   otazky(den, extra = 0, skup = '') {
     const mlad = st.vek !== 'starsi', W = ANG_SLOVA.filter(w => !mlad || w.u === 1), V = ANG_VETY.filter(v => !mlad || v.u === 1);
@@ -10477,7 +10731,7 @@ const Ang = {
     const ws = this.mix(WG, this.rng(11 + sz)), vs = this.mix(VG, this.rng(23 + sz)), r = this.rng(den * 31 + extra * 977 + 5 + sz);
     const w = i => ws[(den * 4 + extra * 4 + i) % ws.length], v = i => vs[(den * 2 + extra * 2 + i) % vs.length];
     const vyber = (spravne, pool, f) => {
-      const ine = this.mix(pool.filter(x => f(x) !== f(spravne)), r), dobre = [...ine.filter(x => x.g === spravne.g), ...ine.filter(x => x.g !== spravne.g)];
+      const ine = this.mix(pool.filter(x => f(x) !== f(spravne) && !this.podobne(x, spravne)), r), dobre = [...ine.filter(x => x.g === spravne.g), ...ine.filter(x => x.g !== spravne.g)];
       const uniq = []; for (const x of dobre) if (!uniq.some(y => f(y) === f(x))) uniq.push(x);
       return this.mix([spravne, ...uniq.slice(0, 2)], r);
     };
@@ -10492,7 +10746,7 @@ const Ang = {
       const viacOdpovedi = ['farby', 'cisla', 'pocity'].includes(x.g) || (x.g === 'cas' && !['week', 'wind', 'birthday'].includes(x.v));
       if (medzera && !viacOdpovedi && re.test(x.en)) {
         const sl = ANG_SLOVA.find(y => y.en === x.v && y.g === x.g) || { g: x.g, en: x.v }, zdroj = W.filter(y => y.g === x.g).length >= 3 ? W : ANG_SLOVA, o = vyber(sl, zdroj, y => y.en).map(y => y.en);
-        return { t: 'Doplň chýbajúce slovo', slovo: x.en.replace(re, '_____'), o, s: o.indexOf(x.v), vys: `${x.en} znamená: ${x.sk}` };
+        return { t: `Doplň chýbajúce slovo: ${x.sk}`, slovo: x.en.replace(re, '_____'), o, s: o.indexOf(x.v), vys: `${x.en} znamená: ${x.sk}` };
       }
       const o = this.mix([x, ...this.mix(V.filter(y => y.sk !== x.sk), r).slice(0, 2)], r).map(y => y.sk);
       return { t: 'Čo znamená veta', slovo: x.en, o, s: o.indexOf(x.sk), vys: `${x.en} znamená: ${x.sk}` };
@@ -10504,13 +10758,13 @@ const Ang = {
   body: ch => ch > 2 ? 5 : 8,
   dokonci() {
     const q = st.ang, dnes = key(new Date()), d = this.data(), pred = st.body;
-    let zisk = 0;
+    let zisk = 0, odmena = null;
     if (q.precvic) {
       q.koniec = Precvic.prazdne(); Zvuk.play('ok'); render(); scrollTo(0, 0); return;
     }
-    if (q.skup) { d.skup = d.skup || {}; const z = d.skup[q.skup] || { n: 0 }; d.skup[q.skup] = { n: z.n + 1, ch: q.chyby }; S.set(this.kluc(), d); }
-    if (!q.nahliad && d.bodyDen !== dnes) { zisk = this.body(q.chyby); d.bodyDen = dnes; pripisBody(zisk); }
-    if (!q.nahliad) { d.dni[dnes] = { ch: q.chyby }; if (!q.chyby) d.bezChyby = (d.bezChyby || 0) + 1; S.set(this.kluc(), d); }
+    if (q.skup) { d.skup = d.skup || {}; const z = d.skup[q.skup] || { n: 0 }; d.skup[q.skup] = { n: z.n + 1, ch: q.chyby }; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d)); }
+    if (!q.nahliad && d.bodyDen !== dnes) { zisk = this.body(q.chyby); d.bodyDen = dnes; if (pripisBody(zisk)) odmena = { k: 'a' + dnes, n: zisk }; }
+    if (!q.nahliad) { d.dni[dnes] = { ch: q.chyby }; if (!q.chyby) d.bezChyby = (d.bezChyby || 0) + 1; Postup.zmen(st.dietaId, () => S.set(this.kluc(), d), odmena); }
     const odznaky = noveOdznaky('anglictina');
     q.koniec = { zisk, noveOdznaky: odznaky, noveOdmeny: noveOdmeny(pred, st.body), noveHry: noveHry(pred, st.body) };
     Zvuk.play('win'); vibruj([40, 30, 40]); FX.burst(innerWidth / 2, innerHeight / 3, 30, ['star', 'dot']);
@@ -10525,7 +10779,7 @@ const Ang = {
   },
   kvizKarta(ik, nazov, pocet, hotovo, atr, i, farba) {
     return `<button class="ang-kv${hotovo ? ' hotova' : ''}" ${atr} style="--i:${i};--c:${farba}"><span class="ang-ik">${ik}</span>
-      <span class="ang-kv-t"><b>${esc(nazov)}</b><small>${pocet} otázok</small></span>${hotovo ? `<span class="badge ok" aria-label="Hotovo">✓</span>` : '<span class="badge new">Nové</span>'}</button>`;
+      <span class="ang-kv-t"><b>${esc(nazov)}</b><small>${pocet} ${pocet === 1 ? 'otázka' : pocet > 1 && pocet < 5 ? 'otázky' : 'otázok'}</small></span>${hotovo ? `<span class="badge ok" aria-label="Hotovo">✓</span>` : '<span class="badge new">Nové</span>'}</button>`;
   },
   hub() {
     const ok = this.splnenaDnes(), s = this.sucet(), lek = ANGT(), d = this.data(), sk = d.skup || {};
@@ -10541,7 +10795,7 @@ const Ang = {
         <div class="ang-stats"><div class="card mini" style="--c:var(--coral-l)"><b>${s.n}</b><small>${s.n === 1 ? 'kvízik' : s.n > 1 && s.n < 5 ? 'kvíziky' : 'kvízikov'}</small></div>
         <div class="card mini" style="--c:var(--leaf-l)"><b>${s.bezChyby}</b><small>bez chyby</small></div></div></section>
       <section class="sec"><h2 class="h2">Anglické lekcie</h2><p class="muted">Pôvodné anglické témy s kvízom, otvor si ktorúkoľvek.</p>
-        <div class="ang-kvizy">${lek.map(t => this.kvizKarta(IK_KAT.anglictina, t.t, (t.z || []).length, st.done.includes(t.id), `data-start="${t.id}"`, n++, 'var(--coral-l)')).join('')}</div></section>`;
+        <div class="ang-kvizy">${lek.map(t => this.kvizKarta(IK_KAT.anglictina, t.t, (t.z || []).filter(pre).length, st.done.includes(t.id), `data-start="${t.id}"`, n++, 'var(--coral-l)')).join('')}</div></section>`;
   },
   render() {
     const q = st.ang;
@@ -10550,7 +10804,7 @@ const Ang = {
     const pokrok = `<div class="ang-pokrok" aria-label="Otázka ${q.i + 1} z ${q.qs.length}">${q.qs.map((_, i) => `<i class="${i < q.i || (i === q.i && q.spravne) ? 'ok' : i === q.i ? 'ted' : ''}"></i>`).join('')}</div>`;
     const top = `<div class="hra-top"><button class="btn kruh dve" data-ang-spat aria-label="Späť na angličtinu">${ikn('zavriet')}</button><b class="hra-nazov">${q.skup ? esc(ANG_SKUPINY[q.skup]) : 'Kvízik z angličtiny'}</b></div>`;
     if (k) return `${top}<section class="card misia-pribeh ang-koniec" style="text-align:center">${q.precvic ? '<div>' + Precvic.stitok() + '</div>' : ''}<b class="misia-typ">${q.precvic ? 'Dobre si si to zopakoval' : 'Hotovo!'}</b><p>${q.chyby ? 'Chyby sú v poriadku, tak sa človek učí.' : 'Bez chyby.'} ${q.precvic ? '' : q.skup ? 'Môžeš si ho zahrať znova, otázky sa menia.' : 'Zajtra príde nový kvízik.'}</p></section>
-      ${q.precvic ? '<p class="muted">Len na precvičenie: hviezdičky ani séria sa nezmenili. Ten deň ti ostáva vynechaný.</p>' : k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : '<p class="muted">Hviezdy za dnes už máš. Tu ide hlavne o učenie.</p>'}
+      ${q.precvic ? '<p class="muted">Len na precvičenie: hviezdičky ani séria sa nezmenili. Ten deň ti ostáva vynechaný.</p>' : k.zisk ? `<p class="misia-body">+${k.zisk} ${ikn('hviezda')}</p>` : `<p class="muted">${this.data().bodyDen === key(new Date()) ? 'Hviezdy za dnes už máš.' : 'Tento kvíz bol bez hviezd. Tie čakajú v kvíziku dňa.'} Tu ide hlavne o učenie.</p>`}
       ${odmenyHtml(k)}<button class="btn wide cta" data-ang-spat>Späť na angličtinu</button>`;
     return `${top}${pokrok}${q.precvic ? Precvic.stitok() + Precvic.poznamka() : q.nahliad ? '<p class="muted">Tento kvízik sa počíta bez hviezd.</p>' : ''}
       <section class="card ang-otazka"><span>${esc(o.t)}</span><span class="ang-slovo">${esc(o.slovo)}</span></section>
@@ -10602,6 +10856,56 @@ const Ang = {
     }
     if (d.angDalej !== undefined) { this.dalsia(); return true; }
     return false;
+  },
+};
+/* Postup v účte (5.17): misie, angličtina, rekordy a úrovne hier. V zariadení ostávajú v tých istých kľúčoch ako predtým (misie-, misie-uroven-, ang-,
+   hra-, hra51-ur-, hry-pocet-, vždy s id dieťaťa) a appka číta len odtiaľ. Do účtu ide súhrn { mis, mu, ang, skup, hry, ur, poc }:
+   dokument rodiny/{uid}/deti/{id}/hra/postup, samostatný, aby ho staršia appka pri ukladaní profilu dieťaťa nezmazala.
+   Posiela a zlučuje ho 32-cloud-ukladanie.js (rad caka) podľa Zluc.postup v 03-zaklad-temy-body.js. */
+const Postup = {
+  MENEJ: ['pexeso', 'skladacka'], // hry, kde je lepší menší výsledok
+  prazdny: () => ({ v: 1, mis: { hot: {}, den: '', dnes: '' }, mu: 0, ang: { dni: {}, den: '' }, skup: {}, hry: {}, ur: {}, poc: 0 }),
+  // len platné údaje a najviac toľko, koľko dovolia pravidlá
+  cisti(x) {
+    x = x && typeof x === 'object' ? x : {}; const v = this.prazdny(), DEN = /^\d{4}-\d\d-\d\d$/, ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,19}$/;
+    const den = d => typeof d === 'string' && DEN.test(d) ? d : '', cis = (n, max) => Number.isFinite(n) && n > 0 ? Math.min(max, Math.round(n)) : 0;
+    const mapa = (m, re, f, max) => Object.fromEntries(Object.entries(m && typeof m === 'object' && !Array.isArray(m) ? m : {}).map(([k, y]) => [k, re.test(k) ? f(y) : null]).filter(([, y]) => y !== null).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-max));
+    const mis = x.mis || {}, ang = x.ang || {};
+    v.mis = { hot: mapa(mis.hot, ID, d => den(d) || null, 500), den: den(mis.den), dnes: typeof mis.dnes === 'string' && ID.test(mis.dnes) ? mis.dnes : '' }; v.mu = cis(x.mu, 3);
+    v.ang = { dni: mapa(ang.dni, DEN, ch => cis(ch, 99), 1000), den: den(ang.den) };
+    v.skup = mapa(x.skup, ID, y => y && cis(y.n, 1e6) ? { n: cis(y.n, 1e6), ch: cis(y.ch, 99) } : null, 60);
+    v.hry = mapa(x.hry, ID, n => cis(n, 1e6) || null, 80); v.ur = mapa(x.ur, ID, n => cis(n, 99) || null, 80); v.poc = cis(x.poc, 1e6);
+    return v;
+  },
+  hry: () => [...new Set(HRY.map(h => h.id))],
+  // čo má dieťa v tomto zariadení
+  stav(id) {
+    const den = d => /^\d{4}-\d\d-\d\d$/.test(d || ''), o = k => { const d = S.get(k + '-' + id, null); return d && typeof d === 'object' ? d : {}; }, m = o('misie'), a = o('ang'), zo = (e, f) => Object.fromEntries(Object.entries(e && typeof e === 'object' ? e : {}).map(([k, y]) => [k, f(y || {})]));
+    const cisla = pred => Object.fromEntries(this.hry().map(h => [h, S.get(pred + h + '-' + id, null)]).filter(([, n]) => n != null).map(([h, n]) => [h, +n]));
+    return this.cisti({ mis: { hot: zo(m.hotove, y => den(y.kedy) ? y.kedy : den(m.bodyDen) ? m.bodyDen : '2026-01-01'), den: m.bodyDen, dnes: m.dnesMisia }, mu: S.get('misie-uroven-' + id, 0), ang: { dni: zo(a.dni, y => +y.ch || 0), den: a.bodyDen }, skup: a.skup,
+      hry: cisla('hra-'), ur: cisla('hra51-ur-'), poc: S.get('hry-pocet-' + id, 0) });
+  },
+  // každá zmena týchto kľúčov ide cez toto; odmena = { k: 'm' (misia) alebo 'a' (angličtina) a deň, n: pripísané hviezdy }, aby sa hviezdy za ten istý deň nezapočítali z dvoch zariadení
+  zmen(id, zapis, odmena) { zapis(); const C = typeof window !== 'undefined' && window.Cloud; if (id && C && C.postupZmena) C.postupZmena(id, odmena || null); },
+  // to, čo prišlo z účtu, sa pridá k tomu, čo je v zariadení; nič sa neuberá. Vráti true, keď sa niečo zmenilo.
+  prevezmi(id, v) {
+    const tu = this.stav(id), n = Zluc.postup(tu, tu, this.cisti(v)); n.poc = Math.max(n.poc, tu.poc); n.mu = n.mu || tu.mu;
+    for (const g of Object.keys(tu.skup)) if (n.skup[g].n < tu.skup[g].n) n.skup[g] = tu.skup[g];
+    if (Zluc.kan(n) === Zluc.kan(tu)) return false;
+    const inak = c => Zluc.kan(n[c]) !== Zluc.kan(tu[c]);
+    if (inak('mis')) {
+      const m = S.get('misie-' + id, null) || {}, h = { ...(m.hotove || {}) };
+      for (const [k, kedy] of Object.entries(n.mis.hot)) { const x = MISIE.find(y => y.id === k), t = (h[k] && h[k].t) || (x && x.t); if (t) h[k] = { kedy, t }; }
+      S.set('misie-' + id, { ...m, hotove: h, bodyDen: n.mis.den, ...(n.mis.dnes ? { dnesMisia: n.mis.dnes } : {}) });
+    }
+    if (inak('ang') || inak('skup')) {
+      const a = S.get('ang-' + id, null) || {}, dni = { ...(a.dni || {}) }; for (const [k, ch] of Object.entries(n.ang.dni)) dni[k] = { ch };
+      S.set('ang-' + id, { ...a, dni, bodyDen: n.ang.den, bezChyby: Math.max(a.bezChyby || 0, Object.values(dni).filter(y => !y.ch).length), skup: { ...(a.skup || {}), ...n.skup } });
+    }
+    if (inak('mu')) S.set('misie-uroven-' + id, n.mu);
+    for (const [c, pred] of [['hry', 'hra-'], ['ur', 'hra51-ur-']]) for (const [h, y] of Object.entries(n[c])) if (tu[c][h] !== y) S.set(pred + h + '-' + id, y);
+    if (inak('poc')) S.set('hry-pocet-' + id, n.poc);
+    return true;
   },
 };
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
@@ -11314,7 +11618,7 @@ const SPR_RODIC = [
   { cil: '.strom-okno [data-strom-zavri]', n: 'Okno Môj strom', rob: 1, dole: 1, hotovo: () => !document.querySelector('.strom-okno'), p: 'Plamienok ukáže dni po sebe, kvapky dni učenia v týždni, pásik ukáže, koľko chýba do ďalšieho stupňa. Dole sa mení okruh tém. Šípkou späť.' },
   { v: 'domov', cil: '#stars', n: 'Hviezdy', nalada: 'cheer', p: 'Hviezdy sú za správne odpovede a odomykajú hry aj nové veci pre postavičku. Za inú tému ako tému dňa je najviac 10 hviezd.' },
   { v: 'ja', cil: '.auto-mala', n: 'Režim do auta', p: 'Jedno ťuknutie a appka prečíta tému aj otázky nahlas, s prestávkou na odpoveď. Hodí sa na cestu, keď šoférujete.' },
-  { v: 'ja', cil: '.plocha-karta', ak: () => !!(e => e && e.offsetParent)(document.querySelector('.plocha-karta')), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
+  { v: 'ja', cil: '.plocha-karta', otv: 'rodina', ak: () => !!Plocha.karta(), n: 'Appka na ploche', p: 'Pridajte si appku na plochu telefónu. Bude sa otvárať ako naozajstná aplikácia, s ikonkou a cez celú obrazovku.' },
   { v: 'domov', cil: '.objavuj-karta', n: 'Objavuj', tap: 'objavuj', p: 'Kvízy, iná téma a všetky oblasti tém sú schované tu. Ťuknite na kartu.' },
   { v: 'objavuj', cil: '.obj-akty', n: 'Kvízy', p: 'Rýchly kvíz má 5 otázok a 2 životy. Pre 9 – 12 rokov je aj ťažký kvíz a výzva s 3 životmi. Po kvíze je prestávka (5, 15 a 30 minút) a hviezdy sú raz za deň.' },
   { tap: 'temy', cil: '#nav-temy', n: 'Ťuknite na Témy', p: 'Teraz si to vyskúšajte: ťuknite dole na Témy.' },
@@ -11327,7 +11631,7 @@ const SPR_RODIC = [
   { v: 'ja', cil: '.prof-top', n: 'Profil dieťaťa', nalada: 'happy', p: 'Postavička, meno a vek. Ťuknutím na postavičku ju dieťa prezlečie.' },
   { v: 'ja', cil: '.odznaky-karta', n: 'Odznaky a odmeny', p: 'Za úspechy prichádzajú odznaky a za hviezdy nové veci pre postavičku.' },
   { v: 'ja', ak: () => !maRodica(), cil: () => (x => x && x.closest ? x.closest('section') : null)([...document.querySelectorAll('main .h2')].find(x => x.textContent.trim() === 'Pre rodiča')), n: 'Pre rodiča', p: 'Tu vidíte, čo dieťa tento týždeň prebralo a v ktorých otázkach sa pomýlilo, aby ste sa o nich mohli porozprávať.' },
-  { v: 'ja', cil: () => (x => x && x.closest ? x.closest('.card, .karta, .ja-rad') || x : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
+  { v: 'ja', otv: 'rodina', cil: () => (x => x && x.closest ? x.closest('.card, .karta, .ja-rad') || x : x)(document.querySelector('main [data-deti]')), n: 'Rodina a ďalšie deti', p: 'Cez Zmeniť dieťa pridáte ďalšie dieťa alebo prepnete medzi deťmi, prepnúť sa dá aj ťuknutím na postavičku hore.' },
   { v: 'ja', cil: '.spr-karta', n: 'Sprievodca pre dieťa', p: 'Keď bude chcieť, Sovička ukáže appku aj dieťaťu, jeho slovami. Spustíte ho tu.' },
   { id: 'rodicucet', ak: () => !maRodica(), n: 'Účet rodiča', nalada: 'happy', tl: [['rodicucet', 'Vytvoriť účet rodiča', 1], ['dalej', 'Neskôr']], p: 'Nastavenia, prehľady a mazanie profilov nemajú byť deťom na dosah. Vytvorte si účet rodiča s vlastným PIN-om (4 číslice), zaberie to chvíľku.' },
   { id: 'koniec', n: 'Všetko pripravené!', nalada: 'cheer', oslava: true, tl: [['dieta', 'Ukázať sprievodcu dieťaťu', 1], ['tema', 'Poďme na tému dňa →']], p: 'Teraz už viete všetko. Ukážte appku aj dieťaťu, alebo rovno začnite tému dňa.' },
@@ -11352,6 +11656,8 @@ const Sprievodca = {
   // o.brana: kroky na obrazovke tvorby profilu; o.zavriet: čo povedať, keď ho niekto zavrie
   start(kroky = SPR_KROKY, o = {}) {
     clearTimeout(this.odlozT);
+    if (kroky === SPR_UCET) this.nechce = false;
+    if (kroky === SPR_RODIC && this.nechce) { this.nechce = false; return; }
     if (o.brana) { if (st.faza !== 'tvorba') return; }
     else if (!this.volno()) {
       // 5.7.1: nový účet najprv vytvára účet rodiča s PIN-om (fáza rodicTvorba) a ukáže okno Vytvor si účet rodiča; predtým sa
@@ -11383,6 +11689,7 @@ const Sprievodca = {
     const k = this.kroky[this.i], el = this.el, velka = !k.cil, kroky = this.kroky.filter(x => x.cil && (!x.ak || x.ak())), poradie = kroky.indexOf(k), nadpis = this.nadpis(k);
     Hlas.stop();
     if (k.v && st.view !== k.v) go(k.v);
+    this.skupina(k.otv);
     el.classList.toggle('velka', velka); el.classList.toggle('tap', this.caka(k)); el.classList.toggle('volne', !!k.volne);
     const tl = k.tl ? k.tl.map(([a, text, hlavne]) => `<button class="btn wide ${hlavne ? 'zel' : 'dve'}" data-spr="${a}">${text}${hlavne ? ikn('sipka', 'za') : ''}</button>`).join('')
       : this.caka(k) ? '' : `<button class="btn zel" data-spr="dalej">Ďalej${ikn('sipka', 'za')}</button>`;
@@ -11404,6 +11711,13 @@ const Sprievodca = {
     const f = el.querySelector('.spr-tlacidla .zel');
     if (f && f.focus) setTimeout(() => f.focus({ preventScroll: true }), 60);
     if (k.cil) setTimeout(() => this.posun(), 80);
+  },
+  // vec v zbalenom riadku karty Ja (otv): sprievodca riadok otvorí a pri ďalšom kroku ho po sebe zbalí
+  skupina(id) {
+    const d = x => document.querySelector(`[data-ja-skup="${x}"]`);
+    if (this.otvoril && this.otvoril !== id) { const x = d(this.otvoril); JA_OTV.delete(this.otvoril); if (x) x.open = false; this.otvoril = ''; }
+    if (!id || JA_OTV.has(id)) return;
+    JA_OTV.add(id); this.otvoril = id; const x = d(id); if (x) x.open = true;
   },
   // posunie stránku tak, aby bolo vidno svietiacu vec aj kartičku pod ňou
   posun() {
@@ -11459,7 +11773,8 @@ const Sprievodca = {
     e.stopPropagation();
     const a = b.dataset.spr;
     if (a === 'dalej') this.dalej();
-    else if (a === 'zavri') { Zvuk.play('tap'); this.zavri(); }
+    // „Teraz nie“ hneď na začiatku nového účtu platí aj pre veľkú prehliadku po uložení profilu (už ju nesľubuje ani neponúkne znova)
+    else if (a === 'zavri') { Zvuk.play('tap'); if (this.kroky === SPR_UCET && k.id === 'vitaj') { this.nechce = true; this.o = {}; } this.zavri(); }
     else if (a === 'citaj') Hlas.citaj(this.nadpis(k) + ' ' + this.veta(k), b);
     else if (a === 'sova') {
       Zvuk.play('hoot'); vibruj(30);
@@ -11506,7 +11821,7 @@ const Sprievodca = {
   },
   zavri(hotovo) {
     const el = this.el; if (!el) return;
-    this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT);
+    this.el = null; Hlas.stop(); clearInterval(this.zivT); clearTimeout(this.odlozT); this.skupina();
     el.classList.add('pryc'); // lietajúca Múdra sa ukáže, až keď sprievodcova zmizne (nikdy nie dve)
     setTimeout(() => { el.remove(); if (!this.el && document.body.classList) document.body.classList.remove('spr-on'); }, 350);
     if (!hotovo) toast(this.o.zavriet || (this.ty() ? 'Sprievodcu spustíš znova v karte Ja.' : 'Sprievodcu pre dieťa nájdete v karte Ja.'));
@@ -11519,13 +11834,13 @@ document.addEventListener('submit', e => {
   const inp = f.querySelector('input'), txt = inp.value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200), C = window.Cloud;
   if (!txt || !C || !C.soc || Date.now() - socPosledna < 350) return;
   // písanie musí mať zapnuté rodič oboch detí (pravidlá to kontrolujú aj na serveri)
-  const So = socC(), pf = So && So.profily[st.priatel];
-  if (!So || !So.profil || !So.profil.pisanie || !pf || !pf.pisanie) { toast('Voľné písanie zapína rodič.'); return; }
+  const So = socC();
+  if (!socMozePisat(st.priatel)) { socPole(); toast('Vlastné slová sú teraz vypnuté.'); return; }
   const kont = socKontrola(txt);
   if (kont) {
     Zvuk.play('bad'); vibruj(30); inp.value = '';
     if (kont === 'slova') socZablokovane(So.pid, txt);
-    toast(kont === 'slova' ? 'Takú správu poslať nemôžeš. Rodič ju uvidí. Skús iné slová.' : 'Telefónne čísla, e-maily a odkazy posielať nemôžeš.');
+    toast(kont === 'slova' ? 'Takú správu poslať nemôžeš. Rodič si ju tu môže pozrieť. Skús iné slová.' : 'Telefónne čísla, e-maily a odkazy posielať nemôžeš.');
     return;
   }
   socPosledna = Date.now(); inp.value = ''; Zvuk.play('tap'); vibruj(15);
@@ -11533,7 +11848,10 @@ document.addEventListener('submit', e => {
   if (ch) { const pr = ch.querySelector('.dm-prazdny'); if (pr) pr.remove(); ch.insertAdjacentHTML('beforeend', `<div class="msg moja posl odosiela">${spravaObsah({ x: txt })}</div>`); ch.scrollTop = ch.scrollHeight; }
   socAkcia(C.soc.posli(st.priatel, { x: txt }), null, () => socZmena());
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sprievodca.el) Sprievodca.zavri(); });
+// ťuknutie na Poslať nesmie zobrať fokus z poľa: ukázali by sa nálepky, tlačidlo by sa pod prstom posunulo a správa by neodišla
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.dm-text button')) e.preventDefault(); });
+// Escape zavrie len sprievodcu, okno pod ním (strom) ostane
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Sprievodca.el) { e.preventDefault(); e.stopImmediatePropagation(); Sprievodca.zavri(); } }, true);
 // karta Tento týždeň sa dá otvoriť aj klávesnicou
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-strom]')) { e.preventDefault(); Strom.ukaz(); } });
 /* Pridať na plochu (verzia 2.4): kreslený návod pre iPhone, iPad, Mac aj Android; kde to prehliadač vie, rovno systémové okno inštalácie */
@@ -12178,7 +12496,7 @@ function dokonci(f) {
     kvizZamkni(druhKvizu(f));
   }
   pripisBody(f.zisk);
-  if (f.typ === 'tema' && !f.ina && f.zisk > 0) Dedinka.temaDna(); // truhlička za každé 3 témy dňa
+  if (f.typ === 'tema' && !f.ina && (f.zisk > 0 || c)) Dedinka.temaDna(); // truhlička za každé 3 témy dňa, raz za deň; aj keď hviezdy za dnes už dal Režim do auta
   // deň (a strom múdrosti) len s aspoň jednou správnou odpoveďou
   if (c && !st.dni.includes(dnes)) { hnPredDnes = hnStupen(); st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); Dedinka.denPribudol(); Dedinka.obnov(); }
   f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : 'bezchyby') : '', { uci: true });
@@ -12252,7 +12570,7 @@ function vyskaHlavicky() {
   try { const t = document.getElementById('top'); if (t && !t.hidden && t.offsetHeight) document.documentElement.style.setProperty('--top-v', Math.ceil(t.getBoundingClientRect().bottom + scrollY) + 'px'); } catch (e) { /* ostane predvolená výška */ }
 }
 // koniec rozbehnutej hry, auta, angličtiny či misie predošlého dieťaťa (zmena dieťaťa, odhlásenie, zmena účtu)
-function zrusAktivity() { try { Hlas.stop(); Hra.zrus(); Auto.zrus(); } catch (e) { /* nič sa nezastaví */ } st.auto = st.ang = st.misia = null; st.flow = null; }
+function zrusAktivity() { try { Hlas.stop(); Hra.zrus(); if (st.auto) Auto.stop(false); } catch (e) { /* nič sa nezastaví */ } st.auto = st.ang = st.misia = null; st.flow = null; }
 function ocisluj() {
   [...main.children].forEach((el, i) => el.style.setProperty('--i', i));
   main.querySelectorAll('.step').forEach(s => [...s.children].forEach((el, j) => el.style.setProperty('--j', j)));
@@ -12475,7 +12793,6 @@ document.addEventListener('click', e => {
   else if (d.go) { Zvuk.play('whoosh'); go(d.go); }
   else if (d.sprievodca !== undefined) Sprievodca.start();
   else if (d.hnitiePrepni !== undefined) { S.set('hnitie-' + (st.dietaId || 'x'), !hnitieZapnute()); Zvuk.play('tap'); toast(hnitieZapnute() ? 'Vädnutie stromu je zapnuté.' : 'Vädnutie stromu je vypnuté.'); render(); }
-  else if (d.socPisanie !== undefined) { const C = window.Cloud, zap = d.socPisanie === '1'; if (C && C.soc && (!zap || confirm('Zapnúť voľné písanie pre ' + st.meno + '? Dieťa bude môcť priateľom písať ľubovoľný text. Uvidia ho len priatelia, ktorým to rodič tiež zapol, a vy ho uvidíte v Posledných správach.'))) socAkcia(C.soc.pisanie(zap), () => { toast(zap ? 'Voľné písanie je zapnuté.' : 'Voľné písanie je vypnuté.'); render(); }); }
   else if (d.socZdielaj !== undefined) {
     const So = socC(), text = 'Pridaj si ma v appke Svetom (svet-za-3-minuty.web.app). Môj kód priateľa: ' + So.profil.kod;
     const kod = So.profil.kod; // zdieľanie ide mimo appky, preto cez rodičovskú bránu
@@ -12573,19 +12890,69 @@ document.addEventListener('click', e => {
     Zvuk.play('start'); renderFlow(); window.scrollTo(0, 0);
   } else if (d.dalej !== undefined && f) {
     if (document.querySelector('.oslava')) return; // pod oslavou sa „Ďalej“ nesmie spustiť druhýkrát (Enter)
+    if (Date.now() - (f.dalejO || 0) < 400) return; // rýchle dvojité ťuknutie nesmie preskočiť krok, ktorý dieťa ešte nevidelo
+    f.dalejO = Date.now();
     Hlas.stop(); f.prave = false;
     if (f.prehra) { f.i = f.kroky.length - 1; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec' && vsetkoZle(f)) { f.zle = true; f.i++; Zvuk.play('whoosh'); renderFlow(); window.scrollTo(0, 0); return; }
     if (f.kroky[f.i + 1].t === 'koniec') {
       const oslava = Oslava.treba(f); dokonci(f);
       // téma dňa: najprv veľká oslava, výsledok až po ťuknutí na Pokračovať
-      if (oslava) { Oslava.ukaz(() => { f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
+      if (oslava) { let raz = false; Oslava.ukaz(() => { if (raz || st.flow !== f) return; raz = true; f.i++; renderFlow(); window.scrollTo(0, 0); }); return; }
     } else Zvuk.play(f.kroky[f.i + 1].t === 'q' && f.kroky[f.i].t !== 'q' ? 'start' : 'whoosh'); // začiatok kvízu: lístok
     f.i++; renderFlow(); window.scrollTo(0, 0);
   } else {
     Zvuk.play('tap');
   }
 });
+
+/* Späť (tlačidlo a gesto telefónu, 34-nativne.js): najprv zavrie okno navrchu, potom ide o krok späť na obrazovke, až z Domova odíde z appky.
+   Vždy ťukne na to isté tlačidlo, na ktoré by ťuklo dieťa, takže PIN rodiča ani zatváranie okien sa neobíde. */
+const Spat = {
+  // [okno, čím sa zavrie]; prázdne = okno sa zavrieť nedá (povinný účet rodiča), Späť len ostane v appke
+  OKNA: [['.strom-okno', '[data-strom-zavri]'], ['.okruh-vyber', '[data-okruh-zavri]'], ['.tyz-okno', '[data-tp-zavri]'], ['.zk-okno', '[data-pr-zavri]'], ['.plocha-okno', '[data-pl="zavri"]'],
+    ['.nov-50', '[data-novinky-ok]'], ['.rodic-okno', ''], ['.os-stredna', '[data-osr="zavri"], [data-ct-os="zavri"]'], ['.oslava', '[data-oslava-dalej]'], ['.akt', '[data-akt="zavri"]'],
+    ['.pm', '[data-pm-ok], [data-pm-preskoc]'], ['.ud', '[data-ud-ok], [data-ud-preskoc]'], ['.tr-okno', '[data-tr="zavri"], [data-tr="super"]']],
+  BEZ_ESC: '.zk-okno, .plocha-okno, .nov-50, .oslava', // okná bez vlastného Escape
+  // obrazovky: prvé viditeľné tlačidlo z prvého výberu, ktorý sedí
+  APPKA: ['[data-auto="stop"]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-dst="zrus"]', '[data-dst="hotovo"]', '[data-izba-spat]', '[data-cesta-spat]', '#main button[aria-label^="Späť"]:not([data-dst])'],
+  BRANA: ['[data-tvorba-spat]', '[data-spat]', '[data-uvod="volba"]', '[data-rodic-spat]', '[data-pr-zmaz-spat]', '[data-rp-panel]', '[data-rp-vyber]'],
+  vidno: el => !!el && !el.disabled && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden',
+  najdi(vyber, kde = document) { return [...kde.querySelectorAll(vyber)].find(this.vidno) || null; },
+  // okno navrchu (podľa z-index, potom podľa poradia), ktoré sa práve nezatvára
+  okno() {
+    const z = el => +getComputedStyle(el).zIndex || 0, v = [...document.querySelectorAll(this.OKNA.map(o => o[0]).join(','))].filter(x => !x.classList.contains('pryc')).sort((a, b) => z(a) - z(b)), el = v[v.length - 1];
+    return el ? { el, tl: this.OKNA.find(o => el.matches(o[0]))[1] } : null;
+  },
+  zavriOkno(o) { const b = o.tl && this.najdi(o.tl, o.el); if (b) b.click(); },
+  // vráti true, keď Späť niečo urobilo (alebo má ostať v appke); false = odísť z appky
+  krok() {
+    if (Prechod.bezi) return true; // obláčiky dedinky práve menia obrazovku, inak by sa hra spustila až po odchode na Domov
+    if (Sprievodca.el) { Sprievodca.zavri(); return true; }
+    const o = this.okno(); if (o) { this.zavriOkno(o); return true; }
+    if (st.faza === 'appka' && DedScena.menu) { DedScena.menuPrepni(false); return true; }
+    for (const s of st.faza === 'appka' ? this.APPKA : this.BRANA) { const b = this.najdi(s); if (b) { b.click(); return true; } }
+    if (st.faza === 'appka' && st.view !== 'domov') { go('domov'); return true; }
+    // výber dieťaťa otvorený z appky: Späť sa vráti k tomu istému dieťaťu (iné dieťa ďalej chráni PIN)
+    const d = st.faza === 'vyber' && st.dietaId && [...document.querySelectorAll('[data-dieta]')].find(x => x.dataset.dieta === st.dietaId); if (d) { d.click(); return true; }
+    return false;
+  },
+};
+// Rýchle druhé ťuknutie na to isté miesto patrí prvému: keď prvé zmenilo obrazovku alebo okno, druhé by trafilo tlačidlo,
+// ktoré sa tam práve objavilo (zavrieť tému → profil → výber dieťaťa). Na tej istej obrazovke (hry, PIN) sa neruší nič.
+const Dvojtuk = {
+  posl: null,
+  kde() { const o = Spat.okno(); return [st.faza, st.view, !!st.flow, !!st.hra, !!st.ang, !!st.misia, !!st.auto, o ? o.tl : ''].join('/'); },
+  druhe(x, y, t) { const p = this.posl, k = this.kde(); if (p && t - p.t < 350 && Math.hypot(x - p.x, y - p.y) < 24 && k !== p.k) return true; this.posl = { x, y, t, k }; return false; },
+};
+if (typeof addEventListener === 'function') addEventListener('click', e => { if (e.isTrusted && e.detail && Dvojtuk.druhe(e.clientX, e.clientY, e.timeStamp)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; const o = Spat.okno(); if (o && o.el.matches(Spat.BEZ_ESC)) { e.preventDefault(); Spat.zavriOkno(o); } });
+// klávesnica pod otvoreným oknom: Enter, medzerník a Tab najprv presunú fokus do okna (druhý Enter by otvoril to isté okno ešte raz)
+document.addEventListener('keydown', e => {
+  if (!['Enter', ' ', 'Tab'].includes(e.key) || Sprievodca.el) return;
+  const o = Spat.okno(); if (!o || o.el.contains(e.target)) return;
+  e.preventDefault(); e.stopPropagation(); const b = Spat.najdi('button, input, [tabindex]', o.el); if (b) b.focus();
+}, true);
 
 document.getElementById('av').innerHTML = owl('hi');
 document.getElementById('star-ico').innerHTML = ikn('hviezda');
@@ -15215,7 +15582,8 @@ import {
   EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
-  initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache,
+  initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
+  runTransaction,
   terminate, clearIndexedDbPersistence, waitForPendingWrites,
   collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -15234,7 +15602,10 @@ const app = initializeApp({
 const auth = getAuth(app);
 auth.languageCode = 'sk';
 let db;
-try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
+// viac kariet naraz (appka z plochy a karta v prehliadači majú spoločnú pamäť): bez toho druhá karta nič nezapíše do zariadenia.
+// Karty sa dohovárajú cez localStorage; keď je plná alebo vypnutá, databáza by sa zastavila, preto sa to najprv vyskúša.
+const pamatOk = (() => { try { localStorage.setItem('svet3:skuska', 'x'.repeat(50000)); localStorage.removeItem('svet3:skuska'); return true; } catch (e) { return false; } })();
+try { db = initializeFirestore(app, { localCache: persistentLocalCache(pamatOk ? { tabManager: persistentMultipleTabManager() } : undefined) }); } catch (e) { db = getFirestore(app); }
 if (lokalne) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8180);
@@ -15276,7 +15647,9 @@ const noveId = () => 'd' + Date.now().toString(36) + Math.random().toString(36).
 const zoradene = o => o ? Object.keys(o).sort().map(k => k + '=' + o[k]).join(',') : '';
 const otlacok = d => JSON.stringify([d.meno, d.vek, zoradene({ ...AV_ZAKLAD, ...d.avatar }), d.body || 0, d.done || [], d.fav || [], d.dni || [], d.odznaky || [], zoradene(d.kedy), d.chyby || [], d.vybrate || []]);
 let odber = null, odberRodic = null, casovac = null;
-let odberDedinky = null, dedinkaId = null, casovacDedinky = null, dedinkaCaka = null; // dedinka aktívneho dieťaťa
+let zaklad = null; // stav aktívneho dieťaťa, od ktorého sa ráta, čo treba poslať do cloudu (32-cloud-ukladanie.js)
+let odberDedinky = null, dedinkaId = null, casovacDedinky = null; // dedinka aktívneho dieťaťa
+let odberPostupu = null, postupId = null, casovacPostupu = null; // misie, angličtina a hry aktívneho dieťaťa (hra/postup)
 // prihlásenie cez Google v appke na ploche odchádza na stránku Googlu a vracia sa späť (do 3 minút)
 let dokoncujeGoogle = Date.now() - (S.get('presmerovanie', 0) || 0) < 180000;
 
@@ -15367,13 +15740,14 @@ const Cloud = {
     clearTimeout(casovac);
     this.stavUlozenia = 'Ukladá sa…'; obnovStav();
     casovac = setTimeout(ulozAktivne, 800);
+    pokrokOznac(); // hneď aj do zariadenia: karta sa môže zavrieť skôr, než sa stihne odoslať
   },
-  ulozHned() { if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
+  ulozHned() { postupHned = true; if (casovac) { clearTimeout(casovac); ulozAktivne(); } ulozDedinkuHned(); },
   // dedinka dieťaťa (rodiny/<uid>/deti/<id>/hra/dedinka): zmena sa uloží o chvíľu; pred zápisom sa uloží aj pokrok (pravidlá porovnávajú minuté hviezdy s `body`)
   naplanujDedinku(id) {
-    if (!this.pouzivatel || !id) return;
-    clearTimeout(casovacDedinky); dedinkaCaka = id;
-    casovacDedinky = setTimeout(ulozDedinkuHned, 800);
+    if (!this.pouzivatel || !id || Dedinka.id !== id || !Dedinka.d) return;
+    dedinkaOznac(id);
+    clearTimeout(casovacDedinky); casovacDedinky = setTimeout(ulozDedinkuHned, 800);
   },
   async akcia(co, email, heslo, heslo2) {
     const prihlasuje = ['google', 'prihlas', 'registruj'].includes(co);
@@ -15415,11 +15789,14 @@ const Cloud = {
         Rodic.zamkni();
         // po odhlásení nič z účtu neostane v prehliadači: kópia databázy (mená, správy, PIN v podobe hashu) a údaje detí v pamäti zariadenia.
         // Len keď sa všetko stihlo uložiť; bez internetu kópiu necháme, aby sa neuložený pokrok nestratil.
-        const ulozene = await Promise.race([waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000))]);
+        const uid = this.pouzivatel ? this.pouzivatel.uid : '', ulozene = await Promise.race([vsetkoUlozene(), new Promise(r => setTimeout(() => r(false), 5000))]);
+        if (uid && !ulozene) S.set('neulozene-' + uid, this.deti.map(x => x.id)); else if (uid) zabudni(k => k === 'neulozene-' + uid);
         await signOut(auth);
         if (ulozene) {
-          try { Object.keys(localStorage).filter(k => /^svet3:(aktivne$|dedinka-|soc-caka-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-          try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
+          // iný účet v tomto zariadení ešte čaká na odoslanie: jeho postup je len tu, kópia databázy preto ostane, kým sa neodošle
+          const caka = kluceZariadenia().filter(k => k.startsWith('neulozene-')), ich = caka.flatMap(k => [].concat(S.get(k, [])));
+          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-)/.test(k) && !ich.some(id => k.includes('-' + id)));
+          if (!caka.length) try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
           location.reload(); // nová, prázdna databáza pre ďalšie prihlásenie
           return;
         }
@@ -15449,6 +15826,7 @@ const Cloud = {
   },
   // uloženie z tvorby postavičky (nové dieťa alebo úprava existujúceho)
   ulozDieta(u) {
+    this.ulozHned(); // rozrobený pokrok najprv, nech ho úprava profilu neprepíše
     const id = u.id || noveId(), stare = this.deti.find(x => x.id === id);
     if (stare && maRodica() && !Rodic.jeOdomknute()) u.vek = stare.vek; // vek mení len odomknutý rodič
     const zaklad = zakladPokroku(u, id, stare);
@@ -15459,8 +15837,10 @@ const Cloud = {
       ...pokrokDieta(zaklad),
       poradie: stare ? stare.poradie : Date.now(),
     };
-    if (stare) Object.assign(stare, d); else this.deti.push({ id, ...d });
-    zapis(id, d); zapisStat();
+    // existujúcemu dieťaťu sa mení len meno, vek a postavička, pokrok v cloude ostáva (mohol medzitým pribudnúť inde)
+    if (stare) { const z = Zluc.odtlac({ ...d, meno: stare.meno, vek: stare.vek, avatar: stare.avatar }); Object.assign(stare, d); cakaPridaj(id, z, Zluc.odtlac(d)); posli(); }
+    else { this.deti.push({ id, ...d }); zapis(id, d); }
+    zapisStat();
     this.vyber(id, stare ? 'ja' : 'domov');
     // nové dieťa: Sovička ukáže appku; pri úplne novom účte rodičovi celú prehliadku
     if (!stare) { S.set('videl-verziu', VERZIA_APPKY); if (typeof Novinky !== 'undefined') Novinky.bolo = true; const rodic = this.novyUcet; this.novyUcet = false; setTimeout(() => Sprievodca.start(rodic ? SPR_RODIC : SPR_KROKY), 1500); }
@@ -15468,10 +15848,11 @@ const Cloud = {
   zmazDieta(id) {
     Rodic.zamkni();
     if (dedinkaId === id) dedinkaStop();
-    deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id, 'hra', 'dedinka')).catch(() => {});
+    delete caka.pokrok[id]; delete caka.dedinka[id]; delete caka.postup[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
     S.set('pokrok-hotovo-' + this.pouzivatel.uid, true);
     this.deti = this.deti.filter(x => x.id !== id);
-    deleteDoc(doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id)).catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
+    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(doc(kde, 'hra', 'postup')); zm.delete(kde); // naraz, aby po dieťati nič neostalo
+    zm.commit().catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
     // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže
     if (this.deti.length && statPovolene()) zapisStat(); else deleteDoc(doc(db, 'statistiky', this.pouzivatel.uid)).catch(() => {});
@@ -15488,17 +15869,61 @@ addEventListener('pagehide', () => Cloud.ulozHned());
 
 // ---- Priatelia (verzia 2.0): verejný profil profily/<id dieťaťa>, kód kody/<KÓD>, žiadosti a priatelia pod profilom,
 // správy rozhovory/<id1_id2>/spravy. Čo kto smie, stráži firestore.rules (len nálepky a hotové vety, len medzi priateľmi).
-const Soc = { pid: null, nacitane: false, zapnute: false, profil: null, ziadosti: [], priatelia: {}, profily: {}, spravy: {}, citane: {} };
+const Soc = { pid: null, nacitane: false, zapnute: false, profil: null, overene: false, ziadosti: [], priatelia: {}, profily: {}, spravy: {}, citane: {} }; // overene: profil je zo servera, nie z pamäte zariadenia
+const socOverene = new Set(); // odosielatelia žiadostí, ktorých profil sme už overili
 const socCitanie = {}; // čo sme už zapísali ako prečítané
 let socOdbery = [], socZozn = [], socPriatelia = {}, socZoznamy = false, socOtlacok = '';
 const rozhovor = (a, b) => [a, b].sort().join('_');
+// odoslané žiadosti, na ktoré sa čaká: v zariadení a v rodiny/<uid>/deti/<id>/hra/ziadosti (vidí ich aj druhé zariadenie a dajú sa zmazať spolu s dieťaťom)
+const cakaDoc = pid => doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', pid, 'hra', 'ziadosti'), cakaZoznam = pid => S.get('soc-caka-' + pid, []);
+function cakaZmen(pid, komu, meno) { // meno null = už sa nečaká
+  S.set('soc-caka-' + pid, [...cakaZoznam(pid).filter(x => x.pid !== komu), ...(meno === null ? [] : [{ pid: komu, meno }])]);
+  setDoc(cakaDoc(pid), { komu: { [komu]: meno === null ? deleteField() : meno }, upravene: serverTimestamp() }, { merge: true }).catch(() => {});
+}
+async function cakaNacitaj(pid) {
+  const s = await getDocFromServer(cakaDoc(pid)); if (Soc.pid !== pid) return;
+  const komu = (s.exists() && s.data().komu) || {}, tu = cakaZoznam(pid);
+  S.set('soc-caka-' + pid, [...tu, ...Object.keys(komu).filter(p => !tu.some(x => x.pid === p)).map(p => ({ pid: p, meno: String(komu[p]) }))]);
+  tu.filter(x => !(x.pid in komu)).forEach(x => cakaZmen(pid, x.pid, x.meno));
+}
+// Vybavená žiadosť (prijatá aj odmietnutá) u kamaráta už nie je a cloud ju nedá prečítať: ticho zmizne zo zoznamu, dieťa nedostane správu o odmietnutí.
+// Bez internetu sa nič nemení.
+let cakaOverene = 0;
+async function cakaOver(pid, hned) {
+  if (!hned && Date.now() - cakaOverene < 15000) return;
+  cakaOverene = Date.now(); const u = Cloud.pouzivatel;
+  for (const x of cakaZoznam(pid)) {
+    const je = await getDocFromServer(doc(db, 'profily', x.pid, 'ziadosti', pid)).then(s => s.exists(), e => !(e && e.code === 'permission-denied'));
+    if (Soc.pid !== pid || Cloud.pouzivatel !== u) return;
+    if (!je) { cakaZmen(pid, x.pid, null); socObnov(); }
+  }
+}
+// Vlastné texty, ktoré cloud ešte nepotvrdil ({ id, f }, bez textu). Keď ich medzitým odmietne (rodič vypol voľné písanie), dieťa sa to dozvie aj po novom otvorení appky.
+const textyCaka = pid => S.get('soc-texty-' + pid, []), textyTeraz = new Set(); // textyTeraz: poslané v tomto otvorení, výsledok príde rovno
+const textZapis = (pid, id, f) => S.set('soc-texty-' + pid, [...textyCaka(pid).filter(x => x.id !== id), ...(f ? [{ id, f }] : [])].slice(-50));
+const sprava = (pid, f, id) => doc(db, 'rozhovory', rozhovor(pid, f), 'spravy', id);
+// prečo text neprešiel: opýta sa servera, či je voľné písanie zapnuté obom
+async function textNeodisiel(pid, f) {
+  const [a, b] = await Promise.all([pid, f].map(p => getDocFromServer(doc(db, 'profily', p)).then(s => s.data() || {}))).catch(() => [{}, {}]);
+  return typeof socTextNeodisiel === 'function' ? socTextNeodisiel(f, !!(a.zapnute && b.zapnute && !(a.pisanie && b.pisanie))) : 'Správa sa neposlala.';
+}
+async function textySkontroluj(pid) {
+  if (!textyCaka(pid).some(x => !textyTeraz.has(x.id))) return;
+  await waitForPendingWrites(db);
+  for (const x of textyCaka(pid).filter(x => !textyTeraz.has(x.id))) {
+    if (Soc.pid !== pid) return;
+    const je = (await getDocFromServer(sprava(pid, x.f, x.id))).exists(), pr = je || (await getDocFromServer(doc(db, 'profily', pid, 'priatelia', x.f))).exists();
+    textZapis(pid, x.id);
+    if (!je && pr) { const t = await textNeodisiel(pid, x.f); if (Soc.pid === pid) { toast(t); socObnov(); } }
+  }
+}
 const socObnov = () => { if (typeof socZmena === 'function') socZmena(); };
 const KOD_SLOVA = ['SOVA', 'DUHA', 'VLAK', 'RYBA', 'KOLO', 'SLON', 'MRAK', 'KVET', 'LIST', 'ZAJO'], KOD_ZNAKY = 'ABCDEFGHJKMNPRSTUVXYZ23456789';
 const novyKod = () => KOD_SLOVA[Math.floor(Math.random() * KOD_SLOVA.length)] + '-' + Array.from({ length: 4 }, () => KOD_ZNAKY[Math.floor(Math.random() * KOD_ZNAKY.length)]).join('');
 function socZastav() {
   [...socOdbery, ...socZozn].forEach(f => f()); Object.values(socPriatelia).forEach(f => f());
   socOdbery = []; socZozn = []; socPriatelia = {}; socZoznamy = false; socOtlacok = '';
-  Object.assign(Soc, { pid: null, nacitane: false, zapnute: false, profil: null, ziadosti: [], priatelia: {}, profily: {}, spravy: {}, citane: {} });
+  Object.assign(Soc, { pid: null, nacitane: false, zapnute: false, profil: null, overene: false, ziadosti: [], priatelia: {}, profily: {}, spravy: {}, citane: {} });
 }
 function socStart(pid) {
   if (Soc.pid === pid && socOdbery.length) return;
@@ -15507,7 +15932,7 @@ function socStart(pid) {
   Soc.pid = pid;
   socOdbery.push(onSnapshot(doc(db, 'profily', pid), { includeMetadataChanges: true }, sn => {
     if (Soc.pid !== pid) return;
-    Soc.profil = sn.exists() ? sn.data() : null; Soc.zapnute = !!(Soc.profil && Soc.profil.zapnute); Soc.nacitane = true;
+    Soc.profil = sn.exists() ? sn.data() : null; Soc.zapnute = !!(Soc.profil && Soc.profil.zapnute); Soc.nacitane = true; Soc.overene = !sn.metadata.fromCache;
     // zoznamy až keď cloud profil naozaj má (inak ich pravidlá odmietnu)
     if (Soc.zapnute && !socZoznamy && !sn.metadata.hasPendingWrites) socZoznamyStart(pid);
     if (Soc.zapnute) socUlozProfil(); // pokrok mohol pribudnúť na inom telefóne alebo kým sa načítaval profil
@@ -15518,19 +15943,21 @@ function socZoznamyStart(pid) {
   socZozn.forEach(f => f()); socZozn = []; socZoznamy = true;
   // pri chybe (napríklad profil sa ešte len ukladá) skúsime znova o chvíľu
   const znova = () => { if (Soc.pid !== pid || !socZoznamy) return; socZozn.forEach(f => f()); socZozn = []; socZoznamy = false; setTimeout(() => { if (Soc.pid === pid && Soc.zapnute && !socZoznamy) socZoznamyStart(pid); }, 3000); };
-  socZozn.push(onSnapshot(collection(db, 'profily', pid, 'ziadosti'), sn => {
+  socZozn.push(onSnapshot(query(collection(db, 'profily', pid, 'ziadosti'), orderBy('kedy'), limit(30)), sn => {
     Soc.ziadosti = sn.docs.map(x => ({ id: x.id, ...x.data() })); socObnov();
     // žiadosť od dieťaťa, ktorého profil už neexistuje (zmazaný účet), sa uprace
-    sn.docs.forEach(x => getDocFromServer(doc(db, 'profily', x.id)).then(p => { if (!p.exists()) return deleteDoc(x.ref); }).catch(() => {}));
+    sn.docs.filter(x => !socOverene.has(x.id)).forEach(x => { socOverene.add(x.id); getDocFromServer(doc(db, 'profily', x.id)).then(p => { if (!p.exists()) return deleteDoc(x.ref); }).catch(() => socOverene.delete(x.id)); });
   }, znova));
   socZozn.push(onSnapshot(collection(db, 'profily', pid, 'priatelia'), sn => {
     const ids = sn.docs.map(x => x.id);
     Soc.priatelia = Object.fromEntries(ids.map(f => [f, true]));
     ids.filter(f => !socPriatelia[f]).forEach(f => socSleduj(pid, f));
     Object.keys(socPriatelia).filter(f => !ids.includes(f)).forEach(f => { socPriatelia[f](); delete socPriatelia[f]; delete Soc.profily[f]; delete Soc.spravy[f]; });
-    S.set('soc-caka-' + pid, S.get('soc-caka-' + pid, []).filter(x => !ids.includes(x.pid)));
+    cakaZoznam(pid).filter(x => ids.includes(x.pid)).forEach(x => cakaZmen(pid, x.pid, null));
     socObnov();
   }, znova));
+  cakaNacitaj(pid).catch(() => {}).then(() => { if (Soc.pid === pid) cakaOver(pid, true); });
+  textySkontroluj(pid).catch(() => {});
 }
 function socSleduj(pid, f) {
   const a = onSnapshot(doc(db, 'profily', f), sn => { Soc.profily[f] = sn.exists() ? sn.data() : null; socObnov(); }, () => {});
@@ -15546,14 +15973,14 @@ function socSleduj(pid, f) {
   const c = onSnapshot(doc(db, 'rozhovory', rozhovor(pid, f), 'citane', f), sn => { const k = sn.exists() && sn.data({ serverTimestamps: 'estimate' }).kedy; Soc.citane[f] = k && k.toMillis ? k.toMillis() : 0; socObnov(); }, () => {});
   socPriatelia[f] = () => { a(); b(); c(); };
 }
-// verejný profil: len meno, postavička a pokrok z hry; body za týždeň = body - tyzStart (od pondelka)
+// verejný profil: len meno, postavička a pokrok z hry; body za týždeň = body - tyzStart (od pondelka). Voľné písanie tu nie je: mení ho len Soc.pisanie
 function socData(kod, zapnute = true) {
   const p = Soc.profil, tk = tyzKluc(), body = Math.max(0, Math.round(st.body || 0));
   return {
     meno: (st.meno || 'Dieťa').slice(0, 20), avatar: { ...st.avatar }, body, seria: Math.min(5000, seria()), temy: Math.min(1000, st.done.filter(byId).length),
     odznaky: Math.min(500, st.odznaky.length), posledne: st.odznaky.slice(-5), tyzKey: tk,
     tyzStart: p && p.tyzKey === tk ? Math.min(p.tyzStart, body) : p ? Math.min(p.body, body) : body,
-    kod, rodina: Cloud.pouzivatel.uid, zapnute, pisanie: !!(p && p.pisanie),
+    kod, rodina: Cloud.pouzivatel.uid, zapnute,
   };
 }
 function socUlozProfil() {
@@ -15561,13 +15988,20 @@ function socUlozProfil() {
   const p = Soc.profil, d = socData(p.kod), o = JSON.stringify(d);
   if (o === socOtlacok) return;
   socOtlacok = o;
-  const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart', 'pisanie'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar);
+  const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar);
   if (rovnake) return; // bez zmeny nič nezapisujeme
-  setDoc(doc(db, 'profily', Soc.pid), { ...d, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+  // len pokrok: zapnutie, kód a voľné písanie mení iba rodič, zariadenie so starším stavom ich nesmie vrátiť späť
+  const { kod, rodina, zapnute, ...pokrok } = d;
+  updateDoc(doc(db, 'profily', Soc.pid), { ...pokrok, upravene: serverTimestamp() }).catch(() => { socOtlacok = ''; });
+}
+// zmena profilu spolu so zmazaním jeho kódu; keď kód už neexistuje (cloud také mazanie odmietne), urobí sa len zmena profilu
+async function sKodom(kod, zmena) {
+  const davka = async sKodu => { const b = writeBatch(db); zmena(b); if (sKodu) b.delete(doc(db, 'kody', kod)); await b.commit(); };
+  try { await davka(!!kod); } catch (e) { if (!kod || !e || e.code !== 'permission-denied') throw e; await davka(false); }
 }
 function socZmaz(id) {
-  zmazPriatelov(id, false).catch(() => {});
   if (Soc.pid === id) socZastav();
+  zmazNeskor({ d: id });
 }
 Object.assign(Soc, {
   async zapni() {
@@ -15576,26 +16010,33 @@ Object.assign(Soc, {
     for (let pokus = 0; pokus < 6; pokus++) {
       const kod = novyKod();
       if ((await getDoc(doc(db, 'kody', kod))).exists()) continue;
-      const b = writeBatch(db);
-      b.set(doc(db, 'profily', pid), { ...socData(kod), upravene: serverTimestamp() });
+      const b = writeBatch(db), d = { ...socData(kod), upravene: serverTimestamp() };
+      b.set(doc(db, 'profily', pid), d, { mergeFields: Object.keys(d) }); // voľné písanie ostane, aké bolo
       b.set(doc(db, 'kody', kod), { pid, rodina: Cloud.pouzivatel.uid });
       try { await b.commit(); return true; } catch (e) { if ((e && e.code !== 'permission-denied') || pokus === 5) throw e; }
     }
     throw 'Kód sa nepodarilo vytvoriť, skúste znova.';
   },
-  // rodič zapne alebo vypne voľné písanie (v správach naň musia mať povolenie obe deti)
-  async pisanie(v) {
-    const p = Soc.profil;
-    if (!p) return;
-    await setDoc(doc(db, 'profily', Soc.pid), { ...socData(p.kod), pisanie: !!v, upravene: serverTimestamp() });
+  // Rodič zapne alebo vypne voľné písanie jedného dieťaťa (v správach ho musia mať zapnuté obe deti). Transakcia ide rovno na server:
+  // bez internetu zlyhá, nečaká vo fronte a prepínač ukazuje, čo naozaj platí. Pravidlá zmenu pustia len s časom pisanieKedy.
+  async pisanie(pid, v) {
+    if (navigator.onLine === false) throw { code: 'unavailable' };
+    const ref = doc(db, 'profily', pid), do_ = Date.now() + 10000;
+    Soc.pisanieCaka = pid;
+    try {
+      await runTransaction(db, async t => {
+        if (Date.now() > do_) throw { code: 'unavailable' }; // pri zlom spojení neskúšať donekonečna
+        if (!(await t.get(ref)).exists()) throw { code: 'not-found' };
+        t.update(ref, { pisanie: !!v, pisanieKedy: serverTimestamp(), upravene: serverTimestamp() });
+      });
+      for (let i = 0; i < 30 && Soc.pid === pid && Soc.profil && !!Soc.profil.pisanie !== !!v; i++) await new Promise(r => setTimeout(r, 100)); // kým to ukáže aj prepínač
+    } finally { Soc.pisanieCaka = null; }
   },
   async vypni() {
     const p = Soc.profil;
     if (!p) return;
-    const b = writeBatch(db);
-    b.set(doc(db, 'profily', Soc.pid), { ...socData('', false), upravene: serverTimestamp() });
-    if (p.kod) b.delete(doc(db, 'kody', p.kod));
-    await b.commit();
+    const ref = doc(db, 'profily', Soc.pid), d = { ...socData('', false), upravene: serverTimestamp() };
+    await sKodom(p.kod, b => b.update(ref, d));
   },
   async ziadost(text) {
     const c = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -15612,7 +16053,7 @@ Object.assign(Soc, {
     try {
       await setDoc(doc(db, 'profily', ciel, 'ziadosti', Soc.pid), { meno: (st.meno || 'Dieťa').slice(0, 20), avatar: { ...st.avatar }, rodina: Cloud.pouzivatel.uid, kedy: serverTimestamp() });
     } catch (e) { if (e && e.code === 'permission-denied') throw 'Žiadosť už čaká, alebo má kamarát priateľov vypnutých.'; throw e; }
-    S.set('soc-caka-' + Soc.pid, [...S.get('soc-caka-' + Soc.pid, []).filter(x => x.pid !== ciel), { pid: ciel, meno: cp.exists() ? cp.data().meno : kod }]);
+    cakaZmen(Soc.pid, ciel, cp.exists() ? cp.data().meno : kod);
     return 'ziadost';
   },
   async prijmi(f) {
@@ -15620,19 +16061,26 @@ Object.assign(Soc, {
     b.set(doc(db, 'profily', Soc.pid, 'priatelia', f), { kedy: serverTimestamp() });
     b.set(doc(db, 'profily', f, 'priatelia', Soc.pid), { kedy: serverTimestamp() });
     b.delete(doc(db, 'profily', Soc.pid, 'ziadosti', f));
+    const pid = Soc.pid;
     await b.commit();
+    deleteDoc(doc(db, 'profily', f, 'ziadosti', pid)).catch(() => {}); // keď si žiadosť poslali navzájom, aj tá druhá je vybavená
   },
+  overCaka: () => { if (Soc.pid && Soc.zapnute) cakaOver(Soc.pid); },
   odmietni: f => deleteDoc(doc(db, 'profily', Soc.pid, 'ziadosti', f)),
   async odober(f) {
     const pid = Soc.pid, b = writeBatch(db);
     b.delete(doc(db, 'profily', pid, 'priatelia', f));
     b.delete(doc(db, 'profily', f, 'priatelia', pid));
-    await b.commit();
-    zmazRozhovor(pid, f).catch(() => {}); // po odobratí priateľa sa zmažú aj správy (neskôr by ich už nebolo ako nájsť)
+    const hotovo = b.commit();
+    zmazNeskor({ d: pid, f }); // po odobratí priateľa sa zmažú aj správy; zapíše sa hneď, aby to platilo aj bez internetu
+    await hotovo;
   },
   posli(f, m) {
     if (!Soc.priatelia[f]) return Promise.reject('Už nie ste priatelia.');
-    return addDoc(collection(db, 'rozhovory', rozhovor(Soc.pid, f), 'spravy'), { od: Soc.pid, ...m, kedy: serverTimestamp() });
+    const pid = Soc.pid, ref = doc(collection(db, 'rozhovory', rozhovor(pid, f), 'spravy')), z = setDoc(ref, { od: pid, ...m, kedy: serverTimestamp() });
+    if (!m.x) return z;
+    textyTeraz.add(ref.id); textZapis(pid, ref.id, f);
+    return z.then(() => textZapis(pid, ref.id), async e => { textZapis(pid, ref.id); throw e && e.code === 'permission-denied' ? await textNeodisiel(pid, f) : e; });
   },
   // pochvala témou všetkým priateľom naraz
   pochval(t, h) { return Promise.allSettled(Object.keys(Soc.priatelia).map(f => Soc.posli(f, { t, h }))).then(v => { if (v.length && !v.some(x => x.status === 'fulfilled')) throw 'Správa sa nikomu nedostala.'; return v; }); },
@@ -15657,40 +16105,246 @@ Cloud.rodicDietaOtvor = id => { const d = Cloud.dieta(id); if (!d) return false;
 Cloud.rodicDietaZavri = () => socZastav();
 
 /* Dedinka (5.1): živý odber dokumentu hra/dedinka aktívneho dieťaťa. Server povie, že dokument nie je = migrácia starého účtu (štartová dedinka a
-   uvítacia truhlička); prázdna odpoveď z pamäte sa ignoruje. Vlastné neuložené zmeny majú prednosť pred cloudom. */
+   uvítacia truhlička); prázdna odpoveď z pamäte sa ignoruje.
+   5.17: neodoslané zmeny čakajú v caka.dedinka, viď nižšie. */
+/* 5.17: ukladanie z viacerých zariadení. Každá zmena pokroku aj dedinky ostáva v zariadení (kľúč pokrok-caka- a dedinka-caka-), kým ju cloud nepotvrdí:
+   { z: stav, od ktorého sa začalo, d: stav teraz, p: posledný pokus o zápis (d: čo posielal, i: jeho značka), o: novší stav, ktorý v cloude prepísala stará appka }.
+   Pri odoslaní sa prečíta, čo je v cloude, rozdiel medzi z a d sa k tomu pripočíta (Zluc v 03-zaklad-temy-body.js) a zapíše sa výsledok.
+   Dve zariadenia si tak nič neprepíšu a zmena sa nezapočíta dvakrát ani vtedy, keď sa odpoveď cloudu stratí (pokus p). */
+const caka = { pokrok: {}, dedinka: {}, postup: {} }; // pokrok: aj hv = hviezdy za misiu a kvízik dňa, o ktorých cloud ešte nevie (Zluc.odmeny)
+const postupZakaz = {}; // deti, ktorých hra/postup cloud neprijal (pravidlá ešte nie sú nasadené): ostáva v zariadení, skúsi sa o 10 minút
+const zakazany = id => Date.now() - (postupZakaz[id] || 0) < 600000;
+const neposlane = id => !!(caka.pokrok[id] || caka.dedinka[id] || (caka.postup[id] && !zakazany(id)));
+let dedZaklad = null, posiela = null, odmietnute = '', dedZapisane = 0, znovaCas = null;
+const kluceZariadenia = () => { try { return Object.keys(localStorage).filter(k => k.startsWith('svet3:')).map(k => k.slice(6)); } catch (e) { return []; } };
+const zabudni = ktore => { Object.keys(S.mem).filter(ktore).forEach(k => delete S.mem[k]); kluceZariadenia().filter(ktore).forEach(k => { try { localStorage.removeItem('svet3:' + k); } catch (e) {} }); };
+const rovnake = (a, b) => Zluc.kan(a) === Zluc.kan(b);
+const dedTelo = x => Dedinka.telo.call({ d: Dedinka.cisti(x) });
+// každá otvorená karta má vlastné kľúče a drží zámok so svojím menom; čo ostalo po zavretej karte, prevezme ďalšia
+const KARTA = Math.random().toString(36).slice(2, 8), zamky = navigator.locks; let poradieZapisu = 0, odlozene = false;
+const novaZnacka = () => KARTA + '.' + (++poradieZapisu).toString(36);
+if (zamky) zamky.request('svet3-karta-' + KARTA, () => new Promise(() => {})).catch(() => {});
+function cakaUloz(co, id) { const k = co + '-caka-' + id + '-' + KARTA, c = caka[co][id]; if (c) S.set(k, c); else zabudni(x => x === k); }
+function cakaPridaj(id, z, d) {
+  const r = Zluc.rozdiel(z, d), c = caka.pokrok[id]; if (!r) return;
+  caka.pokrok[id] = c ? { ...c, d: Zluc.pouzi(c.d, r) } : { z, d }; cakaUloz('pokrok', id);
+}
+function pokrokOznac() { if (!zaklad) return; const d = Zluc.odtlac(st); cakaPridaj(st.dietaId, zaklad, d); zaklad = d; }
+function dedinkaOznac(id) { const d = Zluc.kopia(Dedinka.telo()); caka.dedinka[id] = caka.dedinka[id] ? { ...caka.dedinka[id], d } : { z: dedZaklad, d }; cakaUloz('dedinka', id); }
+/* Misie, angličtina a hry (Postup v 17b) sú v zariadení vo svojich kľúčoch. postup-stav- je stav, ktorý už je zaradený alebo v cloude; čo je v kľúčoch navyše,
+   sa zaradí. Tak sa prenesú údaje spred 5.17 (stav ešte nie je) aj to, čo zapísala stará appka v inej karte. */
+function postupZarad(id) {
+  const k = 'postup-stav-' + id, d = Postup.stav(id), z = S.get(k, null) || Postup.prazdny(), c = caka.postup[id]; if (rovnake(z, d)) return false;
+  const n = c ? { ...c, d: Zluc.postup(z, d, c.d) } : { z, d }; caka.postup[id] = n; cakaUloz('postup', id); S.set(k, d);
+  if (k in S.mem) { if (c) n.d = { ...n.d, poc: c.d.poc, skup: c.d.skup }; else n.z = { ...n.z, poc: d.poc, skup: d.skup }; cakaUloz('postup', id); } // plná pamäť: stav sa nezapísal a po otvorení by sa počty pripočítali znova, preto počkajú
+  return true;
+}
+// samotné počítadlo hier nestojí za zápis po každej hre: ide s ďalšou zmenou, po piatich hrách alebo pri odchode z appky
+let postupHned = true;
+const postupZrely = c => postupHned || !!c.p || c.d.poc - c.z.poc >= 5 || !rovnake({ ...c.z, poc: 0 }, { ...c.d, poc: 0 });
+Cloud.postupZmena = (id, odmena) => {
+  if (!Cloud.pouzivatel) return; const c = caka.pokrok[id];
+  if (odmena && c) { caka.pokrok[id] = { ...c, hv: Zluc.odmeny(c.hv, { [odmena.k]: novaZnacka() + ':' + odmena.n }) }; cakaUloz('pokrok', id); } // hviezdy a ich značka idú do cloudu jedným zápisom
+  if (postupZarad(id)) { clearTimeout(casovacPostupu); casovacPostupu = setTimeout(posli, 1500); }
+};
+// neodoslané zmeny zo zavretých kariet (zatvorenie, pád, výpadok internetu)
+async function cakaObnov(deti) {
+  let otvorene = []; try { if (zamky) otvorene = (await zamky.query()).held.map(x => x.name.replace('svet3-karta-', '')); } catch (e) {}
+  const ok = { pokrok: x => x && typeof x === 'object' && Array.isArray(x.done), dedinka: x => x && typeof x === 'object' && x.miesta && typeof x.miesta === 'object' && !!x.cesta, postup: x => x && typeof x === 'object' && !!x.mis };
+  for (const d of deti) for (const co of ['pokrok', 'dedinka', 'postup']) for (const k of kluceZariadenia().filter(x => x.startsWith(co + '-caka-' + d.id + '-'))) {
+    const karta = k.split('-').pop(); if (karta === KARTA || otvorene.includes(karta)) continue;
+    const n = S.get(k, null), c = caka[co][d.id];
+    if (c && n && n.p) { odlozene = true; continue; } // najprv treba zistiť, či jej pokus prešiel: príde na rad po odoslaní tejto
+    zabudni(x => x === k);
+    if (!n || !ok[co](n.d) || !(ok[co](n.z) || (co === 'dedinka' && n.z === null))) continue;
+    if (n.p && !(ok[co](n.p.d) && n.p.i)) delete n.p; if (n.o && !ok[co](n.o)) delete n.o;
+    caka[co][d.id] = !c ? n : co === 'pokrok' ? { ...c, d: Zluc.pouzi(c.d, Zluc.rozdiel(n.z, n.d)), hv: Zluc.odmeny(c.hv, n.hv) } : co === 'postup' ? { ...c, d: Zluc.postup(n.z, n.d, c.d) } : { ...c, d: dedTelo(Zluc.dedinka(n.z || n.d, n.d, c.d)) };
+    cakaUloz(co, d.id);
+  }
+  for (const d of deti) postupZarad(d.id);
+}
+// profil z cloudu doplnený o to, čo sa ešte neodoslalo
+function sNeodoslanym(x) {
+  const c = caka.pokrok[x.id]; if (!c) return { ...x, kedy: bezZnacky(x.kedy) };
+  const presiel = Zluc.presiel((x.kedy || {})._, c.p), y = c.o ? Zluc.pouzi(x, Zluc.chyba(c.o, x)) : x;
+  return { ...x, ...Zluc.pouzi(y, Zluc.rozdiel(presiel ? c.p.d : c.z, c.d)) };
+}
+async function posliPostup(u, id) {
+  const c = caka.postup[id], kde = doc(db, 'rodiny', u.uid, 'deti', id, 'hra', 'postup');
+  const nove = await runTransaction(db, async t => {
+    const q = await t.get(kde), x = q.exists() ? q.data() : null, z = Zluc.presiel(x && x.zn, c.p) ? c.p.d : c.z, i = novaZnacka();
+    const n = x ? Zluc.postup(z, c.d, x) : Postup.cisti(c.d); if (x && rovnake(Postup.cisti(x), n)) return n;
+    if (caka.postup[id]) { caka.postup[id] = { ...caka.postup[id], z, p: { d: c.d, i } }; cakaUloz('postup', id); }
+    const telo = { ...n, hv: (x && x.hv) || {}, zn: Zluc.znacka(x && x.zn, i), upravene: serverTimestamp() };
+    if (x) t.update(kde, telo); else t.set(kde, telo);
+    return n;
+  }, { maxAttempts: 1 });
+  const teraz = caka.postup[id]; if (!teraz) return;
+  const ostalo = !rovnake(teraz.d, c.d), vysledok = ostalo ? Zluc.postup(c.d, teraz.d, nove) : nove; // čo pribudlo počas odosielania
+  if (ostalo) caka.postup[id] = { z: nove, d: vysledok }; else delete caka.postup[id]; if (!Object.keys(caka.postup).length) postupHned = false;
+  cakaUloz('postup', id); postupPrevezmi(id, vysledok);
+}
+function postupPrevezmi(id, v) {
+  postupZarad(id); // čo je v zariadení a ešte nie je zaradené, sa nesmie schovať za nový stav
+  const inak = Postup.prevezmi(id, v); if (!inak) return; S.set('postup-stav-' + id, Postup.stav(id));
+  if (st.dietaId !== id || st.faza !== 'appka' || st.flow || st.hra || st.auto || st.ang || st.misia) return;
+  if (['domov', 'misia', 'anglictina', 'hry', 'ja'].includes(st.view)) { render(); main.classList.remove('anim'); }
+}
+function postupStop() { if (odberPostupu) { odberPostupu(); odberPostupu = null; } postupId = null; }
+function postupStart(id) {
+  if (!Cloud.pouzivatel || postupId === id) return;
+  postupStop(); postupId = id; if (postupZarad(id)) posli();
+  odberPostupu = onSnapshot(doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id, 'hra', 'postup'), s => {
+    if (postupId !== id) return; const c = caka.postup[id];
+    if (s.exists()) { const x = s.data(); postupPrevezmi(id, c ? Zluc.postup(Zluc.presiel(x.zn, c.p) ? c.p.d : c.z, c.d, x) : x); return; }
+    const d = Postup.stav(id); if (!s.metadata.fromCache && !c && Cloud.dieta(id) && !rovnake(d, Postup.prazdny())) { caka.postup[id] = { z: Postup.prazdny(), d }; cakaUloz('postup', id); posli(); } // v cloude nie je nič, v zariadení áno
+  }, () => { /* bez spojenia: v zariadení ostáva, čo tam je */ });
+}
+/* Pokrok. Ak sú v ňom hviezdy za misiu alebo kvízik dňa (c.hv), v tom istom zápise sa pozrie a doplní aj hra/postup: čo za ten deň už dalo iné zariadenie,
+   sa nepripočíta druhýkrát (Zluc.navyse). Jeden zápis preto, aby sa nikdy nezapísala značka odmeny bez hviezd. */
+async function posliPokrok(u, id) {
+  const c = caka.pokrok[id], kde = doc(db, 'rodiny', u.uid, 'deti', id), kdeP = doc(kde, 'hra', 'postup'), hv = c.hv && Object.keys(c.hv).length && !zakazany(id) ? c.hv : null; let zapisane = false;
+  const nove = await runTransaction(db, async t => { // jeden pokus: opakuje posli, aby sa vždy najprv zistilo, či predošlý prešiel
+    const q = await t.get(kde); if (!q.exists()) return null; // dieťa medzitým niekto odstránil
+    const qp = hv && await t.get(kdeP), x = qp && qp.exists() ? qp.data() : null, h = hv && Zluc.odmeny(x && x.hv, hv);
+    const s = q.data(), zn = (s.kedy || {})._, z = Zluc.presiel(zn, c.p) ? c.p.d : c.z, i = novaZnacka();
+    const moje = hv ? { ...c.d, body: Math.max(Math.min(z.body, c.d.body), c.d.body - Zluc.navyse(hv, h)) } : c.d;
+    const o = c.o && Zluc.chyba(c.o, s), r = Zluc.rozdiel(z, moje), n = Zluc.pouzi(o ? Zluc.pouzi(s, o) : s, r), znacky = hv && !rovnake((x && x.hv) || {}, h);
+    zapisane = !!(o || r); if (!zapisane && !znacky) return n; // všetko tam už je, netreba zapisovať
+    if (caka.pokrok[id]) { caka.pokrok[id] = { ...caka.pokrok[id], z, p: { d: moje, i } }; cakaUloz('pokrok', id); }
+    const kedy = Object.keys(n.kedy).length < 500 ? { ...n.kedy, _: Zluc.znacka(zn, i) } : n.kedy; // pravidlá: najviac 500 položiek
+    if (zapisane) t.update(kde, { ...n, kedy, ...(Number.isInteger(s.poradie) ? {} : { poradie: Date.now() }), verzia: 5, upravene: serverTimestamp() });
+    if (znacky && x) t.update(kdeP, { hv: h, upravene: serverTimestamp() }); else if (znacky) t.set(kdeP, { ...Postup.prazdny(), hv: h, zn: '', upravene: serverTimestamp() });
+    return n;
+  }, { maxAttempts: 1 }).catch(e => { if (hv && e && e.code === 'permission-denied') { postupZakaz[id] = Date.now(); return posliPokrok(u, id).then(() => false); } throw e; }); // hviezdy na misie nečakajú: idú bez porovnania
+  if (nove === false) return;
+  const teraz = caka.pokrok[id], zv = Zluc.odmenyBez(teraz && teraz.hv, c.hv);
+  if (nove && teraz && Zluc.rozdiel(c.d, teraz.d)) caka.pokrok[id] = { z: c.d, d: teraz.d, ...(Object.keys(zv).length ? { hv: zv } : {}) }; else delete caka.pokrok[id]; // čo pribudlo počas odosielania
+  cakaUloz('pokrok', id);
+  if (nove && !zapisane && !caka.pokrok[id]) { const x = Cloud.dieta(id); if (x) { Object.assign(x, nove); if (st.dietaId === id && st.faza === 'appka') prevezmi(x); } } // bez zápisu nepríde ani nová snímka
+}
+async function posliDedinku(u, id) {
+  const c = caka.dedinka[id], dieta = doc(db, 'rodiny', u.uid, 'deti', id), kde = doc(dieta, 'hra', 'dedinka');
+  const nove = await runTransaction(db, async t => {
+    const q = await t.get(kde), s = q.exists() ? dedTelo(q.data()) : null, zn = s && (q.data().cesta || {}).z, i = novaZnacka();
+    let n = c.d, z = c.z;
+    if (s && Zluc.presiel(zn, c.p)) { z = c.p.d; n = dedTelo(Zluc.dedinka(z, c.d, s)); } // predošlý pokus prešiel, len sa stratila odpoveď
+    else if (s) { const y = c.o && Zluc.prepisana(c.o, s) ? Zluc.dedinka(Zluc.spolocne(c.o, s), c.o, s) : s; n = dedTelo(c.z ? Zluc.dedinka(c.z, c.d, y) : y); }
+    const strop = b => Math.max(0, (b || 0) - n.start + n.dar), znam = surove.find(x => x.id === id);
+    if (n.minute > strop(znam && znam.body)) { // tie isté hviezdy minuté na dvoch zariadeniach: veci ostanú, mešec neklesne pod nulu (pravidlo cloudu)
+      const x = await t.get(dieta); if (!x.exists()) return null; n = { ...n, minute: Math.min(n.minute, strop(x.data().body)) };
+    }
+    if (s && rovnake(s, n)) return n;
+    if (caka.dedinka[id]) { caka.dedinka[id] = { ...caka.dedinka[id], z, p: { d: c.d, i } }; cakaUloz('dedinka', id); }
+    t.set(kde, { ...n, cesta: { ...n.cesta, z: Zluc.znacka(zn, i) }, upravene: serverTimestamp() });
+    return n;
+  }, { maxAttempts: 1 });
+  dedZapisane = Date.now(); const teraz = caka.dedinka[id];
+  if (!nove || !teraz) { delete caka.dedinka[id]; cakaUloz('dedinka', id); return; }
+  const ostalo = !rovnake(teraz.d, c.d), vysledok = ostalo ? dedTelo(Zluc.dedinka(c.d, teraz.d, nove)) : nove; // čo pribudlo počas odosielania
+  if (ostalo) caka.dedinka[id] = { z: nove, d: vysledok }; else delete caka.dedinka[id];
+  cakaUloz('dedinka', id);
+  if (dedinkaId !== id) { S.set(Dedinka.kluc(id), vysledok); return; }
+  dedZaklad = nove;
+  if (st.dietaId === id && Dedinka.id === id && Dedinka.d && !rovnake(dedTelo(Dedinka.d), vysledok)) { Dedinka.prevezmi(id, vysledok); dedinkaPrekresli(); }
+}
+// odošle všetko, čo čaká: najprv pokrok, potom dedinka (pravidlo cloudu: minuté <= hviezdy + dar), nakoniec misie, angličtina a hry. Naraz beží len jedno odosielanie.
+function posli() {
+  if (posiela) return posiela;
+  const C = Cloud, u = C.pouzivatel, volne = (co, id) => C.dieta(id) && co + JSON.stringify(caka[co][id].d) !== odmietnute;
+  const dalsie = () => { if (C.pouzivatel !== u || C.zmazRozrobene) return null; for (const co of ['pokrok', 'dedinka', 'postup']) for (const id of Object.keys(caka[co])) if (volne(co, id) && !(co === 'dedinka' && caka.pokrok[id]) && !(co === 'postup' && (zakazany(id) || !postupZrely(caka.postup[id])))) return [co, id]; return null; };
+  if (!u || !dalsie()) return Promise.resolve();
+  clearTimeout(znovaCas);
+  const beh = (async () => {
+    if (!navigator.onLine) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); }
+    await waitForPendingWrites(db); // nové dieťa vytvorené bez internetu musí byť v cloude skôr než jeho pokrok
+    for (let x, pokus = 0; (x = dalsie()) || odlozene;) {
+      if (!x) { odlozene = false; await cakaObnov(C.deti); if (odlozene && !dalsie()) break; continue; }
+      const [co, id] = x, d = caka[co][id].d;
+      try { await ({ postup: posliPostup, pokrok: posliPokrok, dedinka: posliDedinku })[co](u, id); pokus = 0; }
+      catch (e) {
+        if (e && /^(aborted|failed-precondition)$/.test(e.code) && pokus < 5) { await new Promise(r => setTimeout(r, 150 * 2 ** pokus++ * (1 + Math.random()))); continue; } // zapisovalo práve aj iné zariadenie
+        if (co === 'postup' && e && /^(permission-denied|invalid-argument)$/.test(e.code)) { postupZakaz[id] = Date.now(); continue; } // pokrok a dedinka fungujú ďalej
+        if (!e || e.code !== 'permission-denied') throw e;
+        odmietnute = co + JSON.stringify(d); if (caka[co][id]) { delete caka[co][id].p; cakaUloz(co, id); }
+        Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); return;
+      }
+    }
+    if (!Object.keys(caka.pokrok).length) { Cloud.stavUlozenia = Object.keys(caka.postup).some(zakazany) ? 'Hviezdy a témy sú v cloude ✓ Misie a rekordy sú zatiaľ len v tomto zariadení.' : 'Všetko je uložené v cloude ✓'; obnovStav(); }
+  })().catch(() => { // bez siete: skúsi sa znova o chvíľu alebo hneď, keď sa ozve cloud
+    if (C.pouzivatel === u) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); clearTimeout(znovaCas); znovaCas = setTimeout(posli, 20000); }
+  }).finally(() => { if (posiela === beh) posiela = null; });
+  posiela = beh; return beh;
+}
+addEventListener('online', () => setTimeout(posli, 1000));
+// je v cloude už všetko? (pred odhlásením)
+async function vsetkoUlozene() {
+  try { postupHned = true; await waitForPendingWrites(db); await posli(); await posli(); return !Cloud.deti.some(x => neposlane(x.id)); } catch (e) { return false; }
+}
+let surove = []; // profily detí presne tak, ako sú v cloude (bez neodoslaných zmien)
+/* Staršia verzia appky (do 5.16) posiela celý profil, takže zariadenie, ktoré bolo dlho bez internetu, môže v cloude prepísať novší pokrok starým.
+   Témy, dni, odznaky ani hviezdy nikdy neubúdajú: ak sme ich v cloude už videli a zmizli, doplnia sa. */
+function pokrokDopln(teraz) {
+  const u = Cloud.pouzivatel;
+  for (const d of teraz) {
+    const o = surove.find(x => x.id === d.id); if (!o || !Zluc.chyba(o, d)) continue;
+    setTimeout(() => { // o chvíľu, keby to bola len oneskorená odpoveď
+      const x = Cloud.pouzivatel === u && surove.find(y => y.id === d.id); if (!x || !Zluc.chyba(o, x)) return;
+      const n = Zluc.odtlac(x); caka.pokrok[d.id] = { ...(caka.pokrok[d.id] || { z: n, d: n }), o: Zluc.odtlac(o) }; cakaUloz('pokrok', d.id); posli();
+    }, 3000);
+  }
+}
+function dedinkaPrekresli() { if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); }
 function dedinkaStop() {
+  postupStop();
   if (odberDedinky) { odberDedinky(); odberDedinky = null; }
-  clearTimeout(casovacDedinky); casovacDedinky = null; dedinkaCaka = null; dedinkaId = null;
+  clearTimeout(casovacDedinky); casovacDedinky = null; dedinkaId = null; dedZaklad = null;
 }
 function dedinkaStart(id) {
   if (!Cloud.pouzivatel || dedinkaId === id) return;
   dedinkaStop(); dedinkaId = id; const uid = Cloud.pouzivatel.uid;
-  odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, snap => {
-    if (dedinkaId !== id || st.dietaId !== id) return;
-    if (snap.exists()) { if (!casovacDedinky && !snap.metadata.hasPendingWrites) { Dedinka.prevezmi(id, snap.data()); if (st.faza === 'appka' && st.view === 'domov') renderTicho(); else if (st.faza === 'appka') paintHead(); } }
-    else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
-  }, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
+  const c = caka.dedinka[id], tu = S.get(Dedinka.kluc(id), null);
+  if (c) Dedinka.prevezmi(id, c.d); else if (tu) dedZaklad = dedTelo(tu);
+  let posledna = null;
+  const prislo = snap => {
+    posledna = snap; if (dedinkaId !== id || st.dietaId !== id) return;
+    if (snap.exists() && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites && dedZaklad && Dedinka.id === id && Dedinka.d && Zluc.prepisana(dedZaklad, snap.data())) {
+      if (Date.now() - dedZapisane < 5000) { setTimeout(() => { if (posledna === snap) prislo(snap); }, 5000); return; } // asi odpoveď spred nášho posledného zápisu, novšia ešte príde
+      caka.dedinka[id] = { ...(caka.dedinka[id] || { z: dedZaklad, d: Zluc.kopia(dedZaklad) }), o: dedZaklad }; cakaUloz('dedinka', id);
+    }
+    if (caka.dedinka[id] && (snap.exists() || S.get(Dedinka.kluc(id), null))) { if (!snap.metadata.fromCache) posli(); return; } // vlastné zmeny sa najprv zlúčia
+    if (snap.exists()) {
+      if (snap.metadata.hasPendingWrites || (snap.metadata.fromCache && Dedinka.id === id && Dedinka.d)) return; // kópia databázy môže byť staršia ako tá v zariadení
+      const nove = dedTelo(snap.data()); dedZaklad = nove;
+      if (Dedinka.id !== id || !Dedinka.d || !rovnake(dedTelo(Dedinka.d), nove)) { Dedinka.prevezmi(id, nove); dedinkaPrekresli(); }
+    } else if (!snap.metadata.fromCache) { Dedinka.zaloz(id); if (caka.dedinka[id]) { caka.dedinka[id].z = Zluc.kopia(caka.dedinka[id].d); cakaUloz('dedinka', id); } if (st.faza === 'appka') paintHead(); } // hlavička ukazuje mešec dedinky
+  };
+  odberDedinky = onSnapshot(doc(db, 'rodiny', uid, 'deti', id, 'hra', 'dedinka'), { includeMetadataChanges: true }, prislo, () => { /* bez dedinky (pravidlá ešte nenasadené alebo bez siete) appka funguje ďalej, dedinka je len v zariadení */ });
 }
 function ulozDedinkuHned() {
-  const id = dedinkaCaka; if (!id) return;
-  clearTimeout(casovacDedinky); casovacDedinky = null; dedinkaCaka = null;
-  if (!Cloud.pouzivatel || Dedinka.id !== id || !Dedinka.d) return;
-  Cloud.ulozHned(); // najprv pokrok (body), potom dedinka: pravidlo minute <= body + dar
-  setDoc(doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id, 'hra', 'dedinka'), { ...Dedinka.telo(), upravene: serverTimestamp() }).catch(() => {});
+  clearTimeout(casovacDedinky); casovacDedinky = null;
+  if (!Cloud.pouzivatel) return;
+  if (casovac) { clearTimeout(casovac); ulozAktivne(); } // najprv pokrok (body), potom dedinka
+  posli();
 }
 function nastavAktivne(d) {
   Object.assign(st, {
     dietaId: d.id, meno: d.meno || '', vek: d.vek === 'starsi' ? 'starsi' : 'mladsi', avatar: { ...AV_ZAKLAD, ...(d.avatar || nahodnyAvatar()) },
     body: d.body || 0, done: [...(d.done || [])], fav: [...(d.fav || [])], dni: [...(d.dni || [])], odznaky: [...(d.odznaky || [])],
-    kedy: { ...(d.kedy || {}) }, chyby: [...(d.chyby || [])], vybrate: [...(d.vybrate || [])],
+    kedy: bezZnacky(d.kedy), chyby: [...(d.chyby || [])], vybrate: [...(d.vybrate || [])],
   });
-  dedinkaStart(d.id);
+  zaklad = Zluc.odtlac(st);
+  dedinkaStart(d.id); postupStart(d.id);
 }
+// nové dieťa: celý profil. Existujúcemu sa posielajú len zmeny (posli), aby zápis z jedného zariadenia nezmazal postup z druhého.
 function zapis(id, d) {
   const z = setDoc(doc(db, 'rodiny', Cloud.pouzivatel.uid, 'deti', id), {
     meno: d.meno, vek: d.vek, avatar: d.avatar, body: d.body, done: d.done, fav: d.fav, dni: d.dni, odznaky: d.odznaky || [], kedy: d.kedy || {}, chyby: d.chyby || [], vybrate: d.vybrate || [],
     poradie: d.poradie, verzia: 5, upravene: serverTimestamp(),
   });
+  sledujZapis(z);
+}
+function sledujZapis(z) {
   if (!navigator.onLine) { Cloud.stavUlozenia = 'Uložené v telefóne, do cloudu sa pošle, keď bude internet.'; obnovStav(); }
   z.then(() => { Cloud.stavUlozenia = 'Všetko je uložené v cloude ✓'; obnovStav(); },
     e => { Cloud.stavUlozenia = 'Neuložené: ' + chybaText(e); obnovStav(); });
@@ -15723,8 +16377,9 @@ function ulozAktivne() {
   casovac = null;
   const d = Cloud.deti.find(x => x.id === st.dietaId);
   if (!d || !Cloud.pouzivatel) return;
+  pokrokOznac();
   Object.assign(d, { meno: st.meno, vek: st.vek, avatar: st.avatar, body: Math.max(0, Math.round(st.body || 0)), done: st.done.slice(0, 500), fav: st.fav.slice(0, 500), dni: st.dni.slice(-400), odznaky: st.odznaky.slice(0, 200), kedy: st.kedy, chyby: st.chyby.slice(-60), vybrate: st.vybrate.slice(0, 200) });
-  zapis(d.id, d);
+  posli();
   socUlozProfil();
   zapisStat();
 }
@@ -15749,7 +16404,7 @@ function pokazenePolia(co, email, heslo, heslo2) {
 }
 // zmena aktívneho dieťaťa z iného telefónu
 function prevezmi(a) {
-  if (casovac || otlacok(a) === otlacok(st)) return; // vlastné neuložené zmeny majú prednosť
+  if (casovac || caka.pokrok[a.id] || otlacok(a) === otlacok(st)) return; // vlastné neuložené zmeny majú prednosť
   nastavAktivne(a);
   if (st.flow || st.hra || st.auto || st.ang || st.misia) paintHead(); else { render(); main.classList.remove('anim'); }
 }
@@ -15796,7 +16451,7 @@ async function prevodStareho(u) {
 }
 
 onAuthStateChanged(auth, u => {
-  Cloud.pouzivatel = u; Cloud.deti = []; Cloud.nacitane = false; Cloud.chyba = ''; socZastav(); dedinkaStop(); Dedinka.id = null; Dedinka.d = null;
+  Cloud.pouzivatel = u; Cloud.deti = []; surove = []; zaklad = null; Cloud.nacitane = false; Cloud.chyba = ''; socZastav(); dedinkaStop(); Dedinka.id = null; Dedinka.d = null;
   Sprievodca.zavri(true); // sprievodca nového účtu nesmie ostať visieť nad úvodom po odhlásení
   if (odber) { odber(); odber = null; }
   if (odberRodic) { odberRodic(); odberRodic = null; }
@@ -15819,18 +16474,28 @@ onAuthStateChanged(auth, u => {
     if (bolo && !Cloud.rodic.profil) { Rodic.zamkni(); if (st.faza.startsWith('rodic')) st.faza = 'vyber'; } // zmazaný na inom telefóne
     if (st.faza === 'vyber' || st.faza.startsWith('rodic')) renderTicho();
   }, e => { if (e && e.code === 'permission-denied') Cloud.rodic.nacitane = true; }); // pravidlá ešte nenasadené: berieme, že rodič nie je; pri inej chybe (bez siete) sa neponúka vytvorenie
+  let obnovene = false;
   odber = onSnapshot(collection(db, 'rodiny', u.uid, 'deti'), { includeMetadataChanges: true }, snap => {
-    const deti = snap.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => (a.poradie || 0) - (b.poradie || 0));
+    const zCloudu = snap.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => (a.poradie || 0) - (b.poradie || 0));
     if (!Cloud.nacitane) {
       if (snap.empty && snap.metadata.fromCache) return; // prvé spustenie: počkáme na odpoveď z cloudu
-      Cloud.nacitane = true; Cloud.deti = deti;
-      if (deti.length) { S.set('pokrok-hotovo-' + u.uid, true); zobrazPoNacitani(); } else prevodStareho(u);
+      Cloud.nacitane = true; surove = zCloudu; Cloud.deti = zCloudu;
+      cakaObnov(zCloudu).catch(() => {}).then(() => {
+        if (Cloud.pouzivatel !== u) return;
+        obnovene = true; Cloud.deti = surove.map(sNeodoslanym);
+        if (Cloud.deti.length) { S.set('pokrok-hotovo-' + u.uid, true); zobrazPoNacitani(); posli(); } else prevodStareho(u);
+      });
       return;
     }
-    Cloud.deti = deti;
+    if (!snap.metadata.fromCache) pokrokDopln(zCloudu);
+    // dieťa odstránené inde staršou appkou, ktorá o hra/postup nevie: upraceme po ňom
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) for (const x of surove) if (!zCloudu.some(y => y.id === x.id)) { delete caka.postup[x.id]; cakaUloz('postup', x.id); deleteDoc(doc(db, 'rodiny', u.uid, 'deti', x.id, 'hra', 'postup')).catch(() => {}); }
+    surove = zCloudu; const deti = Cloud.deti = zCloudu.map(sNeodoslanym); if (!obnovene) return;
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) posli().then(() => { if (Cloud.pouzivatel === u && !Cloud.deti.some(x => neposlane(x.id))) zabudni(k => k === 'neulozene-' + u.uid); });
     const a = deti.find(x => x.id === st.dietaId);
     if (st.faza === 'appka' && st.dietaId && !a && !snap.metadata.hasPendingWrites) {
       // dieťa odstránené na inom telefóne
+      delete caka.pokrok[st.dietaId]; delete caka.dedinka[st.dietaId]; cakaUloz('pokrok', st.dietaId); cakaUloz('dedinka', st.dietaId); dedinkaStop();
       Object.assign(st, { dietaId: null, flow: null, faza: deti.length ? 'vyber' : 'tvorba' });
       if (!deti.length) st.upravuje = noveUpravovanie(false);
       render(); return;
@@ -15878,35 +16543,69 @@ const sLimitom = (slub, ms) => Promise.race([slub, new Promise((_, nie) => setTi
 
 // rozhovor dvoch detí: správy a „Videné“
 async function zmazRozhovor(a, b) {
-  const rid = rozhovor(a, b), sp = await getDocs(collection(db, 'rozhovory', rid, 'spravy'));
+  const rid = rozhovor(a, b), sp = await getDocsFromServer(collection(db, 'rozhovory', rid, 'spravy'));
   await Promise.all(sp.docs.map(x => deleteDoc(x.ref)));
   await Promise.all([a, b].map(p => deleteDoc(doc(db, 'rozhovory', rid, 'citane', p))));
 }
-// všetko z Priateľov za jedno dieťa: rozhovory, priateľstvá na oboch stranách, žiadosti, kód a verejný profil.
-// prisne = pri zmazaní účtu: prvá chyba mazanie zastaví, aby po zmazanom účte nič neostalo. Inak sa zmaže, čo sa dá.
-async function zmazPriatelov(pid, prisne) {
-  const mozno = slub => prisne ? slub : slub.catch(() => {});
-  const sn = await getDoc(doc(db, 'profily', pid));
-  if (!sn.exists()) return;
-  await mozno((async () => {
-    // poradie: kým profil existuje, pravidlá dovolia mazať jeho priateľstvá, žiadosti aj rozhovory
-    for (const x of (await getDocs(collection(db, 'profily', pid, 'priatelia'))).docs) {
-      await mozno(zmazRozhovor(pid, x.id));
+// všetko z Priateľov za jedno dieťa: rozhovory, priateľstvá na oboch stranách, prijaté aj odoslané žiadosti, kód a verejný profil.
+// Prvá chyba mazanie zastaví: profil sa maže posledný, lebo bez neho by pravidlá zvyšok zmazať nedovolili.
+async function zmazPriatelov(pid) {
+  const [sn, od] = [await getDocFromServer(doc(db, 'profily', pid)), await getDocFromServer(cakaDoc(pid))];
+  const komu = new Set([...cakaZoznam(pid).map(x => x.pid), ...Object.keys((od.exists() && od.data().komu) || {})]);
+  // vybavená žiadosť už neexistuje a cloud ju zmazať nedá (permission-denied), to je v poriadku
+  await Promise.all([...komu].map(x => deleteDoc(doc(db, 'profily', x, 'ziadosti', pid)).catch(e => { if (!e || e.code !== 'permission-denied') throw e; })));
+  if (sn.exists()) {
+    for (const x of zmazFronta().filter(x => x.d === pid && x.f)) await zmazRozhovor(pid, x.f);
+    for (const x of (await getDocsFromServer(collection(db, 'profily', pid, 'priatelia'))).docs) {
+      await zmazRozhovor(pid, x.id);
       const b = writeBatch(db); b.delete(doc(db, 'profily', pid, 'priatelia', x.id)); b.delete(doc(db, 'profily', x.id, 'priatelia', pid));
-      await mozno(b.commit());
+      await b.commit();
     }
-    for (const x of (await getDocs(collection(db, 'profily', pid, 'ziadosti'))).docs) await mozno(deleteDoc(x.ref));
-  })());
-  // odoslané žiadosti, ktoré ešte nikto neprijal (appka si ich pamätá v zariadení)
-  await Promise.allSettled(S.get('soc-caka-' + pid, []).map(x => deleteDoc(doc(db, 'profily', x.pid, 'ziadosti', pid))));
-  const b = writeBatch(db); b.delete(doc(db, 'profily', pid)); if (sn.data().kod) b.delete(doc(db, 'kody', sn.data().kod));
-  await b.commit();
+    for (const x of (await getDocsFromServer(collection(db, 'profily', pid, 'ziadosti'))).docs) await deleteDoc(x.ref);
+    await sKodom(sn.data().kod, b => b.delete(doc(db, 'profily', pid)));
+  }
+  await deleteDoc(cakaDoc(pid));
+  zabudni(k => k === 'soc-caka-' + pid);
 }
+/* Čo sa má zmazať, ostáva zapísané v zariadení (zmazat-<uid>), kým to cloud nepotvrdí: { d: dieťa } všetko z jeho Priateľov, { d, f } rozhovor s odobratým priateľom.
+   Bez internetu alebo po zavretí appky uprostred mazania sa pokračuje pri ďalšom otvorení. */
+const zmazFronta = () => Cloud.pouzivatel ? S.get('zmazat-' + Cloud.pouzivatel.uid, []) : [];
+let zmazBezi = null;
+function zmazNeskor(x) { S.set('zmazat-' + Cloud.pouzivatel.uid, [...zmazFronta(), x]); zmazDokonci().catch(() => {}); }
+function zmazDokonci() {
+  if (!zmazBezi) zmazBezi = (async () => {
+    const u = Cloud.pouzivatel, bolo = new Set(); let chyba = null;
+    if (!zmazFronta().length) return;
+    await waitForPendingWrites(db);
+    for (let x; Cloud.pouzivatel === u && (x = zmazFronta().find(y => !bolo.has(y.d + ':' + y.f)));) {
+      const ta = y => y.d === x.d && y.f === x.f; bolo.add(x.d + ':' + x.f);
+      try {
+        if (!x.f) await zmazPriatelov(x.d);
+        else if (!(await getDocFromServer(doc(db, 'profily', x.d, 'priatelia', x.f))).exists()) await zmazRozhovor(x.d, x.f); // medzitým môžu byť znova priatelia
+      } catch (e) { if (!(x.f && e && e.code === 'permission-denied')) { chyba = e; continue; } } // profil dieťaťa už nie je: rozhovor zmazal zmazPriatelov
+      if (Cloud.pouzivatel === u) S.set('zmazat-' + u.uid, zmazFronta().filter(y => !ta(y)));
+    }
+    if (chyba) throw chyba;
+  })().finally(() => { zmazBezi = null; });
+  return zmazBezi;
+}
+const zmazSkus = () => { if (Cloud.pouzivatel && !Cloud.zmazRozrobene) zmazDokonci().catch(() => {}); };
+onAuthStateChanged(auth, u => { if (u) setTimeout(zmazSkus, 4000); });
+addEventListener('online', () => setTimeout(zmazSkus, 3000));
 
-// údaje v tomto zariadení: databáza Firestore a všetky kľúče appky
-async function zmazZariadenie() {
-  try { await sLimitom((async () => { await terminate(db); await clearIndexedDbPersistence(db); })(), 5000); } catch (e) { /* ostane najviac pamäť prehliadača */ }
-  try { Object.keys(localStorage).filter(k => k.startsWith('svet3:')).forEach(k => localStorage.removeItem(k)); S.set('ucet-zmazany', true); } catch (e) { /* bez úložiska niet čo mazať */ }
+// Na zariadení môže čakať neodoslaný postup iného účtu (neulozene-<uid> = zoznam jeho detí, 30-cloud-ucet.js)
+function ineUcty(uid) {
+  const kl = kluceZariadenia(), uids = kl.filter(k => /^(neulozene|zmazat)-/.test(k)).map(k => k.replace(/^\w+-/, '')).filter(u => u !== uid);
+  const deti = uids.flatMap(u => [].concat(S.get('neulozene-' + u, [])));
+  return { caka: deti.length > 0, patri: k => uids.some(u => k.endsWith('-' + u)) || deti.some(id => k.includes('-' + id)) };
+}
+// kľúč, v ktorom je id iného účtu alebo cudzieho dieťaťa (do stiahnutých údajov nepatrí)
+const cudziKluc = (k, uid, deti) => !k.includes(uid) && !deti.some(id => k.includes(id)) && k.split('-').some(x => /^[A-Za-z0-9]{28}$/.test(x) || (/^d[a-z0-9]{9,13}$/.test(x) && /\d/.test(x)));
+// údaje v tomto zariadení: databáza Firestore a kľúče appky, okrem toho, čo čaká na odoslanie do iného účtu
+async function zmazZariadenie(uid) {
+  const ine = ineUcty(uid);
+  if (!ine.caka) try { await sLimitom((async () => { await terminate(db); await clearIndexedDbPersistence(db); })(), 5000); } catch (e) { /* ostane najviac pamäť prehliadača */ }
+  zabudni(k => !ine.patri(k)); S.set('ucet-zmazany', true);
 }
 
 Object.assign(Cloud, {
@@ -15936,15 +16635,17 @@ Object.assign(Cloud, {
     if (odberRodic) { odberRodic(); odberRodic = null; }
     socZastav(); dedinkaStop(); st.dietaId = null; Dedinka.id = null; Dedinka.d = null;
     await sLimitom((async () => {
+      await zmazDokonci(); // čo ostalo po skôr odstránených deťoch
       for (const d of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        await zmazPriatelov(d.id, true);
+        await zmazPriatelov(d.id);
         await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'dedinka'));
+        await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'postup'));
         await deleteDoc(d.ref);
       }
       for (const c of [['rodiny', uid, 'rodic', 'profil'], ['rodiny', uid, 'rodic', 'suhlas'], ['pokrok', uid], ['statistiky', uid]]) await deleteDoc(doc(db, ...c));
     })(), 90000);
     await deleteUser(u);
-    await zmazZariadenie();
+    await zmazZariadenie(uid);
     location.reload();
   },
   // všetky údaje účtu ako text JSON (právo na prístup a prenosnosť); PIN sa nedáva, je to len odtlačok
@@ -15958,7 +16659,7 @@ Object.assign(Cloud, {
       const rodic = await jeden('rodiny', uid, 'rodic', 'profil'); if (rodic) delete rodic.pin;
       const deti = [];
       for (const x of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), profilPrePriatelov: await jeden('profily', x.id) };
+        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), misieAnglictinaHry: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'postup'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
         if (d.profilPrePriatelov) {
           d.ziadostiOPriatelstvo = await zoznam('profily', x.id, 'ziadosti');
           d.priatelia = [];
@@ -15970,7 +16671,7 @@ Object.assign(Cloud, {
         deti.push(d);
       }
       const vZariadeni = {};
-      Object.keys(localStorage).filter(k => k.startsWith('svet3:')).forEach(k => { vZariadeni[k.slice(6)] = S.get(k.slice(6), null); });
+      kluceZariadenia().filter(k => !cudziKluc(k, uid, deti.map(d => d.id))).forEach(k => { vZariadeni[k] = S.get(k, null); });
       return {
         vytvorene: new Date().toISOString(),
         ucet: { email: u.email, id: uid, prihlasenie: u.providerData.map(x => ({ sposob: x.providerId, meno: x.displayName, email: x.email, fotka: x.photoURL })), vytvoreny: u.metadata.creationTime, naposledyPrihlaseny: u.metadata.lastSignInTime },
@@ -16005,18 +16706,13 @@ Object.assign(Cloud, {
     if (!history || !history.pushState) return;
     history.replaceState({ svetom: 0 }, '');
     history.pushState({ svetom: 1 }, '');
-    const zatvor = ['.oslava [data-zavri], .oslava [data-oslava-dalej]', '.okno [data-zavri], .okno [data-zavriet]', '[data-zavriet]', '[data-hra-spat]', '[data-ang-spat]', '[data-mi-spat]', '[data-izba-spat]', '[data-cesta-spat]', '[data-spat]'];
-    const viditelne = el => el && el.offsetParent !== null || (el && el.getClientRects && el.getClientRects().length);
-    function spat() {
-      if (typeof st === 'undefined' || st.faza !== 'appka') return false; // brána, výber, prihlásenie: nechá appku odísť
-      for (const s of zatvor) { const el = document.querySelector(s); if (el && viditelne(el)) { el.click(); return true; } }
-      if (st.view && st.view !== 'domov') { go('domov'); return true; }
-      return false;
-    }
+    let zarazka = true;
     addEventListener('popstate', () => {
-      if (spat()) history.pushState({ svetom: 1 }, ''); // ostať v appke
-      else history.back(); // na Domove: odísť z appky
+      if (Spat.krok()) { history.pushState({ svetom: 1 }, ''); zarazka = true; return; } // ostať v appke (čo sa zavrie, vie Spat v 22-zaklad-udalosti.js)
+      zarazka = false; history.back(); // na Domove: odísť z appky
     });
+    // appka na ploche nemá kam odísť, prvé Späť z Domova ju nechá otvorenú: ďalšie ťuknutie zarážku vráti, inak by Späť z hry appku zavrelo
+    addEventListener('click', e => { if (!zarazka && e.isTrusted) { zarazka = true; history.pushState({ svetom: 1 }, ''); } }, true);
   } catch (e) { /* bez natívneho správania appka funguje ďalej */ }
 })();
 </script>
@@ -16032,7 +16728,8 @@ if ('serviceWorker' in navigator) {
   const obnov = () => {
     let zaneprazdneny = false, hra = false;
     // premena 5.0 sa nesmie prerušiť obnovou (verzia sa zapíše hneď pri jej začiatku, druhá šanca by nebola)
-    try { hra = !!(st.hra || st.ang || st.flow || document.querySelector('.pm')); zaneprazdneny = !!(st.hra || st.ang || st.flow || st.auto || st.faza !== 'appka' || (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))); } catch (e) {}
+    // ani rozohratá misia, téma do auta, tvorba postavičky, prihlasovanie a mazanie účtu
+    try { const C = window.Cloud || {}; hra = !!(st.hra || st.ang || st.flow || st.misia || st.auto || st.faza === 'tvorba' || C.pracuje || C.zmazRozrobene || document.querySelector('.pm')); zaneprazdneny = !!(st.hra || st.ang || st.flow || st.auto || st.faza !== 'appka' || (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))); } catch (e) {}
     if (!hra && (document.hidden || (!zaneprazdneny && Date.now() - posledne > 30000))) { location.reload(); return; }
     if (!caka) { caka = true; setInterval(obnov, 5000); document.addEventListener('visibilitychange', () => { if (document.hidden) obnov(); }); }
   };

@@ -3270,3 +3270,22 @@ Základ af8533e (5.15). Zlúčené: cesty, kresby, mesiac a noc, stavanie, priat
   8x dlhšie skrytý úsek, 1 zalomenie pri dverách).
 - **Neoverené:** skutočný telefón, tablet a iPhone. Emulátor bežal pred poslednými úpravami kresby a žltého miesta.
 - **Čaká na vlastníka:** voľné písanie správ pre rodiča a dve hviezdičkové meny, zámerne nezmenené.
+
+## 5.17 – kontrola: chyby, ukladanie, bezpečnosť (vetva claude/v517-kontrola-0d139f, NENASADENÉ, nepushnuté)
+
+Základ 8c9cecc (5.16). Verzia, `NOVINKY` a cache v `sw.js` nezmenené, to spraví záverečné zlúčenie.
+
+- **Ukladanie (30 až 33, `Zluc` v 03):** zmeny čakajú v zariadení (`pokrok-caka-`, `dedinka-caka-`, `postup-caka-`) a do cloudu idú
+  transakciou, ktorá spojí obe zariadenia. Stratená odpoveď nič nezdvojí. Nikde nezapisovať celý profil dieťaťa cez `setDoc`.
+- **Misie, angličtina a rekordy v účte:** nový dokument `rodiny/<uid>/deti/<id>/hra/postup` (`Postup` v 17b). Každú zmenu týchto kľúčov
+  robiť cez `Postup.zmen`. Hviezdy za misiu a kvízik dňa platia raz za deň aj z dvoch zariadení.
+- **Voľné písanie:** prepínač v paneli rodiča pri každom dieťati, mení ho len `Soc.pisanie` s časom `pisanieKedy`. Predvolene vypnuté.
+- **Téma dňa v Režime do auta** sa ráta do truhličky, len keď odznela celá, raz za deň.
+- **Späť, Escape a dvojité ťuknutie:** `Spat` a `Dvojtuk` v 22. Nové okno treba pridať do `Spat`.
+- **Ďalej:** kvízy a angličtina bez dvojakých odpovedí, hry, animácie zatvárania, rozhovor a hry na šírku telefónu.
+- **Záloha:** `zdroj\zaloha.cmd`, návod `zdroj/zaloha-navod.md`, na ostro neskúšané.
+- **Testy:** `test`, `test:cesty`, `test:zaloha`, `build`, `test:rules` 254/254. Na emulátore dve zariadenia, offline, prechod z 5.16,
+  staré aj nové pravidlá. Všetkých 64 obrazoviek na 800x1280 a 1440x900.
+- **Nasadenie:** `firestore.rules` pred appkou alebo spolu s ňou, push až potom. Prvé vyskúšať prihlásenie cez Google (užšia CSP).
+- **Pred vydaním:** `sukromie.html` (misie a rekordy v účte, voľné písanie, zálohy) schvaľuje vlastník, návrhy viet sú v poznámkach.
+- **Neoverené:** skutočný telefón, tablet, iPhone, Safari.
