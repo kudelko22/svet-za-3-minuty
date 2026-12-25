@@ -11,7 +11,7 @@ const Postup = {
     const den = d => typeof d === 'string' && DEN.test(d) ? d : '', cis = (n, max) => Number.isFinite(n) && n > 0 ? Math.min(max, Math.round(n)) : 0;
     const mapa = (m, re, f, max) => Object.fromEntries(Object.entries(m && typeof m === 'object' && !Array.isArray(m) ? m : {}).map(([k, y]) => [k, re.test(k) ? f(y) : null]).filter(([, y]) => y !== null).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-max));
     const mis = x.mis || {}, ang = x.ang || {};
-    v.mis = { hot: mapa(mis.hot, ID, d => den(d) || null, 500), den: den(mis.den), dnes: ID.test(mis.dnes) ? mis.dnes : '' }; v.mu = cis(x.mu, 3);
+    v.mis = { hot: mapa(mis.hot, ID, d => den(d) || null, 500), den: den(mis.den), dnes: typeof mis.dnes === 'string' && ID.test(mis.dnes) ? mis.dnes : '' }; v.mu = cis(x.mu, 3);
     v.ang = { dni: mapa(ang.dni, DEN, ch => cis(ch, 99), 1000), den: den(ang.den) };
     v.skup = mapa(x.skup, ID, y => y && cis(y.n, 1e6) ? { n: cis(y.n, 1e6), ch: cis(y.ch, 99) } : null, 60);
     v.hry = mapa(x.hry, ID, n => cis(n, 1e6) || null, 80); v.ur = mapa(x.ur, ID, n => cis(n, 99) || null, 80); v.poc = cis(x.poc, 1e6);
@@ -20,16 +20,13 @@ const Postup = {
   hry: () => [...new Set(HRY.map(h => h.id))],
   // čo má dieťa v tomto zariadení
   stav(id) {
-    const o = k => { const d = S.get(k + '-' + id, null); return d && typeof d === 'object' ? d : {}; }, m = o('misie'), a = o('ang'), zo = (e, f) => Object.fromEntries(Object.entries(e && typeof e === 'object' ? e : {}).map(([k, y]) => [k, f(y || {})]));
+    const den = d => /^\d{4}-\d\d-\d\d$/.test(d || ''), o = k => { const d = S.get(k + '-' + id, null); return d && typeof d === 'object' ? d : {}; }, m = o('misie'), a = o('ang'), zo = (e, f) => Object.fromEntries(Object.entries(e && typeof e === 'object' ? e : {}).map(([k, y]) => [k, f(y || {})]));
     const cisla = pred => Object.fromEntries(this.hry().map(h => [h, S.get(pred + h + '-' + id, null)]).filter(([, n]) => n != null).map(([h, n]) => [h, +n]));
-    return this.cisti({ mis: { hot: zo(m.hotove, y => y.kedy), den: m.bodyDen, dnes: m.dnesMisia }, mu: S.get('misie-uroven-' + id, 0), ang: { dni: zo(a.dni, y => +y.ch || 0), den: a.bodyDen }, skup: a.skup,
+    return this.cisti({ mis: { hot: zo(m.hotove, y => den(y.kedy) ? y.kedy : den(m.bodyDen) ? m.bodyDen : '2026-01-01'), den: m.bodyDen, dnes: m.dnesMisia }, mu: S.get('misie-uroven-' + id, 0), ang: { dni: zo(a.dni, y => +y.ch || 0), den: a.bodyDen }, skup: a.skup,
       hry: cisla('hra-'), ur: cisla('hra51-ur-'), poc: S.get('hry-pocet-' + id, 0) });
   },
-  // každá zmena týchto kľúčov ide cez toto; odmena = { k: 'm' alebo 'a' a deň, n: pripísané hviezdy }, aby sa hviezdy za ten istý deň nezapočítali z dvoch zariadení
-  zmen(id, zapis, odmena) {
-    const C = typeof window !== 'undefined' && window.Cloud; if (!id || !C || !C.postupZmena) { zapis(); return; }
-    const pred = this.stav(id); zapis(); C.postupZmena(id, pred, this.stav(id), odmena || null);
-  },
+  // každá zmena týchto kľúčov ide cez toto; odmena = { k: 'm' (misia) alebo 'a' (angličtina) a deň, n: pripísané hviezdy }, aby sa hviezdy za ten istý deň nezapočítali z dvoch zariadení
+  zmen(id, zapis, odmena) { zapis(); const C = typeof window !== 'undefined' && window.Cloud; if (id && C && C.postupZmena) C.postupZmena(id, odmena || null); },
   // to, čo prišlo z účtu, sa pridá k tomu, čo je v zariadení; nič sa neuberá. Vráti true, keď sa niečo zmenilo.
   prevezmi(id, v) {
     const tu = this.stav(id), n = Zluc.postup(tu, tu, this.cisti(v)); n.poc = Math.max(n.poc, tu.poc); n.mu = n.mu || tu.mu;

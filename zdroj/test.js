@@ -1362,5 +1362,31 @@ new Function(src + `
   speechSynthesis.druh = 'ok'; Auto.start(T0); const a = st.auto; for (let i = 0; i < 400 && a.stav !== 'koniec'; i++) tik(1000); ok(a.stav === 'koniec' && st.done.includes(T0), 'auto: neprešiel do konca');
   document.hidden = true; tik(60000); ok(st.auto === a, 'auto: ďalšia téma sa spustila v pozadí'); document.hidden = false; tik(20000); ok(st.auto && st.auto !== a, 'auto: po návrate nepokračuje'); Auto.ovladaj('pauza'); { const k = st.auto.k; tik(60000); ok(st.auto.k === k, 'auto: pauza nestojí'); } Auto.stop(false); const r = speechSynthesis.reci; tik(60000); ok(!st.auto && speechSynthesis.reci === r, 'auto: hovorí aj po zastavení');
   if (zle.length) { console.log('CHYBY 5.17 A2', [...new Set(zle)].slice(0, 20)); process.exit(1); } }`)(nast, zrus, (fn, ms) => nast(fn, ms, ms), zrus, TTS, class { constructor(t) { this.text = t; } }, tik); } finally { global.window = okno; } }
+// 5.17 postup v účte: misie, angličtina a rekordy hier z viacerých zariadení (Postup v kod/17b, Zluc v kod/03)
+new Function(src + `
+{ const zle = [], ok = (c, t) => { if (!c && zle.length < 15) zle.push(t); }, J = Zluc.kan, D = '2026-12-25', P = o => Postup.cisti({ ...Postup.prazdny(), ...o });
+  // všetko, čo appka pozná, prejde čistením a limitmi z pravidiel
+  const vsetko = P({ mis: { hot: Object.fromEntries(MISIE.map(m => [m.id, D])), den: D, dnes: MISIE[0].id }, skup: Object.fromEntries(Object.keys(ANG_SKUPINY).map(g => [g, { n: 3, ch: 0 }])), hry: Object.fromEntries(Postup.hry().map(h => [h, 7])) });
+  ok(Object.keys(vsetko.mis.hot).length === MISIE.length && Object.keys(vsetko.skup).length === Object.keys(ANG_SKUPINY).length && Object.keys(vsetko.hry).length === HRY.length && HRY.length >= Object.keys(HRY51).length, 'niečo sa pri čistení stratilo');
+  ok(J(Postup.cisti(vsetko)) === J(vsetko) && J(Postup.cisti(null)) === J(Postup.prazdny()) && J(Postup.cisti({ mis: 5, ang: [], hry: { a: 'x', '../': 3 }, poc: -4, mu: 9 })) === J(P({ mu: 3 })), 'poškodený stav');
+  // dve zariadenia: poradie nerozhoduje, opakovanie nič nepridá
+  const z = P({ mis: { hot: { a1: '2026-12-20' }, den: '2026-12-20', dnes: 'a1' }, mu: 1, ang: { dni: { '2026-12-20': 2 }, den: '2026-12-20' }, skup: { farby: { n: 2, ch: 1 } }, hry: { pexeso: 12, sova: 5 }, ur: { tangram: 2 }, poc: 10 });
+  const a = P({ ...z, mis: { hot: { a1: '2026-12-20', b1: D }, den: D, dnes: 'b1' }, ang: { dni: { '2026-12-20': 2, [D]: 1 }, den: D }, skup: { farby: { n: 3, ch: 0 } }, hry: { pexeso: 9, sova: 5, krtko: 4 }, ur: { tangram: 3 }, poc: 13 });
+  const b = P({ ...z, mis: { hot: { a1: '2026-12-20', c1: D }, den: D, dnes: 'c1' }, mu: 3, ang: { dni: { '2026-12-20': 2, [D]: 0 }, den: D }, skup: { farby: { n: 4, ch: 2 }, telo: { n: 1, ch: 0 } }, hry: { pexeso: 10, sova: 8 }, poc: 12 });
+  const x = Zluc.postup(z, b, Zluc.postup(z, a, z)), y = Zluc.postup(z, a, Zluc.postup(z, b, z));
+  for (const v of [x, y]) ok(Object.keys(v.mis.hot).length === 3 && v.mu === 3 && v.ang.dni[D] === 0 && v.skup.farby.n === 5 && v.skup.telo.n === 1 && v.hry.pexeso === 9 && v.hry.sova === 8 && v.hry.krtko === 4 && v.ur.tangram === 3 && v.poc === 15, 'dve zariadenia ' + J(v));
+  ok(J(Zluc.postup(a, a, x)) === J(x), 'opakovanie niečo zmenilo');
+  // to isté proti stavu zariadenia: prevzatie pridá, nič neuberie, druhé dieťa sa nedotkne; staré tvary (bez skup, misia bez dňa) sa nestratia
+  const d0 = localStorage.d; localStorage.d = {}; S.mem = {}; S.set('misie-d1', { hotove: { [MISIE[0].id]: { t: MISIE[0].t }, [MISIE[1].id]: { kedy: D, t: MISIE[1].t } }, bodyDen: '2026-12-24' }); S.set('ang-d1', { dni: { '2026-12-24': { ch: 1 } }, bodyDen: '2026-12-24', bezChyby: 4 }); S.set('hra-pexeso-d1', 14); S.set('hry-pocet-d1', 3); S.set('hra-pexeso-d2', 6);
+  const s1 = Postup.stav('d1'); ok(Object.keys(s1.mis.hot).length === 2 && s1.mis.hot[MISIE[0].id] === '2026-12-24' && s1.hry.pexeso === 14 && s1.poc === 3 && J(s1.skup) === '{}', 'staré tvary ' + J(s1));
+  ok(Postup.prevezmi('d1', P({ mis: { hot: { [MISIE[2].id]: D }, den: D, dnes: MISIE[2].id }, ang: { dni: { [D]: 0 }, den: D }, hry: { pexeso: 20, sova: 6 }, ur: { tangram: 4 }, poc: 2 })) === true, 'prevzatie nič nezmenilo');
+  { const m = S.get('misie-d1'), g = S.get('ang-d1'); ok(Object.keys(m.hotove).length === 3 && m.hotove[MISIE[2].id].t === MISIE[2].t && m.bodyDen === D && g.bezChyby === 4 && g.dni[D].ch === 0 && g.bodyDen === D && S.get('hra-pexeso-d1') === 14 && S.get('hra-sova-d1') === 6 && S.get('hra51-ur-tangram-d1') === 4 && S.get('hry-pocet-d1') === 3 && S.get('hra-pexeso-d2') === 6 && S.get('hra-sova-d2', null) === null, 'prevzatie z účtu'); }
+  ok(Postup.prevezmi('d1', Postup.stav('d1')) === false, 'prevzatie toho istého'); localStorage.d = d0;
+  // odmena za ten istý deň: platí najvyššia a len raz, nech sa zápisy stretnú v akomkoľvek poradí a koľkokrát chcú
+  for (const [p, q] of [[10, 14], [14, 10], [12, 12]]) { const k = 'm' + D, A = { [k]: 'x.1:' + p }, B = { [k]: 'y.1:' + q }, h1 = Zluc.odmeny({}, A), h2 = Zluc.odmeny(h1, B);
+    ok(p - Zluc.navyse(A, h1) + q - Zluc.navyse(B, h2) === Math.max(p, q) && J(Zluc.odmeny(h2, B)) === J(h2) && Zluc.navyse(B, Zluc.odmeny(h2, B)) === Zluc.navyse(B, h2) && Zluc.navyse(A, h2) === 0, 'odmena ' + p + '/' + q); }
+  ok(Zluc.navyse({ ['m' + D]: 'x.1:10', ['a' + D]: 'x.2:8' }, Zluc.odmeny({ ['m2026-12-24']: 'y.1:10' }, { ['m' + D]: 'x.1:10', ['a' + D]: 'x.2:8' })) === 0, 'iný deň alebo druh sa neuberá');
+  ok(J(Zluc.odmenyBez({ m1: 'x.1:5 x.2:6', a1: 'x.3:8' }, { m1: 'x.1:5' })) === J({ m1: 'x.2:6', a1: 'x.3:8' }), 'zvyšok odmien');
+  if (zle.length) { console.log('CHYBY 5.17 postup v účte', zle); process.exit(1); } }`)();
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

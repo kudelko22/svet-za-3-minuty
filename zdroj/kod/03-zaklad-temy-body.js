@@ -52,9 +52,9 @@ const Zluc = {
     const spoj = (a, b, f) => { const o = { ...b }; for (const k of Object.keys(a)) o[k] = k in b ? f(a[k], b[k], k) : a[k]; return o; };
     v.mis = { hot: spoj(L.mis.hot, R.mis.hot, (a, b) => a > b ? a : b), ...(L.mis.den > R.mis.den || (L.mis.den === R.mis.den && !R.mis.dnes) ? { den: L.mis.den, dnes: L.mis.dnes } : { den: R.mis.den, dnes: R.mis.dnes }) };
     if (L.mu && L.mu !== B.mu) v.mu = L.mu;
-    v.ang = { dni: spoj(L.ang.dni, R.ang.dni, Math.min), den: L.ang.den > R.ang.den ? L.ang.den : R.ang.den };
+    v.ang = { dni: spoj(L.ang.dni, R.ang.dni, (a, b) => Math.min(a, b)), den: L.ang.den > R.ang.den ? L.ang.den : R.ang.den };
     for (const g of Object.keys(L.skup)) { const l = L.skup[g], b = B.skup[g] || { n: 0 }; if (l.n > b.n || !R.skup[g]) v.skup[g] = { n: Math.max(1, plus(l.n, b.n, (R.skup[g] || {}).n)), ch: l.ch }; }
-    v.hry = spoj(L.hry, R.hry, (a, b, k) => Postup.MENEJ.includes(k) ? Math.min(a, b) : Math.max(a, b)); v.ur = spoj(L.ur, R.ur, Math.max); v.poc = plus(L.poc, B.poc, R.poc);
+    v.hry = spoj(L.hry, R.hry, (a, b, k) => Postup.MENEJ.includes(k) ? Math.min(a, b) : Math.max(a, b)); v.ur = spoj(L.ur, R.ur, (a, b) => Math.max(a, b)); v.poc = plus(L.poc, B.poc, R.poc);
     return C(v);
   },
   /* Hviezdy za misiu a kvízik dňa: hv = { 'm2026-12-25': 'značka:hviezdy značka:hviezdy' } v poradí, v akom prišli. Za jeden deň platí najvyššia odmena,
@@ -69,6 +69,11 @@ const Zluc = {
     let n = 0;
     for (const [k, t] of Object.entries(moje || {})) { const ja = String(t).split(' '); let naj = 0; for (const x of String((hv || {})[k] || '').split(' ')) { const h = +x.split(':')[1] || 0; if (ja.includes(x)) n += Math.min(h, naj); naj = Math.max(naj, h); } }
     return n;
+  },
+  // odmeny, ktoré ešte nie sú v zozname ine
+  odmenyBez(hv, ine) {
+    const v = {}; for (const [k, t] of Object.entries(hv || {})) { const je = String((ine || {})[k] || '').split(' '), x = t.split(' ').filter(y => y && !je.includes(y)); if (x.length) v[k] = x.join(' '); }
+    return v;
   },
   /* Prepísala dedinku stará appka (do 5.16 posielala celú)? Kroky v mesiaci, truhličky a darované hviezdy nikdy neubúdajú, takže menej v cloude (s)
      ako naposledy (m) znamená prepísanie. Základ na zlúčenie je potom to, čo majú obe spoločné: z každej veci ostane viac. */

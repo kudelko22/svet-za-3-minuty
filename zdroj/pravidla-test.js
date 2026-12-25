@@ -277,6 +277,24 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('5.17: profil bez odznakov prejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: [] }), true);
     await t('5.17: profil s dlhým textom v odznakoch neprejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: ['a'.repeat(201)] }), false);
     await t('5.17: profil s mapou v odznakoch neprejde', setDoc(doc(fg, 'profily', G), { ...prof('ug', 'SOVA-GGGG'), posledne: [{ a: 1 }] }), false);
+    { // 5.17: misie, angličtina a hry v samostatnom dokumente hra/postup
+      const kde = (f, u = 'ug', id = G, dok = 'postup') => doc(f, 'rodiny', u, 'deti', id, 'hra', dok);
+      const p = (z = {}) => ({ v: 1, mis: { hot: { zv01: '2026-12-25' }, den: '2026-12-25', dnes: 'zv01' }, mu: 2, ang: { dni: { '2026-12-25': 0 }, den: '2026-12-25' }, skup: { farby: { n: 1, ch: 0 } }, hry: { pexeso: 9 }, ur: { tangram: 2 }, poc: 5, hv: { 'm2026-12-25': 'a.1:10' }, zn: 'a.1', upravene: serverTimestamp(), ...z });
+      const mapa = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['k' + i, 1]));
+      await t('postup: rodič ho založí', setDoc(kde(fg), p()), true);
+      await t('postup: rodič ho prečíta', getDoc(kde(fg)), true);
+      await t('postup: rodič doplní odmeny', updateDoc(kde(fg), { hv: { 'm2026-12-25': 'a.1:10 b.1:12' }, upravene: serverTimestamp() }), true);
+      await t('postup: cudzí ho nečíta', getDoc(kde(fh)), false);
+      await t('postup: cudzí ho nezapíše', setDoc(kde(fh), p()), false);
+      await t('postup: cudzí ho nezmaže', deleteDoc(kde(fh)), false);
+      await t('postup: neprihlásený ho nečíta', getDoc(kde(nik)), false);
+      await t('postup: dieťa, ktoré nie je, neprejde', setDoc(kde(fg, 'ug', 'nikto00001'), p()), false);
+      for (const [n, z] of Object.entries({ 'pole navyše': { navyse: 1 }, 'iná verzia': { v: 2 }, 'náročnosť 4': { mu: 4 }, 'záporný počet': { poc: -1 }, 'počet ako text': { poc: '5' }, 'rekordy ako zoznam': { hry: [1] }, 'priveľa hier': { hry: mapa(81) }, 'priveľa misií': { mis: { hot: mapa(501), den: '', dnes: '' } },
+        'misie s poľom navyše': { mis: { hot: {}, den: '', dnes: '', x: 1 } }, 'priveľa dní': { ang: { dni: mapa(1001), den: '' } }, 'priveľa odmien': { hv: mapa(201) }, 'dlhé značky': { zn: 'x'.repeat(401) }, 'čas z telefónu': { upravene: 5 } })) await t('postup: ' + n + ' neprejde', setDoc(kde(fg), p(z)), false);
+      await t('postup: plný dokument prejde', setDoc(kde(fg), p({ mis: { hot: mapa(500), den: '', dnes: '' }, ang: { dni: mapa(1000), den: '' }, hv: mapa(200), hry: mapa(80), ur: mapa(80), skup: mapa(60) })), true);
+      await t('postup: jeho obsah pod iným menom neprejde', setDoc(kde(fg, 'ug', G, 'iny'), p()), false);
+      await t('postup: rodič ho zmaže', deleteDoc(kde(fg)), true);
+    }
     const od = (f, u = 'ug', id = G) => doc(f, 'rodiny', u, 'deti', id, 'hra', 'ziadosti'), o = (z = {}) => ({ komu: { [H]: 'Ema' }, upravene: serverTimestamp(), ...z });
     await t('5.17: odoslané žiadosti: rodič zapíše svoje', setDoc(od(fg), o(), { merge: true }), true);
     await t('5.17: odoslané žiadosti: rodič jednu uberie', setDoc(od(fg), { komu: { [H]: deleteField() }, upravene: serverTimestamp() }, { merge: true }), true);
