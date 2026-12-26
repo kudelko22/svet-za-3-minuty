@@ -3396,3 +3396,10 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
   Uložená plná dedinka a album z 5.18 sa po prechode nezmenili. Pri 4× spomalenom procesore 53 až 56 snímok/s (5.18 na širokej obrazovke 47 až 50). Merať na zásuvke, na batériu počítač výkon obmedzí. Spiaca maštaľ, 5 a 6 častí na polici, stavanie v prázdnej aj plnej dedinke: ako v 5.18.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari. Snímky „pred a po“ a budova: `518-zvieromix/oprava/` v poznámkach hlavnej session.
 - **Všimnuté, nemenené:** `admin.html` nemá v zozname mien hier Zvieromix (`HRY`, riadok 85).
+
+## 5.19: Zvieromix, ovládanie a rozloženie (vetva `claude/v519-zm-ui-97bc69`, základ `932a3a7`, NENASADENÉ, čaká na spojenie)
+
+- **Pás dráhy** (`#zm-trat`) je mimo javiska, zviera ani konár ho neprekryje. Meno je na tabuľke `#zm-meno`, ktorá je priamo v `#zm`.
+- **Police:** použitá časť ostáva farebná v žltom výklenku; po neúspechu je výklenok aj polica červená a blato s krížikom je na časti, na zvierati aj pri prekážke. `tesne()` oreže časti podľa kresby.
+- **Rozostupy:** `stred(i)` a `ciel(h)` závisia od ponúknutých hláv (`start()`, `ZM_LAVY`), nikdy ich nenahrádzať číslom. V cieli stojí zviera až za bránou (`kamCiel`).
+- **Overené** na ukážke bez prihlásenia: 320, 360, 390 (780 aj 844), 667×375, 844×390, 800×1280, 1280×800, 1440, deň aj noc; 14 prekážok výhra aj prehra ťuknutiami, celé úrovne oboch verzií. Neoverené: skutočný telefón, tablet a Safari.
