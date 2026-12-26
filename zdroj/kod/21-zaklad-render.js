@@ -176,7 +176,7 @@ function render(tichy) {
     morph(main, t, true);
   }
   else { main.classList.add('anim'); main.innerHTML = html; }
-  { const pas = html.includes('<section class="pas-str"'), dva = pas || html.includes('<section class="card misia-dnes"'); if (main.classList.contains('dva-stlpce') !== dva) main.classList.toggle('dva-stlpce', dva); if (main.classList.contains('pas-v') !== pas) main.classList.toggle('pas-v', pas); } // 5.19: dva stĺpce na širokej obrazovke (75-tablet.css)
+  { const pas = html.includes('<section class="pas-str"'), dva = pas || html.includes('<section class="card misia-dnes"'); main.classList.toggle('dva-stlpce', dva); main.classList.toggle('pas-v', pas); } // 5.19: dva stĺpce na širokej obrazovke (75-tablet.css)
   if (main.firstElementChild) main.firstElementChild._rk = kluc;
   ocisluj();
   // 5.17: premenná na <html> sa zapíše, len keď sa zmenila: každý zápis prepočíta štýly celej stránky (v Dedinke 4600 prvkov, pri vstupe sa to dialo dvakrát)

@@ -872,7 +872,7 @@ const DedScena = {
     const h = HRY.find(x => x.id === id); if (!h) return;
     if (bodyHry() < h.cena) { Hra.start(id); this.tras(el); return; } // Hra.start povie, koľko chýba (alebo že hra spí)
     // 5.19: hra s vlastnou reakciou (DED_REAKCIE) sa najprv pohne, potom sa zatiahnu obláčiky
-    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka') return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
+    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka' || st.hra || (DedStav && DedStav.zap)) return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
     if (typeof DED_REAKCIE !== 'undefined' && DED_REAKCIE[id] && DedZivot.moze() && DedZivot.tuk(el, id)) this._ide = setTimeout(ide, 420); else ide();
   },
   zHry() {

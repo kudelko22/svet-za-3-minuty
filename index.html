@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-etkjJVTKRpcFDJSj1Mus52zEY3EW9wT1piEd1BwqBTY=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-/lH8Np+T4YWif2sd745zkf/UbBzUzDEuTKepHfvMooc=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -14163,7 +14163,7 @@ function render(tichy) {
     morph(main, t, true);
   }
   else { main.classList.add('anim'); main.innerHTML = html; }
-  { const pas = html.includes('<section class="pas-str"'), dva = pas || html.includes('<section class="card misia-dnes"'); if (main.classList.contains('dva-stlpce') !== dva) main.classList.toggle('dva-stlpce', dva); if (main.classList.contains('pas-v') !== pas) main.classList.toggle('pas-v', pas); } // 5.19: dva stĺpce na širokej obrazovke (75-tablet.css)
+  { const pas = html.includes('<section class="pas-str"'), dva = pas || html.includes('<section class="card misia-dnes"'); main.classList.toggle('dva-stlpce', dva); main.classList.toggle('pas-v', pas); } // 5.19: dva stĺpce na širokej obrazovke (75-tablet.css)
   if (main.firstElementChild) main.firstElementChild._rk = kluc;
   ocisluj();
   // 5.17: premenná na <html> sa zapíše, len keď sa zmenila: každý zápis prepočíta štýly celej stránky (v Dedinke 4600 prvkov, pri vstupe sa to dialo dvakrát)
@@ -15916,7 +15916,7 @@ const DedScena = {
     const h = HRY.find(x => x.id === id); if (!h) return;
     if (bodyHry() < h.cena) { Hra.start(id); this.tras(el); return; } // Hra.start povie, koľko chýba (alebo že hra spí)
     // 5.19: hra s vlastnou reakciou (DED_REAKCIE) sa najprv pohne, potom sa zatiahnu obláčiky
-    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka') return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
+    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka' || st.hra || (DedStav && DedStav.zap)) return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
     if (typeof DED_REAKCIE !== 'undefined' && DED_REAKCIE[id] && DedZivot.moze() && DedZivot.tuk(el, id)) this._ide = setTimeout(ide, 420); else ide();
   },
   zHry() {

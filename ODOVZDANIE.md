@@ -3378,3 +3378,20 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
 - **Všimnuté, nemenené:** hláška pri zamknutej hre „Chýba ešte 1 hviezd“ (má byť 1 hviezda, `09-hry.js`, aj v 5.17); štítok „Najnovšia hra“ v zozname hier ukazuje najdrahšiu odomknutú hru (Skladačka), nie Zvieromix.
 - **Živý web po nasadení:** 5.18, `svet3-v68`, všetkých 504 súborov rovnakých ako vo vetve, štart bez chýb v konzole (bez prihlásenia).
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari a to, ako zvuky naozaj znejú (posúdi vlastník).
+
+## 5.19: Zvieromix, spoje hláv, tiene a maštaľ v Dedinke (vetva `claude/v518-zvieromix-ba1b71`, základ `dedd3e6`, NENASADENÉ, nepushnuté)
+
+`VERZIA_APPKY` 105, `VERZIA_NAZOV` 5.19, cache `svet3-v69`, dve novinky. `firestore.rules` bez zmeny, zvuky bez zmeny.
+
+- **Spoj hlavy s telom:** hlava má krk (`ZM_KRKY`, `zmKrk()`), ktorý ide pod výplň tela; obrys je pod výplňami, preto cez spoj nejde čiara. Telo má golier zo svojho materiálu
+  (srsť, perie, pichliače, okraj panciera), pod bradou je jemný tieň. Poradie vrstiev dáva `zmVrstvy()`, používa ho hra, album, mapa, polica aj obrázok v zozname. Nové zviera potrebuje `kr` v `ZM_HLAVA` a miesto krku v `ZM_TELO`.
+- **Tieň:** `#zm-tn` leží na zemi mimo zvieraťa, šírka podľa tela a nôh (`zmTienS`). Zviera aj tieň hýbe jedna funkcia `Zm.trasa()`, výskok tieň zmenší a zoslabí (`tienSkok`). Pohyb zvieraťa nikdy neanimovať priamo cez `#zm-zv`, inak sa tieň oddelí.
+- **Maštaľ v Dedinke:** kresba `zvieromix` v `obrazky.js`, vlastný vstup v `DedScena.brana`, reakcia v `DED_REAKCIE` (chvost, chobot, žaba), potom sa otvorí hra. `bezBudovy` je zrušené.
+  Miesto má pevné v `DS_MIESTO_HRY` a jej chodník sa hľadá až po ostatných, preto sa miesta ostatných hier ani uložené veci nepohli. **Ďalšiu novú hru pridať rovnako**, inak sa budovy v uložených dedinkách posunú.
+- **Skloňovanie:** `chybaEste(n)` a `slovoHviezdy(n)` v `09-hry.js` („Chýba ešte 1 hviezda“, „Chýbajú ešte 2 hviezdy“, „Chýba ešte 5 hviezd“).
+- **Plynulosť na širokej obrazovke:** pravidlá `#main:has(> .pas-str) > *` a `.kniha:has(> .tabula) > :not(.tabula)` v `75-tablet.css` pri každom novom prvku (v hre pri každej čiastočke) prepočítali štýly celej stránky.
+  Nahradili ich triedy `dva-stlpce` (dáva `render()`) a `s-tabulou`. Pas, Misia a Téma majú rovnaké rozmery ako v 5.18. Nové `:has(…) > *` nepridávať.
+- **Overené:** test, build, pravidlá 254/254, `test:cesty` má rovnaký počet chýb ako 5.18. Všetkých 512 mixov prezretých na hárkoch, 14 prekážok po snímkach výhra aj prehra.
+  Hra odohraná ťuknutiami 11-krát (obe verzie, 360×640, 390×844, 844×390, 800×1280, 1280×800, 1440×900, deň aj noc). Dedinka prázdna aj plná: ťuknutie, reakcia, hra, návrat, zamknuté pri 359.
+  Uložená plná dedinka a album z 5.18 sa po prechode nezmenili. Pri 4× spomalenom procesore 53 až 56 snímok/s (5.18 na širokej obrazovke 47).
+- **Neoverené:** skutočný telefón, tablet, iPhone a Safari. Snímky „pred a po“ a budova: `518-zvieromix/oprava/` v poznámkach hlavnej session.
