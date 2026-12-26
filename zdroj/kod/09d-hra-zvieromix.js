@@ -121,7 +121,7 @@ const Zm = {
   },
   vyber(cast, a) {
     const h = st.hra; if (!h || h.faza !== 'sklad' || !h.drahy[h.i].pon[cast].includes(a)) return;
-    this.stop(); const nove = h.mix[cast] !== a; h.mix[cast] = a; this.zviera(h.mix); this.kamera(0); this.polica(h);
+    this.stop(); const nove = h.mix[cast] !== a; h.mix[cast] = a; this.zviera(h.mix); this.chybaS(h); this.kamera(0); this.polica(h);
     this.prilet(cast, a, h.mix.every(Boolean), nove);
   },
   posli() {
@@ -251,7 +251,7 @@ const Zm = {
     this.x = this.y = 0; this.zviera(h.mix); this.chybaS(h); this.kamera(0, 500, 'ease-in-out'); this.lista(h); this.polica(h);
     document.querySelectorAll('#zm-dole .zm-vyb').forEach(b => { const c = +b.dataset.c, a = b.dataset.a; if (h.zle[c].includes(a) && !b.querySelector('.zm-flak-m')) { b.insertAdjacentHTML('beforeend', this.flakS); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', nevyšlo'); } });
   },
-  // aj na zvierati vidno, ktorá časť nesedela; zmizne, keď sa vymení (zviera sa prekreslí)
+  // aj na zvierati vidno, ktorá časť nesedela; zmizne, keď sa tá časť vymení
   chybaS(h) {
     const el = zmEl('zm-zv'), p = h.drahy[h.i].prek[h.kam]; if (!el || !p || !el.insertAdjacentHTML || !zmChybne(p, h.mix)) return;
     const c = ZM_VIE[p][0], [m, t] = h.mix, [x, y] = c === 0 ? zmBodHlavy(m, t, { zirafa: [-14, -128], kacka: [-16, -82] }[m] || [-10, -52]) : c === 1 ? [-34, 0] : [4, -this.cy - 22];
@@ -260,7 +260,8 @@ const Zm = {
   // nové kolo alebo návrat po pokuse: prekreslí celú hru (svet je iný), inak sa mení len to, čo treba
   obnov() {
     const h = st.hra, el = zmEl('zm'); if (!h || !h.zm || !el) return;
-    if (h.faza === 'hotovo') { el.className = 'zm zm-f-hotovo'; this.lista(h); this.spodok(h); this.zaber(); if (Mudra) mudraHra('oslava', 1400); return; }
+    if (h.faza === 'hotovo') { const u = this.u; el.className = 'zm zm-f-hotovo'; this.lista(h); this.spodok(h); this.zaber(320); // záber sa na bránu odtiahne plynule
+      this.anim(zmEl('zm-mierka'), [{ transform: `scale(${u.toFixed(4)})` }, { transform: `scale(${this.u.toFixed(4)})` }], 320); if (Mudra) mudraHra('oslava', 1400); return; }
     this.stop(); el.outerHTML = this.html(h); this.po();
   },
   // po vložení do stránky; keď prekreslenie prerušilo beh, pokus sa hneď vyhodnotí
@@ -291,7 +292,7 @@ const Zm = {
   ciel(h) { return this.stred(h.drahy[h.i].prek.length - 1) + 471; }, // až za bránou, aby mu nešla cez hlavu
   // v cieli vidno bránu aj celé zviera
   kamCiel(h) { const c = this.ciel(h), r = zmRam(h.mix), a = c - 275, b = c + r[0] + r[2] + 12, na = this.sir > b - a ? a - (this.sir - b + a) / 2 : b - this.sir; return na + c - this.kamX(c); },
-  zaber() { const h = st.hra; this.kamera(h.faza === 'hotovo' ? this.kamCiel(h) : this.x); },
+  zaber(ms = 0) { const h = st.hra; this.kamera(h.faza === 'hotovo' ? this.kamCiel(h) : this.x, ms, 'ease-in-out'); },
 
   /* ---------- zviera ako malé samostatné prvky ---------- */
   zviera(mix) {
@@ -452,7 +453,7 @@ const Zm = {
     const m = h.faza === 'album' ? h.ukaz : h.mix, moz = [0, 1, 2].filter(c => m[c]); if (!moz.length) return; this.zviera(m); const c = moz[nahodne(moz.length)]; this.predved(c, m[c]).then(() => this.tvar(h.faza === 'hotovo' ? 'r' : 'n'));
   },
   // mapa: kamera ukáže prekážku a vráti sa
-  async nakukni(i) { this.stop(); this.zviera(st.hra.mix); this.kamera(Math.max(0, this.stred(i) - 130), 520, 'ease-in-out'); Zvuk.play('whoosh'); await this.cas(1500); this.kamera(0, 520, 'ease-in-out'); },
+  async nakukni(i) { this.stop(); this.zviera(st.hra.mix); this.chybaS(st.hra); this.kamera(Math.max(0, this.stred(i) - 130), 520, 'ease-in-out'); Zvuk.play('whoosh'); await this.cas(1500); this.kamera(0, 520, 'ease-in-out'); },
   async obhliadka() { if (!zmPohyb()) return; const h = st.hra, k = this.stred(h.drahy[h.i].prek.length - 1) - 60; this.stop(); this.kamera(k); await this.cas(420); this.kamera(0, 420 + k * .9, 'ease-in-out'); },
 
   /* ---------- beh po dráhe ---------- */
