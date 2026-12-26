@@ -3362,15 +3362,18 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
 Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_APPKY` 104, `VERZIA_NAZOV` 5.18, cache `svet3-v68`, dve novinky. `firestore.rules` bez zmeny.
 
 - **Zmazané:** `z/*.wav` a `zdroj/zvuky.js` (aj z `JADRO`). Používala ich len 5.17 a tá si s chýbajúcim súborom poradí (zahrá skladaný zvuk).
-- **Zaseknutie asi pol sekundy pri prvom ťuknutí:** nebolo v hre. Úplne prvý `AudioContext` stojí prehliadač niekedy asi 540 ms (čaká na zvukové zariadenie; videli sme to
+- **Zaseknutie asi pol sekundy pri prvom ťuknutí:** v samotnej hre sa už nezopakovalo (ani na ťažkých dráhach, najdlhšia snímka 83 ms pri 4× spomalení). Najpravdepodobnejšia príčina: úplne prvý `AudioContext` stojí prehliadač niekedy asi 540 ms (čaká na zvukové zariadenie; videli sme to
   v 3 z 10 spustení pri 4× spomalení). Teraz sa jeden naprázdno vytvorí a zavrie vo voľnej chvíli po štarte (`zahrej` v `02-…`, nie na iPhone), pri ťuknutí to potom trvá 5 až 7 ms.
+  Cena sa tým nestratila, len sa presunula do pokoja 1,5 až 3 s po štarte (v 5.18 je tam jedna úloha asi 100 ms, na studenom zvukovom zariadení môže byť dlhšia).
   Dozvuk hudby Dedinky (`28-…`) sa počíta po kúskoch vo voľných chvíľach.
 - **Zvuky Zvieromixu:** `Zvuk.utis('zm-')` ich pri odchode z hry stíši, vypnutie zvuku stíši všetko a po zapnutí sa nič nedohrá. `zm-ozije` je raz za kolo a chvíľu má pre seba,
   `zm-album` zaznie s nálepkou „Nové v albume“, kotúľ až po žuchnutí, drobné nožičky neklopkajú pri každom kroku.
 - **Album v účte (zatiaľ len v zariadení):** potreboval by nové pole v `hra/postup` (napr. `alb`, najviac 512 trojčíselných kódov alebo 128 znakov hex), povolenie v `firestore.rules`
   s testom, zlučovanie zjednotením v `Zluc.postup` a `Postup.stav / cisti / prevezmi`. Pravidlá musia ísť na web pred appkou.
 - **Overené:** test, test:cesty, záloha 50/50, pravidlá 254/254, skutočná CSP. Všetkých 21 hier dohratých ťuknutiami, Zvieromix obe verzie, 14 prekážok výhra aj prehra, všetkých 11 zvukov `zm-*`.
-  Účet na emulátore: rekord, úrovne, dve zariadenia aj offline, denný strop 20 hviezd. Prechod 5.17 → 5.18 s údajmi aj bez internetu. 5 veľkostí vo dne aj v noci.
+  Účet na emulátore: rekord, úrovne, dve zariadenia (rekord a úrovne aj offline), denný strop 20 hviezd, keď sú zariadenia pripojené. Odomknutie: pri 359 hviezdach zamknuté, pri 360 sa hra otvorí. Prechod 5.17 → 5.18 s údajmi aj bez internetu. 5 veľkostí vo dne aj v noci.
 - **Prvé načítanie** (1,6 Mb/s, 4× spomalený procesor): 5.17 8,8 s, 5.18 9,2 s. Dedinka bez zmeny.
-- **Všimnuté, nemenené:** štítok „Najnovšia hra“ v zozname hier ukazuje najdrahšiu odomknutú hru (Skladačka), nie Zvieromix.
+- **Denný strop sa dá prekročiť offline:** dieťa má 18 z 20, obe zariadenia sú bez internetu a na oboch dohrá hru: spolu 22. Každé zariadenie stráži strop samo a `Zluc.dedinka` hviezdy sčíta.
+  Týka sa všetkých hier, kód je rovnaký ako v 5.17, preto sa tu nemenil. Po pripojení už ďalšie hviezdy nepribudnú.
+- **Všimnuté, nemenené:** hláška pri zamknutej hre „Chýba ešte 1 hviezd“ (má byť 1 hviezda, `09-hry.js`, aj v 5.17); štítok „Najnovšia hra“ v zozname hier ukazuje najdrahšiu odomknutú hru (Skladačka), nie Zvieromix.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari a to, ako zvuky naozaj znejú (posúdi vlastník).
