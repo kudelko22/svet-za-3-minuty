@@ -3308,7 +3308,7 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
 
 ## 5.17 – zlúčenie troch vetiev (vetva claude/v517-zlucenie-69a815, vydané v 5.17, na webe)
 
-**Nasadené 25. 12. 2026** (web, pravidlá), živé súbory zhodné s vetvou, štart aj offline v Chrome overené. Neoverené: prihlásenie cez Google naostro. Základ 8c9cecc (5.16). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
+**Nasadené 25. 12. 2026** (web, pravidlá), živé súbory zhodné s vetvou, štart aj offline v Chrome overené. Prihlásenie cez Google naostro funguje (potvrdil vlastník na ostrom webe 25. 12. 2026). Základ 8c9cecc (5.16). Zlúčené: kontrola, dedinka, obrázky (tri časti vyššie). `VERZIA_APPKY` 103, `VERZIA_NAZOV` 5.17, cache
 `svet3-v67`, 3 novinky. Strety boli len v `ODOVZDANIE.md` a `index.html` (ten vždy z `build`). V kóde appky nebolo treba nič opravovať; do `firebase.json` pribudli vzory pre zálohy a kľúče, aby nešli na web.
 
 - **Texty schválené vlastníkom:** `sukromie.html` (misie, angličtina a rekordy v účte, voľné písanie) a zoznam pri mazaní účtu. Veta o zálohách,
@@ -3329,7 +3329,7 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
 - **Pred zlúčením do `main`:** v hlavnom priečinku sú neuložené `.gitignore` a `firebase.json` vlastníka. Git zlúčenie odmietne, kým sa neodložia:
   `video/**` už vo `firebase.json` je, z `.gitignore` treba zachovať dva riadky `video/*` a `!video/README.md`.
 - **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
-- **Neoverené:** skutočný telefón, tablet, iPhone, Safari, prihlásenie cez Google.
+- **Neoverené:** skutočný telefón, tablet, iPhone, Safari. Prihlásenie cez Google vlastník na ostrom webe potvrdil (25. 12. 2026).
 
 ## Zvieromix (hra pre 5.18, vetva claude/v518-zvieromix-ba1b71, nenasadené)
 
@@ -3345,3 +3345,16 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
 - **Riešenie je zaručené:** `zmDraha()` skladá dráhu od riešenia, test prejde 300 losovaní každej úrovne v oboch spôsoboch.
 - **Zvuky:** volá `zm-cvak, zm-ozije, zm-krok, zm-skok, zm-plav, zm-kotul, zm-strek, zm-blato, zm-prekazka, zm-ciel, zm-album`; kým nie sú, je ticho.
 - **Pri zlúčení:** zvýšiť verziu a cache, doplniť `NOVINKY`, znova `build`.
+
+## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, NENASADENÉ, verzia, NOVINKY ani cache NEZVÝŠENÉ)
+
+- **Čo je nové:** všetky spoločné zvuky majú nový charakter (drevo, papier, kalimba, struna, píšťalka, voda) a každá z 20 hier má vlastnú sadu
+  (hlavná akcia, správne, nesprávne, výhra a typické zvuky). Zoznam, pravidlá a návod pre novú hru: `zdroj/zvuky.md`.
+- **Kód:** recepty `02a-zvuky-nastroje.js` a `02b-zvuky-hier.js` (nové riadky v `zdroj/appka.html` pred `02-…`), prehrávanie `02-zaklad-zvuk-hlas-efekty.js`.
+  Zvuk sa raz vypočíta a potom sa už len prehráva. V hrách sa zmenili len volania zvuku. Odomknutie na iPhone, hlas Múdrej, `sova-*`, `krid` a hudba Dedinky sú bez zmeny.
+- **Zvieromix:** `zm-cvak`, `zm-ozije`, `zm-krok`, `zm-skok`, `zm-plav`, `zm-kotul`, `zm-strek`, `zm-blato`, `zm-prekazka`, `zm-ciel`, `zm-album` sú hotové.
+  Spoločný kód (`Hra.koniec`) ich nájde cez `ZVUK_SADY.zvieromix`; ak má hra v `HRY` iné id, treba tam kľúč premenovať (inak test povie „hra bez sady zvukov“).
+- **Pri zlúčení:** obe vetvy menia `09-hry.js` a `appka.html`; `index.html` nanovo zostaviť. Súbory `z/*.wav` a `zdroj/zvuky.js` už appka nepoužíva,
+  dajú sa zmazať aj s riadkami v `JADRO` v `sw.js` (nechané, lebo cache sa tu nezvyšuje).
+- **Overené:** testy, 250 tlačidiel posluchovej stránky, všetkých 20 hier odohraných ťuknutiami v Chrome bez chyby v konzole, žiadne orezanie ani pri zvukoch cez seba,
+  plynulosť pri 4× spomalení rovnaká ako 5.17. **Neoverené:** ako to naozaj znie (posúdi vlastník), skutočný telefón a iPhone.

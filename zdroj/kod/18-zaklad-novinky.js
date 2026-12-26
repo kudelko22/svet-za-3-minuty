@@ -1,6 +1,9 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.18: hra Zvieromix a nové zvuky (26. 12.)
+  { v: 104, obr: () => ikn('hry'), n: 'Nová hra Zvieromix', p: 'Zlož zviera z hlavy, tela a nôh a pošli ho na dráhu. Čo asi dokáže Žaboslon?' },
+  { v: 104, obr: () => ikn('zvuk'), n: 'Nové zvuky', p: 'Drevo, struny, voda aj blato. Každá hra teraz znie po svojom.' },
   // 5.17: Dedinka, obrázky tém, postup v účte, voľné písanie (25. 12.)
   { v: 103, obr: () => mudra('radost'), n: 'Dedinka ožila', p: 'Domčeky majú dvorčeky a vlastné dvere, z komínov sa dymí a v noci svietia okná.' },
   { v: 103, obr: () => ikn('hviezda'), n: 'Nové obrázky tém', p: 'Všetky obrázky pri témach sú nakreslené nanovo.' },

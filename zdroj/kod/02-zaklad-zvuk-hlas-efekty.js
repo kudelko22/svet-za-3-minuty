@@ -1,11 +1,11 @@
-/* Zvuky 5.0: jeden nástroj (kalimba, drevené paličky, zvončeky) v jednej tónine (C dur, päťtónová stupnica)
-   sa skladá priamo v prehliadači; štyri krátke nahrávky (lístok, strana, pečiatka, Múdra) sú v z/*.wav (skript zdroj/zvuky.js).
-   Rozhranie: Zvuk.hraj('peciatka') alebo Zvuk.play('ok'); zoznam mien a kde znejú je v zvuky-50.md. */
+/* Zvuky appky. 5.18: samotné zvuky (recepty) sú v 02a-zvuky-nastroje.js (spoločné) a 02b-zvuky-hier.js (sady hier), tu je ich prehrávanie,
+   hlas Múdrej a odomykanie zvuku na iPhone. Rozhranie: Zvuk.play('ok') alebo Zvuk.hraj('peciatka'); v hrách Zvuk.hra('ok') zahrá zvuk práve
+   otvorenej hry. Zoznam mien a kde znejú je v zdroj/zvuky.md. */
 const Zvuk = (() => {
   let ctx = null, out = null, on = S.get('zvuk', true);
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let sposob = S.get('zvuk-sposob', 'web'); // na iPhone: 'web' (Web Audio) alebo 'subor' (krátke súbory)
-  const D = { chyba: '', slucka: 'nespustená', posledny: '' };
+  const D = { chyba: '', slucka: 'nespustená', posledny: '', nezname: {} };
 
   // Reťaz: zvuk -> (dozvuk malej drevenej izby) -> jemný kompresor -> reproduktor
   function dozvukIR(c) {
@@ -24,7 +24,7 @@ const Zvuk = (() => {
     vstup.connect(dry); dry.connect(comp); vstup.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(c.destination);
     return vstup;
   }
-  let vstup = null;
+  let vstup = null, posun = 0; // posun: súbor pre iPhone sa kreslí až po rozbehu kompresora, ten na úplnom začiatku zvuk stíši
   function ac() {
     if (!on) return null;
     try {
@@ -47,72 +47,75 @@ const Zvuk = (() => {
   }
 
   // --- nástroje ---
-  const N = { D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093 };
   function osc(c, typ, f, t0, gain, dl, utlm = .004, f2) {
     const o = c.createOscillator(), g = c.createGain();
     o.type = typ; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dl);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + utlm); g.gain.exponentialRampToValueAtTime(.0001, t0 + dl);
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dl + .05);
   }
-  // kalimba: základný tón s dlhým doznievaním, rýchlo zhasínajúce kovové alikvoty jazýčka a mäkký nábeh prsta
-  function kal(c, f, t, v = .25, dl = 1.1, makka) {
-    const t0 = c.currentTime + t;
-    osc(c, 'sine', f, t0, v, dl);
-    osc(c, 'sine', f * 2.01, t0, v * .07, dl * .35);
-    if (!makka && f * 5.93 < 9000) osc(c, 'sine', f * 5.93, t0, v * .16, .09, .002);
-    osc(c, 'triangle', f * 3, t0, v * .08, .025, .001);
-  }
   // drevená palička: krátky tón s malým poklesom a drevené klepnutie
   function drevo(c, f, t, v = .14, dl = .07) {
-    const t0 = c.currentTime + t;
+    const t0 = c.currentTime + posun + t;
     osc(c, 'sine', f, t0, v, dl, .002, f * .9);
     osc(c, 'sine', f * 3.95, t0, v * .22, dl * .35, .001);
     sum(c, t, .014, v * .5, 2600, 2200, 3);
-  }
-  // zvonček: neharmonické alikvoty ako kovová doštička
-  function zvon(c, f, t, v = .1, dl = .8) {
-    const t0 = c.currentTime + t;
-    [[1, 1, 1], [2.76, .32, .45], [5.4, .12, .25], [8.93, .05, .12]].forEach(([k, a, d]) => { if (f * k < 10000) osc(c, 'sine', f * k, t0, v * a, dl * d, .002); });
   }
   function sum(c, t, d, v, f1, f2, q = 1.2) {
     // šum sa vyrobí raz pre každú dĺžku (mávnutie krídel v hre ho pri každom ťuknutí nevyrába znova)
     const pamat = c.sumy || (c.sumy = {});
     let buf = pamat[d];
     if (!buf) { const len = Math.max(1, Math.floor(c.sampleRate * d)), ch = (buf = pamat[d] = c.createBuffer(1, len, c.sampleRate)).getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1; }
-    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + t;
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + posun + t;
     s.buffer = buf; fl.type = 'bandpass'; fl.Q.value = q;
     fl.frequency.setValueAtTime(f1, t0); fl.frequency.exponentialRampToValueAtTime(f2, t0 + d);
     g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + Math.min(.01, d * .3)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
     s.connect(fl); fl.connect(g); g.connect(out); s.start(t0); s.stop(t0 + d);
   }
-  // nahrávky z/*.wav: načítajú sa až po štarte appky; kým nie sú, hrá podobný skladaný zvuk
-  const nahr = {}, NAHRAVKY = ['listok', 'strana', 'peciatka', 'mudra'];
-  function nahravka(c, m, t, v = .7, rychlost = 1) {
-    if (!nahr[m]) return false;
-    const s = c.createBufferSource(), g = c.createGain(), t0 = c.currentTime + t;
-    s.buffer = nahr[m]; s.playbackRate.value = rychlost; g.gain.value = v;
-    s.connect(g); g.connect(out); s.start(t0);
-    return true;
+  // 5.18: hotový zvuk z receptu. Prvé zahranie ho nakreslí (pár ms), potom sa už len prehráva; zásobník prežije aj nový zvukový kontext.
+  const R = ZvukDielna.R, ma = n => typeof n === 'string' && (Object.prototype.hasOwnProperty.call(zvuky, n) || !!R[n]);
+  function bufer(c, n, k) {
+    const z = R[n];
+    if (!z.bufy[k]) { const d = ZvukDielna.kresli(n, k), b = c.createBuffer(1, d.length, ZvukDielna.SR); b.getChannelData(0).set(d); z.bufy[k] = b; }
+    return z.bufy[k];
   }
-  let nacitane = null;
-  function nacitajNahravky() {
-    if (nacitane) return nacitane;
-    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OC || !window.fetch) return (nacitane = Promise.resolve());
-    const dek = new OC(1, 1, 44100);
-    const dekoduj = ab => new Promise((res, rej) => { const p = dek.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-    return (nacitane = Promise.all(NAHRAVKY.map(m => fetch('z/' + m + '.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(dekoduj)
-      .then(b => { nahr[m] = b; }, e => { D.chyba = 'nahrávka ' + m + ': ' + (e && e.name || e); }))));
+  function znova(c, n) {
+    const z = R[n], s = c.createBufferSource(), g = c.createGain();
+    // stúpajúce zvuky idú po stupňoch; ostatné si vyberú inú obmenu ako naposledy
+    let k = z.stup ? Math.min(z.v - 1, dalsiStup(c, n)) : z.v > 1 ? Math.floor(Math.random() * (z.v - (z.posl < 0 ? 0 : 1))) : 0;
+    if (!z.stup && z.posl >= 0 && z.v > 1 && k >= z.posl) k++;
+    z.posl = k; s.buffer = bufer(c, n, k);
+    s.playbackRate.value = 1 + (Math.random() * 2 - 1) * (z.lad || .002); g.gain.value = .92 + Math.random() * .14;
+    s.connect(g); g.connect(out); s.start(c.currentTime + posun);
+  }
+  // zvuky, ktoré prídu na rad, sa nakreslia dopredu po jednom vo voľných chvíľach, aby prvé ťuknutie nič nezdržalo
+  let rad = [], kresli1 = false;
+  function vopred(mena) {
+    if (!on) return;
+    for (const n of mena) if (R[n]) for (let k = 0; k < R[n].v; k++) if (!R[n].bufy[k]) rad.push([n, k]);
+    if (rad.length && !kresli1) { kresli1 = true; dalsi1(); }
+  }
+  const pokoj = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 40);
+  let pomocny = null;
+  function dalsi1() {
+    pokoj(() => {
+      const x = rad.shift();
+      try {
+        const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (x && OC) bufer(pomocny || (pomocny = new OC(1, 1, 44100)), x[0], x[1]);
+      } catch (e) { D.chyba = 'príprava: ' + e.name; rad = []; }
+      if (rad.length) dalsi1(); else kresli1 = false;
+    });
   }
 
   // stúpajúce tóny: hviezdy a body idúce po sebe znejú stále o kúsok vyššie (po chvíli ticha sa začína odznova)
-  let stup = 0, stupCas = 0;
-  const dalsiStup = c => { const t = c.currentTime; stup = t - stupCas < 1.2 ? Math.min(stup + 1, 5) : 0; stupCas = t; return stup; };
+  let stupen = null; // stupeň, ktorý si vypýtala hra (tretie číslo v poradí, druhá slabika…)
+  const stupne = {};
+  const dalsiStup = (c, n) => { if (stupen != null) return stupen; const t = performance.now() / 1000, x = stupne[n] || (stupne[n] = { k: 0, t: -9 }); x.k = t - x.t < 1.2 ? x.k + 1 : 0; x.t = t; return x.k; };
 
   // Húknutie Múdrej: mäkké „hú-húú“ ako malá sovička. Tón je vyšší a má alikvoty (dutý hlas cez trojuholník a dych),
   // aby ho bolo počuť aj z malého reproduktora telefónu (starý hlboký tón G4 telefón skoro nezahral). Výška sa zakaždým nepatrne mení.
   function sovaTon(c, f, t, dl, v) {
-    const t0 = c.currentTime + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
+    const t0 = c.currentTime + posun + t, o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain();
     o.type = 'triangle'; o2.type = 'sine';
     o.frequency.setValueAtTime(f * 1.06, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + .06); o.frequency.exponentialRampToValueAtTime(f * .94, t0 + dl);
     o2.frequency.setValueAtTime(f * 2.12, t0); o2.frequency.exponentialRampToValueAtTime(f * 2, t0 + .06); o2.frequency.exponentialRampToValueAtTime(f * 1.88, t0 + dl);
@@ -125,96 +128,32 @@ const Zvuk = (() => {
     sum(c, t, Math.min(.18, dl), v * .22, f * 2.2, f * 1.6, 1.4); // dych na začiatku
   }
   const hu = (c, t, v = .7) => { const f = 560 * (.97 + Math.random() * .06); sovaTon(c, f, t, .2, .3 * v); sovaTon(c, f * .89, t + .3, .46, .34 * v); };
+  // Zvuky, ktoré sa neskladajú z receptu: hlas a krídla Múdrej (schválené, nemenia sa) a fanfáry, za ktorými Múdra húkne
   const zvuky = {
-    // Ťuk: každé tlačidlo. Krátke tiché ťuknutie do dreva, výška sa nepatrne mení, aby neunavovalo.
-    tap: c => drevo(c, 1180 * (.96 + Math.random() * .08), 0, .12, .06),
-    // Plod: nový plod, nová správa, malé „áno“. Šťavnaté puk.
-    pop: c => { const t0 = c.currentTime; osc(c, 'sine', 360, t0, .26, .09, .003, 980); kal(c, N.G5, .02, .06, .3, true); },
-    // Odraz: skok, hopsanie v hrách
-    boing: c => { const t0 = c.currentTime; osc(c, 'sine', 160, t0, .24, .28, .004, 420); kal(c, N.G4, .0, .1, .4, true); },
-    // Strana: ďalší krok témy, prechod medzi obrazovkami
-    whoosh: c => nahravka(c, 'strana', 0, .5) || sum(c, 0, .3, .12, 600, 2600, .8),
-    // Lístok: „Poďme na to!“, začiatok témy, kvízu a hry. Odtrhnutie papiera a jeden tón nahor.
-    start: c => { nahravka(c, 'listok', 0, .6) || sum(c, 0, .22, .14, 1800, 4200, 1); kal(c, N.C6, .2, .2, .9); },
-    // Správne: dva tóny kalimby nahor (G a vyššie C, ako „to je ono“)
-    ok: c => { kal(c, N.G5, 0, .24, .9); kal(c, N.C6, .1, .26, 1.1); zvon(c, N.C7, .12, .025, .5); },
-    // Body: krátky tón, každý ďalší o stupeň vyššie
-    coin: c => kal(c, [N.G5, N.A5, N.C6, N.D6, N.E6, N.G6][dalsiStup(c)], 0, .17, .6),
-    // Skús znova: jeden mäkký nízky tón, bez kovu, žiadny bzučiak
-    bad: c => { kal(c, N.D4, 0, .2, .55, true); osc(c, 'sine', N.D4 * 1.5, c.currentTime, .03, .25); },
-    // Hviezda: letí do počítadla, každá o kúsok vyššie, so zvončekom
-    star: c => { const f = [N.C6, N.D6, N.E6, N.G6, N.A6, N.C7][dalsiStup(c)]; kal(c, f, 0, .2, .8); zvon(c, f * 2, .03, .03, .4); },
-    // Fanfára: koniec témy, výhra v hre. Štyri tóny kalimby a húknutie Múdrej, do 1,5 sekundy.
-    win: c => {
-      [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => kal(c, f, i * .11, .24, 1.1));
-      kal(c, N.E5, .33, .1, 1); kal(c, N.G5, .33, .1, 1);
-      [N.G6, N.C7].forEach((f, i) => zvon(c, f, .4 + i * .07, .04, .6));
-      hu(c, .58, .55);
-    },
-    // Húknutie Múdrej: otvorenie appky, Múdra hovorí, ťuknutie na Múdru
     hoot: c => hu(c, 0),
-    // Tikanie času v hrách: ledva počuteľné drievko
-    tick: c => drevo(c, 1700 + Math.random() * 120, 0, .05, .035),
-    // Srdiečko (priatelia): dva mäkké zvončeky
-    heart: c => { zvon(c, N.E6, 0, .1, .7); zvon(c, N.G6, .1, .1, .8); },
-    // Mäkký drevený úder: náraz v hre, koniec hry
-    bum: c => { drevo(c, 150, 0, .28, .16); osc(c, 'sine', 90, c.currentTime, .2, .2, .003, 60); },
-    // Tóny hier (Opakuj po mne, plody na strome): štyri tóny kalimby
-    ton0: c => kal(c, N.C5, 0, .3, 1), ton1: c => kal(c, N.E5, 0, .3, 1), ton2: c => kal(c, N.G5, 0, .3, 1), ton3: c => kal(c, N.A5, 0, .3, 1),
-    // Krídla sovy: mäkké mávnutie
+    mudra: c => hu(c, 0),
     krid: c => sum(c, 0, .09, .09, 700, 1500, .9),
     // Múdra vzlietne: dve tiché mávnutia perím; pristane: jedno mäkké mávnutie a ťuk pazúrikov o drevo
     'sova-vzlet': c => { sum(c, 0, .11, .07, 600, 1500, .8); sum(c, .15, .1, .05, 700, 1600, .8); },
     'sova-pristan': c => { sum(c, 0, .1, .05, 1400, 700, .8); drevo(c, 1500, .1, .035, .03); },
-    // Odomknutie, prevzatá odmena: hracia skrinka, tri zvončeky nahor
-    cink: c => [N.E6, N.G6, N.C7].forEach((f, i) => { zvon(c, f, i * .07, .1, .9); kal(c, f / 2, i * .07, .06, .5, true); }),
-    // Strom rastie, séria: šuchot lístia a tri tóny nahor
-    seria: c => {
-      for (let k = 0; k < 7; k++) sum(c, k * .06, .07, .05 + k * .006, 2400 + Math.random() * 1600, 4200, 2);
-      [N.C5, N.E5, N.G5].forEach((f, i) => kal(c, f, .12 + i * .13, .24, 1));
-      kal(c, N.C6, .51, .22, 1.2); zvon(c, N.C7, .55, .05, .7);
-    },
-    // 5.9 Strom rastie: konárik sa natiahne (mäkký drevený tón stúpa a dvakrát ťukne), vyrazí púčik (puk),
-    // list sa rozvinie (šuchot lístia nahor) a zaznejú dva tóny kalimby so zvončekom
-    rast: c => {
-      const t0 = c.currentTime;
-      osc(c, 'triangle', 150, t0, .05, .36, .03, 330); drevo(c, 520, .04, .05, .05); drevo(c, 660, .17, .04, .05);
-      osc(c, 'sine', 420, t0 + .38, .09, .12, .003, 980);
-      sum(c, .48, .34, .06, 900, 3600, 1.4); sum(c, .6, .26, .04, 1600, 4800, 1.8);
-      kal(c, N.E5, .5, .2, .9); kal(c, N.A5, .68, .22, 1.1); zvon(c, N.E6 * 2, .78, .03, .6);
-    },
-    // Pečiatka: nový odznak, pečiatka „Hotovo“
-    dopad1: c => nahravka(c, 'peciatka', 0, .85) || drevo(c, 120, 0, .3, .15),
-    dopad2: c => { nahravka(c, 'peciatka', 0, .9, .9) || drevo(c, 110, 0, .3, .16); kal(c, N.C5, .04, .12, .8, true); },
-    // Zámok: ťuknutie na zamknutú vec, krátke kovové cvak-cvak
-    zamok: c => { sum(c, 0, .012, .12, 4200, 3800, 3); osc(c, 'sine', 2400, c.currentTime, .05, .03, .001); sum(c, .05, .012, .09, 3000, 2800, 3); osc(c, 'sine', 1800, c.currentTime + .05, .04, .03, .001); },
-    // Okno sa otvorí / zavrie, prepnutie karty: tiché, aby rámovali pohyb, nie rušili
-    okno: c => { drevo(c, 880, 0, .06, .05); kal(c, N.C6, .03, .07, .4, true); },
-    zavri: c => { drevo(c, 700, 0, .06, .05); kal(c, N.G5, .02, .06, .3, true); },
-    karta: c => drevo(c, 1400, 0, .08, .045),
-    // Iskra ohňostroja: tichý vysoký zvonček z tej istej stupnice
-    iskra: c => zvon(c, [N.G6, N.A6, N.C7][Math.floor(Math.random() * 3)], 0, .035, .6),
-    // Oslavy: malá (malý úspech), stredná (pečiatka a tri tóny), veľká (fanfára so zvončekmi)
-    'oslava-mala': c => { [N.C6, N.E6, N.G6].forEach((f, i) => kal(c, f, i * .07, .16, .8)); zvon(c, N.C7, .2, .04, .6); },
-    'oslava-stredna': c => { zvuky.dopad2(c); [N.E5, N.G5, N.C6].forEach((f, i) => kal(c, f, .2 + i * .1, .2, 1)); },
-    'oslava-velka': c => { zvuky.win(c); [N.C7, N.G6, N.A6, N.C7].forEach((f, i) => zvon(c, f, .5 + i * .09, .03, .5)); },
-    // samotné nahrávky
-    listok: c => nahravka(c, 'listok', 0, .6) || sum(c, 0, .22, .14, 1800, 4200, 1),
-    strana: c => zvuky.whoosh(c),
-    peciatka: c => zvuky.dopad1(c),
-    mudra: c => hu(c, 0),
+    win: c => { znova(c, 'win'); hu(c, .62, .55); },
+    'oslava-velka': c => { znova(c, 'oslava-velka'); hu(c, .8, .55); },
   };
   // slovenské mená pre nové volania
-  const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start' };
-  const meno = n => zvuky[n] ? n : MENA[n];
-  // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie
-  const DLZKA = { tap: .15, pop: .35, boing: .45, whoosh: .5, start: 1.15, ok: 1.25, coin: .65, bad: .6, star: .85, win: 1.45, hoot: .8, tick: .08, heart: .9, bum: .25, ton0: 1.05, ton1: 1.05, ton2: 1.05, ton3: 1.05, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, cink: 1.05, seria: 1.75, rast: 1.8, dopad1: .32, dopad2: .9, zamok: .1, okno: .45, zavri: .35, karta: .08, iskra: .55, 'oslava-mala': .85, 'oslava-stredna': 1.5, 'oslava-velka': 1.5, listok: .36, strana: .5, peciatka: .32, mudra: .8 };
+  const MENA = { tuk: 'tap', plod: 'pop', odraz: 'boing', spravne: 'ok', skus: 'bad', body: 'coin', hviezda: 'star', fanfara: 'win', dokoncenie: 'win', hukanie: 'hoot', tik: 'tick', srdce: 'heart', uder: 'bum', kridla: 'krid', odomknutie: 'cink', strom: 'seria', zaciatok: 'start', strana: 'whoosh', peciatka: 'dopad1' };
+  const meno = n => ma(n) ? n : Object.prototype.hasOwnProperty.call(MENA, n) ? MENA[n] : '';
+  const zahraj = (c, n) => zvuky[n] ? zvuky[n](c) : znova(c, n);
+  // dĺžky (s doznievaním) pre súbory na iPhone a pre počítanie, koľko zvukov práve znie; zvuky z receptu majú svoju dĺžku v recepte
+  const DLZKA = { hoot: .8, mudra: .8, krid: .12, 'sova-vzlet': .3, 'sova-pristan': .2, win: 1.5, 'oslava-velka': 1.7 };
+  const dlzka = n => DLZKA[n] || R[n].dl;
+  // na iPhone sa do súborov vopred pripravia len spoločné zvuky; zvuk hry tam v režime súborov zastúpi jeho základ (R[n].zaklad)
+  const SUBORY = [...new Set([...Object.keys(DLZKA), ...Object.keys(R).filter(n => !n.includes('-') || n.startsWith('oslava-'))])];
   // zvuky, ktoré sa smú vynechať, keď ich znie naraz priveľa (ťuknutia, tikanie, body)
-  const DROBNE = new Set(['tap', 'tick', 'coin', 'pop', 'krid', 'sova-vzlet', 'sova-pristan', 'karta', 'okno', 'zavri', 'iskra', 'whoosh', 'star']);
-  const OSLAVY = new Set(['win', 'seria', 'oslava-velka', 'oslava-stredna']);
-  // vyrovnanie hlasitosti (drobné zvuky tichšie ako oslavy, ale počuteľné)
-  const HL = { tap: 5, tick: 6, karta: 5, okno: 3, zavri: 3, coin: 3, star: 2.5, bad: 3, ton0: 2.5, ton1: 2.5, ton2: 2.5, ton3: 2.5, pop: 3, zamok: 6, boing: 3, bum: 3, heart: 2.5, cink: 1.6, krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, iskra: 5, dopad1: 1.5, dopad2: 1.4, peciatka: 1.5, 'oslava-mala': 1.6, hoot: 1, mudra: 1, ok: 1.1 };
-  let znie = [], naposledy = {};
+  const drobny = n => n === 'krid' || n === 'sova-vzlet' || n === 'sova-pristan' || !!(R[n] && R[n].drobny);
+  const oslavny = n => !!(R[n] && R[n].oslava);
+  // vyrovnanie hlasitosti: recepty sú vyrovnané už pri kreslení (ZvukDielna.UROVEN), tu sú len zvuky Múdrej
+  const HL = { krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, hoot: 1, mudra: 1 };
+  let znie = [], naposledy = {}, rychlo = 0;
 
   // --- iPhone ---
   function wav(d, sr) {
@@ -252,16 +191,15 @@ const Zvuk = (() => {
   async function subor(n) {
     const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OC) throw new Error('OfflineAudioContext chýba');
-    await nacitajNahravky();
-    const oc = new OC(1, Math.ceil(44100 * (DLZKA[n] + .25)), 44100), g = oc.createGain();
+    const oc = new OC(1, Math.ceil(44100 * (dlzka(n) + .25 + .2)), 44100), g = oc.createGain();
     g.gain.value = .8 * (HL[n] || 1); g.connect(retaz(oc));
     const zivy = out; out = g;
-    try { zvuky[n](oc); } finally { out = zivy; }
+    try { posun = .2; zahraj(oc, n); } finally { out = zivy; posun = 0; }
     const buf = await vykresli(oc);
-    return wav(buf.getChannelData(0), buf.sampleRate);
+    return wav(buf.getChannelData(0).subarray(8820), buf.sampleRate);
   }
   async function priprav() {
-    for (const n of Object.keys(DLZKA)) {
+    for (const n of SUBORY) {
       try { urly[n] = dataUrl(await subor(n)); } catch (e) { D.chyba = 'súbor ' + n + ': ' + e.name; }
     }
   }
@@ -289,8 +227,8 @@ const Zvuk = (() => {
     D.slucka = 'pozastavená';
     if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
   });
-  // nahrávky (82 kB) sa načítajú až chvíľu po štarte, aby nezdržali otvorenie appky
-  setTimeout(() => { nacitajNahravky().then(() => { if (ios) priprav(); }); }, 1500);
+  // zvuky sa pripravia až chvíľu po štarte, aby nezdržali otvorenie appky
+  setTimeout(() => { if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
 
   // hlasitosť: v Mesačnom režime tichšie, počas hlasu témy ešte tichšie (hlas sa neprerušuje)
   function hlasitost() {
@@ -304,24 +242,28 @@ const Zvuk = (() => {
     if (!c) return false;
     const g = c.createGain(); g.gain.value = .8 * v * (HL[n] || 1); g.connect(vstup);
     const zivy = out; out = g;
-    try { zvuky[n](c); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
+    try { zahraj(c, n); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
   }
 
-  function hraj(m) {
+  function hraj(m, krok) {
     const n = meno(m);
-    if (!on || !n || (typeof document !== 'undefined' && document.hidden)) return;
+    if (!n) { D.nezname[m] = 1; return; } // neznáme meno nič nezhodí, vidí ho len test
+    if (!on || (typeof document !== 'undefined' && document.hidden)) return;
     const t = performance.now();
     // ten istý zvuk dvakrát v tej istej chvíli neznie (napr. ťuk a dvojklik)
     if (t - (naposledy[n] || -1e9) < (n === 'tap' || n === 'tick' ? 45 : 70)) return;
     znie = znie.filter(k => k.do > t);
     // naraz znejú najviac štyri zvuky; drobné sa radšej vynechajú
-    if (znie.length >= 4 && DROBNE.has(n)) return;
+    if (znie.length >= 4 && drobny(n)) return;
     // dve veľké oslavy cez seba nie
-    if (OSLAVY.has(n) && znie.some(k => OSLAVY.has(k.n) && k.do - t > 600)) return;
-    naposledy[n] = t; znie.push({ n, do: t + DLZKA[n] * 1000 });
-    const v = hlasitost();
-    if (ios && sposob === 'subor' && hrajSubor(n, v)) { D.posledny = 'súbor'; return; }
-    hrajWeb(n, v);
+    if (oslavny(n) && znie.some(k => oslavny(k.n) && k.do - t > 600)) return;
+    const predtym = naposledy[n] || -1e9; naposledy[n] = t; znie.push({ n, do: t + dlzka(n) * 1000 });
+    // to isté drobné ťuknutie rýchlo po sebe je o kúsok tichšie, aby nešlo na nervy
+    rychlo = drobny(n) && !(R[n] && R[n].stup) && t - predtym < 320 ? Math.min(5, rychlo + 1) : 0;
+    const v = hlasitost() * (1 - rychlo * .08);
+    if (ios && sposob === 'subor' && (hrajSubor(n, v) || (R[n] && R[n].zaklad && hrajSubor(R[n].zaklad, v)))) { D.posledny = 'súbor'; return; }
+    stupen = krok >= 0 ? krok : null;
+    try { hrajWeb(n, v); } finally { stupen = null; }
   }
 
   return {
@@ -329,7 +271,15 @@ const Zvuk = (() => {
     get sposob() { return sposob; },
     set sposob(s) { sposob = s; S.set('zvuk-sposob', s); },
     hraj, play: hraj,
-    mena: () => Object.keys(zvuky),
+    // zvuk práve otvorenej hry: hra('ok') v Pexese je 'pexeso-ok'. Hra bez vlastného zvuku dostane spoločný. krok: stupeň pri stúpajúcich zvukoch.
+    hra(uloha, krok) {
+      const s = ZVUK_SADY[(typeof st !== 'undefined' && st.hra || {}).id], n = s && typeof s === 'object' ? s[uloha] : s + '-' + uloha;
+      if (ma(n)) hraj(n, krok); else if (uloha !== 'kolo') hraj({ tuk: 'tap', ok: 'ok', zle: 'bad', vyhra: 'win' }[uloha] || uloha);
+    },
+    // pri otvorení hry sa jej zvuky nachystajú dopredu
+    sada(id) { const s = ZVUK_SADY[id]; if (s) { const z = typeof s === 'string' ? s : 'zm'; vopred(Object.keys(R).filter(n => n.startsWith(z + '-') || (z === 'opakuj' && /^ton\d$/.test(n))).concat('tick')); } },
+    mena: () => [...new Set([...Object.keys(zvuky), ...Object.keys(R)])],
+    ma: n => !!meno(n), nezname: () => Object.keys(D.nezname),
     subor,
     test(s) {
       if (!on) this.toggle();
@@ -344,9 +294,9 @@ const Zvuk = (() => {
         'iPhone: ' + (ios ? 'áno' : 'nie'),
         'appka na ploche: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'áno' : 'nie'),
         'Web Audio: ' + (ctx ? ctx.state : '–'),
-        'nahrávky: ' + Object.keys(nahr).length + '/' + NAHRAVKY.length,
+        'pripravené zvuky: ' + Object.keys(R).filter(n => R[n].bufy[0]).length + '/' + Object.keys(R).length,
         ios ? 'tichá slučka: ' + D.slucka : '',
-        ios ? 'súbory: ' + Object.keys(urly).length + '/' + Object.keys(DLZKA).length : '',
+        ios ? 'súbory: ' + Object.keys(urly).length + '/' + SUBORY.length : '',
         'naposledy: ' + (D.posledny || '–'),
         'chyba: ' + (D.chyba || 'žiadna'),
       ].filter(Boolean).join(' · ');

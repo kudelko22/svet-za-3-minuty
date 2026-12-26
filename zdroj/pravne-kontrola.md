@@ -151,7 +151,7 @@ popisy tlačidiel, kontrast, veľkosť písma, vypnutie pohybu (časť už je).
 | OpenMoji (priečinok `e/`) | CC BY-SA 4.0: autor, licencia, úpravy, rovnaká licencia upravených | ✅ `licencie.html`, `e/LICENCIA.txt`, odkaz v profile Ja |
 | Grandstander, Atkinson Hyperlegible Next | SIL OFL 1.1: text licencie spolu s písmom | ✅ `pisma/OFL-*.txt`, `licencie.html` |
 | Firebase JavaScript SDK | Apache 2.0 | ✅ `licencie.html` |
-| Zvuky `z/*.wav`, pesnička v dedinke | vlastné, skladá ich kód | ✅ |
+| Zvuky (`02a-zvuky-nastroje.js`, `02b-zvuky-hier.js`), pesnička v dedinke | vlastné, skladá ich kód | ✅ |
 | Kresby, texty, kvízy | vytvorené pre appku, z veľkej časti s pomocou AI | ⚠️ 👤 pri AI obsahu je autorská ochrana neistá; neprebrať cudzie texty, postavy ani melódie |
 | Nahrávky hlasom Microsoft (`zdroj/hlas.js`) | priečinok `a/` v repozitári nie je | 👤 pred pridaním overiť podmienky Azure na šírenie nahrávok |
 | Nástroje na vývoj (`node_modules`) | nešíria sa | ✅ |

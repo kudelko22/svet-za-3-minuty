@@ -1561,5 +1561,55 @@ if (/data-soc-pisanie|socPisanie/.test(src)) { console.log('CHYBY 5.17 písanie:
   chyba.server['profily/f1'].pisanie = true; ok(await posli({ x: 'a' }) === 'INE', 'odmietnutý text z iného dôvodu'); ok((await posli({ n: 'sova' })).code === 'permission-denied', 'odmietnutá nálepka'); chyba.teraz = null; ok(await posli({ x: 'b' }) === 'prešlo' && !mem['soc-texty-d1'].length, 'text po odmietnutí');
   if (zle.length) { console.log('CHYBY 5.17 písanie v cloude', zle); process.exit(1); }
 })().catch(e => { console.log('CHYBY 5.17 písanie v cloude', e); process.exit(1); });
+/* 5.18 zvuky: každé volané meno existuje, každá hra má vlastnú sadu, zvuky sú počuteľné a neorezané, neznáme meno ani vypnutý zvuk nič nespraví */
+{
+  const zle = [], K = path.join(__dirname, 'kod'), kody = fs.readdirSync(K).filter(f => f.endsWith('.js')), T = f => fs.readFileSync(path.join(K, f), 'utf8'), volane = new Set(), roly = new Set();
+  for (const f of kody) {
+    const s = T(f);
+    for (const m of s.matchAll(/(?:Zvuk\.(play|hraj|hra)|this\.zvuk)\(/g)) {
+      let i = m.index + m[0].length, z = 1; const od = i; while (z && i < s.length) { if (s[i] === '(') z++; else if (s[i] === ')') z--; i++; }
+      for (const x of s.slice(od, i - 1).replace(/[!=]==?\s*'[^']*'/g, '').matchAll(/'([\w-]+)'/g)) (m[1] === 'hra' ? roly : volane).add(x[1]);
+    }
+    if (/^(23|29)-/.test(f)) for (const m of s.matchAll(/\[\d+, '([a-z][\w-]*)'\]/g)) volane.add(m[1]);
+    if (f.startsWith('26b-')) for (const m of s.matchAll(/\bz: '([\w-]+)'/g)) volane.add(m[1]);
+    if (f.startsWith('06-')) for (const m of s.matchAll(/typ: 'zvuk', z: '([\w-]+)'/g)) volane.add(m[1]);
+  }
+  volane.delete('ton'); for (let i = 0; i < 4; i++) volane.add('ton' + i);
+  ['cvak', 'ozije', 'krok', 'skok', 'plav', 'kotul', 'strek', 'blato', 'prekazka', 'ciel', 'album'].forEach(x => volane.add('zm-' + x));
+  const uzly = { zdroj: 0 }, par = () => { const ch = v => { if (!isFinite(v)) throw new Error('neplatná hodnota'); }; return { value: 0, setValueAtTime: ch, exponentialRampToValueAtTime: v => { if (!(v > 0)) throw new Error('nulový nábeh'); }, setTargetAtTime: ch }; };
+  const uzol = () => new Proxy({}, { get: (o, k) => k in o ? o[k] : ['gain', 'frequency', 'Q', 'playbackRate', 'detune', 'threshold', 'knee', 'ratio', 'attack', 'release'].includes(k) ? (o[k] = par()) : () => {} });
+  class AC { constructor() { this.state = 'running'; this.currentTime = 0; this.sampleRate = 48000; this.destination = uzol(); } createBuffer(k, n) { const d = new Float32Array(n); return { getChannelData: () => d, duration: n }; } createBufferSource() { uzly.zdroj++; return uzol(); }
+    createOscillator() { return uzol(); } createGain() { return uzol(); } createBiquadFilter() { return uzol(); } createConvolver() { return uzol(); } createDynamicsCompressor() { return uzol(); } }
+  const pamat = {}, S = { get: (k, z) => k in pamat ? pamat[k] : z, set: (k, v) => { pamat[k] = v; } }, st = {}, okno = { AudioContext: AC };
+  const hry = [...(T('09-hry.js').match(/const HRY = \[([\s\S]*?)\n\];/)[1] + T('09b-hry-51.js').match(/HRY\.push\(([\s\S]*?)\n\);/)[1] + kody.filter(f => /^09[c-z]/.test(f)).map(T).join('\n').replace(/^(?![\s\S]*HRY\.push)[\s\S]*$/, '')).matchAll(/\{ id: '(\w+)', n: '/g)].map(m => m[1]);
+  let cas = 1e6;
+  const [Z, D, SADY] = new Function('S', 'st', 'window', 'performance', 'document', 'setTimeout', T('02a-zvuky-nastroje.js') + T('02b-zvuky-hier.js') + T('02-zaklad-zvuk-hlas-efekty.js').split('/* Haptika')[0] + '\nreturn [Zvuk, ZvukDielna, ZVUK_SADY];')(S, st, okno, { now: () => cas += 5000 }, { hidden: false, addEventListener() {} }, () => {});
+  for (const n of volane) if (!Z.ma(n)) zle.push('volané meno neexistuje: ' + n);
+  if (volane.size < 60) zle.push('našlo sa málo volaných mien: ' + volane.size);
+  if (new Set(hry).size < 20) zle.push('hier je ' + hry.length);
+  const kto = (id, u) => { const s = SADY[id]; return typeof s === 'object' ? s[u] : s + '-' + u; }, pouzite = new Set(volane);
+  for (const id of new Set(hry)) {
+    if (!SADY[id]) { zle.push('hra bez sady zvukov (ZVUK_SADY v 02b-zvuky-hier.js): ' + id); continue; }
+    for (const u of ['ok', 'zle', 'vyhra']) if (!D.R[kto(id, u)]) zle.push('hre ' + id + ' chýba zvuk ' + u);
+    const pred = kto(id, 'ok').split('-')[0] + '-', sada = Object.keys(D.R).filter(n => n.startsWith(pred));
+    if (id !== 'zvieromix' && sada.filter(n => n !== kto(id, 'ok') && n !== kto(id, 'zle') && n !== kto(id, 'vyhra')).length < 1) zle.push('hra ' + id + ' nemá vlastný ťuk ani typický zvuk');
+    for (const u of roly) pouzite.add(kto(id, u));
+  }
+  for (const n of Object.keys(D.R)) {
+    const z = D.R[n]; if (n.includes('-') && !n.startsWith('oslava-') && !pouzite.has(n)) zle.push('zvuk hry nikto nevolá: ' + n);
+    if (z.zaklad && (!Z.ma(z.zaklad) || (z.zaklad.includes('-') && !z.zaklad.startsWith('oslava-')))) zle.push('zlý náhradný zvuk: ' + n);
+    for (let k = 0; k < z.v; k++) {
+      const d = D.kresli(n, k); let spic = 0, s = 0, h = 0, x1 = 0, y1 = 0; for (const x of d) { spic = Math.max(spic, Math.abs(x)); y1 = .9065 * (y1 + x - x1); x1 = x; s += x * x; h += y1 * y1; }
+      if (!isFinite(s) || spic > .81 || spic < .03 || d.length > 57600 || h / s < .2 || Math.abs(d[d.length - 1]) > .002 || Math.abs(d[0]) > .05) zle.push('zvuk ' + n + '/' + k + ': špička ' + spic.toFixed(2) + ', nad 500 Hz ' + (h / s).toFixed(2) + ', dĺžka ' + d.length);
+    }
+  }
+  for (const n of Z.mena()) { const pred = uzly.zdroj; Z.play(n); if (uzly.zdroj === pred) zle.push('nezahralo: ' + n); }
+  for (const id of Object.keys(SADY)) { st.hra = { id }; for (const u of ['tuk', 'ok', 'zle', 'kolo', 'vyhra']) Z.hra(u, 99); } st.hra = null; Z.hra('ok');
+  if (Z.nezname().length || !Z.diag().endsWith('chyba: žiadna')) zle.push('prehrávanie: ' + Z.nezname() + ' ' + Z.diag());
+  for (const n of ['toto-nie-je', 'constructor', '', undefined, null, 5]) Z.play(n); if (Z.nezname().length < 3) zle.push('neznáme meno sa nezapísalo');
+  Z.toggle(); const ticho = uzly.zdroj; for (const n of Z.mena()) Z.play(n); st.hra = { id: 'krtko' }; Z.hra('ok'); if (uzly.zdroj !== ticho) zle.push('vypnutý zvuk hrá');
+  if (zle.length) { console.log('CHYBY 5.18 zvuky', zle); process.exit(1); }
+  console.log('ZVUKY OK: ' + volane.size + ' volaných mien, ' + new Set(hry).size + ' hier, ' + Object.keys(D.R).length + ' receptov');
+}
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();
