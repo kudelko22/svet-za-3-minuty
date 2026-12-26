@@ -3339,7 +3339,7 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
 - **Súbory:** `zdroj/kod/09d-hra-zvieromix-kresby.js` (kresby), `09d-hra-zvieromix.js` (pravidlá, mená, úrovne, hra), `zdroj/styly/78-hra-zvieromix.css`.
   Malé vstupy: `appka.html`, `09-hry.js` (štart, stav, rekord, výsledok, Späť v albume), `22-zaklad-udalosti.js` (`data-zm`),
   `17b-postup-v-ucte.js` (`zvieromix-v` = úrovne celej dráhy), `26-dedinka-scena.js` (`bezBudovy`), testy v `test.js`.
-- **Dedinka:** hra nemá budovu (`bezBudovy: true`), v zozname hier je za 360 hviezd. Miesta ostatných budov sa neposunuli.
+- **Dedinka:** v 5.18 hra nemala budovu (`bezBudovy: true`, od 5.19 má maštaľ, pozri „5.19“ na konci), v zozname hier je za 360 hviezd. Miesta ostatných budov sa neposunuli.
 - **Účet:** rekord a úrovne idú do účtu ako pri iných hrách, `firestore.rules` bez zmeny. Album (`zm-album-<dieťa>`) a zvolený spôsob
   (`zm-sposob-<dieťa>`) sú len v zariadení. Na album v účte by bol potrebný nový údaj, ktorý sa spája zjednotením, nie cez maximum.
 - **Riešenie je zaručené:** `zmDraha()` skladá dráhu od riešenia, test prejde 300 losovaní každej úrovne v oboch spôsoboch.
@@ -3393,5 +3393,6 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
   Nahradili ich triedy `dva-stlpce` (dáva `render()`) a `s-tabulou`. Pas, Misia a Téma majú rovnaké rozmery ako v 5.18. Nové `:has(…) > *` nepridávať.
 - **Overené:** test, build, pravidlá 254/254, `test:cesty` má rovnaký počet chýb ako 5.18. Všetkých 512 mixov prezretých na hárkoch, 14 prekážok po snímkach výhra aj prehra.
   Hra odohraná ťuknutiami 11-krát (obe verzie, 360×640, 390×844, 844×390, 800×1280, 1280×800, 1440×900, deň aj noc). Dedinka prázdna aj plná: ťuknutie, reakcia, hra, návrat, zamknuté pri 359.
-  Uložená plná dedinka a album z 5.18 sa po prechode nezmenili. Pri 4× spomalenom procesore 53 až 56 snímok/s (5.18 na širokej obrazovke 47).
+  Uložená plná dedinka a album z 5.18 sa po prechode nezmenili. Pri 4× spomalenom procesore 53 až 56 snímok/s (5.18 na širokej obrazovke 47 až 50). Merať na zásuvke, na batériu počítač výkon obmedzí. Spiaca maštaľ, 5 a 6 častí na polici, stavanie v prázdnej aj plnej dedinke: ako v 5.18.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari. Snímky „pred a po“ a budova: `518-zvieromix/oprava/` v poznámkach hlavnej session.
+- **Všimnuté, nemenené:** `admin.html` nemá v zozname mien hier Zvieromix (`HRY`, riadok 85).

@@ -54,7 +54,7 @@ const RodicPanel = (() => {
           const t = tyzdenTem(d), s = serieDni(d.dni || []), ch = (d.chyby || []).length, hot = (d.dni || []).includes(dnes);
           return `<button class="rd-blok rd-dieta" data-rp-dieta="${esc(d.id)}">
             <span class="rd-dieta-h">${avatar(d)}<span class="rd-t"><b>${esc(d.meno)}</b><small>${vekText(d.vek)} · ${hot ? 'dnes hotovo' : 'dnes ešte bez témy'}</small></span>${sip()}</span>
-            <span class="rd-cisla"><span><b class="cis">${d.body || 0}</b><small>hviezd spolu</small></span><span><b class="cis">${t}</b><small>${slovoTem(t)} tento týždeň</small></span>
+            <span class="rd-cisla"><span><b class="cis">${d.body || 0}</b><small>${slovoHviezdy(d.body || 0)} spolu</small></span><span><b class="cis">${t}</b><small>${slovoTem(t)} tento týždeň</small></span>
               <span><b class="cis">${s} ${dni(s)}</b><small>po sebe</small></span><span><b class="cis">${ch}</b><small>${ch ? 'na zopakovanie' : 'bez chýb'}</small></span></span>
             <span class="rd-tyzd"><span>Týždeň</span>${tyzdenBodky(d)}</span></button>`;
         }).join('')}
@@ -72,7 +72,7 @@ const RodicPanel = (() => {
       if (C.rodicDietaOtvor) C.rodicDietaOtvor(d.id); // priatelia a správy tohto dieťaťa (idempotentné)
       const s = serieDni(d.dni || []);
       return `<div class="brana rd">${rodicHlava('data-rp-panel', 'Prehľad dieťaťa', true)}<div class="rd-telo">
-        <div class="rd-dieta-h rd-vel">${avatar(d)}<span class="rd-t"><b>${esc(d.meno)}</b><small><span class="cis">${d.body || 0}</span> hviezd · <span class="cis">${s}</span> ${dni(s)} po sebe · ${vekText(d.vek)}</small></span></div>
+        <div class="rd-dieta-h rd-vel">${avatar(d)}<span class="rd-t"><b>${esc(d.meno)}</b><small><span class="cis">${d.body || 0}</span> ${slovoHviezdy(d.body || 0)} · <span class="cis">${s}</span> ${dni(s)} po sebe · ${vekText(d.vek)}</small></span></div>
         ${prehladRodica(d)}</div></div>`;
     },
     rodicNastavenia() {
