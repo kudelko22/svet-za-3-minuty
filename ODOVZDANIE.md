@@ -3331,7 +3331,7 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
 - **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari. Prihlásenie cez Google vlastník na ostrom webe potvrdil (25. 12. 2026).
 
-## Zvieromix (hra pre 5.18, vetva claude/v518-zvieromix-ba1b71, nenasadené)
+## Zvieromix (hra pre 5.18, vetva claude/v518-zvieromix-ba1b71, nasadené v 5.18)
 
 Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkovú dráhu. Dva spôsoby, úvodný podľa veku, prepnúť sa dá vždy:
 „Jedna prekážka“ (8 úrovní) a „Celá dráha“ (8 úrovní, 3 až 5 prekážok, jedno zviera). 8 zvierat = 512 mixov, 14 prekážok, album.
@@ -3346,7 +3346,7 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
 - **Zvuky:** volá `zm-cvak, zm-ozije, zm-krok, zm-skok, zm-plav, zm-kotul, zm-strek, zm-blato, zm-prekazka, zm-ciel, zm-album`; kým nie sú, je ticho.
 - Zlúčené do 5.18, pozri časť „5.18: zlúčenie“ nižšie.
 
-## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, nenasadené, zlúčené do 5.18 nižšie)
+## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, nasadené v 5.18, pozri nižšie)
 
 - **Čo je nové:** všetky spoločné zvuky majú nový charakter (drevo, papier, kalimba, struna, píšťalka, voda) a každá z 20 hier má vlastnú sadu
   (hlavná akcia, správne, nesprávne, výhra a typické zvuky). Zoznam, pravidlá a návod pre novú hru: `zdroj/zvuky.md`.
@@ -3357,7 +3357,7 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
 - **Overené:** testy, 250 tlačidiel posluchovej stránky, všetkých 20 hier odohraných ťuknutiami v Chrome bez chyby v konzole, žiadne orezanie ani pri zvukoch cez seba,
   plynulosť pri 4× spomalení rovnaká ako 5.17. **Neoverené:** ako to naozaj znie (posúdi vlastník), skutočný telefón a iPhone.
 
-## 5.18: zlúčenie Zvieromixu a zvukov (vetva `claude/v518-zlucenie-d8fcbf`, NENASADENÉ, nepushnuté, bez zálohy)
+## 5.18: zlúčenie Zvieromixu a zvukov (NASADENÉ 26. 12. 2026, vetva `claude/v518-zlucenie-d8fcbf`)
 
 Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_APPKY` 104, `VERZIA_NAZOV` 5.18, cache `svet3-v68`, dve novinky. `firestore.rules` bez zmeny.
 
@@ -3376,4 +3376,5 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
 - **Denný strop sa dá prekročiť offline:** dieťa má 18 z 20, obe zariadenia sú bez internetu a na oboch dohrá hru: spolu 22. Každé zariadenie stráži strop samo a `Zluc.dedinka` hviezdy sčíta.
   Týka sa všetkých hier, kód je rovnaký ako v 5.17, preto sa tu nemenil. Po pripojení už ďalšie hviezdy nepribudnú.
 - **Všimnuté, nemenené:** hláška pri zamknutej hre „Chýba ešte 1 hviezd“ (má byť 1 hviezda, `09-hry.js`, aj v 5.17); štítok „Najnovšia hra“ v zozname hier ukazuje najdrahšiu odomknutú hru (Skladačka), nie Zvieromix.
+- **Živý web po nasadení:** 5.18, `svet3-v68`, všetkých 504 súborov rovnakých ako vo vetve, štart bez chýb v konzole (bez prihlásenia).
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari a to, ako zvuky naozaj znejú (posúdi vlastník).
