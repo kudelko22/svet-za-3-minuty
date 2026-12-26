@@ -14,6 +14,7 @@ const ZM_VIE = {
 };
 const ZM_PREKAZKY = Object.keys(ZM_VIE);
 const zmZvladne = (p, mix) => ZM_VIE[p][1].includes(mix[ZM_VIE[p][0]]);
+const zmChybne = (p, mix) => mix.every(Boolean) && !zmZvladne(p, mix);
 const zmChyba = (prek, mix) => prek.findIndex(p => !zmZvladne(p, mix)); // prvá prekážka, kde mix skončí (-1 = prejde)
 // krátke pravdivé zaujímavosti: prečo to práve táto časť dokáže
 const ZM_PRECO = {
@@ -50,6 +51,8 @@ const ZM_UROVNE = {
   s: [{ p: 3, m: 3, r: 4 }, { p: 3, m: 4, r: 3 }, { p: 4, m: 4, r: 4 }, { p: 4, m: 5, r: 3 }, { p: 5, m: 5, r: 4 }, { p: 5, m: 5, r: 2 }, { p: 5, m: 6, r: 2 }, { p: 5, m: 6, r: 1 }],
 };
 const ZM_KOL = 5;
+// o koľko siaha kresba prekážky doľava od svojho stredu (kde by do nej štartujúce zviera strkalo hlavu)
+const ZM_LAVY = { medved: 108, kopec: 104, tma: 152, mraz: 100, komare: 88, trava: 90, sisky: 80, zvon: 60, ohen: 50, vietor: 40 };
 const zmMiesaj = (a, los) => { const v = [...a]; for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(los() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
 // zvieratá, ktoré jednou časťou zvládnu všetky dané prekážky
 const zmSpolu = prek => prek.reduce((v, p) => v.filter(a => ZM_VIE[p][1].includes(a)), ZM_ZV);
@@ -170,93 +173,125 @@ const Zm = {
   /* ---------- obrazovka ---------- */
   html(h) {
     const uvod = h.faza === 'vyber' || h.faza === 'album';
-    return `<div class="zm zm-f-${h.faza}" id="zm">${zmDefs()}<div class="zm-javisko" id="zm-jav">
+    return `<div class="zm zm-f-${h.faza}" id="zm">${zmDefs()}<div class="zm-trat" id="zm-trat">${this.tratHtml(h)}</div><div class="zm-javisko" id="zm-jav">
       <svg class="zm-obloha" viewBox="0 0 400 200" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g class="zm-slnko" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFC533" stroke="var(--dk)" stroke-width="3.500"/><path d="M340 34a16 16 0 0 1 10-7" ${ZC} stroke="#FFE9A8" stroke-width="4.500"/></g>
         <g class="zm-mesiac" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFF0C9" stroke="var(--dk)" stroke-width="3.500"/><circle cx="343" cy="36" r="4.500" fill="#E8D3A0"/><circle cx="358" cy="52" r="6" fill="#E8D3A0"/><circle cx="361" cy="34" r="3" fill="#E8D3A0"/><g fill="#FFF0C9" transform="translate(300 -40)"><circle cx="60" cy="30" r="2"/><circle cx="118" cy="64" r="1.600"/><circle cx="176" cy="22" r="2.200"/><circle cx="236" cy="54" r="1.600"/><circle cx="292" cy="24" r="1.800"/><circle cx="20" cy="82" r="1.600"/></g></g>
         <g fill="var(--zm-oblak)" transform="translate(98 44)"><path d="M58 74a13 13 0 0 1 4-25a18 18 0 0 1 34-4a15 15 0 0 1 14 29z"/><path d="M216 96a10 10 0 0 1 3-19a14 14 0 0 1 26-3a12 12 0 0 1 11 22z"/></g></svg>
       <div class="zm-mierka" id="zm-mierka"><div class="zm-kopce" id="zm-kopce"><svg class="zm-s" aria-hidden="true"><path d="M-900 60V-60C-820-130-720-130-640-62C-560-150-420-150-330-54C-240-130-120-128-40-48C60-150 220-140 300-50C380-122 500-120 580-52C680-150 830-140 910-50C1000-126 1120-120 1200-52C1300-146 1440-140 1530-50C1620-120 1740-116 1820-60V60Z" fill="var(--zm-kopec1)"/><path d="M-900 60V-20C-780-80-640-78-520-18C-400-84-220-84-100-16C40-86 220-80 340-18C470-82 640-82 760-16C900-84 1080-80 1200-18C1340-82 1500-78 1620-18C1700-50 1760-52 1820-40V60Z" fill="var(--zm-kopec2)"/></svg></div>
         <div class="zm-svet" id="zm-svet">${uvod ? this.uvodSvet() : this.svetHtml(h)}</div></div>
       <div class="zm-lista" id="zm-lista">${this.listaHtml(h)}</div>
-      <p class="zm-meno" id="zm-meno" aria-live="polite"></p></div>
-      <div class="zm-dole" id="zm-dole">${this.spodokHtml(h)}</div></div>`;
+      </div>
+      <div class="zm-dole" id="zm-dole">${this.spodokHtml(h)}</div><p class="zm-meno" id="zm-meno" aria-live="polite"></p></div>`;
   },
   uvodSvet: () => `<div class="zm-seg"><svg class="zm-s" aria-hidden="true">${zmStartS()}${zmZem(58, 900)}${zmTrs(150, 0, 1.2)}${zmKvet(190, 0, '#FFC533')}${zmKam(120, 60, 8)}</svg></div><div class="zm-tn" id="zm-tn"></div><button class="zm-zv" id="zm-zv" data-zm="zviera" aria-label="Zvieratko"></button>`,
-  stred: i => 235 + i * 330, // kde stojí i-ta prekážka
+  // kde stojí i-ta prekážka; prvá je tak ďaleko, aby na ňu nesiahala hlava žiadneho zvieraťa, ktoré sa dá v kole zložiť
+  stred(i) { return this.start() + i * 330; },
+  start() {
+    const h = st.hra, d = h && h.drahy && h.drahy[h.i]; if (!d) return 235; const k = h.i + '|' + d.prek[0] + '|' + d.pon.join('|'); if (this.sk === k) return this.sv;
+    const dosah = zmMixy(d.pon).reduce((m, x) => { const r = zmRam(x); return Math.max(m, r[0] + r[2]); }, 0); this.sk = k; return (this.sv = Math.round(Math.max(235, Math.min(345, dosah + (ZM_LAVY[d.prek[0]] || 60) + 8))));
+  },
   svetHtml(h) {
     const d = h.drahy[h.i], seg = (x, s) => `<div class="zm-seg" style="left:${x}px"><svg class="zm-s" aria-hidden="true">${s}</svg></div>`, vpredu = /^(komar|trava|siska|fuk|zzz)/;
     const veci = pred => d.prek.map((p, i) => zmVeciS(p).filter(v => vpredu.test(v[0]) === pred).map(([m, x, y, s]) => `<div class="zm-vec zm-v-${m.replace(/\d/, '')}" id="zmv-${i}-${m}" style="left:${this.stred(i) + x}px;top:${y}px"><svg class="zm-s" aria-hidden="true">${s}</svg></div>`).join('')).join('');
-    return `${seg(0, zmStartS() + zmZem(58, 77))}${seg(this.stred(d.prek.length - 1) + 180, zmCielS())}${d.prek.map((p, i) => (i ? seg(this.stred(i) - 165, zmZem(-6, 6)) : '') + seg(this.stred(i), zmPrekS(p))).join('')}${veci(false)}
+    return `${seg(0, zmStartS() + zmZem(58, this.stred(0) - 158))}${seg(this.stred(d.prek.length - 1) + 180, zmCielS())}${d.prek.map((p, i) => (i ? seg(this.stred(i) - 165, zmZem(-6, 6)) : '') + seg(this.stred(i), zmPrekS(p))).join('')}${veci(false)}
       <div class="zm-tn" id="zm-tn"></div><button class="zm-zv" id="zm-zv" data-zm="zviera" aria-label="Zvieratko"></button>${d.prek.map((p, i) => ZM_PREK[p].pred ? seg(this.stred(i), zmPredS(p)) : '').join('')}${veci(true)}<div class="zm-cast" id="zm-castice"></div>`;
   },
-  // hore: pri celej dráhe mapa prekážok (ťuknutie ju ukáže), pri jednej prekážke bodky kôl
+  // celá dráha: pás s prekážkami nad javiskom (ťuknutie ju ukáže); je mimo javiska, preto ho zviera nikdy neprekryje
+  tratHtml(h) {
+    if (h.mal || h.faza === 'vyber' || h.faza === 'album' || !h.drahy.length) return ''; const d = h.drahy[h.i];
+    return `<span class="zm-mapa" style="--n:${d.prek.length}">${d.prek.map((p, i) => `<button data-zm="mapa" data-i="${i}" class="${h.kam === i ? 'blato' : ''}${h.faza === 'hotovo' ? ' hot' : ''}" aria-label="${ZM_VIE[p][2]}${h.kam === i ? ', tu to nevyšlo' : ''}">${zmPrekObr(p)}${h.kam === i ? this.flakS : ''}</button>`).join('')}</span>`;
+  },
+  // v rohu javiska: album alebo bodky kôl
   listaHtml(h) {
     if (h.faza === 'vyber') return `<button class="zm-album-tl" data-zm="album" aria-label="Album zvierat, ${this.album().length} z 512"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="var(--dk)" stroke-width="3" stroke-linejoin="round"><path d="M8 8h30a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8z" fill="var(--coral)"/><path d="M8 8v36M14 8v36" fill="none"/><path d="M28 34C20 28 18 24 20 20c2-4 7-3 8 1c1-4 6-5 8-1c2 4 0 8-8 14z" fill="#FFFDF8"/></g></svg><b class="cis">${this.album().length}</b></button>`;
     if (h.faza === 'album' || !h.drahy.length) return '';
-    const d = h.drahy[h.i];
-    return `<span class="zm-kola" aria-label="Kolo ${h.i + 1} z ${h.drahy.length}">${h.drahy.map((_, i) => `<i class="${i < h.i || (i === h.i && h.faza === 'hotovo') ? 'hot' : i === h.i ? 'teraz' : ''}"></i>`).join('')}</span>
-      ${h.mal ? '' : `<span class="zm-mapa">${d.prek.map((p, i) => `<button data-zm="mapa" data-i="${i}" class="${h.kam === i ? 'blato' : ''}${h.faza === 'hotovo' ? ' hot' : ''}" aria-label="${ZM_VIE[p][2]}">${zmPrekObr(p)}${h.kam === i ? this.flakS : ''}</button>`).join('')}</span>`}`;
+    return `<span class="zm-kola" aria-label="Kolo ${h.i + 1} z ${h.drahy.length}">${h.drahy.map((_, i) => `<i class="${i < h.i || (i === h.i && h.faza === 'hotovo') ? 'hot' : i === h.i ? 'teraz' : ''}"></i>`).join('')}</span>`;
   },
-  flakS: '<svg class="zm-flak-m" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14-2C-18-12-6-16-2-11C2-19 14-14 11-6C19-4 16 8 8 7C8 15-4 17-6 9C-14 13-19 3-14-2Z" fill="#8A6044" stroke="var(--dk)" stroke-width="2.600"/><path d="M-6-4q4-4 8-2" fill="none" stroke="#C49A74" stroke-width="2.600" stroke-linecap="round"/></svg>',
+  flakS: '<svg class="zm-flak-m" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14-2C-18-12-6-16-2-11C2-19 14-14 11-6C19-4 16 8 8 7C8 15-4 17-6 9C-14 13-19 3-14-2Z" fill="#8A6044" stroke="var(--dk)" stroke-width="2.600"/><path d="M-6-4q4-4 8-2" fill="none" stroke="#C49A74" stroke-width="2.600" stroke-linecap="round"/><path d="M-6-7L6 5M6-7L-6 5" fill="none" stroke="#FFFDF8" stroke-width="4.600" stroke-linecap="round"/></svg>',
   spodokHtml(h) {
     if (h.faza === 'vyber') { const mam = this.odomknute(h.mal);
-      return `<div class="zm-sposob" role="group" aria-label="Ako chceš hrať">${[['m', 'Jedna prekážka', ['medved']], ['s', 'Celá dráha', ['ohen', 'rieka', 'zvon']]].map(([k, t, p]) => `<button data-zm="sposob" data-m="${k}" aria-pressed="${(k === 'm') === h.mal}"><span class="zm-sp-o">${p.map(zmPrekObr).join('')}</span><b>${t}</b></button>`).join('')}</div>
-        <div class="zm-urovne">${ZM_UROVNE[h.mal ? 'm' : 's'].map((_, i) => { const n = i + 1, zam = n > mam; return `<button class="zm-ur${zam ? ' zamk' : ''}${n === mam ? ' teraz' : ''}" data-zm="ur" data-u="${n}"${zam ? ' disabled' : ''} aria-label="Úroveň ${n}${zam ? ', zamknutá' : ''}">${zam ? ikn('zamok') : `<b>${n}</b>`}</button>`; }).join('')}</div>`; }
+      return `<div class="zm-uvod"><div class="zm-sposob" role="group" aria-label="Ako chceš hrať">${[['m', 'Jedna prekážka', ['medved']], ['s', 'Celá dráha', ['ohen', 'rieka', 'zvon']]].map(([k, t, p]) => `<button data-zm="sposob" data-m="${k}" aria-pressed="${(k === 'm') === h.mal}"><span class="zm-sp-o">${p.map(zmPrekObr).join('')}</span><b>${t}</b></button>`).join('')}</div>
+        <div class="zm-urovne">${ZM_UROVNE[h.mal ? 'm' : 's'].map((_, i) => { const n = i + 1, zam = n > mam; return `<button class="zm-ur${zam ? ' zamk' : ''}${n === mam ? ' teraz' : ''}" data-zm="ur" data-u="${n}"${zam ? ' disabled' : ''} aria-label="Úroveň ${n}${zam ? ', zamknutá' : ''}">${zam ? ikn('zamok') : `<b>${n}</b>`}</button>`; }).join('')}</div></div>`; }
     if (h.faza === 'album') { const a = this.album(), str = h.strana, moje = a.filter(k => ZM_ZV[+k[0]] === str), zv = i => a.filter(k => +k[0] === i).length;
       return `<div class="zm-strany" role="group" aria-label="Hlava">${ZM_ZV.map((z, i) => `<button data-zm="strana" data-a="${z}" aria-pressed="${z === str}" aria-label="${esc(ZM_MENO[z][1])}, ${zv(i)} z 64">${zmCastObr(0, z)}<small class="cis">${zv(i)}</small></button>`).join('')}</div>
         <div class="zm-luka">${moje.map(k => `<button data-zm="kus" data-k="${k}">${zmObr(zmZKodu(k), 'n')}<span>${esc(zmMeno(zmZKodu(k)))}</span></button>`).join('')}${Array.from({ length: Math.min(64 - moje.length, moje.length ? 3 : 6) }, () => `<span class="zm-tien" aria-hidden="true">?</span>`).join('')}</div>`; }
-    if (h.faza === 'hotovo') return `<div class="zm-koniec"><h2 class="n1">${esc(zmMeno(h.mix))}</h2>${h.vysl.nove ? `<span class="pec zm-novy">Nové v albume</span>` : ''}
+    if (h.faza === 'hotovo') return `<div class="zm-koniec"><div class="zm-kto"><h2 class="n1">${esc(zmMeno(h.mix))}</h2><button class="citaj zm-citaj" data-zm="citaj" aria-label="Prečítať nahlas">${ikn('zvuk')}</button></div>${h.vysl.nove ? `<span class="pec zm-novy">Nové v albume</span>` : ''}
       <span class="zm-hv" aria-label="${h.hv} ${slovoHviezdy(h.hv)}">${[1, 2, 3].map(i => `<i class="${i <= h.hv ? 'ma' : ''}" style="--i:${i}">${STAR(i <= h.hv ? 'var(--sun)' : 'var(--zm-prazd)')}</i>`).join('')}</span>
-      <p class="zm-preco">${esc(h.preco)}<button class="citaj zm-citaj" data-zm="citaj" aria-label="Prečítať nahlas">${ikn('zvuk')}</button></p>
+      <p class="zm-preco">${esc(h.preco)}</p>
       <button class="btn zm-dalej" data-zm="dalej" aria-label="Ďalej">${ikn('hraj')}Ďalej</button></div>`;
     return this.policaHtml(h);
   },
   // drevená polica s časťami; časť, s ktorou to nevyšlo, má na sebe blato
   policaHtml(h) {
     const d = h.drahy[h.i], bezi = h.faza === 'bezi';
-    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}${d.pon.some(p => p.length > 4) ? ' zm-vela' : ''}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}${p.length > 4 ? ' zm-vela' : ''}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
+    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}${d.pon.some(p => p.length > 4) ? ' zm-vela' : ''}" style="--m:${Math.max(...d.pon.map(p => p.length))}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}${p.length > 4 ? ' zm-vela' : ''}${h.zle[c].includes(h.mix[c]) ? ' oprav' : ''}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}${h.zle[c].includes(a) ? ' zle' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
       <button class="zm-start" data-zm="posli" aria-label="Poslať na dráhu"${bezi || !h.mix.every(Boolean) ? ' disabled' : ''}>${ikn('hraj')}</button>`;
   },
   polica(h) { const el = zmEl('zm-dole'); if (!el || !el.querySelectorAll) return; // len stavy, bez prekreslenia obrázkov
-    const bezi = h.faza === 'bezi'; el.querySelectorAll('.zm-vyb').forEach(b => { const je = h.mix[+b.dataset.c] === b.dataset.a; b.classList.toggle('je', je); b.setAttribute('aria-pressed', je); b.disabled = bezi; });
+    const bezi = h.faza === 'bezi'; el.querySelectorAll('.zm-vyb').forEach(b => { const je = h.mix[+b.dataset.c] === b.dataset.a; b.classList.toggle('je', je); b.setAttribute('aria-pressed', je); b.classList.toggle('zle', h.zle[+b.dataset.c].includes(b.dataset.a)); b.disabled = bezi; });
+    [0, 1, 2].forEach(c => { const p = el.querySelector('.zm-c' + c); if (p) p.classList.toggle('oprav', !bezi && h.zle[c].includes(h.mix[c])); }); // polica, na ktorej treba niečo vymeniť
     const s = el.querySelector('.zm-start'); if (s) s.disabled = bezi || !h.mix.every(Boolean); el.classList.toggle('bezi', bezi); },
-  spodok(h) { const el = zmEl('zm-dole'); if (el) { el.innerHTML = this.spodokHtml(h); el.classList.remove('bezi'); } this.rozmer(); },
-  lista(h) { const el = zmEl('zm-lista'); if (el) el.innerHTML = this.listaHtml(h); },
+  spodok(h) { const el = zmEl('zm-dole'); if (el) { el.innerHTML = this.spodokHtml(h); el.classList.remove('bezi'); this.tesne(); } this.rozmer(); },
+  // časti na polici sa orežú presne na kresbu, aby boli čo najväčšie; spodok krku ostáva odrezaný ako v kresbe
+  rezy: {},
+  tesne() {
+    const el = zmEl('zm-dole'); if (!el || !el.querySelectorAll) return;
+    el.querySelectorAll('.zm-vyb > .zm-obr, .zm-strany .zm-obr').forEach(o => { try {
+      const b = o.parentNode.dataset, k = (b.c || 0) + b.a; let r = this.rezy[k];
+      if (!r) { const [, y, , v] = o.getAttribute('viewBox').split(/[ ,]+/).map(Number), q = o.getBBox(); if (!q.width) return; const dole = Math.min(y + v, q.y + q.height + 3); r = this.rezy[k] = [q.x - 4, q.y - 4, q.width + 8, dole - q.y + 4].map(x => +x.toFixed(1)).join(' '); }
+      o.setAttribute('viewBox', r);
+    } catch (e) { /* ostane pôvodný výrez */ } });
+  },
+  lista(h) { const el = zmEl('zm-lista'); if (el) el.innerHTML = this.listaHtml(h); const t = zmEl('zm-trat'); if (t) t.innerHTML = this.tratHtml(h); },
   meno(t) { const el = zmEl('zm-meno'); if (el) { el.textContent = t; el.classList.toggle('je', !!t); } },
   // po páde: svet ostáva, vrátia sa len pohnuté veci, zviera a kamera (celé prekreslenie by na slabšom telefóne zaseklo)
   naZaciatok(h) {
     const el = zmEl('zm-svet'); if (!el || !el.querySelectorAll || !el.querySelector('.zm-vec, .zm-seg')) { this.obnov(); return; }
     this.stop(); zmEl('zm').className = 'zm zm-f-sklad'; el.querySelectorAll('.zm-vec').forEach(v => { v.style.transform = v.style.opacity = ''; }); el.querySelectorAll('.zm-kaluz').forEach(v => v.remove());
-    this.x = this.y = 0; this.zviera(h.mix); this.kamera(0, 500, 'ease-in-out'); this.lista(h); this.polica(h);
+    this.x = this.y = 0; this.zviera(h.mix); this.chybaS(h); this.kamera(0, 500, 'ease-in-out'); this.lista(h); this.polica(h);
     document.querySelectorAll('#zm-dole .zm-vyb').forEach(b => { const c = +b.dataset.c, a = b.dataset.a; if (h.zle[c].includes(a) && !b.querySelector('.zm-flak-m')) { b.insertAdjacentHTML('beforeend', this.flakS); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', nevyšlo'); } });
+  },
+  // aj na zvierati vidno, ktorá časť nesedela; zmizne, keď sa vymení (zviera sa prekreslí)
+  chybaS(h) {
+    const el = zmEl('zm-zv'), p = h.drahy[h.i].prek[h.kam]; if (!el || !p || !el.insertAdjacentHTML || !zmChybne(p, h.mix)) return;
+    const c = ZM_VIE[p][0], [m, t] = h.mix, [x, y] = c === 0 ? zmBodHlavy(m, t, { zirafa: [-14, -128], kacka: [-16, -82] }[m] || [-10, -52]) : c === 1 ? [-34, 0] : [4, -this.cy - 22];
+    el.insertAdjacentHTML('beforeend', `<span class="zm-chyba" style="left:${x.toFixed(0)}px;top:${(this.cy + y).toFixed(0)}px">${this.flakS}</span>`);
   },
   // nové kolo alebo návrat po pokuse: prekreslí celú hru (svet je iný), inak sa mení len to, čo treba
   obnov() {
     const h = st.hra, el = zmEl('zm'); if (!h || !h.zm || !el) return;
-    if (h.faza === 'hotovo') { el.className = 'zm zm-f-hotovo'; this.lista(h); this.spodok(h); if (Mudra) mudraHra('oslava', 1400); return; }
+    if (h.faza === 'hotovo') { el.className = 'zm zm-f-hotovo'; this.lista(h); this.spodok(h); this.zaber(); if (Mudra) mudraHra('oslava', 1400); return; }
     this.stop(); el.outerHTML = this.html(h); this.po();
   },
   // po vložení do stránky; keď prekreslenie prerušilo beh, pokus sa hneď vyhodnotí
   po() {
     const h = st.hra; if (!h || !h.zm || !zmEl('zm-svet')) return;
     this.stop(); if (h.faza === 'bezi') { this.vyhodnot(h); obnovStavHry(); zmEl('zm').outerHTML = this.html(h); }
-    const uvod = h.faza === 'vyber' || h.faza === 'album', m = uvod ? h.ukaz : h.mix; this.x = this.y = this.k = 0; this.rozmer(); this.zviera(m);
+    const uvod = h.faza === 'vyber' || h.faza === 'album', m = uvod ? h.ukaz : h.mix; this.x = this.y = this.k = 0; this.tesne(); this.rozmer(); this.zviera(m);
     if (h.faza === 'hotovo') { this.miesto(this.ciel(h), 0); this.tvar('r'); }
-    this.kamera(this.x); this.meno(m.every(Boolean) && h.faza !== 'hotovo' && h.faza !== 'vyber' ? zmMeno(m) : '');
+    this.zaber(); this.meno(m.every(Boolean) && h.faza !== 'hotovo' && h.faza !== 'vyber' ? zmMeno(m) : '');
+    if (h.faza === 'sklad') this.chybaS(h);
     if (this.pozor && this.pozor.disconnect) this.pozor.disconnect();
-    if (typeof ResizeObserver === 'function') { this.pozor = new ResizeObserver(() => { this.rozmer(); if (st.hra && st.hra.faza !== 'bezi') this.kamera(this.x); }); this.pozor.observe(zmEl('zm-jav')); }
+    if (typeof ResizeObserver === 'function') { this.pozor = new ResizeObserver(() => { this.rozmer(); if (st.hra && st.hra.faza !== 'bezi') this.zaber(); }); this.pozor.observe(zmEl('zm-jav')); }
   },
   rozmer() {
     const j = zmEl('zm-jav'), m = zmEl('zm-mierka'); if (!j || !m || !j.clientWidth) return;
-    const w = j.clientWidth, v = j.clientHeight; this.u = Math.min(v / this.vyska(), w / 400); this.sir = w / this.u;
+    const w = j.clientWidth, v = j.clientHeight, h = st.hra, kolo = h.faza !== 'vyber' && h.faza !== 'album', ciel = h.faza === 'hotovo', r = ciel && zmRam(h.mix);
+    // na šírku sa zmestí zviera aj kus prvej prekážky, v cieli brána aj zviera (tam hore ostane miesto na bodky kôl)
+    const pod = h.faza === 'album' || kolo && innerWidth > innerHeight * 1.1 ? 52 : 40, vv = v - (ciel ? 24 : 0); // pod zemou je tabuľka s menom
+    this.u = Math.min(vv / this.vyska(), (vv - pod) / (this.vyska() - 70), w / (ciel ? 288 + r[0] + r[2] : kolo ? Math.max(410, this.start() + 170) : 400)); this.sir = w / this.u;
     const kop = zmEl('zm-kopce'); if (kop && kop.style.setProperty) kop.style.setProperty('--kop', Math.max(1, Math.min(2.1, v / this.u / 330)).toFixed(2)); // vysoké javisko má vyššie kopce
-    m.style.transform = `scale(${this.u.toFixed(4)})`; m.style.top = Math.round(v - Math.max(52, Math.min(v * .19, 58 * this.u))) + 'px';
+    m.style.transform = `scale(${this.u.toFixed(4)})`; m.style.top = Math.round(v - Math.max(pod,  Math.min(v * .19, 58 * this.u))) + 'px';
   },
   // koľko jednotiek na výšku treba, aby sa zmestilo aj najvyššie zviera, ktoré sa dá v kole zložiť
   vyska() {
     const h = st.hra, d = h.drahy[h.i], uvod = h.faza === 'vyber' || h.faza === 'album' || !d, k = uvod ? h.ukaz.join() : h.i + '|' + d.pon.join('|'); if (this.vk === k) return this.vv;
     const z = (uvod ? [h.ukaz] : zmMixy(d.pon)).reduce((m, x) => Math.max(m, -zmRam(x)[1]), 0); this.vk = k; return (this.vv = Math.max(338, Math.round(z * 1.04 + 78 + (!uvod && z > 180 ? d.prek.includes('plot') ? 100 : d.prek.includes('kopec') ? 84 : 0 : 0))));
   },
-  ciel(h) { return this.stred(h.drahy[h.i].prek.length - 1) + 290; },
+  ciel(h) { return this.stred(h.drahy[h.i].prek.length - 1) + 471; }, // až za bránou, aby mu nešla cez hlavu
+  // v cieli vidno bránu aj celé zviera
+  kamCiel(h) { const c = this.ciel(h), r = zmRam(h.mix), a = c - 275, b = c + r[0] + r[2] + 12, na = this.sir > b - a ? a - (this.sir - b + a) / 2 : b - this.sir; return na + c - this.kamX(c); },
+  zaber() { const h = st.hra; this.kamera(h.faza === 'hotovo' ? this.kamCiel(h) : this.x); },
 
   /* ---------- zviera ako malé samostatné prvky ---------- */
   zviera(mix) {
@@ -302,7 +337,7 @@ const Zm = {
   $(v) { const el = zmEl('zm-zv'); return el && el.querySelectorAll ? [...el.querySelectorAll(v)] : []; },
   tvar(t) { this.$('.zm-zb').forEach(e => { e.className = `zm-zb zm-tv-${t}${e.classList.contains('blatove') ? ' blatove' : ''}${e.classList.contains('sadze') ? ' sadze' : ''}`; }); },
   miesto(x, y) { this.x = x; this.y = y; const el = zmEl('zm-zv'), t = zmEl('zm-tn'); if (el) el.style.transform = `translate(${x}px, ${y}px)`; if (t) Object.assign(t.style, this.tienKf(x, y)); },
-  kamX(x) { return x - 103 - Math.max(0, (this.sir - 400) * .36); },
+  kamX(x) { return x - 112 - Math.max(0, (this.sir - 400) * .36); },
   kamera(x, ms = 0, e = 'linear') {
     const s = zmEl('zm-svet'), k = zmEl('zm-kopce'), z = this.k, na = this.kamX(x); this.k = na; if (!s || !k) return;
     s.style.transform = `translateX(${-na}px)`; k.style.transform = `translateX(${-na * .3}px)`;
@@ -342,7 +377,7 @@ const Zm = {
   async chod(x, o = {}) {
     const h = st.hra, N = ZM_KROK[h.mix[2]], y = o.y ?? this.y, ms = o.ms || Math.max(260, Math.abs(x - this.x) / (N.rych * (o.rych || 1)) * 1000), z = { x: this.x, y: this.y };
     this.krok(h.mix, ms, o); this.trasa([[z.x, z.y], [x, y]], ms, o.e || 'linear');
-    if (!o.stoj) this.kamera(Math.max(-95, x), ms, o.e || 'linear'); await this.cas(ms);
+    if (!o.stoj) this.kamera(o.kam ?? Math.max(-95, x), ms, o.e || 'linear'); await this.cas(ms);
   },
   // skok alebo let oblúkom
   async obluk(x, y, vys, ms, o = {}) {
@@ -432,7 +467,7 @@ const Zm = {
       this.tvar('r'); Zvuk.play('zm-prekazka'); this.cast(this.x, this.y + this.cy - 60, 'hviezda', 5, { sila: 46, pad: -10 });
       const m = document.querySelector(`.zm-mapa [data-i="${i}"]`); if (m) m.classList.add('hot');
     }
-    await this.chod(this.ciel(h)); Zvuk.play('zm-ciel'); this.cast(this.x, this.y + this.cy - 40, 'hviezda', 10, { sila: 100, pad: 30, ms: 900 });
+    await this.chod(this.ciel(h), { kam: this.kamCiel(h) }); Zvuk.play('zm-ciel'); this.cast(this.x, this.y + this.cy - 40, 'hviezda', 10, { sila: 100, pad: 30, ms: 900 });
     this.hr('.zm-zb', [{ transform: 'none' }, { transform: 'translateY(-48px) rotate(-6deg)', offset: .22 }, { transform: 'scale(1.06, .94)', offset: .45 }, { transform: 'translateY(-48px) rotate(6deg)', offset: .68 }, { transform: 'scale(1.06, .94)', offset: .88 }, { transform: 'none' }], 1000); this.nohyVon(480);
     if (h.vysl.nove) setTimeout(() => { if (st.hra === h && h.faza === 'hotovo') Zvuk.play('zm-album'); }, 1250); // spolu s nálepkou „Nové v albume“, keď cieľová melódia doznieva
     await this.cas(1050); this.poBehu(h);
