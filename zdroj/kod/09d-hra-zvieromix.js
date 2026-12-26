@@ -171,10 +171,8 @@ const Zm = {
   html(h) {
     const uvod = h.faza === 'vyber' || h.faza === 'album';
     return `<div class="zm zm-f-${h.faza}" id="zm">${zmDefs()}<div class="zm-javisko" id="zm-jav">
-      <svg class="zm-obloha" viewBox="0 0 400 200" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g class="zm-slnko" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFC533" stroke="var(--dk)" stroke-width="3.500"/><path d="M340 34a16 16 0 0 1 10-7" ${ZC} stroke="#FFE9A8" stroke-width="4.500"/></g>
-        <g class="zm-mesiac" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFF0C9" stroke="var(--dk)" stroke-width="3.500"/><circle cx="343" cy="36" r="4.500" fill="#E8D3A0"/><circle cx="358" cy="52" r="6" fill="#E8D3A0"/><circle cx="361" cy="34" r="3" fill="#E8D3A0"/><g fill="#FFF0C9" transform="translate(300 -40)"><circle cx="60" cy="30" r="2"/><circle cx="118" cy="64" r="1.600"/><circle cx="176" cy="22" r="2.200"/><circle cx="236" cy="54" r="1.600"/><circle cx="292" cy="24" r="1.800"/><circle cx="20" cy="82" r="1.600"/></g></g>
-        <g fill="var(--zm-oblak)" transform="translate(98 44)"><path d="M58 74a13 13 0 0 1 4-25a18 18 0 0 1 34-4a15 15 0 0 1 14 29z"/><path d="M216 96a10 10 0 0 1 3-19a14 14 0 0 1 26-3a12 12 0 0 1 11 22z"/></g></svg>
-      <div class="zm-mierka" id="zm-mierka"><div class="zm-kopce" id="zm-kopce"><svg class="zm-s" aria-hidden="true"><path d="M-900 60V-60C-820-130-720-130-640-62C-560-150-420-150-330-54C-240-130-120-128-40-48C60-150 220-140 300-50C380-122 500-120 580-52C680-150 830-140 910-50C1000-126 1120-120 1200-52C1300-146 1440-140 1530-50C1620-120 1740-116 1820-60V60Z" fill="var(--zm-kopec1)"/><path d="M-900 60V-20C-780-80-640-78-520-18C-400-84-220-84-100-16C40-86 220-80 340-18C470-82 640-82 760-16C900-84 1080-80 1200-18C1340-82 1500-78 1620-18C1700-50 1760-52 1820-40V60Z" fill="var(--zm-kopec2)"/></svg></div>
+      <svg class="zm-obloha" viewBox="0 0 400 200" preserveAspectRatio="xMinYMin meet" aria-hidden="true">${zmOblohaS()}</svg>
+      <div class="zm-mierka" id="zm-mierka"><div class="zm-kopce" id="zm-kopce"><svg class="zm-s" aria-hidden="true">${zmKopceS()}</svg></div>
         <div class="zm-svet" id="zm-svet">${uvod ? this.uvodSvet() : this.svetHtml(h)}</div></div>
       <div class="zm-lista" id="zm-lista">${this.listaHtml(h)}</div>
       <p class="zm-meno" id="zm-meno" aria-live="polite"></p></div>
