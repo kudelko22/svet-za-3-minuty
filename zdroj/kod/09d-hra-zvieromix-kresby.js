@@ -1,6 +1,8 @@
 /* Zvieromix 1/2: kresby. Osem zvierat po troch častiach (hlava, telo, nohy), ktoré sa dajú ľubovoľne zložiť (512 mixov).
-   Kostra: telo má stred v [0, 0], bod krku .krk a boky .bok [zadný x, predný x, y]. Hlava má počiatok v bode krku, noha v boku a siaha po zem (h).
-   Aby spoje sedeli pri každom mixe: kruh s polomerom 18 okolo bodu krku leží celý v tele, hlava bez krku tento bod prekrýva, krk ide spod tela.
+   Kostra: telo má stred v [0, 0], kĺb krku .krk a boky .bok [zadný x, predný x, y]. Noha má počiatok v boku a siaha po zem (h).
+   Spoj hlavy s telom (5.19): krk má farbu hlavy a vyrastá spod tela, telo ho obopne golierom zo svojho materiálu (srsť, perie, pichliače, okraj panciera).
+   Obrysy sú vždy POD výplňami, preto cez spoj nikdy nejde tmavá čiara. Tvar krku počíta zmKrk(hlava, telo) z kotiev na chrbte (.sij) a na hrudi (.hrd)
+   tela a z kotiev v hlave (.n, .t). Hlava aj krk sa otáčajú okolo kĺbu, ktorý je hlboko v tele, takže medzera nevznikne ani v pohybe.
    Tvar (d) sa vyplní, vnútro (v) sa oreže podľa tvaru, navrch ide obrys, takže škvrny ani tieň nikdy nevyjdú cez čiaru.
    Orezy sú raz na stránke v zmDefs() (jedno id na tvar). Farby zvierat sú pevné, svet okolo má premenné --zm-* (78-hra-zvieromix.css). */
 const ZM_ZV = ['slon', 'zaba', 'kacka', 'jezko', 'zirafa', 'koryt', 'klokan', 'macka'];
@@ -24,62 +26,59 @@ const zmHrube = (d, f, w) => `<path d="${d}" ${ZC} stroke="var(--dk)" stroke-wid
 const zmPichliace = (cx, cy, rx, ry, od, po, n, von) => { let d = ''; for (let i = 0; i <= n * 2; i++) { const a = (od + (po - od) * i / (n * 2)) * Math.PI / 180, k = i % 2 ? von : 1; d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(a)).toFixed(1) + ' ' + (cy + ry * k * Math.sin(a)).toFixed(1); } return d; };
 
 const ZM_TELO = {
-  slon: { krk: [48, -16], bok: [-40, 38, 34], f: '#9FB7D6', d: 'M-74 4C-76-34-44-56-4-56C40-56 74-36 74 0C74 34 48 50 0 50C-46 50-72 36-74 4Z',
+  slon: { krk: [46, -20], sij: [8, -55, 26, 0], hrd: [73, 8, 3, -14], hl: 1.02, gol: ['koza', '#6F8AB0', 17], bok: [-40, 38, 34], f: '#9FB7D6', d: 'M-74 4C-76-34-44-56-4-56C40-56 74-36 74 0C74 34 48 50 0 50C-46 50-72 36-74 4Z',
     pod: zmHrube('M-68-10C-86-6-92 10-88 24', '#9FB7D6', 5) + `<path d="M-90 20c-9 6-9 16-4 22c4-5 12-6 14-16z" fill="#5E7599" ${ZK}/>`,
     v: `<path d="M-80 16C-50 44 40 44 80 10V60H-80Z" fill="#84A0C4"/><path d="M-52-34C-30-52 20-54 44-40" ${ZC} stroke="#C7D8EC" stroke-width="7"/>${zmCiary('M-60-2q7 6 5 15M-50-6q8 7 6 18M12 22q8 4 17 1M8 31q10 4 20 1', '#6F8AB0', 3)}` },
-  zaba: { krk: [36, -16], bok: [-28, 30, 22], f: '#6CC65A', d: 'M-58 8C-60-24-34-42-2-42C34-42 58-24 58 4C58 30 34 40 0 40C-36 40-57 32-58 8Z',
+  zaba: { krk: [34, -14], sij: [0, -41, 22, 0], hrd: [57, 8, 3, -12], hl: .95, gol: ['koza', '#43A046', 13], bok: [-28, 30, 22], f: '#6CC65A', d: 'M-58 8C-60-24-34-42-2-42C34-42 58-24 58 4C58 30 34 40 0 40C-36 40-57 32-58 8Z',
     v: `<path d="M-64 24C-34 12 24 10 66-4V60H-64Z" fill="#DDF3A6"/><path d="M-40-20C-26-32 0-36 18-32" ${ZC} stroke="#A6E58F" stroke-width="7"/><g fill="#43A046"><ellipse cx="-30" cy="-12" rx="9" ry="7"/><ellipse cx="-8" cy="-24" rx="7" ry="5"/><ellipse cx="-6" cy="-2" rx="10" ry="7"/><ellipse cx="-46" cy="6" rx="6" ry="5"/><ellipse cx="14" cy="-16" rx="5" ry="4"/></g>` },
-  kacka: { krk: [36, -14], bok: [-18, 20, 26], f: '#FFFDF6', d: 'M-68-34C-58-24-48-24-36-30C-18-42 16-46 36-38C56-30 64-8 58 10C50 34 22 42-6 42C-36 42-58 28-64 4C-68-10-78-24-68-34Z',
+  kacka: { krk: [34, -16], sij: [4, -41, 20, -2], hrd: [60, 0, 2, -12], hl: .92, gol: ['perie', '#A9BBD6', 15], bok: [-18, 20, 26], f: '#FFFDF6', d: 'M-68-34C-58-24-48-24-36-30C-18-42 16-46 36-38C56-30 64-8 58 10C50 34 22 42-6 42C-36 42-58 28-64 4C-68-10-78-24-68-34Z',
     v: `<path d="M-70 14C-34 34 26 32 64 4V60H-70Z" fill="#E4EAF4"/>${zmCiary('M-58-18q6 8 14 10', '#CBD5E6', 3)}`,
     na: `<path d="M-38-10C-18-26 12-24 24-8C24 10 2 26-26 20C-20 17-17 15-16 13C-28 14-34 10-36 7C-31 7-28 6-26 4C-34 2-38-4-38-10Z" fill="#CFE0F5" ${ZK}/>${zmCiary('M-14-6q12 0 20 6M-16 5q10 1 18 5', '#8FA9CC', 3)}` },
-  jezko: { krk: [38, -2], bok: [-28, 26, 26], f: '#8B5E44', d: zmPichliace(0, -2, 58, 48, -8, -196, 11, 1.2) + 'C-52 38-30 42 0 42C32 42 56 34 58 6Z',
+  jezko: { krk: [34, -10], sij: [10, -44, 20, 0], hrd: [57, 8, 3, -12], hl: .95, gol: ['pichliace', '#5E3A28', 15], bok: [-28, 26, 26], f: '#8B5E44', d: zmPichliace(0, -2, 58, 48, -8, -196, 11, 1.2) + 'C-52 38-30 42 0 42C32 42 56 34 58 6Z',
     v: `<path d="M-70 30C-40 12 16 22 66-22V60H-70Z" fill="#F6D7AC"/>${zmCiary('M-40-6l-9-9M-26-20l-7-11M-8-28l-3-12M10-28l2-12M-28 0l-9-8M-12-10l-6-10M6-14l-1-11M-44 12l-10-5M24-22l5-10M-14 8l-8-7M20-6l1-9', '#5E3A28', 3.4)}` },
-  zirafa: { krk: [42, -22], bok: [-38, 36, 22], f: '#FFCF63', d: 'M-62-4C-64-26-44-38-16-40C8-42 28-52 48-48C66-44 68-20 64 2C60 28 34 38 2 38C-36 38-60 28-62-4Z',
+  zirafa: { krk: [42, -22], sij: [12, -46, 20, -6], hrd: [66, -4, 1, -14], hl: 1, gol: ['srst', '#CC7F3C', 15], bok: [-38, 36, 22], f: '#FFCF63', d: 'M-62-4C-64-26-44-38-16-40C8-42 28-52 48-48C66-44 68-20 64 2C60 28 34 38 2 38C-36 38-60 28-62-4Z',
     pod: zmHrube('M-56-16C-74-8-78 10-74 26', '#FFCF63', 4) + `<path d="M-77 22c-6 8-5 16-1 21c6-4 10-11 8-20z" fill="#8A4B2A" ${ZK}/>`,
     v: `<g fill="#CC7F3C"><path d="M-50-24l16-10 14 6-3 14-17 5zM-14-34l18-4 8 11-9 12-17-4zM18-32l14-8 10 8-4 14-15 2zM-60-4l10-6 8 9-5 13-14-1zM-34 0l16-6 12 9-5 14-18 2zM4-8l16-4 9 11-7 13-17-2zM40-10l14-10 14 8-4 18-18 2z"/></g><path d="M-70 24C-34 32 30 32 70 16V60H-70Z" fill="#FFE9B5"/>` },
-  koryt: { krk: [44, 6], bok: [-36, 34, 20], f: '#3DAA74', d: 'M-68 18C-68-30-38-56 2-56C42-56 70-30 70 18C70 30 60 36 46 36H-44C-60 36-68 30-68 18Z',
+  koryt: { krk: [52, -4], sij: [48, -30, 18, -8], hrd: [60, 16, 16, 0], hl: .95, gol: ['pancier', '#C9973F', 0], bok: [-36, 34, 20], f: '#3DAA74', d: 'M-68 18C-68-30-38-56 2-56C42-56 70-30 70 18C70 30 60 36 46 36H-44C-60 36-68 30-68 18Z',
     pod: `<path d="M-60 20c-14 0-24 8-30 16c12 4 26 2 34-4z" fill="#A5D66B" ${ZK}/>`,
     v: `<path d="M-46-26C-30-46 10-54 34-42" ${ZC} stroke="#7ED3A2" stroke-width="7"/><g fill="#2C8A5A" stroke="#1F6D47" stroke-width="3" stroke-linejoin="round"><path d="M-14-42h26l12 20-12 20h-26l-12-20z"/><path d="M-26-22l-12 20h-34v-34zM24-22l12 20h38v-34zM-14-2l-8 14h44l-10-14"/></g><path d="M-14-34l5-3h14" ${ZC} stroke="#66C692" stroke-width="4"/><path d="M-76 12H78V44H-76Z" fill="#F3CE84"/>${zmCiary('M-72 12H74', '#C9973F', 3.5)}${zmCiary('M-40 14v20M-14 14v20M14 14v20M40 14v20', '#DDB05C', 3)}` },
-  klokan: { krk: [34, -20], bok: [-14, 22, 24], f: '#CB8557', d: 'M-54 14C-58-18-34-38-6-42C18-48 42-48 54-32C64-14 58 10 44 28C28 44-6 46-30 40C-46 36-53 28-54 14Z',
+  klokan: { krk: [36, -26], sij: [2, -44, 22, -4], hrd: [59, -12, 2, -12], hl: .92, gol: ['srst', '#A56238', 14], bok: [-14, 22, 24], f: '#CB8557', d: 'M-54 14C-58-18-34-38-6-42C18-48 42-48 54-32C64-14 58 10 44 28C28 44-6 46-30 40C-46 36-53 28-54 14Z',
     pod: `<path d="M-40-8C-64 2-80 22-102 24C-114 26-114 38-102 40C-76 44-50 40-30 34Z" fill="#CB8557" ${ZK}/>${zmCiary('M-88 33q-10 1-14-1', '#A86540', 3)}`,
     v: `<path d="M-60 40C-30 40-2 30 12 8C24-12 44-16 66-14V60H-60Z" fill="#FBDDBC"/><path d="M-40-10C-28-26-10-32 8-34" ${ZC} stroke="#E3A67B" stroke-width="7"/>`,
-    na: `<g transform="translate(24 12)"><path d="M-6-10C-14-24-8-30-3-20M7-11C10-26 17-26 13-13" fill="#CB8557" stroke="var(--dk)" stroke-width="3" stroke-linejoin="round"/><path d="M-12 2C-14-12 0-17 7-13C15-9 20-4 20 2C20 8 12 11 4 11S-11 9-12 2Z" fill="#DD9A6C" stroke="var(--dk)" stroke-width="3"/><circle cx="2" cy="-3" r="2.3" fill="var(--dk)"/><circle cx="12" cy="-2" r="2.1" fill="var(--dk)"/><path d="M5 4q3 3 6 0" ${ZC} stroke="var(--dk)" stroke-width="2.2"/><path d="M-17 7Q4 15 24 5C24 19 14 27 3 27S-16 20-17 7Z" fill="#F3C79B" stroke="var(--dk)" stroke-width="3.2" stroke-linejoin="round"/></g>` },
-  macka: { krk: [38, -14], bok: [-34, 30, 22], f: '#FFA850', d: 'M-60 2C-62-22-44-36-20-36C4-36 24-44 42-40C60-34 64-14 58 6C52 28 30 36 0 36C-36 36-58 28-60 2Z',
+    na: `<g transform="translate(25 19) scale(.94)"><path d="M-6-10C-14-24-8-30-3-20M7-11C10-26 17-26 13-13" fill="#CB8557" stroke="var(--dk)" stroke-width="3" stroke-linejoin="round"/><path d="M-12 2C-14-12 0-17 7-13C15-9 20-4 20 2C20 8 12 11 4 11S-11 9-12 2Z" fill="#DD9A6C" stroke="var(--dk)" stroke-width="3"/><circle cx="2" cy="-3" r="2.3" fill="var(--dk)"/><circle cx="12" cy="-2" r="2.1" fill="var(--dk)"/><path d="M5 4q3 3 6 0" ${ZC} stroke="var(--dk)" stroke-width="2.2"/><path d="M-17 7Q4 15 24 5C24 19 14 27 3 27S-16 20-17 7Z" fill="#F3C79B" stroke="var(--dk)" stroke-width="3.2" stroke-linejoin="round"/></g>` },
+  macka: { krk: [36, -18], sij: [0, -38, 22, -2], hrd: [60, -2, 2, -12], hl: .96, gol: ['srst', '#D9702A', 14], bok: [-34, 30, 22], f: '#FFA850', d: 'M-60 2C-62-22-44-36-20-36C4-36 24-44 42-40C60-34 64-14 58 6C52 28 30 36 0 36C-36 36-58 28-60 2Z',
     pod: zmHrube('M-50-8C-80-8-96-34-82-54C-74-64-62-58-64-47', '#FFA850', 11) + zmCiary('M-76-17l-5 6M-86-35l-5-1', '#D9702A', 4.5),
     v: `<path d="M-66 26C-30 12 24 20 66 0V60H-66Z" fill="#FFE9CC"/><g ${ZC} stroke="#D9702A" stroke-width="7"><path d="M-42-40q4 14-2 24M-22-42q6 16 0 28M0-42q7 14 2 26M-62-10q10 4 12 12"/></g><path d="M12-32q14-4 24-2" ${ZC} stroke="#FFD09A" stroke-width="5"/>` },
 };
 
 /* hlava: krk = pod telom, d = tvar navrchu; hore: horný bod (rám náhľadu); pysk: odkiaľ strieka, kde má jazyk */
 const ZM_HLAVA = {
-  slon: { pysk: [104, 14], f: '#A9C0DD', d: 'M-14-8C-16-50 14-68 40-62C64-56 74-38 73-18C73-2 78 16 86 26C92 33 101 30 102 20C103 12 114 12 115 21C117 41 100 54 84 49C66 43 56 28 52 12C40 21 22 24 8 18C-6 13-14 4-14-8Z',
+  slon: { o: [18, -30], n: [2, -26, -14, 12], t: [40, 10, -6, 16], kr: { vr: '#6F8AB0' }, pysk: [104, 14], f: '#9FB7D6', d: 'M-14-8C-16-50 14-68 40-62C64-56 74-38 73-18C73-2 78 16 86 26C92 33 101 30 102 20C103 12 114 12 115 21C117 41 100 54 84 49C66 43 56 28 52 12C40 21 22 24 8 18C-6 13-14 4-14-8Z',
     v: `<path d="M6 30C30 26 48 14 54 4C58 24 70 44 92 48C70 64 20 60 6 30Z" fill="#8AA6CA"/><path d="M8-46C18-56 34-58 44-54" ${ZC} stroke="#CFDFF1" stroke-width="7"/>${zmCiary('M66 0q6 2 11-1M68 11q6 3 12-1M73 22q6 1 10-4M80 32q5-2 7-6', '#6F8AB0', 3)}`,
-    na: `<path d="M50 6q-1 14 12 17q-3-8 0-17z" fill="#FFFDF6" ${ZK} style="stroke-width:3.2"/><path d="M4-48C-26-60-50-38-46-10C-43 14-22 30-6 21C10 12 14-6 12-24C11-36 9-44 4-48Z" fill="#A9C0DD" ${ZK}/><path d="M-4-36C-22-42-37-28-34-9C-32 7-18 16-8 11C2 5 4-8 3-20C2-28 0-33-4-36Z" fill="#F7B8B4"/>${zmTvar(32, -28, 56, -28, 9, 40, 4, 14, { ruz: false })}` },
-  zaba: { pysk: [76, -8], f: '#74CE61', d: 'M-14-12C-16-30-10-40-4-43C-9-62 5-73 18-71C28-70 33-63 33-55C37-56 41-56 45-55C45-64 52-72 63-71C77-70 84-58 77-43C86-37 90-26 88-13C85 10 62 20 37 20C12 20-11 12-14-12Z',
+    na: `<path d="M50 6q-1 14 12 17q-3-8 0-17z" fill="#FFFDF6" ${ZK} style="stroke-width:3.2"/><path d="M4-48C-26-60-50-38-46-10C-43 14-22 30-6 21C10 12 14-6 12-24C11-36 9-44 4-48Z" fill="#9FB7D6" ${ZK}/><path d="M-4-36C-22-42-37-28-34-9C-32 7-18 16-8 11C2 5 4-8 3-20C2-28 0-33-4-36Z" fill="#F7B8B4"/>${zmTvar(32, -28, 56, -28, 9, 40, 4, 14, { ruz: false })}` },
+  zaba: { o: [10, -34], n: [-2, -18, -14, 14], t: [48, 12, -6, 18], kr: { s: '#DDF3A6' }, pysk: [76, -8], f: '#6CC65A', d: 'M-14-12C-16-30-10-40-4-43C-9-62 5-73 18-71C28-70 33-63 33-55C37-56 41-56 45-55C45-64 52-72 63-71C77-70 84-58 77-43C86-37 90-26 88-13C85 10 62 20 37 20C12 20-11 12-14-12Z',
     v: `<path d="M-20 0C10 16 60 16 94-6V30H-20Z" fill="#DDF3A6"/><g fill="#43A046"><ellipse cx="-2" cy="-28" rx="6" ry="5"/><ellipse cx="38" cy="-44" rx="6" ry="4"/></g><path d="M8-65q6-4 13-1M52-66q6-3 12 0" ${ZC} stroke="#A6E58F" stroke-width="4"/>`,
     na: `<circle cx="32" cy="-24" r="2" fill="var(--dk)"/><circle cx="44" cy="-24" r="2" fill="var(--dk)"/>${zmTvar(17, -53, 63, -53, 11, 39, -9, 46, { k: 1, ruz: false })}<ellipse cx="4" cy="-14" rx="7" ry="4.500" fill="#FF8A75" opacity=".75"/><ellipse cx="75" cy="-15" rx="6" ry="4" fill="#FF8A75" opacity=".75"/>` },
-  kacka: { pysk: [80, -48], f: '#FFFDF6', d: 'M-14-52C-15-74 2-86 20-85C40-84 52-70 51-52C50-34 38-23 19-23C-1-23-13-35-14-52Z',
-    krk: { f: '#FFFDF6', d: 'M-17 14C-16-4-13-18-9-38L30-38C24-18 18-4 17 14Z', v: '<path d="M-22-6Q4 4 30-10V4Q4 16-22 6Z" fill="#14B8A6"/>' },
+  kacka: { o: [6, -6], n: [-4, -46, -4, 20], t: [32, -36, -4, 20], kr: { s: '#E4EAF4', pas: '#14B8A6' }, pysk: [80, -48], f: '#FFFDF6', d: 'M-14-52C-15-74 2-86 20-85C40-84 52-70 51-52C50-34 38-23 19-23C-1-23-13-35-14-52Z',
     v: `<path d="M-20-40C4-24 34-26 56-44V-14H-20Z" fill="#E4EAF4"/>`,
     pod: `<path d="M8-82C-2-94 0-102 8-101C10-108 22-106 20-96C28-100 32-92 22-82Z" fill="#FFFDF6" ${ZK}/>`,
     na: `<path d="M42-62C52-66 62-60 76-56C85-53 85-45 77-43C64-37 50-35 42-40C38-46 38-56 42-62Z" fill="#FF9A3D" ${ZK}/>${zmCiary('M45-49C56-46 68-46 80-49', 'var(--dk)', 3)}<path d="M50-60q8-1 14 3" ${ZC} stroke="#FFC98A" stroke-width="3.500"/>${zmTvar(14, -60, 34, -60, 8.5, 0, 0, 0, { bezUst: true })}` },
-  jezko: { pysk: [90, -4], f: '#F6D7AC', d: 'M-14-10C-14-42 10-52 30-47C46-43 54-31 66-22C80-15 91-8 89 1C87 9 72 9 60 11C44 17 26 21 8 16C-6 12-14 4-14-10Z',
-    pod: `<path d="${zmPichliace(16, -14, 36, 38, 118, 300, 8, 1.36)}Z" fill="#8B5E44" ${ZK}/>`,
+  jezko: { o: [14, -28], n: [0, -22, -14, 10], t: [36, 8, -6, 16], kr: { h: '#8B5E44', hr: ['#8B5E44', 'pich'] }, pysk: [90, -4], f: '#F6D7AC', d: 'M-14-10C-14-42 10-52 30-47C46-43 54-31 66-22C80-15 91-8 89 1C87 9 72 9 60 11C44 17 26 21 8 16C-6 12-14 4-14-10Z',
+    pod: `<path d="${zmPichliace(16, -14, 36, 38, 150, 300, 7, 1.34)}Z" fill="#8B5E44" ${ZK}/>`,
     v: `<path d="M-20-60H22C12-48 4-40 6-28C-2-22-4-12-1 4L-20 20Z" fill="#8B5E44"/><path d="M10 26C40 22 66 14 94 4V30H10Z" fill="#E8BE8C"/>${zmCiary('M-6-14l-6-5M-4-28l-6-6M4-38l-3-8M-6 0l-6-2', '#5E3A28', 3)}`,
     na: `<circle cx="12" cy="-30" r="10" fill="#E8BE8C" ${ZK} style="stroke-width:3.4"/><circle cx="12" cy="-29" r="4.500" fill="#F7B8B4"/><ellipse cx="89" cy="-5" rx="8" ry="7" fill="var(--dk)"/><circle cx="87" cy="-8" r="2.200" fill="#fff"/>${zmTvar(35, -20, 54, -17, 8, 62, 0, 17)}` },
-  zirafa: { pysk: [82, -86], f: '#FFCF63', d: 'M-6-100C-8-120 6-132 22-130C36-128 44-118 54-112C70-106 84-98 82-85C80-73 64-70 48-72C30-70 0-76-6-100Z',
-    krk: { f: '#FFCF63', d: 'M-17 14C-15-20-11-50-4-92L28-92C25-50 19-20 17 14Z', v: '<g fill="#CC7F3C"><path d="M-20-4l14-8 10 8-4 12-16 2zM4-24l14-5 8 10-8 10-12-4zM-16-34l14-6 8 9-6 11-14-1zM6-54l12-6 10 7-6 14-13-3zM-10-62l12-6 6 9-5 12-12-2zM10-82l12-4 6 9-7 10-10-4z"/></g>', pod: `<path d="M-14 6C-24 0-23-8-15-12C-25-18-22-28-13-31C-22-37-19-47-10-50C-18-56-15-66-6-69C-14-76-10-86-1-88L8-80L-4 8Z" fill="#8A4B2A" ${ZK}/>` },
+  zirafa: { o: [2, -4], n: [-2, -100, -4, 40], t: [34, -80, -8, 40], kr: { s: '#FFE9B5', fl: '#CC7F3C', hr: ['#8A4B2A', 'hriva'] }, pysk: [82, -86], f: '#FFCF63', d: 'M-6-100C-8-120 6-132 22-130C36-128 44-118 54-112C70-106 84-98 82-85C80-73 64-70 48-72C30-70 0-76-6-100Z',
     pod: `<path d="M-2-114C-22-126-32-118-34-108C-24-98-10-98-2-104Z" fill="#FFCF63" ${ZK}/><path d="M-9-109q-8-5-14-2" ${ZC} stroke="#F7A98F" stroke-width="5"/>${zmHrube('M8-124L4-146M27-126L28-148', '#FFCF63', 6)}<circle cx="4" cy="-148" r="7.500" fill="#8A4B2A" ${ZK}/><circle cx="28" cy="-150" r="7.500" fill="#8A4B2A" ${ZK}/>`,
     v: `<path d="M46-122C38-102 42-82 52-64L96-60V-120Z" fill="#FFE9B5"/><g fill="#CC7F3C"><path d="M-8-104l10-6 8 7-4 11-12 2z"/></g>`,
     na: `<ellipse cx="68" cy="-98" rx="2.200" ry="3" fill="var(--dk)"/><ellipse cx="77" cy="-94" rx="2" ry="2.800" fill="var(--dk)"/>${zmTvar(20, -108, 42, -106, 9, 65, -84, 18)}` },
-  koryt: { pysk: [74, -24], f: '#A5D66B', d: 'M6-32C6-54 24-65 43-63C63-61 76-47 75-29C74-12 58-1 39-2C20-3 6-14 6-32Z',
-    krk: { f: '#A5D66B', d: 'M-16 10C-12-10 0-28 16-40L42-10C32 2 22 14 14 16Z', v: zmCiary('M-8-4q12 4 20 14M2-18q14 4 24 16', '#7FB348', 3.2) },
+  koryt: { o: [10, -2], n: [14, -42, -16, 6], t: [48, -8, -10, 14], kr: { s: '#CBEA9C', vr: '#7FB348' }, pysk: [74, -24], f: '#A5D66B', d: 'M6-32C6-54 24-65 43-63C63-61 76-47 75-29C74-12 58-1 39-2C20-3 6-14 6-32Z',
     v: `<path d="M0-18C24 0 56 0 80-20V8H0Z" fill="#CBEA9C"/><path d="M20-50C28-58 40-59 50-56" ${ZC} stroke="#D3F0A6" stroke-width="6"/><g fill="#7FB348"><circle cx="14" cy="-36" r="3.500"/><circle cx="20" cy="-45" r="2.500"/><circle cx="14" cy="-26" r="2.200"/></g>`,
     na: zmTvar(34, -36, 58, -36, 9.5, 48, -17, 24) },
-  klokan: { pysk: [82, -6], f: '#CB8557', d: 'M-14-10C-15-42 4-54 22-51C38-49 46-37 58-29C74-20 84-12 80-1C76 9 58 9 44 12C28 18 4 19-6 8C-12 2-14-4-14-10Z',
+  klokan: { o: [12, -34], n: [-4, -18, -12, 14], t: [34, 8, -5, 18], kr: { s: '#FBDDBC' }, pysk: [82, -6], f: '#CB8557', d: 'M-14-10C-15-42 4-54 22-51C38-49 46-37 58-29C74-20 84-12 80-1C76 9 58 9 44 12C28 18 4 19-6 8C-12 2-14-4-14-10Z',
     pod: `<path d="M22-46C26-72 40-92 50-86C58-80 50-58 36-42Z" fill="#CB8557" ${ZK}/><path d="M32-52C36-66 42-76 46-75" ${ZC} stroke="#F7B8B4" stroke-width="6"/><path d="M-4-36C-22-60-24-88-12-90C0-92 14-66 16-44Z" fill="#CB8557" ${ZK}/><path d="M2-48C-6-62-11-74-10-79" ${ZC} stroke="#F7B8B4" stroke-width="7"/>`,
     v: `<path d="M40-40C38-24 40-6 48 20L92 14V-30Z" fill="#FBDDBC"/><path d="M0-38C8-46 18-47 26-45" ${ZC} stroke="#E3A67B" stroke-width="6"/>`,
     na: `<ellipse cx="78" cy="-13" rx="8.500" ry="6.500" fill="var(--dk)"/><circle cx="76" cy="-15.500" r="2" fill="#fff"/>${zmTvar(22, -26, 43, -24, 9, 60, -2, 18)}` },
-  macka: { pysk: [44, 0], f: '#FFA850', d: 'M-20-14C-21-28-20-42-20-58C-20-65-13-66-8-62L5-48C14-51 26-51 35-48L48-62C53-66 60-64 60-57C60-42 61-28 60-14C58 10 40 21 20 21C0 21-18 10-20-14Z',
+  macka: { o: [18, -34], n: [-12, -22, -12, 14], t: [34, 12, -4, 18], kr: { s: '#FFF3E2', pr: '#D9702A' }, pysk: [44, 0], f: '#FFA850', d: 'M-20-14C-21-28-20-42-20-58C-20-65-13-66-8-62L5-48C14-51 26-51 35-48L48-62C53-66 60-64 60-57C60-42 61-28 60-14C58 10 40 21 20 21C0 21-18 10-20-14Z',
     v: `<path d="M-14-60L2-44L-14-34ZM54-60L38-44L54-34Z" fill="#F7B8B4"/><g ${ZC} stroke="#D9702A" stroke-width="6"><path d="M20-54v14M8-52l3 11M32-52l-3 11M-24-10h11M-24 1l11-2M64-10H53M64 1L53-1"/></g><ellipse cx="20" cy="12" rx="20" ry="13" fill="#FFF3E2"/>`,
     na: `${zmCiary('M-10 4l-20-4M-10 9l-19 4M50 4l20-4M50 9l19 4', 'var(--dk)', 2.600)}<path d="M14-3h12l-6 7z" fill="#FF7F8F" stroke="var(--dk)" stroke-width="2.600" stroke-linejoin="round"/>${zmTvar(3, -15, 37, -15, 10, 20, 9, 18, { k: 1, ruz: false })}<ellipse cx="-7" cy="3" rx="6" ry="4" fill="#FF8A75" opacity=".7"/><ellipse cx="47" cy="3" rx="6" ry="4" fill="#FF8A75" opacity=".7"/>` },
 };
@@ -87,28 +86,83 @@ const ZM_HLAVA = {
 /* nohy: n = počet, h = výška od boku po zem, z / p = zadná a predná (predná chýba = rovnaká), vpredu = stehno sa kreslí pred telo */
 const ZM_NOHY = {
   slon: { n: 4, h: 56, f: '#9FB7D6', t: '#7F9AC0', p: { d: 'M-17-8C-17 14-18 30-20 46C-21 55-14 56 0 56S20 55 19 46C17 30 17 14 17-8Z', v: `<path d="M4-10C6 20 6 40 2 60H26V-10Z" fill="#84A0C4"/><g fill="#FFF3E2" stroke="var(--dk)" stroke-width="2.600"><path d="M-17 57c0-8 9-8 9 0zM-6 57c0-8 9-8 9 0zM5 57c0-8 9-8 9 0z"/></g>${zmCiary('M-12 26q6 4 12 1M-11 34q6 4 12 1', '#6F8AB0', 2.6)}` } },
-  zaba: { n: 4, h: 36, f: '#6CC65A', t: '#4FA545', vpredu: true, z: { d: 'M-26 27C-6 20 4 20 20 26C34 30 36 36 28 36H-26C-34 36-34 30-26 27Z', v: '<path d="M-36 33H40V44H-36Z" fill="#43A046"/>', na: f => `<path d="M-20-10C-6-20 18-14 20 2C21 16 4 26-12 26C-28 25-33 0-20-10Z" fill="${f}" ${ZK}/><path d="M-14-3C-8-8 0-8 6-5" ${ZC} stroke="#A6E58F" stroke-width="4.500" opacity=".8"/>${zmCiary('M12 30v5M22 31v4', 'var(--dk)', 2.4)}` },
+  zaba: { n: 4, h: 36, f: '#6CC65A', t: '#4FA545', vpredu: true, z: { d: 'M-26 27C-6 20 4 20 20 26C34 30 36 36 28 36H-26C-34 36-34 30-26 27Z', v: '<path d="M-36 33H40V44H-36Z" fill="#43A046"/>', ste: 'M-20-10C-6-20 18-14 20 2C21 16 4 26-12 26C-28 25-33 0-20-10Z', kol: 'M14-9C21-2 22 6 17 13C12 21 0 26-12 26', na: () => `<path d="M-14-3C-8-8 0-8 6-5" ${ZC} stroke="#A6E58F" stroke-width="4.500" opacity=".8"/>${zmCiary('M12 30v5M22 31v4', 'var(--dk)', 2.4)}` },
     p: { pozadu: true, d: 'M-7-8L-6 22C-14 27-15 36-8 36H22C22 29 12 26 7 22L9-8Z', na: () => zmCiary('M4 30v5M13 31v4', 'var(--dk)', 2.4) } },
   kacka: { n: 2, h: 44, f: '#FF9A3D', t: '#D9742A', p: { d: 'M-5-8L-4 30C-12 34-16 39-16 44H30C27 37 16 32 7 30L7-8Z', v: '<path d="M-20 40H34V50H-20Z" fill="#E67D22"/>', na: () => zmCiary('M2 35l-5 8M8 35l5 8M-4 12h9M-4 20h9', '#B85A14', 2.6) } },
   jezko: { n: 4, h: 30, f: '#E8B07C', t: '#C4895A', p: { d: 'M-9-8L-9 19C-11 28-6 30 2 30H12C19 30 18 21 12 19C9 18 9 14 9 9V-8Z', na: () => zmCiary('M7 25v4M12 25v4', 'var(--dk)', 2.4) } },
   zirafa: { n: 4, h: 82, f: '#FFCF63', t: '#DDA63C', p: { d: 'M-11-8C-9 12-8 26-7 36C-10 41-9 46-7 49L-9 76H12L9 49C11 45 11 40 9 36C10 24 11 10 12-8Z', v: '<g fill="#CC7F3C"><path d="M-14 0l10-5 7 7-4 10-11 1zM2 16l10-3v14l-8 1zM-10 26l8-3 5 7-5 6-8-2z"/></g>', na: () => `<path d="M-10 73H13C17 79 16 82 13 82H-10C-14 82-13 77-10 73Z" fill="#8A4B2A" ${ZK} style="stroke-width:3.4"/>` } },
   koryt: { n: 4, h: 32, f: '#A5D66B', t: '#7FB348', p: { d: 'M-13-8L-14 20C-16 31-9 32 1 32H13C21 32 20 22 14 18L13-8Z', v: '<g fill="#7FB348"><circle cx="-6" cy="16" r="3"/><circle cx="2" cy="10" r="2.500"/><circle cx="3" cy="20" r="2.500"/></g>', na: () => zmCiary('M3 27v4M9 27v4M15 27v3', '#4F7A28', 2.6) } },
-  klokan: { n: 2, h: 52, f: '#CB8557', t: '#A5663D', vpredu: true, p: { d: 'M-14 34C-13 28-3 29 8 35L42 41C53 43 53 52 44 52H-8C-18 52-17 42-14 34Z', v: '<path d="M-20 47H56V60H-20Z" fill="#A86540"/>', na: f => `<path d="M-22-18C0-32 26-18 25 6C23 24 10 35-5 40C-22 34-36 2-22-18Z" fill="${f}" ${ZK}/><path d="M-12-13C-4-19 6-17 11-11" ${ZC} stroke="#E8B48E" stroke-width="5" opacity=".8"/>${zmCiary('M34 44v5M42 45v5', 'var(--dk)', 2.4)}` } },
+  klokan: { n: 2, h: 52, f: '#CB8557', t: '#A5663D', vpredu: true, p: { d: 'M-14 34C-13 28-3 29 8 35L42 41C53 43 53 52 44 52H-8C-18 52-17 42-14 34Z', v: '<path d="M-20 47H56V60H-20Z" fill="#A86540"/>', ste: 'M-22-18C0-32 26-18 25 6C23 24 10 35-5 40C-22 34-36 2-22-18Z', kol: 'M17-14C27-4 26 9 19 21C13 30 4 36-5 40C-10 38-15 33-19 27', na: () => `<path d="M-12-13C-4-19 6-17 11-11" ${ZC} stroke="#E8B48E" stroke-width="5" opacity=".8"/>${zmCiary('M34 44v5M42 45v5', 'var(--dk)', 2.4)}` } },
   macka: { n: 4, h: 48, f: '#FFA850', t: '#DB7F30', p: { d: 'M-11-8C-11 12-9 26-9 36C-12 46-6 48 2 48H13C21 48 20 38 13 36C10 35 10 30 11 20L12-8Z', v: '<path d="M-16 34H24V54H-16Z" fill="#FFF3E2"/><path d="M-14 8l12 3M-14 19l12 3" stroke="#D9702A" stroke-width="5" fill="none" stroke-linecap="round"/>', na: () => zmCiary('M7 42v5M13 42v4', 'var(--dk)', 2.4) } },
 };
 
 /* ---------- skladanie ---------- */
 const zmClip = {}; // meno orezu → tvar
-const zmTvarS = (id, t, f, vnutro) => { zmClip[id] = t.d; const na = typeof t.na === 'function' ? t.na(f) : t.na || '';
-  return `${t.pod || ''}<path d="${t.d}" fill="${f}"/>${vnutro && t.v ? `<g clip-path="url(#zmc-${id})">${t.v}</g>` : ''}<path d="${t.d}" fill="none" ${ZK}/>${na}`; };
+const ZO = 'fill="none" stroke="var(--dk)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"'; // obrys pod výplňou: vidno z neho vonkajšie 4 jednotky
+const zmVnutro = (id, d, v) => { zmClip[id] = d; return v ? `<g clip-path="url(#zmc-${id})">${v}</g>` : ''; };
+const zmTvarS = (id, t, f, vnutro) => { const vn = zmVnutro(id, t.d, vnutro && t.v); return `${t.pod || ''}<path d="${t.d}" fill="${f}"/>${vn}<path d="${t.d}" fill="none" ${ZK}/>${t.na ? t.na() : ''}`; };
 const ZM_S = {}; // hotové kúsky: každý sa zloží raz
 const zmKus = (k, f) => ZM_S[k] || (ZM_S[k] = f());
-const zmTeloS = a => zmKus('t' + a, () => zmTvarS('t-' + a, ZM_TELO[a], ZM_TELO[a].f, true));
-const zmHlavaS = a => zmKus('h' + a, () => zmTvarS('h-' + a, ZM_HLAVA[a], ZM_HLAVA[a].f, true));
-const zmKrkS = a => zmKus('k' + a, () => { const k = ZM_HLAVA[a].krk; return k ? zmTvarS('k-' + a, k, k.f, true) : ''; });
-// kde: 'z' zadná, 'p' predná; daleka = noha na odvrátenej strane (tmavšia)
-const zmNohaS = (a, kde, daleka) => zmKus('n' + a + kde + daleka, () => { const L = ZM_NOHY[a], t = (kde === 'z' && L.z) || L.p; return zmTvarS('n-' + a + (kde === 'z' && L.z ? 'z' : ''), t, daleka ? L.t : L.f, !daleka); });
-const zmPredTelom = (a, kde) => { const L = ZM_NOHY[a], t = (kde === 'z' && L.z) || L.p; return !!L.vpredu && !t.pozadu; };
+/* krivky: bod, úsek a dĺžka kubickej krivky [P0, P1, P2, P3] */
+const zmMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], zmXY = p => p.map(v => +v.toFixed(1)).join(' ');
+const zmUsek = (P, a, b) => { const B = (u, v, w) => { const m = (i, t) => zmMix(P[i], P[i + 1], t), x = [0, 1, 2].map(i => m(i, u)), y = [0, 1].map(i => zmMix(x[i], x[i + 1], v)); return zmMix(y[0], y[1], w); }; return [B(a, a, a), B(a, a, b), B(a, b, b), B(b, b, b)]; };
+const zmBod = (P, t) => zmUsek(P, t, t)[0], zmKriv = P => `C${zmXY(P[1])} ${zmXY(P[2])} ${zmXY(P[3])}`, zmNaop = P => [...P].reverse();
+const zmDlzka = P => { let d = 0, z = P[0]; for (let i = 1; i <= 10; i++) { const b = zmBod(P, i / 10); d += Math.hypot(b[0] - z[0], b[1] - z[1]); z = b; } return d; };
+// bod na krivke posunutý kolmo o k (kladné = doľava od smeru, čiže von zo šije)
+const zmKolmo = (P, t, k) => { const [a, b] = [zmBod(P, Math.max(0, t - .02)), zmBod(P, Math.min(1, t + .02))], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, p = zmBod(P, t); return [p[0] + (b[1] - a[1]) / d * k, p[1] - (b[0] - a[0]) / d * k]; };
+/* krk medzi hlavou a telom, súradnice od kĺbu. Bez tela (polica, prvá vybraná časť) končí kúskom krku. */
+const ZM_SAM = { krk: [36, -16], sij: [12, -26, 12, -6], hrd: [54, 0, 2, -8], hl: 1 };
+const ZM_KRKY = {};
+function zmKrk(h, t) {
+  const k = h + '-' + (t || 'sam'); if (ZM_KRKY[k]) return ZM_KRKY[k];
+  const H = ZM_HLAVA[h], T = ZM_TELO[t] || ZM_SAM, s = T.hl, [kx, ky] = T.krk, o = H.o, M = (x, y) => [o[0] + s * x, o[1] + s * y];
+  const spoj = ([x, y, dx, dy], [a, b, da, db]) => [[x - kx, y - ky], [x - kx + dx, y - ky + dy], M(a + da, b + db), M(a, b)];
+  const sij = spoj(T.sij, H.n), hrd = spoj(T.hrd, H.t), ls = zmDlzka(sij), lh = zmDlzka(hrd), g = T.gol ? T.gol[2] : 0, gs = Math.min(.42, g / ls), gh = Math.min(.42, g / lh);
+  return (ZM_KRKY[k] = { k, h, t, s, o, sij, hrd, ls, lh, gs, gh, ps: Math.max(gs + .04, 1 - 42 / ls), ph: Math.max(gh + .04, 1 - 34 / lh) });
+}
+// tvar krku od a po hlavu; celý krk má v tele zaoblený spodok
+const zmKrkD = (K, as = 0, ah = 0) => { const S = zmUsek(K.sij, as, 1), R = zmNaop(zmUsek(K.hrd, ah, 1)); return `M${zmXY(S[0])}${zmKriv(S)}L${zmXY(R[0])}${zmKriv(R)}${as ? '' : K.t ? `C${zmXY([R[3][0] - 3, R[3][1] + 14])} -8 26 ${zmXY(S[0])}` : `Q${zmXY([(R[3][0] + S[0][0]) / 2 - 7, (R[3][1] + S[0][1]) / 2 + 12])} ${zmXY(S[0])}`}Z`; };
+// okraj z chumáčov od A po B: srst = zahnuté špičky, perie = oblúčiky, pichliace = rovné hroty; v = dĺžka (doprava od smeru A → B)
+function zmOkraj(druh, A, B, n, v) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, q = (t, k) => zmXY([A[0] + dx * t - dy / l * k, A[1] + dy * t + dx / l * k]), ob = t => Math.sin(t * Math.PI) * l * .1; let d = '';
+  for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, m = (a + b) / 2, z = ob(b), h = ob(m) + v;
+    d += druh === 'perie' ? `C${q(a - .1 / n, ob(a) + v * 1.1)} ${q(b + .1 / n, z + v * 1.1)} ${q(b, z)}` : druh === 'pichliace' ? `L${q(m, h)}L${q(b, z)}` : `Q${q(a + .1 / n, ob(a) + v * .7)} ${q(m, h)}Q${q(b - .25 / n, z + v * .5)} ${q(b, z)}`; }
+  return d;
+}
+// kresba na krku: svetlé hrdlo, záhyby, pruhy, škvrny, stužka
+function zmKrkV(K) {
+  const k = ZM_HLAVA[K.h].kr, pas = (P, f, w) => `<path d="M${zmXY(P[0])}${zmKriv(P)}" fill="none" stroke="${f}" stroke-width="${w}"/>`, napriec = (t, a, b) => { const p = zmBod(K.sij, t), q = zmBod(K.hrd, t), m = zmMix(p, q, (a + b) / 2); return `M${zmXY(zmMix(p, q, a))}Q${zmXY([m[0] + 2, m[1] + 5])} ${zmXY(zmMix(p, q, b))}`; };
+  let v = ''; if (k.s) v += pas(K.hrd, k.s, K.h === 'zirafa' ? 18 : 24); if (k.h) v += pas(K.sij, k.h, 30);
+  if (k.vr) v += zmCiary(napriec(.34, .1, .42) + napriec(.56, .06, .34) + napriec(.42, .66, .9), k.vr, 3);
+  if (k.pr) v += zmCiary(napriec(.28, -.1, .3) + napriec(.52, -.1, .26) + napriec(.76, -.1, .3), k.pr, 6);
+  if (k.fl) v += `<path d="${[.1, .24, .38, .52, .66, .8, .94].map((t, i) => { const [x, y] = zmMix(zmBod(K.sij, t), zmBod(K.hrd, t), i % 2 ? .6 : .22), z = i % 2 ? .82 : 1; return `M${zmXY([x - 8 * z, y - 3])}l${7 * z}-${6 * z} ${8 * z} ${3 * z} 1 ${9 * z}-${8 * z} ${5 * z}-${8 * z}-${4 * z}z`; }).join('')}" fill="${k.fl}"/>`;
+  if (k.pas) { const a = zmBod(K.sij, .56), b = zmBod(K.hrd, .56), c = zmBod(K.sij, .76), d = zmBod(K.hrd, .76), q = (p, r) => zmXY([(p[0] + r[0]) / 2 + 1, (p[1] + r[1]) / 2 + 7]); v += `<path d="M${zmXY(a)}Q${q(a, b)} ${zmXY(b)}L${zmXY(d)}Q${q(c, d)} ${zmXY(c)}Z" fill="${k.pas}" stroke="var(--dk)" stroke-width="3"/>`; }
+  return v;
+}
+// hriva alebo pichliače po šiji, spod krku
+const zmHriva = K => { const h = ZM_HLAVA[K.h].kr.hr; if (!h) return ''; const n = Math.max(3, Math.round(K.ls / 11)), od = K.t ? .1 : .16; let d = `M${zmXY(zmBod(K.sij, od))}`;
+  for (let i = 0; i < n; i++) { const a = od + (1 - od) * i / n, b = od + (1 - od) * (i + 1) / n, m = (a + b) / 2; d += h[1] === 'pich' ? `L${zmXY(zmKolmo(K.sij, a + (b - a) * .3, 11))}L${zmXY(zmKolmo(K.sij, b, 1))}` : `C${zmXY(zmKolmo(K.sij, a, 11))} ${zmXY(zmKolmo(K.sij, m, 12))} ${zmXY(zmKolmo(K.sij, b, 1))}`; }
+  return `<path d="${d}L${zmXY(zmMix(zmBod(K.sij, 1), zmBod(K.hrd, 1), .5))}L${zmXY(zmMix(zmBod(K.sij, od), zmBod(K.hrd, od), .5))}Z" fill="${h[0]}" ${ZK}/>`; };
+// krk pod telom
+const zmKrkS = (h, t) => zmKus('k' + h + (t || ''), () => { const K = zmKrk(h, t), d = zmKrkD(K); return `${zmHriva(K)}<path d="${d}" ${ZO}/><path d="${d}" fill="${ZM_HLAVA[h].f}"/>${zmVnutro('k-' + K.k, d, zmKrkV(K))}`; });
+// hlava: obrys, cez neho vrch krku (aby pod bradou nebola čiara), tieň brady, výplň a tvár
+const zmHlavaS = (h, t) => zmKus('h' + h + (t || ''), () => { const K = zmKrk(h, t), H = ZM_HLAVA[h], g = x => `<g transform="translate(${K.o.join(' ')}) scale(${K.s})">${x}</g>`, d = zmKrkD(K, K.ps, K.ph);
+  const a = zmBod(K.sij, Math.max(K.ps, 1 - 9 / K.ls)), b = zmBod(K.hrd, Math.max(K.ph, 1 - 17 / K.lh)), m = zmMix(a, b, .55), z = zmKrkD(K, .98, .98);
+  return `${g(`${H.pod || ''}<path d="${H.d}" ${ZO}/>`)}<path d="${d}" fill="${H.f}"/>${zmVnutro('p-' + K.k, d, zmKrkV(K) + `<path d="${z.slice(0, -1)}L${zmXY(b)}Q${zmXY([m[0] + 3, m[1] + 9])} ${zmXY(a)}Z" fill="#1B1440" opacity=".2"/>`)}${g(`<path d="${H.d}" fill="${H.f}"/>${zmVnutro('h-' + h, H.d, H.v)}${H.na || ''}`)}`; });
+// telo s golierom podľa hlavy; bez hlavy je to len telo. Vracia [obrys pod krk, výplň nad krk].
+const zmTelo2 = (t, h) => zmKus('t' + t + (h || ''), () => {
+  const T = ZM_TELO[t], K = h && zmKrk(h, t), [kx, ky] = T.krk, [druh, tm] = T.gol; let obr = '', vyp = '', gol = '';
+  if (K && druh === 'pancier') { const o = zmUsek([[2, -56], [42, -56], [70, -30], [70, 18]], .5, .98), d = `M${zmXY(o[0])}${zmKriv(o)}`; gol = `<path d="${d}" fill="none" stroke="var(--dk)" stroke-width="17" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#F3CE84" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#FFE7B3" stroke-width="3" stroke-linecap="round" transform="translate(-1.500 -1.500)"/>`; }
+  else if (K) { const S = zmUsek(K.sij, 0, K.gs), R = zmUsek(K.hrd, 0, K.gh), A = zmBod(K.sij, K.gs), B = zmBod(K.hrd, K.gh); S[3] = A; R[3] = B; const D = zmNaop(R), n = { koza: 1, perie: 4, pichliace: 5, srst: 4 }[druh], ok = druh === 'koza' ? `Q${zmXY([(A[0] + B[0]) / 2 - 1, (A[1] + B[1]) / 2 + 13])} ${zmXY(B)}` : zmOkraj(druh, A, B, n, -(druh === 'pichliace' ? 12 : 8));
+    const posun = x => `<g transform="translate(${kx} ${ky})">${x}</g>`, str = `M${zmXY(S[0])}${zmKriv(S)}`, prs = `M${zmXY(R[0])}${zmKriv(R)}`;
+    obr = posun(`<path d="${str}${prs}" ${ZO}/>`); vyp = posun(`<path d="${str}${ok}${zmKriv(D)}Q-4 16 ${zmXY(S[0])}Z" fill="${T.f}"/>`); if (h !== t || !/slon|zaba|zirafa/.test(t)) gol = posun(`<path d="M${zmXY(A)}${ok}" ${ZC} stroke="${tm}" stroke-width="3"/>`); }
+  return [`${T.pod || ''}${obr}<path d="${T.d}" ${ZO}/>`, `<path d="${T.d}" fill="${T.f}"/>${vyp}${zmVnutro('t-' + t, T.d, T.v)}${gol}${T.na || ''}`]; });
+const zmTeloS = (t, h) => zmTelo2(t, h).join('');
+// kde: 'z' zadná, 'p' predná; daleka = noha na odvrátenej strane (tmavšia). Stehno má obrys pod telom a navrchu len líniu kolena, preto s telom splynie.
+const zmNohaD = (a, kde) => { const L = ZM_NOHY[a]; return (kde === 'z' && L.z) || L.p; };
+const zmNohaS = (a, kde, daleka) => zmKus('n' + a + kde + daleka, () => { const L = ZM_NOHY[a], t = zmNohaD(a, kde), f = daleka ? L.t : L.f, s = t.ste ? `<path d="${t.ste}" fill="${f}"/><path d="${t.ste}" ${ZC} stroke="${L.t}" stroke-width="3"/><path d="${t.kol}" ${ZC} stroke="var(--dk)" stroke-width="4"/>` : ''; return zmTvarS('n-' + a + (kde === 'z' && L.z ? 'z' : ''), s ? { ...t, na: () => s + t.na() } : t, f, !daleka); });
+const zmStehnoS = (a, kde) => { const t = zmNohaD(a, kde); return t.ste ? `<path d="${t.ste}" ${ZO}/>` : ''; };
+const zmPredTelom = (a, kde) => !!ZM_NOHY[a].vpredu && !zmNohaD(a, kde).pozadu;
 // miesta nôh podľa tela a počtu: [x, zadná/predná, odvrátená]
 function zmMiestaNoh(telo, nohy) {
   const [z, p] = ZM_TELO[telo].bok, L = ZM_NOHY[nohy];
@@ -117,26 +171,32 @@ function zmMiestaNoh(telo, nohy) {
   return [[z + 13 + u, 'z', true], [p + 11 - u * 1.9, 'p', true], [z + u, 'z', false], [p - 2 - u * 1.9, 'p', false]];
 }
 const zmVyska = (telo, nohy) => ZM_TELO[telo].bok[2] + ZM_NOHY[nohy].h; // stred tela nad zemou
-// orezy pre všetky tvary: raz do hry (alebo do hárku kresieb)
-function zmDefs() { ZM_ZV.forEach(a => { zmTeloS(a); zmHlavaS(a); zmKrkS(a); ['z', 'p'].forEach(k => zmNohaS(a, k, false)); });
-  return `<svg class="zm-defs" width="0" height="0" aria-hidden="true"><defs>${Object.entries(zmClip).map(([k, d]) => `<clipPath id="zmc-${k}"><path d="${d}"/></clipPath>`).join('')}</defs></svg>`; }
-// celé zviera ako jeden stojaci obrázok (album, výsledok); [0, 0] je zem pod stredom tela
-function zmZviera(m, tvar = 'n') {
-  const [h, t, n] = m, T = ZM_TELO[t], y = -zmVyska(t, n), miesta = zmMiestaNoh(t, n);
-  const noha = ([x, kde, dal]) => `<g transform="translate(${x} ${y + T.bok[2]})">${zmNohaS(n, kde, dal)}</g>`, pred = q => !q[2] && zmPredTelom(n, q[1]);
-  return `<g class="zm-tv-${tvar}">${miesta.filter(q => !pred(q)).map(noha).join('')}<g transform="translate(${T.krk[0]} ${y + T.krk[1]})">${zmKrkS(h)}</g><g transform="translate(0 ${y})">${zmTeloS(t)}</g>${miesta.filter(pred).map(noha).join('')}<g transform="translate(${T.krk[0]} ${y + T.krk[1]})">${zmHlavaS(h)}</g></g>`;
+/* vrstvy zvieraťa zdola nahor, spoločné pre hru aj stojaci obrázok: [trieda, x, y od stredu tela, kresba]. Chýbajúca časť sa vynechá. */
+function zmVrstvy([h, t, n]) {
+  const T = ZM_TELO[t] || ZM_SAM, by = t ? T.bok[2] : 24, miesta = n ? zmMiestaNoh(t || 'macka', n) : [], pred = q => !q[2] && zmPredTelom(n, q[1]), tr = q => 'zm-noha' + (q[1] === 'z' ? ' zm-nz' : ' zm-np') + (q[2] ? ' zm-nd' : ''), noha = q => [tr(q), q[0], by, zmNohaS(n, q[1], q[2])];
+  return [...miesta.filter(q => !pred(q)).map(noha), ...miesta.filter(pred).map(q => [tr(q) + ' zm-obrys', q[0], by, zmStehnoS(n, q[1])]), ...(t ? [['zm-telo zm-obrys', 0, 0, zmTelo2(t, h)[0]]] : []), ...(h ? [['zm-krk', ...T.krk, zmKrkS(h, t)]] : []), ...(t ? [['zm-telo', 0, 0, zmTelo2(t, h)[1]]] : []), ...miesta.filter(pred).map(noha), ...(h ? [['zm-hlava', ...T.krk, zmHlavaS(h, t)]] : [])];
 }
+// kde má hlava daný bod (napr. pysk), od stredu tela
+const zmBodHlavy = (h, t, [x, y]) => { const K = zmKrk(h, t), T = ZM_TELO[t] || ZM_SAM; return [T.krk[0] + K.o[0] + K.s * x, T.krk[1] + K.o[1] + K.s * y]; };
+// kam siahajú chodidlá (od miesta nohy) a polovica šírky tela: podľa toho je veľký tieň na zemi
+const ZM_CHOD = { slon: [-20, 20], zaba: [-34, 36], kacka: [-16, 30], jezko: [-11, 19], zirafa: [-14, 17], koryt: [-16, 21], klokan: [-18, 53], macka: [-12, 21] }, ZM_SIR = { slon: 74, zaba: 58, kacka: 60, jezko: 58, zirafa: 63, koryt: 69, klokan: 52, macka: 60 };
+function zmTienS([, t, n]) { if (!t && !n) return null; const b = (ZM_SIR[t] || 46) * .7, x = n ? zmMiestaNoh(t || 'macka', n).map(q => q[0]) : [0]; return [Math.min(-b, n ? Math.min(...x) + ZM_CHOD[n][0] - 6 : 0), Math.max(b, n ? Math.max(...x) + ZM_CHOD[n][1] + 6 : 0)]; }
+// orezy pre všetky tvary: raz do hry (alebo do hárku kresieb)
+function zmDefs() { ZM_ZV.forEach(h => { ZM_ZV.concat('').forEach(t => { zmKrkS(h, t); zmHlavaS(h, t); }); zmTeloS(h); ['z', 'p'].forEach(k => zmNohaS(h, k, false)); });
+  return zmKus('defs', () => `<svg class="zm-defs" width="0" height="0" aria-hidden="true"><defs>${Object.entries(zmClip).map(([k, d]) => `<clipPath id="zmc-${k}"><path d="${d}"/></clipPath>`).join('')}</defs></svg>`); }
+// celé zviera ako jeden stojaci obrázok (album, výsledok); [0, 0] je zem pod stredom tela
+const zmZviera = (m, tvar = 'n') => { const y = -zmVyska(m[1], m[2]); return `<g class="zm-tv-${tvar}">${zmVrstvy(m).map(([, x, yy, s]) => `<g transform="translate(${+x.toFixed(1)} ${+(y + yy).toFixed(1)})">${s}</g>`).join('')}</g>`; };
 // rám zvieraťa pre stojaci obrázok
-function zmRam(m) { const [h, t, n] = m, top = zmVyska(t, n) - ZM_TELO[t].krk[1] + ({ zirafa: 160, kacka: 112, klokan: 96, zaba: 76, slon: 68, macka: 70, koryt: 66, jezko: 66 })[h];
-  const hore = Math.max(top, zmVyska(t, n) + 66); return [-118, -hore, 118 + Math.max(108, ZM_TELO[t].krk[0] + 122), hore + 10]; }
-const zmObr = (m, tvar, e = '') => `<svg class="zm-obr" viewBox="${zmRam(m).join(' ')}" aria-hidden="true" ${e}>${zmZviera(m, tvar)}</svg>`;
+const ZM_VRCH = { zirafa: [16, -160], kacka: [14, -108], klokan: [40, -92], zaba: [18, -75], slon: [34, -65], macka: [0, -70], koryt: [40, -67], jezko: [20, -66] };
+function zmRam(m) { const [h, t, n] = m, v = zmVyska(t, n), hore = Math.max(v - zmBodHlavy(h, t, ZM_VRCH[h])[1] + 4, v + 66), p = Math.max(118, zmBodHlavy(h, t, [{ slon: 121, zirafa: 88, kacka: 88, zaba: 94, jezko: 100, koryt: 80, klokan: 90, macka: 74 }[h], 0])[0] + 4); return [-118, -hore, 118 + p, hore + 10]; }
+const zmObr = (m, tvar, e = '') => `<svg class="zm-obr" viewBox="${zmRam(m).map(x => +x.toFixed(1)).join(' ')}" aria-hidden="true" ${e}>${zmZviera(m, tvar)}</svg>`;
 // obrázok jednej časti na policu
 const zmCastObr = (cast, a) => {
-  if (cast === 1) return `<svg class="zm-obr" viewBox="${a === 'klokan' ? -120 : -100} -66 ${a === 'klokan' ? 196 : 186} 118" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${zmTeloS(a)}</svg>`;
-  if (cast === 0) { const r = { slon: [-54, -72, 176, 132], zaba: [-24, -80, 122, 110], kacka: [-26, -112, 118, 134], jezko: [-42, -72, 146, 104], zirafa: [-42, -164, 132, 186], koryt: [-24, -72, 108, 98], klokan: [-32, -98, 126, 128], macka: [-38, -72, 116, 102] }[a];
+  if (cast === 1) return `<svg class="zm-obr" viewBox="${a === 'klokan' ? -120 : -100} -68 ${a === 'klokan' ? 196 : 186} 124" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${zmTeloS(a)}</svg>`;
+  if (cast === 0) { const r = { slon: [-44, -96, 192, 126], zaba: [-32, -92, 146, 112], kacka: [-34, -118, 132, 142], jezko: [-36, -86, 148, 106], zirafa: [-42, -172, 140, 192], koryt: [-32, -76, 126, 96], klokan: [-34, -128, 134, 150], macka: [-32, -88, 128, 108] }[a];
     return `<svg class="zm-obr zm-tv-n" viewBox="${r.join(' ')}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${zmKrkS(a)}${zmHlavaS(a)}</svg>`; }
   const L = ZM_NOHY[a], h = L.h, lx = { klokan: -52, zaba: -76, slon: -62, kacka: -40 }[a] || -52, sir = { klokan: 118, zaba: 150, slon: 128, kacka: 92 }[a] || 112, xs = L.n === 2 ? [[8, 'p', true], [-14, 'p', false]] : [[-22, 'z', true], [38, 'p', true], [-34, 'z', false], [24, 'p', false]];
-  return `<svg class="zm-obr" viewBox="${lx} ${a === 'klokan' ? -34 : -14} ${sir} ${h + (a === 'klokan' ? 40 : 20)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${xs.map(([x, k, d]) => `<g transform="translate(${x} 0)">${zmNohaS(a, k, d)}</g>`).join('')}</svg>`;
+  return `<svg class="zm-obr" viewBox="${lx} ${a === 'klokan' ? -34 : -14} ${sir} ${h + (a === 'klokan' ? 40 : 20)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${xs.map(([x, k, d]) => `<g transform="translate(${x} 0)">${zmStehnoS(a, k)}${zmNohaS(a, k, d)}</g>`).join('')}</svg>`;
 };
 
 /* ---------- prekážky ----------
@@ -179,9 +239,9 @@ const ZM_PREK = {
     veci: () => [['netopier', -8, -104, '<path d="M0 0C-8-10-22-14-34-8C-28-4-27 2-28 8C-22 4-16 5-13 11C-9 6-4 7 0 12C4 7 9 6 13 11C16 5 22 4 28 8C27 2 28-4 34-8C22-14 8-10 0 0Z" fill="#8E7CC3" stroke="var(--dk)" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="0" r="8" fill="#8E7CC3" stroke="var(--dk)" stroke-width="3"/><path d="M-6-5l-2-8 6 4zM6-5l2-8-6 4z" fill="#8E7CC3" stroke="var(--dk)" stroke-width="2.400" stroke-linejoin="round"/><circle cx="-3" cy="-1" r="1.800" fill="#fff"/><circle cx="3" cy="-1" r="1.800" fill="#fff"/>']] },
   trava: { zad: () => zmZem(-162, 162) + zmKam(-40, 60, 7) + zmKam(60, 74, 6) + zmTrs(-140, 0, 1.1) + zmKvet(140, 0, '#FF8A75'),
     veci: () => [['trava', 0, 0, `<path d="M-84 2C-90-40-92-80-80-118C-72-92-68-80-62-70C-66-104-58-134-46-156C-38-124-34-104-30-84C-30-118-20-146-8-168C2-140 6-112 6-86C12-116 22-138 36-152C40-122 40-100 36-78C46-98 58-112 74-120C78-82 84-40 80 2Z" fill="var(--zm-trava-d)" ${ZK}/><path d="M-62-4C-66-40-64-60-62-70M-28-4C-34-40-32-66-30-84M8-4C4-40 6-66 6-86M42-4C44-36 40-60 36-78" ${ZC} stroke="var(--dk)" stroke-width="3" opacity=".55"/><path d="M-74-20C-76-46-76-64-76-80M-44-40C-48-80-46-104-45-126M-8-40C-10-90-8-116-7-138M28-50C32-84 34-104 34-124" ${ZC} stroke="var(--zm-trava)" stroke-width="5"/>${zmKvet(-54, -28, '#FFC9DE')}${zmKvet(20, -44, '#FFF0B3')}${zmKvet(56, -18, '#C9BAFF')}`]] },
-  sisky: { zad: () => zmZem(-162, 162) + `<path d="M104 0C108-60 104-120 102-200H128C126-120 130-60 140 0Z" fill="#A8683C" ${ZK}/><path d="M112-40q8 6 4 18M114-104q8 6 4 18" ${ZC} stroke="#7A4826" stroke-width="4"/>` + zmTrs(-130) + zmTrs(94) + zmKam(-60, 60, 7) + zmKam(60, 70, 6)
-      + `<path d="M150-300C96-292 60-272 44-250C62-252 74-250 80-246C40-240-6-230-40-206C-16-208-4-206 4-200C-30-196-66-186-92-164C-40-160 40-166 92-176C130-170 176-172 214-190C236-206 236-226 222-240C236-262 210-300 150-300Z" fill="var(--zm-ihlic)" ${ZK}/><path d="M-60-172q14-8 28-10M-10-176q16-9 34-10M40-186q18-6 34-6M10-216q20-10 40-12M70-240q18-10 36-14" ${ZC} stroke="var(--zm-trava)" stroke-width="4.500"/>`,
-    veci: () => [['vever', 48, -188, zmVever], ['siska0', -56, -150, ZM_SISKA], ['siska1', -12, -152, ZM_SISKA], ['siska2', 32, -156, ZM_SISKA]] },
+  sisky: { zad: () => zmZem(-162, 162) + `<path d="M104 0C108-60 104-140 102-240H128C126-140 130-60 140 0Z" fill="#A8683C" ${ZK}/><path d="M112-40q8 6 4 18M114-104q8 6 4 18" ${ZC} stroke="#7A4826" stroke-width="4"/>` + zmTrs(-130) + zmTrs(94) + zmKam(-60, 60, 7) + zmKam(60, 70, 6)
+      + `<g transform="translate(0 -40)"><path d="M150-300C96-292 60-272 44-250C62-252 74-250 80-246C40-240-6-230-40-206C-16-208-4-206 4-200C-30-196-66-186-92-164C-40-160 40-166 92-176C130-170 176-172 214-190C236-206 236-226 222-240C236-262 210-300 150-300Z" fill="var(--zm-ihlic)" ${ZK}/><path d="M-60-172q14-8 28-10M-10-176q16-9 34-10M40-186q18-6 34-6M10-216q20-10 40-12M70-240q18-10 36-14" ${ZC} stroke="var(--zm-trava)" stroke-width="4.500"/></g>`,
+    veci: () => [['vever', 48, -228, zmVever], ['siska0', -56, -190, ZM_SISKA], ['siska1', -12, -192, ZM_SISKA], ['siska2', 32, -196, ZM_SISKA]] },
   vietor: { zad: () => zmZem(-162, 162) + zmTrs(-120) + zmTrs(40) + zmKvet(-70, 0, '#FF8A75') + zmKam(-40, 60, 7) + zmKam(90, 60, 6),
     veci: () => [['mrak', 92, -168, `<path d="M-44 34C-72 34-80 4-58-8C-64-36-30-56-8-40C4-66 48-62 54-32C82-30 86 10 60 20C52 40 20 44 6 34C-10 46-34 44-44 34Z" fill="var(--zm-mrak)" ${ZK}/><path d="M-20-32C-8-44 12-44 22-36" ${ZC} stroke="#fff" stroke-width="6" opacity=".8"/><circle cx="-22" cy="-6" r="7.500" fill="#fff" stroke="var(--dk)" stroke-width="2.600"/><circle cx="8" cy="-6" r="7.500" fill="#fff" stroke="var(--dk)" stroke-width="2.600"/><circle cx="-24" cy="-5" r="3.600" fill="var(--dk)"/><circle cx="6" cy="-5" r="3.600" fill="var(--dk)"/><path d="M-34-20l14 4M20-20l-14 4" stroke="var(--dk)" stroke-width="3.600" stroke-linecap="round"/><ellipse cx="-24" cy="17" rx="10" ry="11" fill="#6A7FB0" stroke="var(--dk)" stroke-width="3"/><circle cx="16" cy="14" r="9" fill="#FF8A75" opacity=".7"/>`],
       ...[[40, -140], [20, -104], [44, -66], [10, -34]].map(([x, y], i) => ['fuk' + i, x, y, `<path d="M34 0H-26C-44 0-44-20-30-20C-20-20-20-9-28-9${i % 2 ? 'M22 11H-14' : 'M30 12H-4'}" ${ZC} stroke="var(--zm-svetla)" stroke-width="5.500"/>`])] },
@@ -198,4 +258,4 @@ const zmPrekS = id => zmKus('p-' + id, () => ZM_PREK[id].zad());
 const zmPredS = id => zmKus('q-' + id, () => ZM_PREK[id].pred ? ZM_PREK[id].pred() : '');
 const zmVeciS = id => ZM_PREK[id].veci ? ZM_PREK[id].veci() : [];
 // celá prekážka ako stojaci obrázok (mapa dráhy)
-const zmPrekObr = id => `<svg class="zm-obr" viewBox="${{ vietor: '-60 -212 212 212', zvon: '-120 -236 240 262', sisky: '-104 -224 172 172', tma: '-155 -232 310 262', rieka: '-108 -78 216 200', jama: '-108 -78 216 200', bahno: '-124 -96 248 200', komare: '-105 -165 210 200', medved: '-125 -165 250 200' }[id] || '-125 -190 250 230'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${zmPrekS(id)}${zmVeciS(id).filter(v => v[0] !== 'zobudeny').map(([, x, y, s]) => `<g transform="translate(${x} ${y})">${s}</g>`).join('')}${zmPredS(id)}</svg>`;
+const zmPrekObr = id => `<svg class="zm-obr" viewBox="${{ vietor: '-60 -212 212 212', zvon: '-120 -236 240 262', sisky: '-104 -264 172 172', tma: '-155 -232 310 262', rieka: '-108 -78 216 200', jama: '-108 -78 216 200', bahno: '-124 -96 248 200', komare: '-105 -165 210 200', medved: '-125 -165 250 200' }[id] || '-125 -190 250 230'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${zmPrekS(id)}${zmVeciS(id).filter(v => v[0] !== 'zobudeny').map(([, x, y, s]) => `<g transform="translate(${x} ${y})">${s}</g>`).join('')}${zmPredS(id)}</svg>`;

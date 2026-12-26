@@ -1,9 +1,9 @@
 /* Zvieromix (09d-hra-zvieromix*.js): javisko cez celú šírku, dole drevená polica s časťami, na šírku je polica vpravo.
    Svet je v jednotkách kresby a zväčšuje ho .zm-mierka; hýbe sa len transform a opacity malých prvkov. Bez nekonečných animácií. */
 :root { --zm-nebo: #BFE5FF; --zm-ikona: #D6EFFF; --zm-prazd: var(--sand); --zm-kopec1: #A9DDB5; --zm-kopec2: #92D39A; --zm-trava: #7ED07A; --zm-trava-d: #4DB05A; --zm-zem: #D9A66B; --zm-zem-d: #BE8649; --zm-voda: #5FBDF5; --zm-voda-d: #2F8FD0;
-  --zm-svetla: #FFFDF8; --zm-tma: #2E2560; --zm-skala: #A79FC4; --zm-skala-d: #857CA8; --zm-ihlic: #3C9A5F; --zm-mrak: #C9D8F0; --zm-sneh: #FFFFFF; --zm-lad: #BFE6FA; --zm-oblak: #FFFFFF; --zm-drevo: #D79B5E; --zm-drevo-d: #A86E3B; --zm-stena: #F3E3C2; }
+  --zm-svetla: #FFFDF8; --zm-tma: #2E2560; --zm-skala: #A79FC4; --zm-skala-d: #857CA8; --zm-ihlic: #3C9A5F; --zm-mrak: #C9D8F0; --zm-sneh: #FFFFFF; --zm-lad: #BFE6FA; --zm-oblak: #FFFFFF; --zm-drevo: #D79B5E; --zm-drevo-d: #A86E3B; --zm-stena: #F3E3C2; --zm-nahlad: #EAF3EE; }
 :root[data-rezim="mesacny"] { --zm-nebo: #3B3A85; --zm-ikona: #8E97E0; --zm-prazd: #6A63A8; --zm-kopec1: #3F5A8C; --zm-kopec2: #3A6A7C; --zm-trava: #4F9F78; --zm-trava-d: #37785F; --zm-zem: #8A6A72; --zm-zem-d: #6F525E; --zm-voda: #4A8FD6; --zm-voda-d: #2B5FA8;
-  --zm-svetla: #E9E4FF; --zm-tma: #17123F; --zm-skala: #7F78AC; --zm-skala-d: #625B90; --zm-ihlic: #2F7460; --zm-mrak: #A9B4DC; --zm-sneh: #DDE3FF; --zm-lad: #9CC4EA; --zm-oblak: #57549F; --zm-drevo: #A9764F; --zm-drevo-d: #7C5238; --zm-stena: #2C2668; }
+  --zm-svetla: #E9E4FF; --zm-tma: #17123F; --zm-skala: #7F78AC; --zm-skala-d: #625B90; --zm-ihlic: #2F7460; --zm-mrak: #A9B4DC; --zm-sneh: #DDE3FF; --zm-lad: #9CC4EA; --zm-oblak: #57549F; --zm-drevo: #A9764F; --zm-drevo-d: #7C5238; --zm-stena: #2C2668; --zm-nahlad: #8E93C9; }
 /* hra má celé okno a rozmer si počíta sama, preto bez zväčšenia pre tablet */
 body.hra-rezim:has(.hra-zvieromix) { --tz-hra: 1; }
 body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .hra-zvieromix) { max-width: none; padding-bottom: 0; }
@@ -26,12 +26,12 @@ body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .h
 .zm-zv:focus-visible { outline: none; } .zm-zv:focus-visible::before { outline: 3px dashed var(--violet); }
 .zm-zi, .zm-zb, .zm-c { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
 .zm-c > svg { transform-origin: 0 0; }
-.zm-tien-z { position: absolute; left: -62px; top: -7px; width: 128px; height: 15px; border-radius: 50%; background: var(--dk); opacity: .16; pointer-events: none; }
+.zm-tn, .zm-tn span { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; } .zm-tn { will-change: transform, opacity; }
+.zm-tn i { position: absolute; border-radius: 50%; background: #1B1440; opacity: .24; }
 .zo { display: none; }
 .zm-tv-n .zo-n, .zm-tv-r .zo-r, .zm-tv-s .zo-s, .zm-tv-x .zo-x, .zm-tv-z .zo-z { display: inline; }
 .zm-fl { display: none; } .blatove .zm-fl { display: inline; }
-.sadze .zm-c > svg > path, .sadze .zm-c > svg > g:not(.zo), .sadze .zm-c > svg > ellipse { fill: #3A3454 !important; }
-.sadze .zm-c > svg > g:not(.zo) { opacity: .0; }
+.sadze .zm-c :is(path, ellipse, circle):not([fill="none"], [fill="none"] *, .zo *) { fill: #3A3454 !important; } .sadze .zm-c [stroke^="#"]:not(.zo *) { stroke: #3A3454 !important; }
 .zm-lad { position: absolute; left: 0; top: 0; }
 .zm-kaluz { position: absolute; top: 2px; width: 0; height: 0; pointer-events: none; }
 /* čiastočky */
