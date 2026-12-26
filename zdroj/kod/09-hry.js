@@ -249,7 +249,7 @@ const Hra = {
     }
     Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0);
   },
-  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); } st.hra = null; },
+  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); if (h.zm) { Zm.stop(); Zvuk.utis('zm-'); } } st.hra = null; },
   koniec(menejJeLepsie, hodnota) {
     const h = st.hra; h.beh = false; const kl = rekordKluc(h.id), stary = S.get(kl, null);
     const lepsi = stary == null || (menejJeLepsie ? hodnota < stary : hodnota > stary);

@@ -154,6 +154,14 @@ const Zvuk = (() => {
   // vyrovnanie hlasitosti: recepty sú vyrovnané už pri kreslení (ZvukDielna.UROVEN), tu sú len zvuky Múdrej
   const HL = { krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, hoot: 1, mudra: 1 };
   let znie = [], naposledy = {}, rychlo = 0;
+  // stíšenie zvukov, ktoré práve doznievajú (odchod z hry, vypnutý zvuk). zac: začiatok mena, bez neho všetky
+  let zive = [];
+  function utis(zac = '', ms = 90) {
+    const t = performance.now();
+    for (const z of zive) if (z.n.startsWith(zac) && z.do > t) try { const g = z.g.gain, cas = z.c.currentTime; g.cancelScheduledValues(cas); g.setValueAtTime(g.value, cas); g.linearRampToValueAtTime(0, cas + ms / 1000); setTimeout(() => { try { z.g.disconnect(); } catch (e) { /* už odpojený */ } }, ms + 60); } catch (e) { /* zavretý kontext */ }
+    for (const z of znie) if (z.n.startsWith(zac) && z.a) try { z.a.pause(); } catch (e) { /* nič */ }
+    zive = zive.filter(z => z.do > t && !z.n.startsWith(zac)); znie = znie.filter(z => !z.n.startsWith(zac));
+  }
 
   // --- iPhone ---
   function wav(d, sr) {
@@ -211,6 +219,7 @@ const Zvuk = (() => {
     const zoz = banka[n], a = zoz.find(x => x.paused || x.ended) || zoz[0];
     try { a.currentTime = 0; a.volume = Math.min(1, v); } catch (e) {}
     const p = a.play(); if (p) p.catch(e => { D.chyba = 'súbor: ' + e.name; });
+    if (znie.length) znie[znie.length - 1].a = a;
     return true;
   }
 
@@ -242,7 +251,7 @@ const Zvuk = (() => {
     if (!c) return false;
     const g = c.createGain(); g.gain.value = .8 * v * (HL[n] || 1); g.connect(vstup);
     const zivy = out; out = g;
-    try { zahraj(c, n); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
+    try { zahraj(c, n); const t = performance.now(); zive = zive.filter(z => z.do > t); zive.push({ n, g, c, do: t + dlzka(n) * 1000 + 300 }); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
   }
 
   function hraj(m, krok) {
@@ -270,7 +279,7 @@ const Zvuk = (() => {
     ios,
     get sposob() { return sposob; },
     set sposob(s) { sposob = s; S.set('zvuk-sposob', s); },
-    hraj, play: hraj,
+    hraj, play: hraj, utis,
     // zvuk práve otvorenej hry: hra('ok') v Pexese je 'pexeso-ok'. Hra bez vlastného zvuku dostane spoločný. krok: stupeň pri stúpajúcich zvukoch.
     hra(uloha, krok) {
       const s = ZVUK_SADY[(typeof st !== 'undefined' && st.hra || {}).id], n = s && typeof s === 'object' ? s[uloha] : s + '-' + uloha;
@@ -305,6 +314,7 @@ const Zvuk = (() => {
       on = !on; S.set('zvuk', on);
       if (on) { prebud(); this.play('pop'); }
       else {
+        utis('', 0); // po zapnutí sa nesmie dohrať starý zvuk
         Object.values(banka).flat().forEach(a => { try { a.pause(); } catch (e) {} });
         try { if (slucka) slucka.pause(); } catch (e) {}
         try { if (ctx) ctx.suspend(); } catch (e) {}

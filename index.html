@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-TzSg4/OvUH02FUdOWnecbYMK6G6y+51hCpO0AW01oJ0=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-bzvAEpKZipnt9cuRBauS5R6W4S8vSx56bU5A6VapWLQ=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -6318,6 +6318,14 @@ const Zvuk = (() => {
   // vyrovnanie hlasitosti: recepty sú vyrovnané už pri kreslení (ZvukDielna.UROVEN), tu sú len zvuky Múdrej
   const HL = { krid: 6, 'sova-vzlet': 4, 'sova-pristan': 4, hoot: 1, mudra: 1 };
   let znie = [], naposledy = {}, rychlo = 0;
+  // stíšenie zvukov, ktoré práve doznievajú (odchod z hry, vypnutý zvuk). zac: začiatok mena, bez neho všetky
+  let zive = [];
+  function utis(zac = '', ms = 90) {
+    const t = performance.now();
+    for (const z of zive) if (z.n.startsWith(zac) && z.do > t) try { const g = z.g.gain, cas = z.c.currentTime; g.cancelScheduledValues(cas); g.setValueAtTime(g.value, cas); g.linearRampToValueAtTime(0, cas + ms / 1000); setTimeout(() => { try { z.g.disconnect(); } catch (e) { /* už odpojený */ } }, ms + 60); } catch (e) { /* zavretý kontext */ }
+    for (const z of znie) if (z.n.startsWith(zac) && z.a) try { z.a.pause(); } catch (e) { /* nič */ }
+    zive = zive.filter(z => z.do > t && !z.n.startsWith(zac)); znie = znie.filter(z => !z.n.startsWith(zac));
+  }
 
   // --- iPhone ---
   function wav(d, sr) {
@@ -6375,6 +6383,7 @@ const Zvuk = (() => {
     const zoz = banka[n], a = zoz.find(x => x.paused || x.ended) || zoz[0];
     try { a.currentTime = 0; a.volume = Math.min(1, v); } catch (e) {}
     const p = a.play(); if (p) p.catch(e => { D.chyba = 'súbor: ' + e.name; });
+    if (znie.length) znie[znie.length - 1].a = a;
     return true;
   }
 
@@ -6406,7 +6415,7 @@ const Zvuk = (() => {
     if (!c) return false;
     const g = c.createGain(); g.gain.value = .8 * v * (HL[n] || 1); g.connect(vstup);
     const zivy = out; out = g;
-    try { zahraj(c, n); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
+    try { zahraj(c, n); const t = performance.now(); zive = zive.filter(z => z.do > t); zive.push({ n, g, c, do: t + dlzka(n) * 1000 + 300 }); D.posledny = 'Web Audio (' + c.state + ')'; return true; } catch (e) { D.chyba = 'hranie: ' + e.name; return false; } finally { out = zivy; }
   }
 
   function hraj(m, krok) {
@@ -6434,7 +6443,7 @@ const Zvuk = (() => {
     ios,
     get sposob() { return sposob; },
     set sposob(s) { sposob = s; S.set('zvuk-sposob', s); },
-    hraj, play: hraj,
+    hraj, play: hraj, utis,
     // zvuk práve otvorenej hry: hra('ok') v Pexese je 'pexeso-ok'. Hra bez vlastného zvuku dostane spoločný. krok: stupeň pri stúpajúcich zvukoch.
     hra(uloha, krok) {
       const s = ZVUK_SADY[(typeof st !== 'undefined' && st.hra || {}).id], n = s && typeof s === 'object' ? s[uloha] : s + '-' + uloha;
@@ -6469,6 +6478,7 @@ const Zvuk = (() => {
       on = !on; S.set('zvuk', on);
       if (on) { prebud(); this.play('pop'); }
       else {
+        utis('', 0); // po zapnutí sa nesmie dohrať starý zvuk
         Object.values(banka).flat().forEach(a => { try { a.pause(); } catch (e) {} });
         try { if (slucka) slucka.pause(); } catch (e) {}
         try { if (ctx) ctx.suspend(); } catch (e) {}
@@ -8262,7 +8272,7 @@ const Hra = {
     }
     Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0);
   },
-  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); } st.hra = null; },
+  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); if (h.zm) { Zm.stop(); Zvuk.utis('zm-'); } } st.hra = null; },
   koniec(menejJeLepsie, hodnota) {
     const h = st.hra; h.beh = false; const kl = rekordKluc(h.id), stary = S.get(kl, null);
     const lepsi = stary == null || (menejJeLepsie ? hodnota < stary : hodnota > stary);
@@ -10032,7 +10042,7 @@ const Zm = {
     Zvuk.play('start'); this.kolo(h);
   },
   kolo(h) {
-    const d = h.drahy[h.i]; Object.assign(h, { faza: 'sklad', pokus: 1, zle: [[], [], []], kam: -1, preco: null, mix: d.pon.map(p => p.length === 1 ? p[0] : null) });
+    const d = h.drahy[h.i]; Object.assign(h, { faza: 'sklad', zije: false, pokus: 1, zle: [[], [], []], kam: -1, preco: null, mix: d.pon.map(p => p.length === 1 ? p[0] : null) });
     obnovStavHry(); this.obnov(); if (!h.mal) this.obhliadka();
   },
   vyber(cast, a) {
@@ -10225,7 +10235,7 @@ const Zm = {
       this.hr('.zm-zb', [{ transform: `rotate(${-r}deg)` }, { transform: `translateY(${-N.vys}px) scale(${1 - pruz}, ${1 + pruz})`, offset: .25 }, { transform: `rotate(${r}deg)`, offset: .5 }, { transform: `translateY(${-N.vys}px) scale(${1 - pruz}, ${1 + pruz})`, offset: .75 }, { transform: `rotate(${-r}deg)` }], d, { n });
     }
     const [a, b] = ZM_KYV[mix[0]]; this.hr('.zm-hlava > svg, .zm-krk > svg', [{ transform: a }, { transform: b, offset: .5 }, { transform: a }], d, { n });
-    if (!o.ticho) { const bh = this.beh, h = st.hra; for (let i = 0; i < Math.min(n, 8); i++) setTimeout(() => { if (this.beh === bh && st.hra === h) Zvuk.play(N.z); }, i * d + 30); }
+    if (!o.ticho) { const bh = this.beh, h = st.hra, kr = Math.ceil(230 / d); for (let i = 0; i < Math.min(n, 8 * kr); i += kr) setTimeout(() => { if (this.beh === bh && st.hra === h) Zvuk.play(N.z); }, i * d + 30); } // drobné nožičky: znie len každý druhý či tretí krok
   },
   async chod(x, o = {}) {
     const h = st.hra, N = ZM_KROK[h.mix[2]], y = o.y ?? this.y, ms = o.ms || Math.max(260, Math.abs(x - this.x) / (N.rych * (o.rych || 1)) * 1000), z = { x: this.x, y: this.y };
@@ -10259,7 +10269,7 @@ const Zm = {
     const h = st.hra; this.meno(cele ? zmMeno(h.mix) : ''); Zvuk.play('zm-cvak'); vibruj(20);
     if (nove) { this.hr(v, [{ transform: odk, opacity: 0 }, { transform: 'translateY(6px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], 330, { e: 'ease-in' });
       this.hr('.zm-zb', [{ transform: 'none', offset: .68 }, { transform: 'scale(1.09, .9)', offset: .8 }, { transform: 'scale(.97, 1.04)', offset: .92 }, { transform: 'none' }], 520); await this.cas(400); }
-    if (cele && (nove && !h.zije)) { h.zije = true; Zvuk.play('zm-ozije'); }
+    if (cele && (nove && !h.zije)) { h.zije = true; Zvuk.play('zm-ozije'); await this.cas(620); } // raz za kolo; kúsok počká, aby cez oživenie neznel hneď kotúľ či krok
     await this.predved(cast, a); this.tvar('n');
   },
   // čo časť vie (pri skladaní, po ťuknutí na zviera aj na dráhe)
@@ -10318,7 +10328,7 @@ const Zm = {
     }
     await this.chod(this.ciel(h)); Zvuk.play('zm-ciel'); this.cast(this.x, this.y + this.cy - 40, 'hviezda', 10, { sila: 100, pad: 30, ms: 900 });
     this.hr('.zm-zb', [{ transform: 'none' }, { transform: 'translateY(-48px) rotate(-6deg)', offset: .22 }, { transform: 'scale(1.06, .94)', offset: .45 }, { transform: 'translateY(-48px) rotate(6deg)', offset: .68 }, { transform: 'scale(1.06, .94)', offset: .88 }, { transform: 'none' }], 1000); this.nohyVon(480);
-    if (h.vysl.nove) setTimeout(() => { if (st.hra === h) Zvuk.play('zm-album'); }, 520);
+    if (h.vysl.nove) setTimeout(() => { if (st.hra === h && h.faza === 'hotovo') Zvuk.play('zm-album'); }, 1250); // spolu s nálepkou „Nové v albume“, keď cieľová melódia doznieva
     await this.cas(1050); this.poBehu(h);
   },
   async poPade(h) { this.tvar('x'); this.hlava([0, -9, 9, -7, 7, 0].map(r => ({ transform: `rotate(${r}deg)` })), 700); this.cast(this.x + 30, this.y + this.cy - 70, 'omam', 3, { sila: 30, pad: -8, ms: 900 }); await this.cas(850); this.tvar('n'); await this.cas(250); this.poBehu(h); },
@@ -10333,7 +10343,7 @@ const Zm = {
     this.cast(x, -4, 'blato', 14, { sila: 105, pad: 60, okolo: 90, ms: 760 });
     if (t === 'slon') { this.tras(14); this.hr('.zm-zb', [{ transform: 'scale(1.25, .62)' }, { transform: 'scale(.95, 1.06)', offset: .5 }, { transform: 'none' }], 620); await this.cas(640); }
     else if (t === 'zaba') { this.hr('.zm-zb', [{ transform: 'scale(1.5, .3)' }, { transform: 'scale(1.5, .3)', offset: .55 }, { transform: 'scale(.86, 1.2)', offset: .75 }, { transform: 'none' }], 1000); await this.cas(620); Zvuk.play('pop'); await this.cas(400); }
-    else if (t === 'jezko') { Zvuk.play('zm-kotul'); this.zvin(true, 80); this.hr('.zm-zb', [this.toc(0, cy), this.toc(-540, cy)], 800, { e: 'ease-out', drz: true }); await this.obluk(x - 46, 0, 16, 800, { stoj: true }); this.zvin(false, 220); await this.cas(420); this.hr('.zm-zb', [this.toc(-540, cy), this.toc(-720, cy)], 380, { drz: true }); await this.cas(400); this.$('.zm-zb').forEach(e => { e.style.transform = ''; }); }
+    else if (t === 'jezko') { const bh = this.beh, h = st.hra; setTimeout(() => { if (this.beh === bh && st.hra === h) Zvuk.play('zm-kotul'); }, 300); this.zvin(true, 80); this.hr('.zm-zb', [this.toc(0, cy), this.toc(-540, cy)], 800, { e: 'ease-out', drz: true }); await this.obluk(x - 46, 0, 16, 800, { stoj: true }); this.zvin(false, 220); await this.cas(420); this.hr('.zm-zb', [this.toc(-540, cy), this.toc(-720, cy)], 380, { drz: true }); await this.cas(400); this.$('.zm-zb').forEach(e => { e.style.transform = ''; }); }
     else if (t === 'zirafa') { this.cele([0, 9, -8, 7, -5, 0].map(r => ({ transform: `rotate(${r}deg)` })), 1000); this.hlava([0, -14, 14, -9, 6, 0].map(r => ({ transform: `rotate(${r}deg)` })), 1000); await this.cas(1000); }
     else if (t === 'koryt') { const o = cy * .62; this.hr('.zm-zb', [1, -1, 1, -1, 1, -1, 1].map(s => ({ transform: `scaleX(${s})` })), 1100, { e: 'ease-out' }); this.hr('.zm-noha > svg', [0, 24, -24, 24, -24, 0].map(r => ({ transform: `rotate(${r}deg)` })), 1200); await this.cas(1200); this.cele([this.toc(180, o), this.toc(360, cy)], 360, { drz: true }); await this.cas(380); this.cele([{ transform: 'none' }], 1, { drz: true }); }
     else if (t === 'klokan') { for (const v of [44, 22, 9]) { this.hr('.zm-zb', [{ transform: 'scale(1.08, .9)' }, { transform: `translateY(${-v}px)`, offset: .5 }, { transform: 'scale(1.08, .9)' }], 330); await this.cas(330); this.cast(x, -4, 'blato', 5, { sila: 50, okolo: 70, ms: 500 }); } }
@@ -10425,7 +10435,7 @@ const Zm = {
       for (const j of por) { const X = this.x + T.krk[0] + px, Y = this.y + this.cy + T.krk[1] + py, tx = c + M[j][1], ty = M[j][2]; if (tx - X > 150) await this.chod(tx - T.krk[0] - px - 90, { ticho: true });
         const X2 = this.x + T.krk[0] + px, dx = tx - X2, dy = ty - Y;
         if (a === 'zaba') { const t = this.jazyk(X2, Y, Math.hypot(dx + 34, dy) - 34, Math.atan2(dy, dx + 34) * 180 / Math.PI); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: .45 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.4)`, opacity: 1, offset: .96 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.4)`, opacity: 0 }], 270, { drz: true, e: 'linear' }); await t; }
-        else { const hx = Math.max(6, Math.min(16, dx)), hy = Math.max(-14, Math.min(10, dy)); this.hlava([{ transform: 'none' }, { transform: `translate(${hx}px, ${hy}px)`, offset: .5 }, { transform: 'none' }], 260); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: `translate(${hx - dx}px, ${hy - dy}px) scale(.8)`, opacity: 1, offset: .48 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.3)`, opacity: 0 }], 260, { drz: true, e: 'linear' }); setTimeout(() => Zvuk.play('pop'), 120); await this.cas(270); } }
+        else { const hx = Math.max(6, Math.min(16, dx)), hy = Math.max(-14, Math.min(10, dy)); this.hlava([{ transform: 'none' }, { transform: `translate(${hx}px, ${hy}px)`, offset: .5 }, { transform: 'none' }], 260); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: `translate(${hx - dx}px, ${hy - dy}px) scale(.8)`, opacity: 1, offset: .48 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.3)`, opacity: 0 }], 260, { drz: true, e: 'linear' }); const hh = st.hra; setTimeout(() => { if (st.hra === hh) Zvuk.play('pop'); }, 120); await this.cas(270); } }
       this.tvar('r'); this.hr('.zm-telo > svg', [{ transform: 'none' }, { transform: 'scale(1.1, 1.06)', offset: .5 }, { transform: 'none' }], 460); await this.cas(300); await this.chod(c + 146); return;
     }
     await this.chod(c - 34, { ms: 500 }); this.tvar('s'); const ty = this.cy - 40;
@@ -16740,20 +16750,32 @@ var DedHudba = (() => {
   }
   // človek nehrá presne: tóny sú o chvíľku posunuté a nie rovnako silné
   function takt(c, ciel, i, t0) { for (const n of tony(i % TAKT)) klavir(c, ciel, t0 + n.t + Math.random() * .018, n.f, n.v * (.88 + Math.random() * .22)); }
-  function dozvuk(c) {
-    const len = Math.floor(c.sampleRate * 1.8), b = c.createBuffer(2, len, c.sampleRate);
-    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let p = 0; for (let i = 0; i < len; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p * Math.exp(-i / (c.sampleRate * .45)); } }
-    const cv = c.createConvolver(); cv.buffer = b; return cv;
+  // Dozvuk sa v appke počíta po kúskoch vo voľných chvíľach: naraz by prvé ťuknutie na slabšom telefóne zdržalo asi o pol sekundy (5.18).
+  // Kým nie je hotový, znie len suchý zvuk. Ukážka do súboru (hned) ho potrebuje celý hneď.
+  function dozvuk(c, hned) {
+    const len = Math.floor(c.sampleRate * 1.8), b = c.createBuffer(2, len, c.sampleRate), cv = c.createConvolver(), KUS = hned ? len : 6000;
+    const pokoj = f => window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 60);
+    let k = 0, i = 0, p = 0;
+    const kus = () => {
+      const d = b.getChannelData(k), kon = Math.min(len, i + KUS);
+      for (; i < kon; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p * Math.exp(-i / (c.sampleRate * .45)); }
+      if (i >= len) { k++; i = 0; p = 0; }
+      if (k < 2) return true;
+      try { cv.buffer = b; } catch (e) { /* bez dozvuku */ }
+      return false;
+    };
+    if (hned) while (kus()); else { const dalej = () => { if (kus()) pokoj(dalej); }; pokoj(dalej); }
+    return cv;
   }
   // reťaz: vstup -> (suchý + mierny dozvuk) -> výstup
-  function retaz(c, ciel) {
-    const vstup = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = dozvuk(c);
+  function retaz(c, ciel, hned) {
+    const vstup = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = dozvuk(c, hned);
     dry.gain.value = .8; wet.gain.value = .35;
     vstup.connect(dry); dry.connect(ciel); vstup.connect(cv); cv.connect(wet); wet.connect(ciel);
     return vstup;
   }
   // celá pesnička naraz (na ukážku do súboru cez OfflineAudioContext)
-  function nacvic(c, ciel, t0 = 0) { const v = retaz(c, ciel); for (let i = 0; i < TAKT; i++) takt(c, v, i, t0 + i * 8 * OSMINA); return DLZKA; }
+  function nacvic(c, ciel, t0 = 0) { const v = retaz(c, ciel, true); for (let i = 0; i < TAKT; i++) takt(c, v, i, t0 + i * 8 * OSMINA); return DLZKA; }
 
   // --- živé hranie v appke ---
   let ctx = null, master = null, vstup = null, dalsi = 0, takty = 0, casovac = 0, ticho = 0, odomknute = false, tlmi = true;

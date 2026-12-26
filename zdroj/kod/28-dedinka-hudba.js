@@ -60,20 +60,32 @@ var DedHudba = (() => {
   }
   // človek nehrá presne: tóny sú o chvíľku posunuté a nie rovnako silné
   function takt(c, ciel, i, t0) { for (const n of tony(i % TAKT)) klavir(c, ciel, t0 + n.t + Math.random() * .018, n.f, n.v * (.88 + Math.random() * .22)); }
-  function dozvuk(c) {
-    const len = Math.floor(c.sampleRate * 1.8), b = c.createBuffer(2, len, c.sampleRate);
-    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let p = 0; for (let i = 0; i < len; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p * Math.exp(-i / (c.sampleRate * .45)); } }
-    const cv = c.createConvolver(); cv.buffer = b; return cv;
+  // Dozvuk sa v appke počíta po kúskoch vo voľných chvíľach: naraz by prvé ťuknutie na slabšom telefóne zdržalo asi o pol sekundy (5.18).
+  // Kým nie je hotový, znie len suchý zvuk. Ukážka do súboru (hned) ho potrebuje celý hneď.
+  function dozvuk(c, hned) {
+    const len = Math.floor(c.sampleRate * 1.8), b = c.createBuffer(2, len, c.sampleRate), cv = c.createConvolver(), KUS = hned ? len : 6000;
+    const pokoj = f => window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(f, 60);
+    let k = 0, i = 0, p = 0;
+    const kus = () => {
+      const d = b.getChannelData(k), kon = Math.min(len, i + KUS);
+      for (; i < kon; i++) { p = p * .6 + (Math.random() * 2 - 1) * .4; d[i] = p * Math.exp(-i / (c.sampleRate * .45)); }
+      if (i >= len) { k++; i = 0; p = 0; }
+      if (k < 2) return true;
+      try { cv.buffer = b; } catch (e) { /* bez dozvuku */ }
+      return false;
+    };
+    if (hned) while (kus()); else { const dalej = () => { if (kus()) pokoj(dalej); }; pokoj(dalej); }
+    return cv;
   }
   // reťaz: vstup -> (suchý + mierny dozvuk) -> výstup
-  function retaz(c, ciel) {
-    const vstup = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = dozvuk(c);
+  function retaz(c, ciel, hned) {
+    const vstup = c.createGain(), dry = c.createGain(), wet = c.createGain(), cv = dozvuk(c, hned);
     dry.gain.value = .8; wet.gain.value = .35;
     vstup.connect(dry); dry.connect(ciel); vstup.connect(cv); cv.connect(wet); wet.connect(ciel);
     return vstup;
   }
   // celá pesnička naraz (na ukážku do súboru cez OfflineAudioContext)
-  function nacvic(c, ciel, t0 = 0) { const v = retaz(c, ciel); for (let i = 0; i < TAKT; i++) takt(c, v, i, t0 + i * 8 * OSMINA); return DLZKA; }
+  function nacvic(c, ciel, t0 = 0) { const v = retaz(c, ciel, true); for (let i = 0; i < TAKT; i++) takt(c, v, i, t0 + i * 8 * OSMINA); return DLZKA; }
 
   // --- živé hranie v appke ---
   let ctx = null, master = null, vstup = null, dalsi = 0, takty = 0, casovac = 0, ticho = 0, odomknute = false, tlmi = true;
