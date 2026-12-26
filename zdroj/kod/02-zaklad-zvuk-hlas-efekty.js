@@ -237,7 +237,10 @@ const Zvuk = (() => {
     if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
   });
   // zvuky sa pripravia až chvíľu po štarte, aby nezdržali otvorenie appky
-  setTimeout(() => { if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
+  // 5.18: úplne prvý zvukový kontext stojí prehliadač niekedy aj pol sekundy (čaká na zvukové zariadenie). Nech sa to stane v pokojnej chvíli,
+  // nie pri prvom ťuknutí; ďalšie kontexty sú potom hotové za pár milisekúnd. Na iPhone nie, tam sa zvuk odomyká len ťuknutím.
+  function zahrej() { if (!ctx && !document.hidden) try { const C = window.AudioContext || window.webkitAudioContext, c = C && new C(); if (c) { const p = c.close(); if (p) p.catch(() => {}); } } catch (e) { /* nič */ } }
+  setTimeout(() => { if (!ios) pokoj(zahrej); if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
 
   // hlasitosť: v Mesačnom režime tichšie, počas hlasu témy ešte tichšie (hlas sa neprerušuje)
   function hlasitost() {

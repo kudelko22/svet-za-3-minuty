@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-bzvAEpKZipnt9cuRBauS5R6W4S8vSx56bU5A6VapWLQ=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-wnz992BAQHLsNWwlfICO5vB4kADHprshjkuShFEtCgA=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -6401,7 +6401,10 @@ const Zvuk = (() => {
     if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
   });
   // zvuky sa pripravia až chvíľu po štarte, aby nezdržali otvorenie appky
-  setTimeout(() => { if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
+  // 5.18: úplne prvý zvukový kontext stojí prehliadač niekedy aj pol sekundy (čaká na zvukové zariadenie). Nech sa to stane v pokojnej chvíli,
+  // nie pri prvom ťuknutí; ďalšie kontexty sú potom hotové za pár milisekúnd. Na iPhone nie, tam sa zvuk odomyká len ťuknutím.
+  function zahrej() { if (!ctx && !document.hidden) try { const C = window.AudioContext || window.webkitAudioContext, c = C && new C(); if (c) { const p = c.close(); if (p) p.catch(() => {}); } } catch (e) { /* nič */ } }
+  setTimeout(() => { if (!ios) pokoj(zahrej); if (ios) priprav(); else vopred(['tap', 'pop', 'whoosh', 'start', 'okno', 'zavri', 'karta', 'ok', 'coin', 'bad']); }, 1500);
 
   // hlasitosť: v Mesačnom režime tichšie, počas hlasu témy ešte tichšie (hlas sa neprerušuje)
   function hlasitost() {

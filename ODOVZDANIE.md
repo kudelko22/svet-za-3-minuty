@@ -3344,9 +3344,9 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
   (`zm-sposob-<dieťa>`) sú len v zariadení. Na album v účte by bol potrebný nový údaj, ktorý sa spája zjednotením, nie cez maximum.
 - **Riešenie je zaručené:** `zmDraha()` skladá dráhu od riešenia, test prejde 300 losovaní každej úrovne v oboch spôsoboch.
 - **Zvuky:** volá `zm-cvak, zm-ozije, zm-krok, zm-skok, zm-plav, zm-kotul, zm-strek, zm-blato, zm-prekazka, zm-ciel, zm-album`; kým nie sú, je ticho.
-- **Pri zlúčení:** zvýšiť verziu a cache, doplniť `NOVINKY`, znova `build`.
+- Zlúčené do 5.18, pozri časť „5.18: zlúčenie“ nižšie.
 
-## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, NENASADENÉ, verzia, NOVINKY ani cache NEZVÝŠENÉ)
+## Zvuky 5.18 (vetva `claude/v518-zvuky-15ad78` z 5.17 `02e3d3f`, nenasadené, zlúčené do 5.18 nižšie)
 
 - **Čo je nové:** všetky spoločné zvuky majú nový charakter (drevo, papier, kalimba, struna, píšťalka, voda) a každá z 20 hier má vlastnú sadu
   (hlavná akcia, správne, nesprávne, výhra a typické zvuky). Zoznam, pravidlá a návod pre novú hru: `zdroj/zvuky.md`.
@@ -3354,7 +3354,23 @@ Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkov
   Zvuk sa raz vypočíta a potom sa už len prehráva. V hrách sa zmenili len volania zvuku. Odomknutie na iPhone, hlas Múdrej, `sova-*`, `krid` a hudba Dedinky sú bez zmeny.
 - **Zvieromix:** `zm-cvak`, `zm-ozije`, `zm-krok`, `zm-skok`, `zm-plav`, `zm-kotul`, `zm-strek`, `zm-blato`, `zm-prekazka`, `zm-ciel`, `zm-album` sú hotové.
   Spoločný kód (`Hra.koniec`) ich nájde cez `ZVUK_SADY.zvieromix`; ak má hra v `HRY` iné id, treba tam kľúč premenovať (inak test povie „hra bez sady zvukov“).
-- **Pri zlúčení:** obe vetvy menia `09-hry.js` a `appka.html`; `index.html` nanovo zostaviť. Súbory `z/*.wav` a `zdroj/zvuky.js` už appka nepoužíva,
-  dajú sa zmazať aj s riadkami v `JADRO` v `sw.js` (nechané, lebo cache sa tu nezvyšuje).
 - **Overené:** testy, 250 tlačidiel posluchovej stránky, všetkých 20 hier odohraných ťuknutiami v Chrome bez chyby v konzole, žiadne orezanie ani pri zvukoch cez seba,
   plynulosť pri 4× spomalení rovnaká ako 5.17. **Neoverené:** ako to naozaj znie (posúdi vlastník), skutočný telefón a iPhone.
+
+## 5.18: zlúčenie Zvieromixu a zvukov (vetva `claude/v518-zlucenie-d8fcbf`, NENASADENÉ, nepushnuté, bez zálohy)
+
+Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_APPKY` 104, `VERZIA_NAZOV` 5.18, cache `svet3-v68`, dve novinky. `firestore.rules` bez zmeny.
+
+- **Zmazané:** `z/*.wav` a `zdroj/zvuky.js` (aj z `JADRO`). Používala ich len 5.17 a tá si s chýbajúcim súborom poradí (zahrá skladaný zvuk).
+- **Zaseknutie asi pol sekundy pri prvom ťuknutí:** nebolo v hre. Úplne prvý `AudioContext` stojí prehliadač niekedy asi 540 ms (čaká na zvukové zariadenie; videli sme to
+  v 3 z 10 spustení pri 4× spomalení). Teraz sa jeden naprázdno vytvorí a zavrie vo voľnej chvíli po štarte (`zahrej` v `02-…`, nie na iPhone), pri ťuknutí to potom trvá 5 až 7 ms.
+  Dozvuk hudby Dedinky (`28-…`) sa počíta po kúskoch vo voľných chvíľach.
+- **Zvuky Zvieromixu:** `Zvuk.utis('zm-')` ich pri odchode z hry stíši, vypnutie zvuku stíši všetko a po zapnutí sa nič nedohrá. `zm-ozije` je raz za kolo a chvíľu má pre seba,
+  `zm-album` zaznie s nálepkou „Nové v albume“, kotúľ až po žuchnutí, drobné nožičky neklopkajú pri každom kroku.
+- **Album v účte (zatiaľ len v zariadení):** potreboval by nové pole v `hra/postup` (napr. `alb`, najviac 512 trojčíselných kódov alebo 128 znakov hex), povolenie v `firestore.rules`
+  s testom, zlučovanie zjednotením v `Zluc.postup` a `Postup.stav / cisti / prevezmi`. Pravidlá musia ísť na web pred appkou.
+- **Overené:** test, test:cesty, záloha 50/50, pravidlá 254/254, skutočná CSP. Všetkých 21 hier dohratých ťuknutiami, Zvieromix obe verzie, 14 prekážok výhra aj prehra, všetkých 11 zvukov `zm-*`.
+  Účet na emulátore: rekord, úrovne, dve zariadenia aj offline, denný strop 20 hviezd. Prechod 5.17 → 5.18 s údajmi aj bez internetu. 5 veľkostí vo dne aj v noci.
+- **Prvé načítanie** (1,6 Mb/s, 4× spomalený procesor): 5.17 8,8 s, 5.18 9,2 s. Dedinka bez zmeny.
+- **Všimnuté, nemenené:** štítok „Najnovšia hra“ v zozname hier ukazuje najdrahšiu odomknutú hru (Skladačka), nie Zvieromix.
+- **Neoverené:** skutočný telefón, tablet, iPhone, Safari a to, ako zvuky naozaj znejú (posúdi vlastník).
