@@ -133,6 +133,7 @@ const dsVstup = (typ, x, y, s, zrk, k = 1, bok = 0, mal = null) => { // bok: 0 c
 const DS_HRY_MIESTA = [[-150, 436, .84], [-95, 526, .95], [190, 440, .86], [110, 540, .95], [-205, 350, .74], [205, 350, .74], // prvé (najlacnejšie) hry vpredu pri strome
   [-300, 464, .9], [250, 515, .93], [-300, 372, .77], [300, 410, .83], [-150, 292, .62], [150, 292, .62], [250, 600, 1.02],
   [-128, 238, .5], [128, 238, .5], [-250, 240, .52], [0, 214, .46]]; // 5.1: miesta pre nové hry (09b-hry-51.js)
+const DS_MIESTO_HRY = { zvieromix: [-334, 600, .92] }; // 5.19: hra pridaná neskôr má vlastné miesto, aby sa ostatné hry (a cesty k nim) v uložených dedinkách nepohli
 const DS_DOM = [-230, 606, .98]; // hlavný dom vpredu vľavo od cesty, blízko stromu (na telefóne sú pri prvom pohľade oba)
 const DS_STROM = [0, 404, .64]; // strom múdrosti na námestí v strede (mierka kresby stromSvg)
 // polia na druhom kopci [x0, x1, y0, y1, farba, druh, bodky] a kvety lúky pri ceste [x pred dsSx, päta, mierka, kresba] (chodníky sa im vyhnú)
@@ -171,12 +172,12 @@ const dedKresba = id => { const v = typeof DED_VEC !== 'undefined' && DED_VEC[id
 const DedScena = {
   x: null, // posun scény do strán ako podiel (stred pohľadu / šírka scény): ostane pri návrate z hry, otočení aj pri stavaní, hoci sa zmení mierka
   navrat: null, // {id, zisk}: z ktorej hry sa dieťa vrátilo (hviezdy sa ukážu pri mieste hry)
-  hry() { return HRY_VID().filter(h => !h.bezBudovy).sort((a, b) => a.cena - b.cena); },
+  hry() { return HRY_VID().sort((a, b) => a.cena - b.cena); },
   // hry v dedinke: odomknuté (aj spiace pri vädnúcom strome) a najbližšia zamknutá ako stavenisko; ostatné ešte nie sú postavené
   miestaHier() {
-    const vs = this.hry(), mam = bodyHry(); let dalsia = false;
-    return vs.map((h, i) => {
-      const [dx, y, s] = DS_HRY_MIESTA[i] || DS_HRY_MIESTA[DS_HRY_MIESTA.length - 1], ok = mam >= h.cena, spi = !ok && st.body >= h.cena;
+    const vs = this.hry(), mam = bodyHry(); let dalsia = false, i = 0;
+    return vs.map(h => {
+      const [dx, y, s] = DS_MIESTO_HRY[h.id] || DS_HRY_MIESTA[i++] || DS_HRY_MIESTA[DS_HRY_MIESTA.length - 1], ok = mam >= h.cena, spi = !ok && st.body >= h.cena;
       if (!ok && !spi) { if (dalsia) return null; dalsia = true; }
       return { h, x: DS_X + dx, y, s, stav: ok ? 'ok' : spi ? 'spi' : 'stavba' };
     }).filter(Boolean);
@@ -223,7 +224,7 @@ const DedScena = {
     const sir = k => K && K.dvereX && K.dvereX(k) != null ? K.dvereSirka(k) : 9; // polovica šírky dverí; vstup hry bez dverí (brana) má 9
     const dvere = [], kamene = [];
     { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s, dvor: dsDvor('dom'), vx: DS_X + dx, typ: 'dom' }); }
-    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
+    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, nov: DS_MIESTO_HRY[m.h.id] ? 1 : 0, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
@@ -297,9 +298,9 @@ const DedScena = {
     const oznac = (b, od = 0) => { let L = 0; for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]]; L += Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < od) continue; /* do dvora pred dverami sa iný chodník nepripája */ const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
       for (let t = 0; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n, ci = bi(x), cj = bj(y);
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = ci + di, jj = cj + dj; if (ii > 0 && jj >= 0 && ii < C - 1 && jj < RW) { const k = jj * C + ii; ciel[k] = 1; if (cena[k] !== Infinity) cena[k] = 1; } } } } };
-    // poradie: najprv dvere najbližšie k ceste, kamienky nakoniec
+    // poradie: najprv dvere najbližšie k ceste, hra s vlastným miestom (DS_MIESTO_HRY) po nich, aby nezmenila chodníky k ostatným, kamienky nakoniec
     const kCeste = v => Math.abs(v.x - dsCx(v.y)) / Math.max(.4, v.s);
-    const uzly = dvere.sort((a, b) => kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
+    const uzly = dvere.sort((a, b) => (a.nov || 0) - (b.nov || 0) || kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
     const DVOR = [28, 24, 20, 16, 13], trasa = v => {
       // 5.16: začiatok = prvé voľné políčko pod dverami (v zadnom rade padalo na zakázané políčko vlastnej päty a chodník ostal hranatý)
       // 5.17: dvor pred dverami je rovný (28 jednotiek pri mierke 1); keď tam stojí iná vec alebo by ho zakryla, skráti sa
@@ -736,6 +737,8 @@ const DedScena = {
       skladacka: () => D('M-16 0H-.5V4.200q4.500-2 4.500 1.800T-.5 8V13H-18.500z', 'var(--sun)', 'var(--sun-d)') + D('M1.500 0H16L18.500 13H1.500V9.800q5 1 5-3.700T1.500 2.400z', 'var(--sky)', 'var(--sky-d)'),
       ypsilon: () => D('M-16 0H16L19.500 14H-19.500z', 'var(--dv-drevo)', 'var(--dv-drevo-d)') + P('M-13.800 2H13.800L16.500 12H-16.500z', 'var(--leaf-d)') + C('M-7 6.500v3.500M-7 3.800h.1', '#fff', 2) + C('M3.500 4.500l3.200 3M10 4.500l-5.500 6', 'var(--sun)', 2),
       slovo: () => [['var(--sky)', 'var(--sky-d)'], ['var(--sun)', 'var(--sun-d)'], ['var(--dv-biela)', KD], ['var(--coral)', 'var(--coral-d)']].map(([f, o], i) => { const a = -18 + i * 9.200, b = -21 + i * 10.700; return D(`M${a.toFixed(1)} 1h8.400L${(b + 9.800).toFixed(1)} 12h-9.800z`, f, o); }).join('') + C('M-14.800 4.500l-.8 4M-5.500 4.500l-.3 4M4.500 4.500l.2 4M13.500 4.500l.8 4', 'var(--ink)', 1.700),
+      // maštaľ Zvieromixu: krémové dosky so stopami labky, kačky a žabky
+      zvieromix: () => { const lab = (a, b, f) => P(el(a, b + 1.100, 2.300, 1.500) + el(a - 2.700, b - .8, .9, .8) + el(a - .9, b - 1.800, .9, .8) + el(a + .9, b - 1.800, .9, .8) + el(a + 2.700, b - .8, .9, .8), f); return D('M-11.500 0H11.500L13 5.600H-13z', 'var(--dv-krem)', KD) + D('M-13.600 7.400H13.600L15.400 14H-15.400z', 'var(--dv-krem)', KD) + lab(-5.500, 2.800, 'var(--violet)') + lab(7.500, 10.600, 'var(--teal-d)') + C('M4.500 4.800L5.200 1M5.200 1L2.200 2.700M5.200 1L8 2.700M-7.500 13L-6.500 8.800M-6.500 8.800L-10 10.800M-6.500 8.800L-3.200 10.800', 'var(--coral)', 1.500); },
       // vláčik: nástupište so žltou čiarou a schodíkom
       slabiky: () => P('M-38 -.500H40L41 4H-39z', KD) + P('M-41 9.500H43V13q0 1.500-1.500 1.500H-39.500Q-41 14.500-41 13z', KD) + P('M-13 13.500H15V16.500q0 1.500-1.500 1.500H-11.500Q-13 18-13 16.500z', KD) + P('M-13 13.500l1-1.500H14l1 1.500v1.600H-13z', KL) + P('M-37 3H39L43 9.500V10.500H-41V9.500z', K) + C('M-37.500 4.800H39.500', 'var(--sun)', 1.8) + C('M-24 6.500l-1.600 4M-9 6.500l-.6 4M7 6.500v4M22 6.500l1 4M34 6.500l2 4', KD, 1) + C('M-38 8.800H-26M-6 8.800H4M25 8.800H33', KL, 1.2),
       // divadielko: drevené schody na javisko s červeným behúňom
@@ -868,7 +871,9 @@ const DedScena = {
   hraj(id, el) {
     const h = HRY.find(x => x.id === id); if (!h) return;
     if (bodyHry() < h.cena) { Hra.start(id); this.tras(el); return; } // Hra.start povie, koľko chýba (alebo že hra spí)
-    Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id));
+    // 5.19: hra s vlastnou reakciou (DED_REAKCIE) sa najprv pohne, potom sa zatiahnu obláčiky
+    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka') return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
+    if (typeof DED_REAKCIE !== 'undefined' && DED_REAKCIE[id] && DedZivot.moze() && DedZivot.tuk(el, id)) this._ide = setTimeout(ide, 420); else ide();
   },
   zHry() {
     const h = st.hra; this.navrat = h ? { id: h.id, zisk: h.hotovo && h.hotovo.zisk || 0 } : null;

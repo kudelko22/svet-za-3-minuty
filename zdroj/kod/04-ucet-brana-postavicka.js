@@ -166,7 +166,7 @@ function najblizsiaVec() {
   const u = st.upravuje, b = u.body || 0, o = ODMENY.find(x => x.cena > b);
   if (!o) return '';
   const pred = ODMENY.filter(x => x.cena <= b).pop(), od = pred ? pred.cena : 0;
-  return `<div class="up-najblizsia"><p class="tx">Najbližšie odomkneš <b>${esc(NAZVY_ODMIEN[o.kluc] || 'novú vec')}</b>. Chýba ešte <b class="cis">${o.cena - b}</b> hviezd.</p>
+  return `<div class="up-najblizsia"><p class="tx">Najbližšie odomkneš <b>${esc(NAZVY_ODMIEN[o.kluc] || 'novú vec')}</b>. ${chybaEste(o.cena - b, true)}.</p>
     <div class="pruh" aria-hidden="true"><i style="width:${Math.max(4, Math.round((b - od) / (o.cena - od) * 100))}%"></i></div></div>`;
 }
 function avTaby() { return AV_KAT.map(([k, n]) => `<button class="up-tab" data-avkat="${k}" aria-pressed="${st.upravuje.kat === k}">${n}</button>`).join(''); }
@@ -246,7 +246,7 @@ function tvorbaKlik(b, d) {
   if (d.avvol) {
     const cena = cenaDielu(u.kat, d.avvol);
     if (cena > (u.body || 0) && u.avatar[u.kat] !== d.avvol) {
-      Zvuk.play('tap'); toast(`Odomkne sa pri ${cena} hviezdach. Chýba ešte ${cena - (u.body || 0)} hviezd.`);
+      Zvuk.play('tap'); toast(`Odomkne sa pri ${cena} hviezdach. ${chybaEste(cena - (u.body || 0))}.`);
       b.classList.remove('trasie'); void b.offsetWidth; b.classList.add('trasie'); return true;
     }
     u.avatar[u.kat] = d.avvol; Zvuk.play('pop'); obnovTvorbu(); return true;

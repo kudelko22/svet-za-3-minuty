@@ -21,6 +21,11 @@ const DED_POHYBY = {
   zvon: { d: 2100, o: [.5, 0], k: [[0], [.1, 0, 0, 24], [.27, 0, 0, -21], [.44, 0, 0, 15], [.6, 0, 0, -10], [.76, 0, 0, 5], [.9, 0, 0, -2], [1]] },
   klobuk: { d: 1000, k: [[0], [.16, 0, 2, 0, 1.07, .86], [.38, 0, -8, -4, .96, 1.08], [.58, 0, 1, 1, 1.05, .93], [.76, 0, -2.4, 1.5], [1]] },
   hojda: { d: 2600, o: [.5, 0], k: [[0], [.14, 0, 0, 20], [.36, 0, 0, -17], [.56, 0, 0, 11], [.76, 0, 0, -6], [.9, 0, 0, 2], [1]] },
+  // Zvieromix: kúsky zvierat vykuknú, chvost a chobot sa rozkývajú
+  vykuk: { d: 620, k: [[0], [.2, 0, 3, 0, 1.04, .94], [.5, 0, -7, 0, .98, 1.05], [.78, 0, 1, 0, 1.02, .98], [1]] },
+  vykukB: { d: 620, k: [[0], [.25, 0, 5], [.55, 0, -6], [.8, 0, 1], [1]] },
+  chvost: { d: 700, o: [1, .8], k: [[0], [.22, 0, 0, 12], [.5, 0, 0, -10], [.76, 0, 0, 5], [1]] },
+  chobot: { d: 700, o: [0, .8], k: [[0], [.22, 0, 0, -13], [.5, 0, 0, 9], [.76, 0, 0, -4], [1]] },
   vozik: { d: 1300, k: [[0], [.12, -2, 0, -2], [.42, 11, 0, 1.5], [.55, 11, 0, 0], [.86, -1, 0, -1], [1]] },
 };
 
@@ -37,6 +42,8 @@ const DED_REAKCIE = {
   iglu: { t: 'dom', c: [['vlajka', 'vlajka']], e: [['sneh', 0, -28]], z: 'pop' },
   sklenik: { e: [['lesk'], ['motyl', 0, -44]], z: 'iskra' },
   zvonica: { c: [['zvon', 'zvon']], z: 'cink' },
+  // hry (zatiaľ len Zvieromix): spustí ich DedScena.hraj tesne pred obláčikmi
+  zvieromix: { c: [['zm-chvost', 'chvost'], ['zm-chobot', 'chobot'], ['zm-zaba', { d: 520, k: [[0], [.3, 0, 2], [.6, 0, -1], [1]] }]], e: [['iskry', 0, -66]], z: 'pop' },
   // stromy
   ker: { t: 'strom', e: [['listy', 0, -16]], z: 'krid' }, gulaty: { t: 'strom', e: [['listy', 0, -44]], z: 'krid' }, smrek: { t: 'strom', e: [['listy', 0, -36, 'var(--leaf-d)']], z: 'krid' },
   breza: { t: 'strom', e: [['listy', 0, -48, 'var(--dv-breza)']], z: 'krid' }, jablon: { t: 'strom', e: [['jablko', 10, -30], ['listy', -8, -44]], z: 'krid' }, jesen: { t: 'strom', e: [['listy', 0, -44, 'var(--sun-d)']], z: 'krid' },
@@ -195,9 +202,9 @@ const DedZivot = {
   },
 
   // ---------- ťuk ----------
-  tuk(el) {
+  tuk(el, hra) { // hra = kľúč hry, keď ju spúšťa budova
     if (typeof DedStav !== 'undefined' && DedStav.zap) return false;
-    const x = el.dataset.zivX, kl = el.dataset.ziv, d = Dedinka.ziskaj(), typ = x || (kl && d && d.miesta[kl] && d.miesta[kl][0]), R = DED_REAKCIE[typ]; if (!typ || (!R && !x)) return false;
+    const x = hra || el.dataset.zivX, kl = el.dataset.ziv, d = Dedinka.ziskaj(), typ = x || (kl && d && d.miesta[kl] && d.miesta[kl][0]), R = DED_REAKCIE[typ]; if (!typ || (!R && !x)) return false;
     try { Zvuk.play(R ? R.z : 'pop'); if (DED_VEC[typ] && DED_VEC[typ].sk === 'domcek') setTimeout(() => Zvuk.play('tap'), 170); } catch (e) { /* bez zvuku */ }
     if (!this.mapa()) return true;
     this.behy.filter(b => b.el === el).forEach(b => this.koniec(b)); const uz = this.behy.filter(b => b.druh === 'tuk'); if (uz.length > 2) this.koniec(uz[0]); // rýchle ťukanie: naraz najviac tri reakcie

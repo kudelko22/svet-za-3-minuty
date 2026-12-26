@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-ZJ/Xu5iVKQ578qjdr+8RKnr1iWHsKJHAd9Ep+/5DXxI=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-mbBuTB1A80whsuAC4KMxVMq9BN8JhPApd9+mmGui0mU=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5769,16 +5769,16 @@ svg .krid2 { animation: none; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="temy.js?v=104"></script>
-<script src="obrazky.js?v=104"></script>
-<script src="misie.js?v=104"></script>
-<script src="kvizy.js?v=104"></script>
-<script src="tyzden.js?v=104"></script>
-<script src="anglictina.js?v=104"></script>
-<script src="rodic-brana.js?v=104"></script>
-<script src="rodic-panel.js?v=104"></script>
+<script src="temy.js?v=105"></script>
+<script src="obrazky.js?v=105"></script>
+<script src="misie.js?v=105"></script>
+<script src="kvizy.js?v=105"></script>
+<script src="tyzden.js?v=105"></script>
+<script src="anglictina.js?v=105"></script>
+<script src="rodic-brana.js?v=105"></script>
+<script src="rodic-panel.js?v=105"></script>
 <script>
-const VERZIA_APPKY = 104; const VERZIA_NAZOV = '5.18'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
+const VERZIA_APPKY = 105; const VERZIA_NAZOV = '5.19'; // číslo pre telefón a novinky; názov ukazuje profil // zvýšiť pri každom nahratí, aby bolo v profile vidno, či telefón má novú verziu
 const DNI = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
 const DUHA = ['#FF5A5F', '#FF8A3D', '#2FBF71', '#4C7DFF', '#B36BFF', '#16BFAE', '#FF6FA8'];
 const PASTEL = ['#FFE1E1', '#FFE7C7', '#FFF3B0', '#D9F8E6', '#D6E6FF', '#EBDDFF', '#FFD9EA'];
@@ -7031,7 +7031,7 @@ function najblizsiaVec() {
   const u = st.upravuje, b = u.body || 0, o = ODMENY.find(x => x.cena > b);
   if (!o) return '';
   const pred = ODMENY.filter(x => x.cena <= b).pop(), od = pred ? pred.cena : 0;
-  return `<div class="up-najblizsia"><p class="tx">Najbližšie odomkneš <b>${esc(NAZVY_ODMIEN[o.kluc] || 'novú vec')}</b>. Chýba ešte <b class="cis">${o.cena - b}</b> hviezd.</p>
+  return `<div class="up-najblizsia"><p class="tx">Najbližšie odomkneš <b>${esc(NAZVY_ODMIEN[o.kluc] || 'novú vec')}</b>. ${chybaEste(o.cena - b, true)}.</p>
     <div class="pruh" aria-hidden="true"><i style="width:${Math.max(4, Math.round((b - od) / (o.cena - od) * 100))}%"></i></div></div>`;
 }
 function avTaby() { return AV_KAT.map(([k, n]) => `<button class="up-tab" data-avkat="${k}" aria-pressed="${st.upravuje.kat === k}">${n}</button>`).join(''); }
@@ -7111,7 +7111,7 @@ function tvorbaKlik(b, d) {
   if (d.avvol) {
     const cena = cenaDielu(u.kat, d.avvol);
     if (cena > (u.body || 0) && u.avatar[u.kat] !== d.avvol) {
-      Zvuk.play('tap'); toast(`Odomkne sa pri ${cena} hviezdach. Chýba ešte ${cena - (u.body || 0)} hviezd.`);
+      Zvuk.play('tap'); toast(`Odomkne sa pri ${cena} hviezdach. ${chybaEste(cena - (u.body || 0))}.`);
       b.classList.remove('trasie'); void b.offsetWidth; b.classList.add('trasie'); return true;
     }
     u.avatar[u.kat] = d.avvol; Zvuk.play('pop'); obnovTvorbu(); return true;
@@ -7644,7 +7644,7 @@ const Auto = {
     const bezHlasu = a.stav === 'rucne', v = a.vysledok, gen = ++a.gen;
     a.stav = 'koniec'; a.zostava = null; renderAuto();
     Zvuk.play('win'); FX.rain(80);
-    const veta = a.precvic ? `Dobre si si to zopakoval${st.meno ? ', ' + st.meno : ''}. Bolo to len na precvičenie.` : `Hotovo${st.meno ? ', ' + st.meno : ''}. Téma je prebratá.` + (v.zisk ? ` Získavaš ${v.zisk} hviezd.` : '')
+    const veta = a.precvic ? `Dobre si si to zopakoval${st.meno ? ', ' + st.meno : ''}. Bolo to len na precvičenie.` : `Hotovo${st.meno ? ', ' + st.meno : ''}. Téma je prebratá.` + (v.zisk ? ` Získavaš ${v.zisk} ${v.zisk === 1 ? 'hviezdu' : slovoHviezdy(v.zisk)}.` : '')
       + v.noveOdznaky.map(o => ` Nový odznak: ${o.n}.`).join('') + v.noveOdmeny.map(r => ` Pre postavičku máš ${NAZVY_ODMIEN[r.kluc]}.`).join('') + (v.noveHry || []).map(x => ` Odomkla sa nová hra ${x.n}.`).join('')
       + (a.pokracovat && a.dalsia && !a.precvic ? ' O chvíľu pokračujeme ďalšou témou.' : '');
     const pokracuj = () => {
@@ -7743,7 +7743,7 @@ function renderAuto() {
         <div class="au-mudra">${mudra('oslava', { extra: true, tien: false })}</div></div>
       <h1 class="au-t">${a.precvic ? 'Dobre si si to zopakoval' : 'Hotovo'}${st.meno ? ', ' + esc(st.meno) : ''}${a.precvic ? '.' : '!'}</h1>
       <p class="au-pod">${a.precvic ? `Tému „${esc(t.t)}“ si si zopakoval len na precvičenie.` : `Téma „${esc(t.t)}“ je prebratá.`}</p>
-      ${v.zisk ? `<div class="au-zisk">${ikn('hviezda')}<span class="cis">+${v.zisk}</span> hviezd</div>` : ''}
+      ${v.zisk ? `<div class="au-zisk">${ikn('hviezda')}<span class="cis">+${v.zisk}</span> ${slovoHviezdy(v.zisk)}</div>` : ''}
       ${odmenyHtml(v)}
       ${d && !a.precvic ? `<button class="au-btn au-dalsia" data-auto="dalsia"><span class="dop">Ďalšia téma</span><b>${esc(d.t)}</b>
         <small id="auto-odpocet" hidden>Spustí sa sama o <b id="auto-dalsia-sek" class="cis">10</b> s</small></button>` : ''}
@@ -8074,6 +8074,8 @@ const krtObr = zlaty => `<svg class="${zlaty ? 'krt-z' : 'krt-h'}" viewBox="0 0 
 const KRT_OBR = krtObr(false), KRT_ZLATY = krtObr(true);
 const rekordKluc = id => `hra-${id}-${st.dietaId || 'x'}`;
 const slovoTahy = n => n === 1 ? 'ťah' : n >= 2 && n <= 4 ? 'ťahy' : 'ťahov';
+// „Chýba ešte 1 hviezda“, „Chýbajú ešte 2 hviezdy“, „Chýba ešte 5 hviezd“; cis = číslo v zvýraznenom písme
+const chybaEste = (n, cis) => `${n >= 2 && n <= 4 ? 'Chýbajú' : 'Chýba'} ešte ${cis ? `<b class="cis">${n}</b>` : n} ${slovoHviezdy(n)}`;
 const slovoHviezdy = n => n === 1 ? 'hviezda' : n >= 2 && n <= 4 ? 'hviezdy' : 'hviezd';
 const slovoPriklady = n => n === 1 ? 'príklad' : n >= 2 && n <= 4 ? 'príklady' : 'príkladov';
 const slovoTony = n => n === 1 ? 'farba' : n >= 2 && n <= 4 ? 'farby' : 'farieb';
@@ -8231,7 +8233,7 @@ const Hra = {
     const info = HRY.find(x => x.id === id);
     if (!info) return;
     if (bodyHry() < info.cena) {
-      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. Chýba ešte ${info.cena - st.body} hviezd z učenia.`); Zvuk.play('zamok');
+      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. ${chybaEste(info.cena - st.body)} z učenia.`); Zvuk.play('zamok');
       if (b && b.classList) { b.classList.remove('trasie'); void b.offsetWidth; b.classList.add('trasie'); }
       return;
     }
@@ -9002,7 +9004,7 @@ function hryZoznam() {
   const r0 = hore && rek(hore);
   return `<div class="ihrisko">
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
-    ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} hviezd spí. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
+    ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} ${slovoHviezdy(bodyUbudlo())} ${[2, 3, 4].includes(bodyUbudlo()) ? 'spia' : 'spí'}. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
       <span class="hr-obr">${OBR_HRY[hore.id]}</span>
@@ -9996,7 +9998,7 @@ const zmPrekObr = id => `<svg class="zm-obr" viewBox="${{ vietor: '-60 -212 212 
    Výsledok pokusu sa vypočíta hneď (Zm.posli), animácia ho len prehrá; všetko ide cez časovače s kontrolou st.hra === h, takže prekreslenie
    ani odchod z hry nič nepokazí. Hýbe sa len transform a opacity malých prvkov (nohy, telo, hlava, kamera), nič nebeží samo donekonečna.
    Rekord (hra-zvieromix-) a úrovne (hra51-ur-zvieromix-, hra51-ur-zvieromix-v-) idú do účtu cez Postup, album len v zariadení (zm-album-). */
-HRY.push({ id: 'zvieromix', n: 'Zvieromix', p: 'Zlož bláznivé zviera a pošli ho na prekážkovú dráhu.', cena: 360, c: 'var(--leaf-l)', bezBudovy: true });
+HRY.push({ id: 'zvieromix', n: 'Zvieromix', p: 'Zlož bláznivé zviera a pošli ho na prekážkovú dráhu.', cena: 360, c: 'var(--leaf-l)' });
 
 /* ---------- čo ktorá časť vie: prekážka → [časť (0 hlava, 1 telo, 2 nohy), zvieratá, ktoré ju zvládnu] ---------- */
 const ZM_VIE = {
@@ -11486,7 +11488,7 @@ function krok(f, k) {
       <h1 class="h1">${c === qn ? 'Všetko správne' : c ? 'Pekné kolo' : 'Dobrý pokus'}${st.meno ? ', ' + esc(st.meno) : ''}!</h1>
       <div class="stars3" data-n="${hv}" aria-label="${hv} z 3 hviezd">${[0, 1, 2].map(i => STAR(i < hv ? 'var(--sun)' : 'var(--sand)')).join('')}</div>
       <p class="muted">Správne odpovede: <b>${c} z ${qn}</b></p>
-      ${f.zisk ? `<div class="earn">${STAR()} <b>+0</b> hviezd${f.opakovanie ? ' za zopakovanie' : ''}</div>${f.ina && !f.opakovanie ? '<p class="muted">Za inú tému je najviac 10 hviezd. Najviac hviezd dáva téma dňa!</p>' : ''}` : f.dnesUz ? `<div class="earn plain">${f.typ === 'kviz' ? 'Hviezdy za tento kvíz už dnes máš. Zajtra môžeš získať ďalšie!' : 'Túto tému ste dnes už opakovali. Ďalšie hviezdy za ňu budú zajtra.'}</div>` : ''}
+      ${f.zisk ? `<div class="earn">${STAR()} <b>+0</b> ${slovoHviezdy(f.zisk)}${f.opakovanie ? ' za zopakovanie' : ''}</div>${f.ina && !f.opakovanie ? '<p class="muted">Za inú tému je najviac 10 hviezd. Najviac hviezd dáva téma dňa!</p>' : ''}` : f.dnesUz ? `<div class="earn plain">${f.typ === 'kviz' ? 'Hviezdy za tento kvíz už dnes máš. Zajtra môžeš získať ďalšie!' : 'Túto tému ste dnes už opakovali. Ďalšie hviezdy za ňu budú zajtra.'}</div>` : ''}
       ${nOdm ? `<details class="win-zbal win-odm"${nOdm === 1 ? ' open' : ''}><summary>${ikn('hviezda')} ${nOdm === 1 ? 'Máš novú odmenu' : 'Máš nové odmeny: ' + nOdm}</summary>${odmenyHtml(f)}</details>` : ''}
       ${misiaCaka ? kartaMisiePoTeme(t) : ''}
       <div class="win-acts">
@@ -12386,6 +12388,9 @@ const Postup = {
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.19: Zvieromix v Dedinke, krajšie zvieratká (26. 12.)
+  { v: 105, obr: () => ikn('hry'), n: 'Zvieromix má maštaľ', p: 'V Dedinke pribudla bláznivá maštaľ. Ťukni na ňu a skladaj zvieratká!' },
+  { v: 105, obr: () => mudra('radost'), n: 'Krajšie zvieratká', p: 'Hlavy vo Zvieromixe pekne vyrastajú z tela a tieň ide vždy so zvieratkom.' },
   // 5.18: hra Zvieromix a nové zvuky (26. 12.)
   { v: 104, obr: () => ikn('hry'), n: 'Nová hra Zvieromix', p: 'Zlož zviera z hlavy, tela a nôh a pošli ho na dráhu. Čo asi dokáže Žaboslon?' },
   { v: 104, obr: () => ikn('zvuk'), n: 'Nové zvuky', p: 'Drevo, struny, voda aj blato. Každá hra teraz znie po svojom.' },
@@ -15168,6 +15173,7 @@ const dsVstup = (typ, x, y, s, zrk, k = 1, bok = 0, mal = null) => { // bok: 0 c
 const DS_HRY_MIESTA = [[-150, 436, .84], [-95, 526, .95], [190, 440, .86], [110, 540, .95], [-205, 350, .74], [205, 350, .74], // prvé (najlacnejšie) hry vpredu pri strome
   [-300, 464, .9], [250, 515, .93], [-300, 372, .77], [300, 410, .83], [-150, 292, .62], [150, 292, .62], [250, 600, 1.02],
   [-128, 238, .5], [128, 238, .5], [-250, 240, .52], [0, 214, .46]]; // 5.1: miesta pre nové hry (09b-hry-51.js)
+const DS_MIESTO_HRY = { zvieromix: [-334, 600, .92] }; // 5.19: hra pridaná neskôr má vlastné miesto, aby sa ostatné hry (a cesty k nim) v uložených dedinkách nepohli
 const DS_DOM = [-230, 606, .98]; // hlavný dom vpredu vľavo od cesty, blízko stromu (na telefóne sú pri prvom pohľade oba)
 const DS_STROM = [0, 404, .64]; // strom múdrosti na námestí v strede (mierka kresby stromSvg)
 // polia na druhom kopci [x0, x1, y0, y1, farba, druh, bodky] a kvety lúky pri ceste [x pred dsSx, päta, mierka, kresba] (chodníky sa im vyhnú)
@@ -15206,12 +15212,12 @@ const dedKresba = id => { const v = typeof DED_VEC !== 'undefined' && DED_VEC[id
 const DedScena = {
   x: null, // posun scény do strán ako podiel (stred pohľadu / šírka scény): ostane pri návrate z hry, otočení aj pri stavaní, hoci sa zmení mierka
   navrat: null, // {id, zisk}: z ktorej hry sa dieťa vrátilo (hviezdy sa ukážu pri mieste hry)
-  hry() { return HRY_VID().filter(h => !h.bezBudovy).sort((a, b) => a.cena - b.cena); },
+  hry() { return HRY_VID().sort((a, b) => a.cena - b.cena); },
   // hry v dedinke: odomknuté (aj spiace pri vädnúcom strome) a najbližšia zamknutá ako stavenisko; ostatné ešte nie sú postavené
   miestaHier() {
-    const vs = this.hry(), mam = bodyHry(); let dalsia = false;
-    return vs.map((h, i) => {
-      const [dx, y, s] = DS_HRY_MIESTA[i] || DS_HRY_MIESTA[DS_HRY_MIESTA.length - 1], ok = mam >= h.cena, spi = !ok && st.body >= h.cena;
+    const vs = this.hry(), mam = bodyHry(); let dalsia = false, i = 0;
+    return vs.map(h => {
+      const [dx, y, s] = DS_MIESTO_HRY[h.id] || DS_HRY_MIESTA[i++] || DS_HRY_MIESTA[DS_HRY_MIESTA.length - 1], ok = mam >= h.cena, spi = !ok && st.body >= h.cena;
       if (!ok && !spi) { if (dalsia) return null; dalsia = true; }
       return { h, x: DS_X + dx, y, s, stav: ok ? 'ok' : spi ? 'spi' : 'stavba' };
     }).filter(Boolean);
@@ -15258,7 +15264,7 @@ const DedScena = {
     const sir = k => K && K.dvereX && K.dvereX(k) != null ? K.dvereSirka(k) : 9; // polovica šírky dverí; vstup hry bez dverí (brana) má 9
     const dvere = [], kamene = [];
     { const [dx, y, s] = DS_DOM; dvere.push({ x: DS_X + dx + dedDx('domov') * s, y, s, w: sir('domov') * s, dvor: dsDvor('dom'), vx: DS_X + dx, typ: 'dom' }); }
-    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
+    this.miestaHier().forEach(m => { if (m.stav !== 'stavba') dvere.push({ x: m.x + dedDx(m.h.id) * m.s, y: m.y, s: m.s, nov: DS_MIESTO_HRY[m.h.id] ? 1 : 0, w: sir(m.h.id) * m.s, h: K && K.dvereX && K.dvereX(m.h.id) != null ? 0 : 9 * m.s }); }); // hra bez dverí má vlastný vstup (brana)
     const d = typeof Dedinka !== 'undefined' ? Dedinka.ziskaj() : null, rady = typeof Dedinka !== 'undefined' ? Dedinka.rady() : 2;
     Object.entries((d && d.miesta) || {}).forEach(([kl, [typ, zrk]]) => {
       const vec = DED_VEC[typ], m = vec && dedMiesto(kl, vec.sirka); if (!m || m.rad > rady) return;
@@ -15332,9 +15338,9 @@ const DedScena = {
     const oznac = (b, od = 0) => { let L = 0; for (let i = 0; i < b.length - 1; i++) { const [p, q] = [b[i], b[i + 1]]; L += Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < od) continue; /* do dvora pred dverami sa iný chodník nepripája */ const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
       for (let t = 0; t <= n; t++) { const x = p[0] + (q[0] - p[0]) * t / n, y = p[1] + (q[1] - p[1]) * t / n, ci = bi(x), cj = bj(y);
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = ci + di, jj = cj + dj; if (ii > 0 && jj >= 0 && ii < C - 1 && jj < RW) { const k = jj * C + ii; ciel[k] = 1; if (cena[k] !== Infinity) cena[k] = 1; } } } } };
-    // poradie: najprv dvere najbližšie k ceste, kamienky nakoniec
+    // poradie: najprv dvere najbližšie k ceste, hra s vlastným miestom (DS_MIESTO_HRY) po nich, aby nezmenila chodníky k ostatným, kamienky nakoniec
     const kCeste = v => Math.abs(v.x - dsCx(v.y)) / Math.max(.4, v.s);
-    const uzly = dvere.sort((a, b) => kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
+    const uzly = dvere.sort((a, b) => (a.nov || 0) - (b.nov || 0) || kCeste(a) - kCeste(b)).concat(kamene.sort((a, b) => kCeste(a) - kCeste(b))), out = [];
     const DVOR = [28, 24, 20, 16, 13], trasa = v => {
       // 5.16: začiatok = prvé voľné políčko pod dverami (v zadnom rade padalo na zakázané políčko vlastnej päty a chodník ostal hranatý)
       // 5.17: dvor pred dverami je rovný (28 jednotiek pri mierke 1); keď tam stojí iná vec alebo by ho zakryla, skráti sa
@@ -15771,6 +15777,8 @@ const DedScena = {
       skladacka: () => D('M-16 0H-.5V4.200q4.500-2 4.500 1.800T-.5 8V13H-18.500z', 'var(--sun)', 'var(--sun-d)') + D('M1.500 0H16L18.500 13H1.500V9.800q5 1 5-3.700T1.500 2.400z', 'var(--sky)', 'var(--sky-d)'),
       ypsilon: () => D('M-16 0H16L19.500 14H-19.500z', 'var(--dv-drevo)', 'var(--dv-drevo-d)') + P('M-13.800 2H13.800L16.500 12H-16.500z', 'var(--leaf-d)') + C('M-7 6.500v3.500M-7 3.800h.1', '#fff', 2) + C('M3.500 4.500l3.200 3M10 4.500l-5.500 6', 'var(--sun)', 2),
       slovo: () => [['var(--sky)', 'var(--sky-d)'], ['var(--sun)', 'var(--sun-d)'], ['var(--dv-biela)', KD], ['var(--coral)', 'var(--coral-d)']].map(([f, o], i) => { const a = -18 + i * 9.200, b = -21 + i * 10.700; return D(`M${a.toFixed(1)} 1h8.400L${(b + 9.800).toFixed(1)} 12h-9.800z`, f, o); }).join('') + C('M-14.800 4.500l-.8 4M-5.500 4.500l-.3 4M4.500 4.500l.2 4M13.500 4.500l.8 4', 'var(--ink)', 1.700),
+      // maštaľ Zvieromixu: krémové dosky so stopami labky, kačky a žabky
+      zvieromix: () => { const lab = (a, b, f) => P(el(a, b + 1.100, 2.300, 1.500) + el(a - 2.700, b - .8, .9, .8) + el(a - .9, b - 1.800, .9, .8) + el(a + .9, b - 1.800, .9, .8) + el(a + 2.700, b - .8, .9, .8), f); return D('M-11.500 0H11.500L13 5.600H-13z', 'var(--dv-krem)', KD) + D('M-13.600 7.400H13.600L15.400 14H-15.400z', 'var(--dv-krem)', KD) + lab(-5.500, 2.800, 'var(--violet)') + lab(7.500, 10.600, 'var(--teal-d)') + C('M4.500 4.800L5.200 1M5.200 1L2.200 2.700M5.200 1L8 2.700M-7.500 13L-6.500 8.800M-6.500 8.800L-10 10.800M-6.500 8.800L-3.200 10.800', 'var(--coral)', 1.500); },
       // vláčik: nástupište so žltou čiarou a schodíkom
       slabiky: () => P('M-38 -.500H40L41 4H-39z', KD) + P('M-41 9.500H43V13q0 1.500-1.500 1.500H-39.500Q-41 14.500-41 13z', KD) + P('M-13 13.500H15V16.500q0 1.500-1.500 1.500H-11.500Q-13 18-13 16.500z', KD) + P('M-13 13.500l1-1.500H14l1 1.500v1.600H-13z', KL) + P('M-37 3H39L43 9.500V10.500H-41V9.500z', K) + C('M-37.500 4.800H39.500', 'var(--sun)', 1.8) + C('M-24 6.500l-1.600 4M-9 6.500l-.6 4M7 6.500v4M22 6.500l1 4M34 6.500l2 4', KD, 1) + C('M-38 8.800H-26M-6 8.800H4M25 8.800H33', KL, 1.2),
       // divadielko: drevené schody na javisko s červeným behúňom
@@ -15903,7 +15911,9 @@ const DedScena = {
   hraj(id, el) {
     const h = HRY.find(x => x.id === id); if (!h) return;
     if (bodyHry() < h.cena) { Hra.start(id); this.tras(el); return; } // Hra.start povie, koľko chýba (alebo že hra spí)
-    Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id));
+    // 5.19: hra s vlastnou reakciou (DED_REAKCIE) sa najprv pohne, potom sa zatiahnu obláčiky
+    if (this._ide) return; const ide = () => { this._ide = 0; if (st.view !== 'dedinka') return; Zvuk.play('whoosh'); Prechod.spusti(h.n, () => Hra.start(id)); };
+    if (typeof DED_REAKCIE !== 'undefined' && DED_REAKCIE[id] && DedZivot.moze() && DedZivot.tuk(el, id)) this._ide = setTimeout(ide, 420); else ide();
   },
   zHry() {
     const h = st.hra; this.navrat = h ? { id: h.id, zisk: h.hotovo && h.hotovo.zisk || 0 } : null;
@@ -16034,6 +16044,11 @@ const DED_POHYBY = {
   zvon: { d: 2100, o: [.5, 0], k: [[0], [.1, 0, 0, 24], [.27, 0, 0, -21], [.44, 0, 0, 15], [.6, 0, 0, -10], [.76, 0, 0, 5], [.9, 0, 0, -2], [1]] },
   klobuk: { d: 1000, k: [[0], [.16, 0, 2, 0, 1.07, .86], [.38, 0, -8, -4, .96, 1.08], [.58, 0, 1, 1, 1.05, .93], [.76, 0, -2.4, 1.5], [1]] },
   hojda: { d: 2600, o: [.5, 0], k: [[0], [.14, 0, 0, 20], [.36, 0, 0, -17], [.56, 0, 0, 11], [.76, 0, 0, -6], [.9, 0, 0, 2], [1]] },
+  // Zvieromix: kúsky zvierat vykuknú, chvost a chobot sa rozkývajú
+  vykuk: { d: 620, k: [[0], [.2, 0, 3, 0, 1.04, .94], [.5, 0, -7, 0, .98, 1.05], [.78, 0, 1, 0, 1.02, .98], [1]] },
+  vykukB: { d: 620, k: [[0], [.25, 0, 5], [.55, 0, -6], [.8, 0, 1], [1]] },
+  chvost: { d: 700, o: [1, .8], k: [[0], [.22, 0, 0, 12], [.5, 0, 0, -10], [.76, 0, 0, 5], [1]] },
+  chobot: { d: 700, o: [0, .8], k: [[0], [.22, 0, 0, -13], [.5, 0, 0, 9], [.76, 0, 0, -4], [1]] },
   vozik: { d: 1300, k: [[0], [.12, -2, 0, -2], [.42, 11, 0, 1.5], [.55, 11, 0, 0], [.86, -1, 0, -1], [1]] },
 };
 
@@ -16050,6 +16065,8 @@ const DED_REAKCIE = {
   iglu: { t: 'dom', c: [['vlajka', 'vlajka']], e: [['sneh', 0, -28]], z: 'pop' },
   sklenik: { e: [['lesk'], ['motyl', 0, -44]], z: 'iskra' },
   zvonica: { c: [['zvon', 'zvon']], z: 'cink' },
+  // hry (zatiaľ len Zvieromix): spustí ich DedScena.hraj tesne pred obláčikmi
+  zvieromix: { c: [['zm-chvost', 'chvost'], ['zm-chobot', 'chobot'], ['zm-zaba', { d: 520, k: [[0], [.3, 0, 2], [.6, 0, -1], [1]] }]], e: [['iskry', 0, -66]], z: 'pop' },
   // stromy
   ker: { t: 'strom', e: [['listy', 0, -16]], z: 'krid' }, gulaty: { t: 'strom', e: [['listy', 0, -44]], z: 'krid' }, smrek: { t: 'strom', e: [['listy', 0, -36, 'var(--leaf-d)']], z: 'krid' },
   breza: { t: 'strom', e: [['listy', 0, -48, 'var(--dv-breza)']], z: 'krid' }, jablon: { t: 'strom', e: [['jablko', 10, -30], ['listy', -8, -44]], z: 'krid' }, jesen: { t: 'strom', e: [['listy', 0, -44, 'var(--sun-d)']], z: 'krid' },
@@ -16208,9 +16225,9 @@ const DedZivot = {
   },
 
   // ---------- ťuk ----------
-  tuk(el) {
+  tuk(el, hra) { // hra = kľúč hry, keď ju spúšťa budova
     if (typeof DedStav !== 'undefined' && DedStav.zap) return false;
-    const x = el.dataset.zivX, kl = el.dataset.ziv, d = Dedinka.ziskaj(), typ = x || (kl && d && d.miesta[kl] && d.miesta[kl][0]), R = DED_REAKCIE[typ]; if (!typ || (!R && !x)) return false;
+    const x = hra || el.dataset.zivX, kl = el.dataset.ziv, d = Dedinka.ziskaj(), typ = x || (kl && d && d.miesta[kl] && d.miesta[kl][0]), R = DED_REAKCIE[typ]; if (!typ || (!R && !x)) return false;
     try { Zvuk.play(R ? R.z : 'pop'); if (DED_VEC[typ] && DED_VEC[typ].sk === 'domcek') setTimeout(() => Zvuk.play('tap'), 170); } catch (e) { /* bez zvuku */ }
     if (!this.mapa()) return true;
     this.behy.filter(b => b.el === el).forEach(b => this.koniec(b)); const uz = this.behy.filter(b => b.druh === 'tuk'); if (uz.length > 2) this.koniec(uz[0]); // rýchle ťukanie: naraz najviac tri reakcie

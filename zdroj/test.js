@@ -1018,7 +1018,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
     if (mal && Zm.odomknute(false) !== 1) ch("urovne sa miesaju"); klik({ zm: "dalsi" }); if (h.uroven !== 2 || h.faza !== "sklad" || h.hotovo) ch("dalsia uroven"); Zm.stop(); }
   const a = Zm.album(); if (!a.length || new Set(a).size !== a.length || a.some(k => !/^[0-7]{3}$/.test(k)) || Zm.objav(zmZKodu(a[0]))) ch("album");
   klik({ zm: "spat" }); klik({ zm: "album" }); if (st.hra.faza !== "album" || !main.innerHTML.includes('data-zm="kus"') || !main.innerHTML.includes('data-zm="spat"')) ch("obrazovka albumu"); klik({ zm: "spat" }); if (st.hra.faza !== "vyber") ch("spat z albumu");
-  if (!Postup.hry().includes("zvieromix") || !Postup.hry().includes("zvieromix-v") || DedScena.hry().some(x => x.id === "zvieromix") || !HRY_VID().some(x => x.id === "zvieromix")) ch("zapojenie"); if (rekordText("zvieromix", 14) !== "14 hviezd") ch("rekord text");
+  if (!Postup.hry().includes("zvieromix") || !Postup.hry().includes("zvieromix-v") || !DedScena.hry().some(x => x.id === "zvieromix") || !HRY_VID().some(x => x.id === "zvieromix")) ch("zapojenie"); if (rekordText("zvieromix", 14) !== "14 hviezd") ch("rekord text");
   Zm.stop(); window.Cloud = cloud0; st.hra = hra0; st.vek = vek0; st.dietaId = dieta0; st.body = b0; st.view = v0; render(); }
 /* DEDINKA 5.1: obrazovka (scéna, miesta vecí a hier, voľby, izba, smerovník) */
 { const ch = t => chyby.push("dedinka obrazovka: " + t), b0 = st.body, v0 = st.view;
@@ -1026,9 +1026,11 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
   if (!h.includes('data-ded="strom"') || !h.includes('data-ded="dom"') || !DedScena.menuHtml().includes('data-go="hry"') || !h.includes('data-ded-menu') || h.includes('class="ds-n"') || (h.match(/data-ded="hra:/g) || []).length !== 1 || !h.includes('ds-stavba')) ch("nova dedinka: strom, dom, menu so Vsetkymi hrami, bez nadpisu, jedno stavenisko");
   st.body = 700; render(); h = main.innerHTML; const n = DedScena.miestaHier();
   if (n.filter(m => m.stav === "stavba").length !== 1 || n.length !== DedScena.hry().filter(x => x.cena <= 700).length + 1) ch("odomknute hry a jedno stavenisko");
-  if (new Set(DS_HRY_MIESTA.map(m => m.slice(0, 2).join())).size !== DS_HRY_MIESTA.length || DS_HRY_MIESTA.length < Math.max(HRY.filter(x => !x.bezBudovy && x.len !== "starsi").length, HRY.filter(x => !x.bezBudovy && x.len !== "mladsi").length)) ch("kazda hra ma svoje miesto");
-  HRY.filter(x => !x.bezBudovy).forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
+  if (new Set(DS_HRY_MIESTA.map(m => m.slice(0, 2).join())).size !== DS_HRY_MIESTA.length || DS_HRY_MIESTA.length < Math.max(HRY.filter(x => !DS_MIESTO_HRY[x.id] && x.len !== "starsi").length, HRY.filter(x => !DS_MIESTO_HRY[x.id] && x.len !== "mladsi").length)) ch("kazda hra ma svoje miesto");
+  HRY.forEach(x => { if (!dedinkaVec(x.id, {})) ch("hra bez budovy " + x.id); });
   Dedinka.kluceMiest().forEach(k => { const m = dedMiesto(k); if (!m || m.x < 20 || m.x > DS_W - 20) ch("miesto mimo sceny " + k); });
+  { const vk = st.vek, by = st.body; st.body = 20000; ['mladsi', 'starsi'].forEach(v => { st.vek = v; const m = DedScena.miestaHier(), z = m.find(q => q.h.id === 'zvieromix'), ost = m.filter(q => q !== z); if (!z || z.x !== DS_X + DS_MIESTO_HRY.zvieromix[0] || z.y !== DS_MIESTO_HRY.zvieromix[1]) ch('mastal Zvieromixu ma pevne miesto'); ost.forEach((q, i) => { if (q.x !== DS_X + DS_HRY_MIESTA[i][0] || q.y !== DS_HRY_MIESTA[i][1]) ch('Zvieromix posunul hru ' + q.h.id); }); if (dedinkaKresby.dvereX('zvieromix') !== 0) ch('dvere mastale'); }); st.vek = vk; st.body = by; }
+  if ([1, 2, 4, 5, 21, 0].map(n => chybaEste(n)).join() !== 'Chýba ešte 1 hviezda,Chýbajú ešte 2 hviezdy,Chýbajú ešte 4 hviezdy,Chýba ešte 5 hviezd,Chýba ešte 21 hviezd,Chýba ešte 0 hviezd') ch('sklonovanie hviezd');
   if (dedMiesto("r9c1") || dedMiesto("x")) ch("zle miesto");
   // 5.17 dvorčeky: v tesnom mieste má chalúpka vždy obidva stĺpiky aj krídla bránky a nič sa nekreslí s chybou; veci na mieste nemajú vlastný sivý tieň, ten je v tráve pod chodníkmi
   [[0, 0, 1], [3, 0, 2], [1, 3, 3]].forEach(m => [true, false].forEach(z => { const h = dsVstup("chalupka", 100, 100, 1, z, 1, 2, m); if (h.split('fill="var(--teal)"').length !== 3 || /NaN|undefined/.test(h)) ch("5.17: tesna chalupka bez branky " + m); }));

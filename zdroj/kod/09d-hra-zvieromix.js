@@ -4,7 +4,7 @@
    Výsledok pokusu sa vypočíta hneď (Zm.posli), animácia ho len prehrá; všetko ide cez časovače s kontrolou st.hra === h, takže prekreslenie
    ani odchod z hry nič nepokazí. Hýbe sa len transform a opacity malých prvkov (nohy, telo, hlava, kamera), nič nebeží samo donekonečna.
    Rekord (hra-zvieromix-) a úrovne (hra51-ur-zvieromix-, hra51-ur-zvieromix-v-) idú do účtu cez Postup, album len v zariadení (zm-album-). */
-HRY.push({ id: 'zvieromix', n: 'Zvieromix', p: 'Zlož bláznivé zviera a pošli ho na prekážkovú dráhu.', cena: 360, c: 'var(--leaf-l)', bezBudovy: true });
+HRY.push({ id: 'zvieromix', n: 'Zvieromix', p: 'Zlož bláznivé zviera a pošli ho na prekážkovú dráhu.', cena: 360, c: 'var(--leaf-l)' });
 
 /* ---------- čo ktorá časť vie: prekážka → [časť (0 hlava, 1 telo, 2 nohy), zvieratá, ktoré ju zvládnu] ---------- */
 const ZM_VIE = {

@@ -48,6 +48,8 @@ const krtObr = zlaty => `<svg class="${zlaty ? 'krt-z' : 'krt-h'}" viewBox="0 0 
 const KRT_OBR = krtObr(false), KRT_ZLATY = krtObr(true);
 const rekordKluc = id => `hra-${id}-${st.dietaId || 'x'}`;
 const slovoTahy = n => n === 1 ? 'ťah' : n >= 2 && n <= 4 ? 'ťahy' : 'ťahov';
+// „Chýba ešte 1 hviezda“, „Chýbajú ešte 2 hviezdy“, „Chýba ešte 5 hviezd“; cis = číslo v zvýraznenom písme
+const chybaEste = (n, cis) => `${n >= 2 && n <= 4 ? 'Chýbajú' : 'Chýba'} ešte ${cis ? `<b class="cis">${n}</b>` : n} ${slovoHviezdy(n)}`;
 const slovoHviezdy = n => n === 1 ? 'hviezda' : n >= 2 && n <= 4 ? 'hviezdy' : 'hviezd';
 const slovoPriklady = n => n === 1 ? 'príklad' : n >= 2 && n <= 4 ? 'príklady' : 'príkladov';
 const slovoTony = n => n === 1 ? 'farba' : n >= 2 && n <= 4 ? 'farby' : 'farieb';
@@ -205,7 +207,7 @@ const Hra = {
     const info = HRY.find(x => x.id === id);
     if (!info) return;
     if (bodyHry() < info.cena) {
-      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. Chýba ešte ${info.cena - st.body} hviezd z učenia.`); Zvuk.play('zamok');
+      toast(st.body >= info.cena ? `${info.n} si chvíľu oddychuje, kým strom vädne. Preber tému a hneď sa odomkne!` : `${info.n} sa odomkne pri ${info.cena} hviezdach. ${chybaEste(info.cena - st.body)} z učenia.`); Zvuk.play('zamok');
       if (b && b.classList) { b.classList.remove('trasie'); void b.offsetWidth; b.classList.add('trasie'); }
       return;
     }
@@ -976,7 +978,7 @@ function hryZoznam() {
   const r0 = hore && rek(hore);
   return `<div class="ihrisko">
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
-    ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} hviezd spí. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
+    ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} ${slovoHviezdy(bodyUbudlo())} ${[2, 3, 4].includes(bodyUbudlo()) ? 'spia' : 'spí'}. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
       <span class="hr-obr">${OBR_HRY[hore.id]}</span>
