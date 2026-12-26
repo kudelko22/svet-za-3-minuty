@@ -3396,3 +3396,14 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
   Uložená plná dedinka a album z 5.18 sa po prechode nezmenili. Pri 4× spomalenom procesore 53 až 56 snímok/s (5.18 na širokej obrazovke 47 až 50). Merať na zásuvke, na batériu počítač výkon obmedzí. Spiaca maštaľ, 5 a 6 častí na polici, stavanie v prázdnej aj plnej dedinke: ako v 5.18.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari. Snímky „pred a po“ a budova: `518-zvieromix/oprava/` v poznámkach hlavnej session.
 - **Všimnuté, nemenené:** `admin.html` nemá v zozname mien hier Zvieromix (`HRY`, riadok 85).
+
+### 5.19: Zvieromix, animácie (vetva `claude/v519-zm-animacie-e9b9fb`, základ `932a3a7`, NENASADENÉ, nepushnuté)
+
+Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladanie sú bez zmeny.
+
+- **Chôdza:** `krok()` drží nohu na zemi na mieste, celú cestu prejde jedna animácia. Krok každého druhu nôh je v `ZM_KROK`, dosah hlavy v `ZM_NOS`. Žaba a klokan skáču cez `hopy()`, pod stropom s `nizko`.
+- **Skladačka pohybu pre prekážky:** `chod`, `skok`, `obluk`, `prikrc`, `dopad`, `vztyk`, `otoc`, `utek`, `potop`, `gula`. Nové prekážky skladať z nich; `podZem` nedovolí, aby hlava pri salte zašla pod zem.
+- **Kanály:** `Zm.anim` nemieša animácie, na jednom prvku platí posledná. Dráha je na `#zm-zv` (vždy cez `trasa()`), otočenie na `.zm-zi`, stlačenie a krok na `.zm-zb`. Dva pohyby naraz teda vždy na dva rôzne prvky.
+- **Po prehre** je hra hneď pripravená a návrat (`domov`) sa len prehrá, preto ho možno kedykoľvek prerušiť.
+- **Overené:** test, build, 14 prekážok výhra aj prehra s dvoma sadami mixov, prerušenia, obe verzie na telefóne, tablete a širokej obrazovke, vypnuté pohyby. Pri 4× spomalenom procesore 55,7 snímok/s, predtým 55,8.
+- **Neoverené:** skutočný telefón, iPhone a Safari, zvuky počúvaním. Postup spojenia s rozložením a kresbami je v `519-zm-animacie/poznamky.md` v poznámkach hlavnej session.
