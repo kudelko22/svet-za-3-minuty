@@ -1001,8 +1001,8 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
         if (!rie.length) ch("draha bez riesenia " + mal + (i + 1) + JSON.stringify(d));
         if (new Set(d.prek).size !== d.prek.length || d.pon.some(p => new Set(p).size !== p.length)) ch("opakovanie v drahe");
         if (mal ? d.prek.length !== 1 || Math.max(...poc) !== U.m || poc[ZM_VIE[d.prek[0]][0]] !== U.m : d.prek.length !== U.p || d.prek.length < 3 || d.prek.length > 5 || poc.some(n => n !== U.m) || rie.length > U.r) ch("tvar drahy " + mal + (i + 1) + JSON.stringify(d) + rie.length);
-        if (rie.length === zmMixy(d.pon).length) ch("draha bez moznosti prehrat"); if (!mal) vsetky.forEach(m => { if (zmChyba(d.prek, m) < 0) suhrn[zmKod(m)] = (suhrn[zmKod(m)] || 0) + 1; }); }); } });
-    const naj = Math.max(0, ...Object.values(suhrn)); if (naj > spolu * .2) ch("jeden mix riesi privela drah " + naj + "/" + spolu); }
+        if (rie.length === zmMixy(d.pon).length) ch("draha bez moznosti prehrat"); if (!mal && z <= 80) vsetky.forEach(m => { if (zmChyba(d.prek, m) < 0) suhrn[zmKod(m)] = (suhrn[zmKod(m)] || 0) + 1; }); }); } });
+    const naj = Math.max(0, ...Object.values(suhrn)); if (naj > spolu * .05) ch("jeden mix riesi privela drah " + naj + "/" + spolu); }
   // celá hra: zlý mix nič neukončí, dobrý dá hviezdy, posledné kolo odomkne ďalšiu úroveň; druhý spôsob má vlastné úrovne
   const klik = d => Zm.klik({ dataset: d }, d); st.dietaId = "zmtest"; st.body = 900;
   for (const [vek, mal] of [["mladsi", true], ["starsi", false]]) { st.vek = vek; Hra.start("zvieromix"); let h = st.hra;
@@ -1018,7 +1018,7 @@ Auto.ovladaj("stop"); if (st.auto) chyby.push("auto stop");
     if (mal && Zm.odomknute(false) !== 1) ch("urovne sa miesaju"); klik({ zm: "dalsi" }); if (h.uroven !== 2 || h.faza !== "sklad" || h.hotovo) ch("dalsia uroven"); Zm.stop(); }
   const a = Zm.album(); if (!a.length || new Set(a).size !== a.length || a.some(k => !/^[0-7]{3}$/.test(k)) || Zm.objav(zmZKodu(a[0]))) ch("album");
   klik({ zm: "spat" }); klik({ zm: "album" }); if (st.hra.faza !== "album" || !main.innerHTML.includes('data-zm="kus"') || !main.innerHTML.includes('data-zm="spat"')) ch("obrazovka albumu"); klik({ zm: "spat" }); if (st.hra.faza !== "vyber") ch("spat z albumu");
-  if (!Postup.hry().includes("zvieromix") || !Postup.hry().includes("zvieromix-v") || DedScena.hry().some(x => x.id === "zvieromix") || !HRY_VID().some(x => x.id === "zvieromix")) ch("zapojenie"); if (!rekordText("zvieromix").includes("14 hviezd")) ch("rekord text " + rekordText("zvieromix"));
+  if (!Postup.hry().includes("zvieromix") || !Postup.hry().includes("zvieromix-v") || DedScena.hry().some(x => x.id === "zvieromix") || !HRY_VID().some(x => x.id === "zvieromix")) ch("zapojenie"); if (rekordText("zvieromix", 14) !== "14 hviezd") ch("rekord text");
   Zm.stop(); window.Cloud = cloud0; st.hra = hra0; st.vek = vek0; st.dietaId = dieta0; st.body = b0; st.view = v0; render(); }
 /* DEDINKA 5.1: obrazovka (scéna, miesta vecí a hier, voľby, izba, smerovník) */
 { const ch = t => chyby.push("dedinka obrazovka: " + t), b0 = st.body, v0 = st.view;
@@ -1493,7 +1493,7 @@ new Function(src + `
 { const zle = [], ok = (c, t) => { if (!c && zle.length < 15) zle.push(t); }, J = Zluc.kan, D = '2026-12-25', P = o => Postup.cisti({ ...Postup.prazdny(), ...o });
   // všetko, čo appka pozná, prejde čistením a limitmi z pravidiel
   const vsetko = P({ mis: { hot: Object.fromEntries(MISIE.map(m => [m.id, D])), den: D, dnes: MISIE[0].id }, skup: Object.fromEntries(Object.keys(ANG_SKUPINY).map(g => [g, { n: 3, ch: 0 }])), hry: Object.fromEntries(Postup.hry().map(h => [h, 7])) });
-  ok(Object.keys(vsetko.mis.hot).length === MISIE.length && Object.keys(vsetko.skup).length === Object.keys(ANG_SKUPINY).length && Object.keys(vsetko.hry).length === HRY.length && HRY.length >= Object.keys(HRY51).length, 'niečo sa pri čistení stratilo');
+  ok(Object.keys(vsetko.mis.hot).length === MISIE.length && Object.keys(vsetko.skup).length === Object.keys(ANG_SKUPINY).length && Object.keys(vsetko.hry).length === Postup.hry().length && HRY.length >= Object.keys(HRY51).length, 'niečo sa pri čistení stratilo');
   ok(J(Postup.cisti(vsetko)) === J(vsetko) && J(Postup.cisti(null)) === J(Postup.prazdny()) && J(Postup.cisti({ mis: 5, ang: [], hry: { a: 'x', '../': 3 }, poc: -4, mu: 9 })) === J(P({ mu: 3 })), 'poškodený stav');
   // dve zariadenia: poradie nerozhoduje, opakovanie nič nepridá
   const z = P({ mis: { hot: { a1: '2026-12-20' }, den: '2026-12-20', dnes: 'a1' }, mu: 1, ang: { dni: { '2026-12-20': 2 }, den: '2026-12-20' }, skup: { farby: { n: 2, ch: 1 } }, hry: { pexeso: 12, sova: 5 }, ur: { tangram: 2 }, poc: 10 });

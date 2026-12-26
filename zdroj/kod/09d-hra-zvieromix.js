@@ -10,7 +10,7 @@ HRY.push({ id: 'zvieromix', n: 'Zvieromix', p: 'Zlož bláznivé zviera a pošli
 const ZM_VIE = {
   rieka: [2, ['kacka', 'zaba', 'koryt'], 'rieka'], jama: [2, ['zaba', 'klokan', 'macka'], 'jama'], plot: [2, ['macka', 'jezko'], 'kopa dreva'], medved: [2, ['macka', 'slon'], 'spiaci medveď'], bahno: [2, ['zirafa', 'slon'], 'bahno'],
   ohen: [0, ['slon'], 'oheň'], zvon: [0, ['zirafa', 'slon'], 'vysoký zvonec'], komare: [0, ['zaba', 'kacka'], 'komáre'], tma: [0, ['macka', 'jezko', 'klokan'], 'tmavá jaskyňa'], trava: [0, ['klokan', 'koryt', 'slon', 'kacka'], 'vysoká tráva'],
-  sisky: [1, ['koryt', 'jezko'], 'padajúce šišky'], vietor: [1, ['slon', 'zirafa', 'koryt'], 'silný vietor'], mraz: [1, ['klokan', 'macka', 'kacka'], 'mráz'], kopec: [1, ['jezko', 'koryt', 'zaba'], 'strmý kopec'],
+  sisky: [1, ['koryt', 'jezko', 'slon'], 'padajúce šišky'], vietor: [1, ['slon', 'zirafa'], 'silný vietor'], mraz: [1, ['klokan', 'macka', 'kacka', 'zaba'], 'mráz'], kopec: [1, ['jezko', 'koryt', 'zaba'], 'strmý kopec'],
 };
 const ZM_PREKAZKY = Object.keys(ZM_VIE);
 const zmZvladne = (p, mix) => ZM_VIE[p][1].includes(mix[ZM_VIE[p][0]]);
@@ -26,9 +26,9 @@ const ZM_PRECO = {
   'komare:zaba': 'Žaba vystrelí lepkavý jazyk rýchlejšie, než žmurkneš.', 'komare:kacka': 'Kačky jedia rastliny, ale aj hmyz.',
   'tma:macka': 'Mačke stačí oveľa menej svetla ako nám, aby videla.', 'tma:jezko': 'Ježko loví v noci. Cestu hľadá nosom a ušami.', 'tma:klokan': 'Veľa klokanov je najčulejších za šera a v noci.',
   'trava:klokan': 'Klokan sa pasie na tráve podobne ako krava.', 'trava:koryt': 'Suchozemské korytnačky jedia hlavne trávu a listy.', 'trava:slon': 'Slon zje za deň viac než sto kíl rastlín.', 'trava:kacka': 'Kačka si rada pochutná aj na tráve.',
-  'sisky:koryt': 'Pancier korytnačky je z kosti a rastie spolu s ňou.', 'sisky:jezko': 'Ježko má na chrbte niekoľko tisíc pichliačov.',
-  'vietor:slon': 'Veľký slon váži asi toľko ako štyri autá.', 'vietor:zirafa': 'Žirafa nie je len vysoká. Dospelý samec váži aj viac ako tonu.', 'vietor:koryt': 'Obrovské korytnačky vážia aj dvesto kíl.',
-  'mraz:klokan': 'Klokanie mláďa je v maminom vaku v teple.', 'mraz:macka': 'Mačku zohrieva hustá srsť.', 'mraz:kacka': 'Kačka má pod perím jemné páperie, ktoré hreje.',
+  'sisky:koryt': 'Pancier korytnačky je z kosti a rastie spolu s ňou.', 'sisky:slon': 'Slonia koža je miestami hrubá aj dva centimetre.', 'sisky:jezko': 'Ježko má na chrbte niekoľko tisíc pichliačov.',
+  'vietor:slon': 'Veľký slon váži asi toľko ako štyri autá.', 'vietor:zirafa': 'Žirafa nie je len vysoká. Dospelý samec váži aj viac ako tonu.',
+  'mraz:klokan': 'Klokanie mláďa je v maminom vaku v teple.', 'mraz:zaba': 'Niektoré žaby v zime zamrznú a na jar zase ožijú.', 'mraz:macka': 'Mačku zohrieva hustá srsť.', 'mraz:kacka': 'Kačka má pod perím jemné páperie, ktoré hreje.',
   'kopec:jezko': 'Keď sa ježko zľakne, zvinie sa do pichľavej gule.', 'kopec:koryt': 'Korytnačka z panciera nikdy nevylezie, je s ním zrastená.', 'kopec:zaba': 'Žaba má vlhkú a klzkú kožu, cez ktorú aj dýcha.',
 };
 
@@ -67,12 +67,13 @@ function zmDraha(mal, u, okrem = [], los = Math.random) {
   const pocet = zmMiesaj(U.p === 3 ? [1, 1, 1] : U.p === 4 ? [2, 1, 1] : [2, 2, 1], los);
   let zost = U.r; const prek = [], pon = [];
   for (let i = 0; i < 3; i++) {
-    const v = ZM_PREKAZKY.filter(p => ZM_VIE[p][0] === i), sady = pocet[i] === 1 ? v.map(p => [p]) : v.flatMap((a, x) => v.slice(x + 1).map(b => [a, b])).filter(s => zmSpolu(s).length);
-    const nove = sady.filter(s => !okrem.includes(s.join())), s = nah(nove.length ? nove : sady), vie = zmMiesaj(zmSpolu(s), los);
+    const v = ZM_PREKAZKY.filter(p => ZM_VIE[p][0] === i), sady = (pocet[i] === 1 ? v.map(p => [p]) : v.flatMap((a, x) => v.slice(x + 1).map(b => [a, b]))).filter(s => { const n = zmSpolu(s).length; return n && ZM_ZV.length - n >= U.m - 1; }); // musí mať riešenie aj dosť zlých možností
+    // najprv sa vyberie, kto to má zvládnuť, až potom prekážky, aby jedno zviera neriešilo väčšinu dráh
+    const kto = s => i + zmSpolu(s).join(), moz = [...new Set(sady.map(kto))], nove = moz.filter(k => !okrem.includes(k)), k = nah(nove.length ? nove : moz), s = nah(sady.filter(x => kto(x) === k)), vie = zmMiesaj(zmSpolu(s), los);
     const kolko = Math.min(vie.length, zost > 1 && los() < .5 ? 2 : 1); zost = Math.floor(zost / kolko);
     // návnady: zvládnu len časť prekážok (najprv tie), potom ostatné; ďalšie úplné riešenie sa medzi možnosti nesmie dostať
     const nav = zmMiesaj(ZM_ZV.filter(a => !zmSpolu(s).includes(a)), los).sort((a, b) => s.filter(p => ZM_VIE[p][1].includes(b)).length - s.filter(p => ZM_VIE[p][1].includes(a)).length);
-    prek.push(...s); pon.push(zmMiesaj([...vie.slice(0, kolko), ...nav.slice(0, U.m - kolko)], los)); okrem.push(s.join());
+    prek.push(...s); pon.push(zmMiesaj([...vie.slice(0, kolko), ...nav.slice(0, U.m - kolko)], los)); okrem.push(k);
   }
   return { prek: zmMiesaj(prek, los), pon };
 }
@@ -131,11 +132,11 @@ const Zm = {
     if (st.hra !== h || h.faza !== 'bezi') return;
     const d = h.drahy[h.i];
     if (h.vysl.ok) {
-      const p = d.prek[Math.floor(Math.random() * d.prek.length)]; h.hv = zmHviezdy(h.pokus); h.skore += h.hv; h.faza = 'hotovo'; h.preco = ZM_PRECO[p + ':' + h.mix[ZM_VIE[p][0]]];
+      const p = d.prek[Math.floor(Math.random() * d.prek.length)]; h.hv = zmHviezdy(h.pokus); h.skore += h.hv; h.faza = 'hotovo'; h.kam = -1; h.preco = ZM_PRECO[p + ':' + h.mix[ZM_VIE[p][0]]];
       Haptika.hraj('spravne'); mudraHra('oslava', 1400); obnovStavHry(); this.obnov(); return;
     }
     const cast = ZM_VIE[d.prek[h.vysl.kde]][0]; if (!h.zle[cast].includes(h.mix[cast])) h.zle[cast].push(h.mix[cast]);
-    h.pokus++; h.kam = h.vysl.kde; h.faza = 'sklad'; mudraHra('povzbudenie'); this.obnov();
+    h.pokus++; h.kam = h.vysl.kde; h.faza = 'sklad'; mudraHra('povzbudenie'); this.naZaciatok(h);
   },
   dalej() {
     const h = st.hra; if (!h || h.faza !== 'hotovo' || h.hotovo) return; Hlas.stop();
@@ -169,9 +170,9 @@ const Zm = {
   html(h) {
     const uvod = h.faza === 'vyber' || h.faza === 'album';
     return `<div class="zm zm-f-${h.faza}" id="zm">${zmDefs()}<div class="zm-javisko" id="zm-jav">
-      <svg class="zm-obloha" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g class="zm-slnko"><circle cx="352" cy="44" r="25" fill="#FFC533" stroke="var(--dk)" stroke-width="3.500"/><path d="M340 34a16 16 0 0 1 10-7" ${ZC} stroke="#FFE9A8" stroke-width="4.500"/></g>
-        <g class="zm-mesiac"><circle cx="352" cy="44" r="25" fill="#FFF0C9" stroke="var(--dk)" stroke-width="3.500"/><circle cx="343" cy="36" r="4.500" fill="#E8D3A0"/><circle cx="358" cy="52" r="6" fill="#E8D3A0"/><circle cx="361" cy="34" r="3" fill="#E8D3A0"/><g fill="#FFF0C9"><circle cx="60" cy="30" r="2"/><circle cx="118" cy="64" r="1.600"/><circle cx="176" cy="22" r="2.200"/><circle cx="236" cy="54" r="1.600"/><circle cx="292" cy="24" r="1.800"/><circle cx="20" cy="82" r="1.600"/></g></g>
-        <g fill="var(--zm-oblak)"><path d="M58 74a13 13 0 0 1 4-25a18 18 0 0 1 34-4a15 15 0 0 1 14 29z"/><path d="M216 96a10 10 0 0 1 3-19a14 14 0 0 1 26-3a12 12 0 0 1 11 22z"/></g></svg>
+      <svg class="zm-obloha" viewBox="0 0 400 200" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g class="zm-slnko" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFC533" stroke="var(--dk)" stroke-width="3.500"/><path d="M340 34a16 16 0 0 1 10-7" ${ZC} stroke="#FFE9A8" stroke-width="4.500"/></g>
+        <g class="zm-mesiac" transform="translate(-292 48)"><circle cx="352" cy="44" r="25" fill="#FFF0C9" stroke="var(--dk)" stroke-width="3.500"/><circle cx="343" cy="36" r="4.500" fill="#E8D3A0"/><circle cx="358" cy="52" r="6" fill="#E8D3A0"/><circle cx="361" cy="34" r="3" fill="#E8D3A0"/><g fill="#FFF0C9" transform="translate(300 -40)"><circle cx="60" cy="30" r="2"/><circle cx="118" cy="64" r="1.600"/><circle cx="176" cy="22" r="2.200"/><circle cx="236" cy="54" r="1.600"/><circle cx="292" cy="24" r="1.800"/><circle cx="20" cy="82" r="1.600"/></g></g>
+        <g fill="var(--zm-oblak)" transform="translate(98 44)"><path d="M58 74a13 13 0 0 1 4-25a18 18 0 0 1 34-4a15 15 0 0 1 14 29z"/><path d="M216 96a10 10 0 0 1 3-19a14 14 0 0 1 26-3a12 12 0 0 1 11 22z"/></g></svg>
       <div class="zm-mierka" id="zm-mierka"><div class="zm-kopce" id="zm-kopce"><svg class="zm-s" aria-hidden="true"><path d="M-900 60V-60C-820-130-720-130-640-62C-560-150-420-150-330-54C-240-130-120-128-40-48C60-150 220-140 300-50C380-122 500-120 580-52C680-150 830-140 910-50C1000-126 1120-120 1200-52C1300-146 1440-140 1530-50C1620-120 1740-116 1820-60V60Z" fill="var(--zm-kopec1)"/><path d="M-900 60V-20C-780-80-640-78-520-18C-400-84-220-84-100-16C40-86 220-80 340-18C470-82 640-82 760-16C900-84 1080-80 1200-18C1340-82 1500-78 1620-18C1700-50 1760-52 1820-40V60Z" fill="var(--zm-kopec2)"/></svg></div>
         <div class="zm-svet" id="zm-svet">${uvod ? this.uvodSvet() : this.svetHtml(h)}</div></div>
       <div class="zm-lista" id="zm-lista">${this.listaHtml(h)}</div>
@@ -197,13 +198,13 @@ const Zm = {
   flakS: '<svg class="zm-flak-m" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-14-2C-18-12-6-16-2-11C2-19 14-14 11-6C19-4 16 8 8 7C8 15-4 17-6 9C-14 13-19 3-14-2Z" fill="#8A6044" stroke="var(--dk)" stroke-width="2.600"/><path d="M-6-4q4-4 8-2" fill="none" stroke="#C49A74" stroke-width="2.600" stroke-linecap="round"/></svg>',
   spodokHtml(h) {
     if (h.faza === 'vyber') { const mam = this.odomknute(h.mal);
-      return `<div class="zm-sposob" role="group" aria-label="Ako chceš hrať">${[['m', 'Jedna prekážka', ['rieka']], ['s', 'Celá dráha', ['ohen', 'jama', 'mraz']]].map(([k, t, p]) => `<button data-zm="sposob" data-m="${k}" aria-pressed="${(k === 'm') === h.mal}"><span class="zm-sp-o">${p.map(zmPrekObr).join('')}</span><b>${t}</b></button>`).join('')}</div>
+      return `<div class="zm-sposob" role="group" aria-label="Ako chceš hrať">${[['m', 'Jedna prekážka', ['medved']], ['s', 'Celá dráha', ['ohen', 'rieka', 'zvon']]].map(([k, t, p]) => `<button data-zm="sposob" data-m="${k}" aria-pressed="${(k === 'm') === h.mal}"><span class="zm-sp-o">${p.map(zmPrekObr).join('')}</span><b>${t}</b></button>`).join('')}</div>
         <div class="zm-urovne">${ZM_UROVNE[h.mal ? 'm' : 's'].map((_, i) => { const n = i + 1, zam = n > mam; return `<button class="zm-ur${zam ? ' zamk' : ''}${n === mam ? ' teraz' : ''}" data-zm="ur" data-u="${n}"${zam ? ' disabled' : ''} aria-label="Úroveň ${n}${zam ? ', zamknutá' : ''}">${zam ? ikn('zamok') : `<b>${n}</b>`}</button>`; }).join('')}</div>`; }
     if (h.faza === 'album') { const a = this.album(), str = h.strana, moje = a.filter(k => ZM_ZV[+k[0]] === str), zv = i => a.filter(k => +k[0] === i).length;
       return `<div class="zm-strany" role="group" aria-label="Hlava">${ZM_ZV.map((z, i) => `<button data-zm="strana" data-a="${z}" aria-pressed="${z === str}" aria-label="${esc(ZM_MENO[z][1])}, ${zv(i)} z 64">${zmCastObr(0, z)}<small class="cis">${zv(i)}</small></button>`).join('')}</div>
         <div class="zm-luka">${moje.map(k => `<button data-zm="kus" data-k="${k}">${zmObr(zmZKodu(k), 'n')}<span>${esc(zmMeno(zmZKodu(k)))}</span></button>`).join('')}${Array.from({ length: Math.min(64 - moje.length, moje.length ? 3 : 6) }, () => `<span class="zm-tien" aria-hidden="true">?</span>`).join('')}</div>`; }
     if (h.faza === 'hotovo') return `<div class="zm-koniec"><h2 class="n1">${esc(zmMeno(h.mix))}</h2>${h.vysl.nove ? `<span class="pec zm-novy">Nové v albume</span>` : ''}
-      <span class="zm-hv" aria-label="${h.hv} ${slovoHviezdy(h.hv)}">${[1, 2, 3].map(i => `<i class="${i <= h.hv ? 'ma' : ''}" style="--i:${i}">${STAR(i <= h.hv ? 'var(--sun)' : 'var(--sand)')}</i>`).join('')}</span>
+      <span class="zm-hv" aria-label="${h.hv} ${slovoHviezdy(h.hv)}">${[1, 2, 3].map(i => `<i class="${i <= h.hv ? 'ma' : ''}" style="--i:${i}">${STAR(i <= h.hv ? 'var(--sun)' : 'var(--zm-prazd)')}</i>`).join('')}</span>
       <p class="zm-preco">${esc(h.preco)}<button class="citaj zm-citaj" data-zm="citaj" aria-label="Prečítať nahlas">${ikn('zvuk')}</button></p>
       <button class="btn zm-dalej" data-zm="dalej" aria-label="Ďalej">${ikn('hraj')}Ďalej</button></div>`;
     return this.policaHtml(h);
@@ -220,6 +221,13 @@ const Zm = {
   spodok(h) { const el = zmEl('zm-dole'); if (el) { el.innerHTML = this.spodokHtml(h); el.classList.remove('bezi'); } this.rozmer(); },
   lista(h) { const el = zmEl('zm-lista'); if (el) el.innerHTML = this.listaHtml(h); },
   meno(t) { const el = zmEl('zm-meno'); if (el) { el.textContent = t; el.classList.toggle('je', !!t); } },
+  // po páde: svet ostáva, vrátia sa len pohnuté veci, zviera a kamera (celé prekreslenie by na slabšom telefóne zaseklo)
+  naZaciatok(h) {
+    const el = zmEl('zm-svet'); if (!el || !el.querySelectorAll || !el.querySelector('.zm-vec, .zm-seg')) { this.obnov(); return; }
+    this.stop(); zmEl('zm').className = 'zm zm-f-sklad'; el.querySelectorAll('.zm-vec').forEach(v => { v.style.transform = v.style.opacity = ''; }); el.querySelectorAll('.zm-kaluz').forEach(v => v.remove());
+    this.x = this.y = 0; this.zviera(h.mix); this.kamera(0, 500, 'ease-in-out'); this.lista(h); this.polica(h);
+    document.querySelectorAll('#zm-dole .zm-vyb').forEach(b => { const c = +b.dataset.c, a = b.dataset.a; if (h.zle[c].includes(a) && !b.querySelector('.zm-flak-m')) { b.insertAdjacentHTML('beforeend', this.flakS); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', nevyšlo'); } });
+  },
   // nové kolo alebo návrat po pokuse: prekreslí celú hru (svet je iný), inak sa mení len to, čo treba
   obnov() {
     const h = st.hra, el = zmEl('zm'); if (!h || !h.zm || !el) return;
@@ -238,8 +246,14 @@ const Zm = {
   },
   rozmer() {
     const j = zmEl('zm-jav'), m = zmEl('zm-mierka'); if (!j || !m || !j.clientWidth) return;
-    const w = j.clientWidth, v = j.clientHeight; this.u = Math.min(v / 338, w / 430); this.sir = w / this.u;
+    const w = j.clientWidth, v = j.clientHeight; this.u = Math.min(v / this.vyska(), w / 400); this.sir = w / this.u;
+    const kop = zmEl('zm-kopce'); if (kop && kop.style.setProperty) kop.style.setProperty('--kop', Math.max(1, Math.min(2.1, v / this.u / 330)).toFixed(2)); // vysoké javisko má vyššie kopce
     m.style.transform = `scale(${this.u.toFixed(4)})`; m.style.top = Math.round(v - Math.max(52, Math.min(v * .19, 58 * this.u))) + 'px';
+  },
+  // koľko jednotiek na výšku treba, aby sa zmestilo aj najvyššie zviera, ktoré sa dá v kole zložiť
+  vyska() {
+    const h = st.hra, d = h.drahy[h.i], uvod = h.faza === 'vyber' || h.faza === 'album' || !d, k = uvod ? h.ukaz.join() : h.i + '|' + d.pon.join('|'); if (this.vk === k) return this.vv;
+    const z = (uvod ? [h.ukaz] : zmMixy(d.pon)).reduce((m, x) => Math.max(m, -zmRam(x)[1]), 0); this.vk = k; return (this.vv = Math.max(338, Math.round(z * 1.04 + 78 + (!uvod && z > 180 ? d.prek.includes('plot') ? 100 : d.prek.includes('kopec') ? 84 : 0 : 0))));
   },
   ciel(h) { return this.stred(h.drahy[h.i].prek.length - 1) + 290; },
 
@@ -260,7 +274,7 @@ const Zm = {
   $(v) { const el = zmEl('zm-zv'); return el && el.querySelectorAll ? [...el.querySelectorAll(v)] : []; },
   tvar(t) { this.$('.zm-zb').forEach(e => { e.className = `zm-zb zm-tv-${t}${e.classList.contains('blatove') ? ' blatove' : ''}${e.classList.contains('sadze') ? ' sadze' : ''}`; }); },
   miesto(x, y) { this.x = x; this.y = y; const el = zmEl('zm-zv'); if (el) el.style.transform = `translate(${x}px, ${y}px)`; },
-  kamX(x) { return x - 105 - Math.max(0, (this.sir - 430) * .36); },
+  kamX(x) { return x - 103 - Math.max(0, (this.sir - 400) * .36); },
   kamera(x, ms = 0, e = 'linear') {
     const s = zmEl('zm-svet'), k = zmEl('zm-kopce'), z = this.k, na = this.kamX(x); this.k = na; if (!s || !k) return;
     s.style.transform = `translateX(${-na}px)`; k.style.transform = `translateX(${-na * .3}px)`;
@@ -296,12 +310,12 @@ const Zm = {
   async chod(x, o = {}) {
     const h = st.hra, N = ZM_KROK[h.mix[2]], y = o.y ?? this.y, ms = o.ms || Math.max(260, Math.abs(x - this.x) / (N.rych * (o.rych || 1)) * 1000), z = { x: this.x, y: this.y };
     this.krok(h.mix, ms, o); this.miesto(x, y); this.anim(zmEl('zm-zv'), [{ transform: `translate(${z.x}px, ${z.y}px)` }, { transform: `translate(${x}px, ${y}px)` }], ms, { e: o.e || 'linear' });
-    if (!o.stoj) this.kamera(Math.max(0, x), ms, o.e || 'linear'); await this.cas(ms);
+    if (!o.stoj) this.kamera(Math.max(-95, x), ms, o.e || 'linear'); await this.cas(ms);
   },
   // skok alebo let oblúkom
   async obluk(x, y, vys, ms, o = {}) {
     const z = { x: this.x, y: this.y }, kf = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return { transform: `translate(${(z.x + (x - z.x) * t).toFixed(1)}px, ${(z.y + (y - z.y) * t - vys * 4 * t * (1 - t)).toFixed(1)}px)` }; });
-    this.miesto(x, y); this.anim(zmEl('zm-zv'), kf, ms, { e: 'linear' }); if (!o.stoj) this.kamera(Math.max(0, x), ms, 'ease-in-out'); await this.cas(ms);
+    this.miesto(x, y); this.anim(zmEl('zm-zv'), kf, ms, { e: 'linear' }); if (!o.stoj) this.kamera(Math.max(-95, x), ms, 'ease-in-out'); await this.cas(ms);
   },
   nohyVon(ms) { this.hr('.zm-nz > svg', [{ transform: 'rotate(0)' }, { transform: 'rotate(48deg)', offset: .35 }, { transform: 'rotate(-14deg)', offset: .85 }, { transform: 'rotate(0)' }], ms); this.hr('.zm-np > svg', [{ transform: 'rotate(0)' }, { transform: 'rotate(-38deg)', offset: .35 }, { transform: 'rotate(-20deg)', offset: .85 }, { transform: 'rotate(0)' }], ms); },
   vec(i, m) { return zmEl(`zmv-${i}-${m}`); },
@@ -335,7 +349,7 @@ const Zm = {
       const zv = uv ? st.hra.ukaz : m, T = zv[1] ? ZM_TELO[zv[1]] : { krk: [38, -14] }, [px, py] = ZM_HLAVA[a].pysk, X = this.x + T.krk[0] + px, Y = this.y + cy + T.krk[1] + py;
       if (a === 'slon') { this.hlava([{ transform: 'none' }, { transform: 'rotate(-34deg)', offset: .3 }, { transform: 'rotate(-30deg)', offset: .75 }, { transform: 'none' }], 1000); await this.cas(300); Zvuk.play('zm-strek'); this.cast(X + 4, Y - 74, 'voda', 12, { uhol: -.9, sirka: .8, sila: 80, pad: 120, d: 30, ms: 700 }); await this.cas(700); }
       else if (a === 'zaba') { await this.jazyk(X, Y, 90, -14); }
-      else if (a === 'kacka') { this.hlava([{ transform: 'none' }, { transform: 'translate(16px, 8px) rotate(14deg)', offset: .25 }, { transform: 'none', offset: .5 }, { transform: 'translate(16px, 8px) rotate(14deg)', offset: .75 }, { transform: 'none' }], 620); await this.cas(640); }
+      else if (a === 'kacka') { this.hlava([{ transform: 'none' }, { transform: 'translate(9px, 5px) rotate(13deg)', offset: .25 }, { transform: 'none', offset: .5 }, { transform: 'translate(9px, 5px) rotate(13deg)', offset: .75 }, { transform: 'none' }], 620); await this.cas(640); }
       else if (a === 'jezko') { this.hlava([0, 7, -5, 7, -5, 0].map((r, i) => ({ transform: `rotate(${r}deg) translateX(${i % 2 * 5}px)` })), 760); await this.cas(780); }
       else if (a === 'zirafa') { this.hlava([{ transform: 'none' }, { transform: 'scale(.94, 1.34)', offset: .35 }, { transform: 'scale(.95, 1.3) rotate(4deg)', offset: .7 }, { transform: 'none' }], 1000); await this.cas(1020); }
       else if (a === 'koryt') { this.hlava([{ transform: 'none' }, { transform: 'translate(-26px, 14px) scale(.7)', offset: .3 }, { transform: 'translate(-26px, 14px) scale(.7)', offset: .5 }, { transform: 'translate(8px, -3px)', offset: .8 }, { transform: 'none' }], 900); await this.cas(920); }
@@ -491,7 +505,7 @@ const Zm = {
       for (const j of por) { const X = this.x + T.krk[0] + px, Y = this.y + this.cy + T.krk[1] + py, tx = c + M[j][1], ty = M[j][2]; if (tx - X > 150) await this.chod(tx - T.krk[0] - px - 90, { ticho: true });
         const X2 = this.x + T.krk[0] + px, dx = tx - X2, dy = ty - Y;
         if (a === 'zaba') { const t = this.jazyk(X2, Y, Math.hypot(dx + 34, dy) - 34, Math.atan2(dy, dx + 34) * 180 / Math.PI); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: .45 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.4)`, opacity: 1, offset: .96 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.4)`, opacity: 0 }], 270, { drz: true, e: 'linear' }); await t; }
-        else { const hx = Math.max(10, Math.min(70, dx)), hy = Math.max(-90, Math.min(60, dy)); this.hlava([{ transform: 'none' }, { transform: `translate(${hx}px, ${hy}px)`, offset: .5 }, { transform: 'none' }], 260); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: `translate(${hx - dx}px, ${hy - dy}px) scale(.8)`, opacity: 1, offset: .48 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.3)`, opacity: 0 }], 260, { drz: true, e: 'linear' }); setTimeout(() => Zvuk.play('pop'), 120); await this.cas(270); } }
+        else { const hx = Math.max(6, Math.min(16, dx)), hy = Math.max(-14, Math.min(10, dy)); this.hlava([{ transform: 'none' }, { transform: `translate(${hx}px, ${hy}px)`, offset: .5 }, { transform: 'none' }], 260); this.anim(K[j], [{ transform: 'none', opacity: 1 }, { transform: `translate(${hx - dx}px, ${hy - dy}px) scale(.8)`, opacity: 1, offset: .48 }, { transform: `translate(${-dx}px, ${-dy}px) scale(.3)`, opacity: 0 }], 260, { drz: true, e: 'linear' }); setTimeout(() => Zvuk.play('pop'), 120); await this.cas(270); } }
       this.tvar('r'); this.hr('.zm-telo > svg', [{ transform: 'none' }, { transform: 'scale(1.1, 1.06)', offset: .5 }, { transform: 'none' }], 460); await this.cas(300); await this.chod(c + 146); return;
     }
     await this.chod(c - 34, { ms: 500 }); this.tvar('s'); const ty = this.cy - 40;
@@ -533,7 +547,7 @@ const Zm = {
     if (ok) { this.cele([{ transform: 'none' }, { transform: 'rotate(2deg)' }, { transform: 'none' }], 1900); this.cast(this.x + 90, this.cy - 20, 'dym', 3, { sila: 30, pad: -14, ms: 900, d: 300 }); await this.chod(c + 148, { ms: Math.max(1500, 288 / ZM_KROK[mix[2]].rych * 1000) }); return; }
     await this.chod(c - 14, { ms: 800, per: 1.2 }); this.tvar('s'); this.cele(Array.from({ length: 15 }, (_, k) => ({ transform: `translateX(${k % 2 ? 4 : -4}px)` })), 900, { e: 'linear' }); await this.cas(920); // drkoce sa
     const el = this.$('.zm-zi')[0], vyska = -(this.cy - 84); let L; if (el && el.appendChild) { L = document.createElement('span'); L.className = 'zm-lad'; L.innerHTML = `<svg class="zm-s" aria-hidden="true"><path d="M-104 0V${-vyska + 14}L-88 ${-vyska}H136L150 ${-vyska + 16}V0Z" fill="#BFE6FA" opacity=".72"/><path d="M-104 0V${-vyska + 14}L-88 ${-vyska}H136L150 ${-vyska + 16}V0Z" fill="none" ${ZK}/><path d="M-86-30V${-vyska + 30}M-70 ${-vyska + 60}L-34 ${-vyska + 18}M96-26L132-66" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`; el.appendChild(L); this.anim(L, [{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240); }
-    Zvuk.play('zm-cvak'); await this.cas(620); this.cele([{ transform: 'none' }, { transform: 'rotate(-5deg)', offset: .3 }, { transform: 'none' }], 500); const x = c - 214, z = this.x; this.miesto(x, 0); this.anim(zmEl('zm-zv'), [{ transform: `translate(${z}px, 0)` }, { transform: `translate(${x}px, 0)` }], 1000, { e: 'cubic-bezier(.4, 0, .9, .6)' }); this.kamera(Math.max(0, x), 1000); Zvuk.play('whoosh'); await this.cas(1000);
+    Zvuk.play('zm-cvak'); await this.cas(620); this.cele([{ transform: 'none' }, { transform: 'rotate(-5deg)', offset: .3 }, { transform: 'none' }], 500); const x = c - 214, z = this.x; this.miesto(x, 0); this.anim(zmEl('zm-zv'), [{ transform: `translate(${z}px, 0)` }, { transform: `translate(${x}px, 0)` }], 1000, { e: 'cubic-bezier(.4, 0, .9, .6)' }); this.kamera(Math.max(-95, x), 1000); Zvuk.play('whoosh'); await this.cas(1000);
     if (L) L.remove(); this.tras(8); this.cast(x + 20, -60, 'lad', 14, { sila: 120, okolo: 100, ms: 800 }); await this.zuch(x - 40, mix, 60);
   },
   async kopec(ok, c, i, a, mix) {

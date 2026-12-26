@@ -132,11 +132,11 @@ function zmRam(m) { const [h, t, n] = m, top = zmVyska(t, n) - ZM_TELO[t].krk[1]
 const zmObr = (m, tvar, e = '') => `<svg class="zm-obr" viewBox="${zmRam(m).join(' ')}" aria-hidden="true" ${e}>${zmZviera(m, tvar)}</svg>`;
 // obrázok jednej časti na policu
 const zmCastObr = (cast, a) => {
-  if (cast === 1) return `<svg class="zm-obr" viewBox="${a === 'klokan' ? -120 : -100} -66 ${a === 'klokan' ? 196 : 186} 118" aria-hidden="true">${zmTeloS(a)}</svg>`;
+  if (cast === 1) return `<svg class="zm-obr" viewBox="${a === 'klokan' ? -120 : -100} -66 ${a === 'klokan' ? 196 : 186} 118" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${zmTeloS(a)}</svg>`;
   if (cast === 0) { const r = { slon: [-54, -72, 176, 132], zaba: [-24, -80, 122, 110], kacka: [-26, -112, 118, 134], jezko: [-42, -72, 146, 104], zirafa: [-42, -164, 132, 186], koryt: [-24, -72, 108, 98], klokan: [-32, -98, 126, 128], macka: [-38, -72, 116, 102] }[a];
-    return `<svg class="zm-obr zm-tv-n" viewBox="${r.join(' ')}" aria-hidden="true">${zmKrkS(a)}${zmHlavaS(a)}</svg>`; }
+    return `<svg class="zm-obr zm-tv-n" viewBox="${r.join(' ')}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${zmKrkS(a)}${zmHlavaS(a)}</svg>`; }
   const L = ZM_NOHY[a], h = L.h, lx = { klokan: -52, zaba: -76, slon: -62, kacka: -40 }[a] || -52, sir = { klokan: 118, zaba: 150, slon: 128, kacka: 92 }[a] || 112, xs = L.n === 2 ? [[8, 'p', true], [-14, 'p', false]] : [[-22, 'z', true], [38, 'p', true], [-34, 'z', false], [24, 'p', false]];
-  return `<svg class="zm-obr" viewBox="${lx} ${a === 'klokan' ? -34 : -14} ${sir} ${h + (a === 'klokan' ? 40 : 20)}" aria-hidden="true">${xs.map(([x, k, d]) => `<g transform="translate(${x} 0)">${zmNohaS(a, k, d)}</g>`).join('')}</svg>`;
+  return `<svg class="zm-obr" viewBox="${lx} ${a === 'klokan' ? -34 : -14} ${sir} ${h + (a === 'klokan' ? 40 : 20)}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${xs.map(([x, k, d]) => `<g transform="translate(${x} 0)">${zmNohaS(a, k, d)}</g>`).join('')}</svg>`;
 };
 
 /* ---------- prekážky ----------
@@ -198,4 +198,4 @@ const zmPrekS = id => zmKus('p-' + id, () => ZM_PREK[id].zad());
 const zmPredS = id => zmKus('q-' + id, () => ZM_PREK[id].pred ? ZM_PREK[id].pred() : '');
 const zmVeciS = id => ZM_PREK[id].veci ? ZM_PREK[id].veci() : [];
 // celá prekážka ako stojaci obrázok (mapa dráhy)
-const zmPrekObr = id => `<svg class="zm-obr" viewBox="${{ zvon: '-120 -236 240 262', sisky: '-130 -226 250 262', tma: '-155 -232 310 262' }[id] || '-125 -190 250 230'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${zmPrekS(id)}${zmVeciS(id).filter(v => v[0] !== 'zobudeny').map(([, x, y, s]) => `<g transform="translate(${x} ${y})">${s}</g>`).join('')}${zmPredS(id)}</svg>`;
+const zmPrekObr = id => `<svg class="zm-obr" viewBox="${{ vietor: '-60 -212 212 212', zvon: '-120 -236 240 262', sisky: '-104 -224 172 172', tma: '-155 -232 310 262', rieka: '-108 -78 216 200', jama: '-108 -78 216 200', bahno: '-124 -96 248 200', komare: '-105 -165 210 200', medved: '-125 -165 250 200' }[id] || '-125 -190 250 230'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${zmPrekS(id)}${zmVeciS(id).filter(v => v[0] !== 'zobudeny').map(([, x, y, s]) => `<g transform="translate(${x} ${y})">${s}</g>`).join('')}${zmPredS(id)}</svg>`;

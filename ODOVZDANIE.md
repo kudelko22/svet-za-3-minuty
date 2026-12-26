@@ -3330,3 +3330,18 @@ Prekreslených všetkých 233 obrázkov tém (`obrazky.js`, 13 `en-*` v `anglict
   `video/**` už vo `firebase.json` je, z `.gitignore` treba zachovať dva riadky `video/*` a `!video/README.md`.
 - **Námety, nie chyby zlúčenia (rovnako v 5.16):** na tablete naležato zaberá obrázok v misii a v Režime do auta skoro celú obrazovku.
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari, prihlásenie cez Google.
+
+## Zvieromix (hra pre 5.18, vetva claude/v518-zvieromix-ba1b71, nenasadené)
+
+Nová hra: dieťa zloží zviera z hlavy, tela a nôh a pošle ho na prekážkovú dráhu. Dva spôsoby, úvodný podľa veku, prepnúť sa dá vždy:
+„Jedna prekážka“ (8 úrovní) a „Celá dráha“ (8 úrovní, 3 až 5 prekážok, jedno zviera). 8 zvierat = 512 mixov, 14 prekážok, album.
+
+- **Súbory:** `zdroj/kod/09d-hra-zvieromix-kresby.js` (kresby), `09d-hra-zvieromix.js` (pravidlá, mená, úrovne, hra), `zdroj/styly/78-hra-zvieromix.css`.
+  Malé vstupy: `appka.html`, `09-hry.js` (štart, stav, rekord, výsledok, Späť v albume), `22-zaklad-udalosti.js` (`data-zm`),
+  `17b-postup-v-ucte.js` (`zvieromix-v` = úrovne celej dráhy), `26-dedinka-scena.js` (`bezBudovy`), testy v `test.js`.
+- **Dedinka:** hra nemá budovu (`bezBudovy: true`), v zozname hier je za 360 hviezd. Miesta ostatných budov sa neposunuli.
+- **Účet:** rekord a úrovne idú do účtu ako pri iných hrách, `firestore.rules` bez zmeny. Album (`zm-album-<dieťa>`) a zvolený spôsob
+  (`zm-sposob-<dieťa>`) sú len v zariadení. Na album v účte by bol potrebný nový údaj, ktorý sa spája zjednotením, nie cez maximum.
+- **Riešenie je zaručené:** `zmDraha()` skladá dráhu od riešenia, test prejde 300 losovaní každej úrovne v oboch spôsoboch.
+- **Zvuky:** volá `zm-cvak, zm-ozije, zm-krok, zm-skok, zm-plav, zm-kotul, zm-strek, zm-blato, zm-prekazka, zm-ciel, zm-album`; kým nie sú, je ticho.
+- **Pri zlúčení:** zvýšiť verziu a cache, doplniť `NOVINKY`, znova `build`.
