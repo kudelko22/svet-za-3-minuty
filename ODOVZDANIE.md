@@ -3397,9 +3397,20 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari. Snímky „pred a po“ a budova: `518-zvieromix/oprava/` v poznámkach hlavnej session.
 - **Všimnuté, nemenené:** `admin.html` nemá v zozname mien hier Zvieromix (`HRY`, riadok 85).
 
-## 5.19: Zvieromix, ovládanie a rozloženie (vetva `claude/v519-zm-ui-97bc69`, základ `932a3a7`, NENASADENÉ, čaká na spojenie)
+## 5.19: Zvieromix, ovládanie a rozloženie (vetva `claude/v519-zm-ui-97bc69`, základ `932a3a7`, spojené v 5.19 nižšie)
 
 - **Pás dráhy** (`#zm-trat`) je mimo javiska, zviera ani konár ho neprekryje. Meno je na tabuľke `#zm-meno`, ktorá je priamo v `#zm`.
 - **Police:** použitá časť ostáva farebná v žltom výklenku; po neúspechu je výklenok aj polica červená a blato s krížikom je na časti, na zvierati aj pri prekážke. `tesne()` oreže časti podľa kresby.
 - **Rozostupy:** `stred(i)` a `ciel(h)` závisia od ponúknutých hláv (`start()`, `ZM_LAVY`), nikdy ich nenahrádzať číslom. V cieli stojí zviera až za bránou (`kamCiel`).
 - **Overené** na ukážke bez prihlásenia: 320, 360, 390 (780 aj 844), 667×375, 844×390, 800×1280, 1280×800, 1440, deň aj noc; 14 prekážok výhra aj prehra ťuknutiami, celé úrovne oboch verzií. Neoverené: skutočný telefón, tablet a Safari.
+
+### 5.19: Zvieromix, animácie (vetva `claude/v519-zm-animacie-e9b9fb`, základ `932a3a7`, NENASADENÉ, nepushnuté)
+
+Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladanie sú bez zmeny.
+
+- **Chôdza:** `krok()` drží nohu na zemi na mieste, celú cestu prejde jedna animácia. Krok každého druhu nôh je v `ZM_KROK`, dosah hlavy v `ZM_NOS`. Žaba a klokan skáču cez `hopy()`, pod stropom s `nizko`.
+- **Skladačka pohybu pre prekážky:** `chod`, `skok`, `obluk`, `prikrc`, `dopad`, `vztyk`, `otoc`, `utek`, `potop`, `gula`. Nové prekážky skladať z nich; `podZem` nedovolí, aby hlava pri salte zašla pod zem.
+- **Kanály:** `Zm.anim` nemieša animácie, na jednom prvku platí posledná. Dráha je na `#zm-zv` (vždy cez `trasa()`), otočenie na `.zm-zi`, stlačenie a krok na `.zm-zb`. Dva pohyby naraz teda vždy na dva rôzne prvky.
+- **Po prehre** je hra hneď pripravená a návrat (`domov`) sa len prehrá, preto ho možno kedykoľvek prerušiť.
+- **Overené:** test, build, 14 prekážok výhra aj prehra s dvoma sadami mixov, prerušenia, obe verzie na telefóne, tablete a širokej obrazovke, vypnuté pohyby. Pri 4× spomalenom procesore 55,7 snímok/s, predtým 55,8.
+- **Neoverené:** skutočný telefón, iPhone a Safari, zvuky počúvaním. Postup spojenia s rozložením a kresbami je v `519-zm-animacie/poznamky.md` v poznámkach hlavnej session.
