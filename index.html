@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-RuTvMdWVxfVqriPjYKXN4Je1iggiKMwrtdZDyM3jQlI=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Yig5mkbLVIeR3RnAV5BFxcpdAwO15TjMfrEJI5gALkI=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5583,7 +5583,7 @@ body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .h
 .zm-flak-m { position: absolute; right: -2px; bottom: -4px; width: 30px; height: 30px; z-index: 2; pointer-events: none; }
 .zm-vyb .zm-flak-m { right: 2px; bottom: 2px; width: 36px; height: 36px; }
 .zm-dole.bezi .zm-police { opacity: .55; }
-.zm-start { position: absolute; right: 14px; top: -46px; z-index: 3; display: grid; place-items: center; width: 74px; height: 74px; padding: 0 0 4px 4px; border: var(--obrys); border-color: var(--dk); border-radius: 50%; background: var(--sun); box-shadow: inset 0 -6px 0 var(--sun-d), 0 4px 0 var(--dk); }
+.zm-start { position: absolute; right: 14px; top: -62px; z-index: 3; display: grid; place-items: center; width: 74px; height: 74px; padding: 0 0 4px 4px; border: var(--obrys); border-color: var(--dk); border-radius: 50%; background: var(--sun); box-shadow: inset 0 -6px 0 var(--sun-d), 0 4px 0 var(--dk); }
 .zm-start .ikn { width: 40px; height: 40px; --iko: #2A2356; }
 .zm-start:disabled { background: var(--sand); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .1); } .zm-start:disabled .ikn { opacity: .35; }
 .zm-start:not(:disabled) { animation: zmVyskoc .4s var(--spring); }
@@ -5635,7 +5635,15 @@ body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .h
   .zm-ur { width: min(100%, clamp(50px, 6.4vw, 88px)); height: clamp(42px, 5.400vw, 74px); }
   .zm-sp-o { height: clamp(40px, min(13dvh, 6vw), 84px); }
 }
+/* päť a šesť možností: na vysokom displeji dva rady políc po troch, na ležatom telefóne širší panel, aby časti neboli drobné */
+@media (min-aspect-ratio: 11/10) and (min-height: 600px) {
+  .zm-polica:has(.zm-vyb:nth-child(5)) { --pv: clamp(48px, calc((100dvh - 272px) / 6 - 17px), 130px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; } .zm-polica:has(.zm-vyb:nth-child(5))::after { display: none; }
+  .zm-polica:has(.zm-vyb:nth-child(5)) .zm-vyb { height: calc(var(--pv) + 12px); padding: 0 6px 12px; } .zm-polica:has(.zm-vyb:nth-child(5)) .zm-vyb::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 13px; border-block: 3px solid var(--dk); background: linear-gradient(var(--zm-drevo) 0 60%, var(--zm-drevo-d) 60%); }
+  .zm-police:has(.zm-vyb:nth-child(5)) { gap: 5px; }
+  .zm-vyb:nth-child(5):last-child::after { right: -100% !important; }
+}
 @media (min-aspect-ratio: 11/10) and (max-height: 520px) {
+  .zm:has(.zm-vyb:nth-child(5)) { grid-template-columns: minmax(0, 1fr) 44vw; }
   .hra.hra-zvieromix { min-height: 0; } .hra.hra-zvieromix > .hra-top { padding-block: 4px; }
   .zm-dole { padding: 6px 10px; align-content: start; } .zm-police { gap: 4px; } .zm-polica { --pv: 13dvh; } .zm-p2 .zm-polica { --pv: 22dvh; } .zm-p1 .zm-polica { --pv: clamp(40px, calc((100dvh - 190px) / var(--n) - 24px), 90px); } .zm-luka { grid-template-columns: 1fr 1fr; } .zm-koniec { gap: 4px; } .zm-hv i { width: 34px; } .zm-start { margin-top: 6px; }
 }
@@ -9764,15 +9772,16 @@ const Zm = {
     this.stop(); this.lista(h); this.polica(h); this.prehraj(h);
   },
   // po animácii (alebo hneď, keď ju niečo preruší): výsledok pokusu
-  poBehu(h) {
-    if (st.hra !== h || h.faza !== 'bezi') return;
+  poBehu(h) { const f = this.vyhodnot(h); if (f === 'hotovo') { mudraHra('oslava', 1400); obnovStavHry(); this.obnov(); } else if (f) { mudraHra('povzbudenie'); this.naZaciatok(h); } },
+  vyhodnot(h) {
+    if (st.hra !== h || h.faza !== 'bezi') return '';
     const d = h.drahy[h.i];
     if (h.vysl.ok) {
       const p = d.prek[Math.floor(Math.random() * d.prek.length)]; h.hv = zmHviezdy(h.pokus); h.skore += h.hv; h.faza = 'hotovo'; h.kam = -1; h.preco = ZM_PRECO[p + ':' + h.mix[ZM_VIE[p][0]]];
-      Haptika.hraj('spravne'); mudraHra('oslava', 1400); obnovStavHry(); this.obnov(); return;
+      Haptika.hraj('spravne'); return h.faza;
     }
     const cast = ZM_VIE[d.prek[h.vysl.kde]][0]; if (!h.zle[cast].includes(h.mix[cast])) h.zle[cast].push(h.mix[cast]);
-    h.pokus++; h.kam = h.vysl.kde; h.faza = 'sklad'; mudraHra('povzbudenie'); this.naZaciatok(h);
+    h.pokus++; h.kam = h.vysl.kde; h.faza = 'sklad'; return h.faza;
   },
   dalej() {
     const h = st.hra; if (!h || h.faza !== 'hotovo' || h.hotovo) return; Hlas.stop();
@@ -9873,7 +9882,7 @@ const Zm = {
   // po vložení do stránky; keď prekreslenie prerušilo beh, pokus sa hneď vyhodnotí
   po() {
     const h = st.hra; if (!h || !h.zm || !zmEl('zm-svet')) return;
-    this.stop(); if (h.faza === 'bezi') { this.poBehu(h); return; }
+    this.stop(); if (h.faza === 'bezi') { this.vyhodnot(h); obnovStavHry(); zmEl('zm').outerHTML = this.html(h); }
     const uvod = h.faza === 'vyber' || h.faza === 'album', m = uvod ? h.ukaz : h.mix; this.x = this.y = this.k = 0; this.rozmer(); this.zviera(m);
     if (h.faza === 'hotovo') { this.miesto(this.ciel(h), 0); this.tvar('r'); }
     this.kamera(this.x); this.meno(m.every(Boolean) && h.faza !== 'hotovo' && h.faza !== 'vyber' ? zmMeno(m) : '');
@@ -10017,12 +10026,12 @@ const Zm = {
     const m = h.faza === 'album' ? h.ukaz : h.mix, moz = [0, 1, 2].filter(c => m[c]); if (!moz.length) return; this.zviera(m); const c = moz[nahodne(moz.length)]; this.predved(c, m[c]).then(() => this.tvar(h.faza === 'hotovo' ? 'r' : 'n'));
   },
   // mapa: kamera ukáže prekážku a vráti sa
-  async nakukni(i) { this.stop(); this.kamera(Math.max(0, this.stred(i) - 130), 520, 'ease-in-out'); Zvuk.play('whoosh'); await this.cas(1500); this.kamera(0, 520, 'ease-in-out'); },
+  async nakukni(i) { this.stop(); this.zviera(st.hra.mix); this.kamera(Math.max(0, this.stred(i) - 130), 520, 'ease-in-out'); Zvuk.play('whoosh'); await this.cas(1500); this.kamera(0, 520, 'ease-in-out'); },
   async obhliadka() { if (!zmPohyb()) return; const h = st.hra, k = this.stred(h.drahy[h.i].prek.length - 1) - 60; this.stop(); this.kamera(k); await this.cas(420); this.kamera(0, 420 + k * .9, 'ease-in-out'); },
 
   /* ---------- beh po dráhe ---------- */
   async prehraj(h) {
-    const d = h.drahy[h.i]; this.miesto(0, 0); this.kamera(0); this.tvar('r'); this.meno(zmMeno(h.mix));
+    const d = h.drahy[h.i]; this.x = this.y = 0; this.zviera(h.mix); this.kamera(0); this.tvar('r'); this.meno(zmMeno(h.mix)); // nové zviera: predvádzanie mohlo ostať uprostred (zvinutý ježko)
     if (!zmEl('zm-svet')) return; // test bez stránky: výsledok zavolá poBehu
     await this.cas(120);
     for (let i = 0; i < d.prek.length; i++) {
