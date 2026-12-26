@@ -56,7 +56,7 @@ function krok(f, k) {
   const t = f.id && byId(f.id);
   // 5.0: téma je stránka z ilustrovanej encyklopédie (papier, jeden stĺpec, veľké riadkovanie)
   if (k.t === 'uvod') {
-    return `<article class="step kniha">
+    return `<article class="step kniha s-tabulou">
       <figure class="tabula" style="--c:${KAT[t.k].c}">${svg(t)}</figure>
       ${f.precvic ? `<div>${Precvic.stitok()}</div>${Precvic.poznamka()}` : ''}
       <div class="nadp"><h1 class="n0">${t.t}</h1>${citaj('uvod')}</div>

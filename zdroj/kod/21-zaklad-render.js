@@ -155,6 +155,7 @@ function render(tichy) {
   if (DedStav && st.view !== 'dedinka' && st.view !== 'izba') DedStav.zap = false; // 5.1: stavanie sa končí odchodom z dedinky
   document.body.classList.toggle('ded-stav', !brana && !auto && !hra && !flow && (st.view === 'dedinka' || st.view === 'izba') && !!DedStav && DedStav.zap); // pri stavaní bez hornej lišty a menu
   if (brana || auto || hra || flow || st.view !== 'domov') document.body.classList.remove('domov-v'); // 5.17: hneď tu, nie až v paintHead po vykreslení (zmena triedy na body prepočítava celú stránku). Od 5.0 nesmie ostať ani v téme, kvíze, hre a aute
+  if (brana || auto || hra || flow) main.classList.remove('dva-stlpce', 'pas-v');
   if (brana) { renderBrana(); return; }
   if (auto) { renderAuto(); return; }
   if (hra) { renderHra(); return; }
@@ -175,6 +176,7 @@ function render(tichy) {
     morph(main, t, true);
   }
   else { main.classList.add('anim'); main.innerHTML = html; }
+  { const pas = html.includes('<section class="pas-str"'), dva = pas || html.includes('<section class="card misia-dnes"'); if (main.classList.contains('dva-stlpce') !== dva) main.classList.toggle('dva-stlpce', dva); if (main.classList.contains('pas-v') !== pas) main.classList.toggle('pas-v', pas); } // 5.19: dva stĺpce na širokej obrazovke (75-tablet.css)
   if (main.firstElementChild) main.firstElementChild._rk = kluc;
   ocisluj();
   // 5.17: premenná na <html> sa zapíše, len keď sa zmenila: každý zápis prepočíta štýly celej stránky (v Dedinke 4600 prvkov, pri vstupe sa to dialo dvakrát)

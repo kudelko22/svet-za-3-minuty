@@ -213,7 +213,7 @@ const Zm = {
   // drevená polica s časťami; časť, s ktorou to nevyšlo, má na sebe blato
   policaHtml(h) {
     const d = h.drahy[h.i], bezi = h.faza === 'bezi';
-    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
+    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}${d.pon.some(p => p.length > 4) ? ' zm-vela' : ''}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}${p.length > 4 ? ' zm-vela' : ''}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
       <button class="zm-start" data-zm="posli" aria-label="Poslať na dráhu"${bezi || !h.mix.every(Boolean) ? ' disabled' : ''}>${ikn('hraj')}</button>`;
   },
   polica(h) { const el = zmEl('zm-dole'); if (!el || !el.querySelectorAll) return; // len stavy, bez prekreslenia obrázkov
@@ -599,7 +599,8 @@ const Zm = {
 };
 
 /* dlaždica v zozname hier (120 × 80): žirafia hlava, slonie telo, kačacie nohy */
-KRESBY_HIER.zvieromix = () => `<g stroke="var(--dk)"><path d="M6 70H114" stroke-width="3"/><path d="M52 52v14l-6 4h15l-1-4V52M66 52v14l-6 4h16l-2-4V52" fill="var(--sun-d)"/><path d="M26 34c-10 0-13 7-11 14" fill="none"/><path d="M24 42C24 27 36 21 54 21S84 28 84 42S74 60 54 60S24 57 24 42Z" fill="#9FB7D6"/><path d="M34 32q8-6 18-6" fill="none" stroke="#C7D8EC"/>
-  <path d="M68 34L73 12l13 1-2 21q-8 6-16 0z" fill="#FFCF63"/><path d="M75 5l-1-3M84 5l1-3" fill="none" stroke-width="5"/><path d="M69 13C68 5 76 3 83 5C90 7 99 10 101 14C101 20 92 21 85 20C76 21 70 19 69 13Z" fill="#FFCF63"/><path d="M73 26l5-2 2 5-5 2z" fill="#CC7F3C" stroke="none"/><circle cx="82" cy="11.500" r="2.100" fill="var(--dk)" stroke="none"/><path d="M91 16q3 1 5-1" fill="none" stroke-width="2"/></g>
-  <path d="M100 30l-9 9M100 39v-9h-9" fill="none" stroke="var(--coral)" stroke-width="3.500"/><path d="M12 20l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="var(--sun)" stroke-width="2.400"/>`;
+// dlaždica kreslí to isté zviera ako hra (žirafoslon na kačacích nohách), orezy má vlastné, lebo v zozname hier defs hry nie sú
+KRESBY_HIER.zvieromix = () => { const z = zmZviera(['zirafa', 'slon', 'kacka']).replaceAll('zmc-', 'zmd-').replaceAll('stroke-width="8"', 'stroke-width="16"').replaceAll('stroke-width="4"', 'stroke-width="8"'), id = [...new Set([...z.matchAll(/#zmd-([\w-]+)/g)].map(m => m[1]))];
+  return `<defs>${id.map(i => `<clipPath id="zmd-${i}"><path d="${zmClip[i]}"/></clipPath>`).join('')}</defs><path d="M8 74H112" stroke="var(--dk)" stroke-width="3"/><g transform="translate(50 73) scale(.3)">${z}</g>
+  <path d="M106 34l-9 9M106 43v-9h-9" fill="none" stroke="var(--coral)" stroke-width="3.500"/><path d="M15 20l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="var(--sun)" stroke-width="2.400"/>`; };
 Object.defineProperty(OBR_HRY, 'zvieromix', { enumerable: true, configurable: true, get() { const v = `<svg class="hra-kresba" viewBox="0 0 120 80" aria-hidden="true"><g ${HI} stroke-width="3">${KRESBY_HIER.zvieromix()}</g></svg>`; Object.defineProperty(OBR_HRY, 'zvieromix', { value: v, enumerable: true }); return v; } });
