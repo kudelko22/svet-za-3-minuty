@@ -3,8 +3,8 @@
      XObsah.temy()       všetky stiahnuté témy pre vek dieťaťa (rovnaký tvar ako v temy.js, navyše x: true a kr: kresba)
      XObsah.najdi(id)    téma podľa id (volá ju aj byId, takže téma, kvíz, chyby aj obľúbené fungujú bez zmeny)
      XObsah.smie(id)     smie ju dieťa otvoriť? S platným X každú, potom už len tie, ktoré prebralo.
-   Bonusová téma dáva hviezdy ako zopakovaná téma (X_TEMA_HVIEZDY) a neráta sa do odznakov ani do počtu tém, aby X nebolo výhodou. */
-const X_TEMA_HVIEZDY = true; // false = bonusové témy bez hviezd (rozhodne vlastník)
+   Bonusová téma nedáva hviezdy (X_TEMA_HVIEZDY; true = ako zopakovaná téma, najviac 4) a neráta sa do odznakov ani do počtu tém, aby X nebolo výhodou. */
+const X_TEMA_HVIEZDY = false; // true = bonusové témy dávajú hviezdy ako zopakovaná téma (rozhodne vlastník)
 // hviezdy za bonusovú tému: c správnych odpovedí, najviac 4, za tú istú tému raz za deň. Volá ju kvíz (dokonci, odhadZisku) aj Režim do auta.
 const xTemaZisk = (c, dnesUz) => X_TEMA_HVIEZDY && !dnesUz ? Math.min(4, c + 1) : 0;
 /*@kontrola začiatok: ten istý blok je v admin-x.js, zhodu stráži zdroj/test.js*/

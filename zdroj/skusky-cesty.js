@@ -22,14 +22,14 @@ new Function('__N', '__SEME', src + `{const N=__N,SEME=__SEME, ENV = process.env
 st.faza = 'appka'; st.dietaId = 'sk'; st.avatar = nahodnyAvatar(); st.meno = 'T';
 let sm = SEME * 7919 + 13; const rnd = () => (sm = (sm * 1103515245 + 12345) % 2147483648) / 2147483648, ri = n => Math.floor(rnd() * n);
 const RAM = dedinkaKresby.RAMCEK, [jx, jy] = typeof DS_JAZERO === 'undefined' ? [178, 318] : DS_JAZERO; // 5.16 nemala stred jazierka ako premennú
-const typy = DED_VECI.filter(v => v.sk !== 'nabytok' && !v.nekupne && dedKresba(v.id)).map(v => v.id), dom = typy.filter(t => DED_VEC[t].sk === 'domcek');
+const typy = [...DED_VECI, ...DED_VECI_X].filter(v => v.sk !== 'nabytok' && (!v.nekupne || v.x) && dedKresba(v.id)).map(v => v.id), dom = typy.filter(t => DED_VEC[t].sk === 'domcek');
 const klAll = Dedinka.kluceMiest();
 // jedna zostava: nová dedinka, veci sa kladú skutočnými volaniami; potom pár odobraní a presunov
 function zostav(o) {
   st.vek = o.vek; Dedinka.id = 'sk'; Dedinka.d = Dedinka.zalozNovy(); const d = Dedinka.d; d.miesta = {}; d.batoh = {}; d.zem = o.rady; d.truhly.cakaju = o.truhla ? ['vitaj'] : [];
   st.body = o.hviezdy; st.dni = []; d.start = 0; d.dar = 99999; d.minute = 0;
   const kl = klAll.filter(k => +k[1] <= o.rady); let pokus = 0;
-  const poloz = (t, k) => { d.batoh[t] = (d.batoh[t] || 0) + 1; const r = Dedinka.poloz(t, k, { zrk: rnd() < .5 }); if (!r.ok) { d.batoh[t]--; if (!d.batoh[t]) delete d.batoh[t]; } return r.ok; };
+  const poloz = (t, k) => { if (DED_VEC[t].x && Object.values(d.miesta).some(v => v[0] === t)) return false; d.batoh[t] = (d.batoh[t] || 0) + 1; const r = Dedinka.poloz(t, k, { zrk: rnd() < .5 }); if (!r.ok) { d.batoh[t]--; if (!d.batoh[t]) delete d.batoh[t]; } return r.ok; };
   if (o.dieta) { // DIETA=1: ako stavia dieťa: zväčša spredu dozadu, vedľa toho, čo už stojí, tretina domčeky (najprv lacné), zvyšok stromy a ozdoby, nič sa nemieša naslepo
     const rad = [5, 5, 5, 4, 4, 3, 2, 1]; let pred = null; while (Object.keys(d.miesta).length < o.pocet && pokus++ < o.pocet * 8) { const r = Math.min(o.rady, rad[ri(rad.length)]), vol = kl.filter(k => +k[1] === r && !d.miesta[k]); if (!vol.length) continue;
       const pri = pred && rnd() < .6 ? vol.filter(k => k[1] === pred[1] && Math.abs(k.slice(3) - pred.slice(3)) <= 2 && k[2] === pred[2]) : [], k = (pri.length ? pri : vol)[ri((pri.length ? pri : vol).length)], dt = Math.min(dom.length, 3 + (o.pocet >> 2)); if (poloz(rnd() < .35 ? dom[ri(dt)] : typy[ri(typy.length)], k)) pred = k; } return d; }
