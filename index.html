@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FdxZVfV/xw2dka1pNNFjxQZZuEMsmeXvHB0jbxjqqXo=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-SbXXynrzKugB4b313HJACcOHyF0zD3m0JeWYyV+v78Y=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-iBLL2RF8D5BCIWsQT0F2Br3dtvdRWBxIfsQH5hrYxD0=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FdxZVfV/xw2dka1pNNFjxQZZuEMsmeXvHB0jbxjqqXo=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Ytt22wNbJvYrq2F2fF5os39EgrP2smvc70+A3z8Jc5c=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-iBLL2RF8D5BCIWsQT0F2Br3dtvdRWBxIfsQH5hrYxD0=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -15719,7 +15719,9 @@ const DedX = {
   uloz(dieta, d) {
     if (!DED_VECI_X.length || !d) return;
     const daj = c => Object.fromEntries(Object.entries(d[c]).filter(([, v]) => this.je(v[0])).map(([k, v]) => [k, v[0] + '_' + (v[1] ? 1 : 0) + '_' + (v[2] || '')]));
-    XVeci.zmen(v => { v.ded = { miesta: daj('miesta'), izba: daj('izba') }; }, dieta);
+    // vec, ktorú táto verzia appky ešte nepozná (pribudla v novšej), ostáva na svojom mieste
+    const cudzie = m => Object.fromEntries(Object.entries(m).filter(([, h]) => !this.je(h.split('_')[0])));
+    XVeci.zmen(v => { v.ded = { miesta: { ...cudzie(v.ded.miesta), ...daj('miesta') }, izba: { ...cudzie(v.ded.izba), ...daj('izba') } }; }, dieta);
   },
   // dieťa vec získalo (kúpa za hviezdy alebo Pro cesta): do batohu
   ziskaj(id) { if (!this.je(id) || !XVeci.vezmi(this.vec(id))) return false; const d = Dedinka.ziskaj(); if (d && !Dedinka.vlastni(id)) { d.batoh[id] = 1; Dedinka.uloz(); } return true; },

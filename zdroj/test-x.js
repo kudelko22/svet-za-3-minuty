@@ -51,6 +51,7 @@ module.exports = () => {
   ok('kúpa prémiovej veci', D.kup('hrad').ok && A.DedX.ma('hrad') && D.vlastni('hrad') === 1); ok('druhá sa kúpiť nedá', !D.kup('hrad').ok); ok('nepredá sa ani nevráti', !D.predaj('hrad').ok && !D.vratKupu('hrad').ok && D.vlastni('hrad') === 1);
   ok('položenie', !!volne && D.poloz('hrad', volne).ok && V.daj('d1').ded.miesta[volne] === 'hrad_0_', [volne, V.daj('d1').ded]); const telo = D.telo(); ok('do hra/dedinka nejde', !j(telo).includes('hrad')); ok('stará appka ju nemá čím zmazať', D.prevezmi('d1', j(telo) && telo) || D.d.miesta[volne][0] === 'hrad', D.d.miesta);
   const cudzie = { ...telo, miesta: { ...telo.miesta, [volne]: ['chalupka', 0, ''] } }; D.prevezmi('d1', cudzie); ok('obsadené miesto: vec je v batohu', D.d.batoh.hrad === 1 && D.d.miesta[volne][0] === 'chalupka', D.d.miesta);
+  V.zmen(v => { v.mam.push('d-neznama'); v.ded.miesta.r5c9 = 'neznama_0_'; }, 'd1'); D.uloz(); ok('vec z novšej verzie ostane', V.daj('d1').ded.miesta.r5c9 === 'neznama_0_', V.daj('d1').ded);
   X.prijmi('u1', stav({ vypnute: true })); ok('po skončení X vec ostáva', D.vlastni('hrad') === 1); A.DED_VEC.kolotoc = { ...hrad, id: 'kolotoc' }; A.DED_VECI_X.push(A.DED_VEC.kolotoc); ok('a novú nekúpi', D.kup('kolotoc').chyba === 'svetom-x', D.kup('kolotoc')); A.DED_VECI_X.length = 0; delete A.DED_VEC.hrad; delete A.DED_VEC.kolotoc;
   ok('id prémiových vecí', A.DED_VECI_X.every(v => /^[a-z0-9-]{1,22}$/.test(v.id)) && new Set([...A.DED_VECI, ...A.DED_VECI_X].map(v => v.id)).size === A.DED_VECI.length + A.DED_VECI_X.length);
 
@@ -68,5 +69,7 @@ module.exports = () => {
   // každá časť má svoj súbor kódu aj štýlov, bezpohybový súbor ostáva posledný, pevné mená polí sedia s pravidlami
   const kostra = cit('zdroj/appka.html'), pravidla = cit('firestore.rules'); ok('posledný štýl je 80-pokoj-bez-pohybu.css', /80-pokoj-bez-pohybu\.css\*\/\n<\/style>/.test(kostra));
   ok('polia sedia s pravidlami', pravidla.includes(`['${V.SOVA.join("', '")}']`) && pravidla.includes(`['${V.SKIN.join("', '")}']`)); ok('úvod X je v appke a štartuje z hlavy', html.includes('class="uvod-x"') && cit('zdroj/zostav.js').includes("dataset.svetomx='1'"));
+  // skúšky jednotlivých častí: zdroj/test-x-<cast>.js, module.exports = (A, ok) => { ok('názov', podmienka, detail); }
+  for (const f of fs.readdirSync(__dirname).filter(f => /^test-x-[a-z]+\.js$/.test(f)).sort()) { X.ucet('u1'); X.prijmi('u1', stav()); st.dietaId = 'd1'; require('./' + f)(A, ok); }
   if (zle.length) { console.log('CHYBY Svetom X', zle); process.exit(1); } console.log('SVETOM X OK: ' + pocet + ' skúšok');
 };

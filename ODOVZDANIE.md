@@ -3435,3 +3435,13 @@ Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a an
 - **Overené:** v čase 0 je pohyb zhodný s kľudnou kresbou (všetky hry, môj domček aj všetky kúpené domčeky), deň aj noc; hosť s vlajkou a domček sa neprekryjú (`beh.zona`); ťuk počas pohybu, stavanie, odchod a návrat, obmedzený pohyb; zoznam hier na 320, 390, 768, 844×390, 1024 a 1440, zamknuté, vädnutie. Dedinka pri 4× spomalenom procesore 52 snímok/s (predtým 51), hlavné vlákno 21 % (15 %). `test`, `test:cesty` v poriadku.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari.
 - **Živý web po nasadení (27. 12. 2026, commit `422ca50`):** 5.19, `svet3-v69`, všetkých 504 súborov rovnakých ako vo vetve, štart bez chýb v konzole (bez prihlásenia). Pred nasadením prešla aj skúška so skutočnou CSP na emulátore. `main` = táto vetva, `firestore.rules` bez zmeny.
+
+## Svetom X, 1. kolo: základ (27. 12. 2026, vetva `claude/v525-x-zaklad-764cbf`, NENASADENÉ)
+
+Rozšírenie pre celú rodinu na jednorazový kód. Verzia a `NOVINKY` sa nemenili, urobí to spojenie. Rozhranie pre ďalšie časti a kto čo smie meniť: `zmluva.md` pri návrhu (poznámky hlavnej session, `525-svetom-x`).
+
+- **Pravidlá:** `svetomx/{uid}` (platnosť), `xkody/{odtlačok}` (kódy), `xobsah/*` (bonusové témy), `deti/{id}/hra/x` a `hra/cesta`, pole `x` v `profily`. Kód a zapnutie X je jeden zápis. V databáze je len odtlačok kódu a posledné 4 znaky.
+- **Kód:** `03x` stav a háčiky (`SvetomX`), `03y` veci dieťaťa (`XVeci`, `XCesta`), `03w` bonusové témy, `07x` znak, `24x` prémiové veci Dedinky, `35-cloud-x` cloud, `48-x-rodic` stránka v paneli rodiča, `40` až `47` miesta pre časti, štýly `79a` až `79k`, úvod `zdroj/uvod-x.html`.
+- **Vlastník:** `admin.html` a `admin-x.js`: kódy na rok alebo bez konca, vypnutie X rodine, nahranie tém zo súboru JSON.
+- **Skúšanie:** `node zdroj/ukazka.js 5250` spustí ukážku s vlastným emulátorom a účtami (porty podľa čísla ukážky, vlastník je tam vymyslený). Skúšky `zdroj/test-x.js` a `zdroj/pravidla-x.js`.
+- **Pred nasadením:** pravidlá musia ísť spolu s appkou alebo pred ňou. Text o súkromí k novým údajom čaká na súhlas vlastníka (`sukromie-navrh.md` pri návrhu).

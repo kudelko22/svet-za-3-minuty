@@ -24,7 +24,9 @@ const DedX = {
   uloz(dieta, d) {
     if (!DED_VECI_X.length || !d) return;
     const daj = c => Object.fromEntries(Object.entries(d[c]).filter(([, v]) => this.je(v[0])).map(([k, v]) => [k, v[0] + '_' + (v[1] ? 1 : 0) + '_' + (v[2] || '')]));
-    XVeci.zmen(v => { v.ded = { miesta: daj('miesta'), izba: daj('izba') }; }, dieta);
+    // vec, ktorú táto verzia appky ešte nepozná (pribudla v novšej), ostáva na svojom mieste
+    const cudzie = m => Object.fromEntries(Object.entries(m).filter(([, h]) => !this.je(h.split('_')[0])));
+    XVeci.zmen(v => { v.ded = { miesta: { ...cudzie(v.ded.miesta), ...daj('miesta') }, izba: { ...cudzie(v.ded.izba), ...daj('izba') } }; }, dieta);
   },
   // dieťa vec získalo (kúpa za hviezdy alebo Pro cesta): do batohu
   ziskaj(id) { if (!this.je(id) || !XVeci.vezmi(this.vec(id))) return false; const d = Dedinka.ziskaj(); if (d && !Dedinka.vlastni(id)) { d.batoh[id] = 1; Dedinka.uloz(); } return true; },

@@ -1,7 +1,7 @@
 // Ukážka s vlastným emulátorom: node zdroj/ukazka.js <port 5201 až 5299> [--bez-udajov]     (alebo zdroj\spusti.cmd ukazka -- 5250)
 // Prihlásenie beží na porte +4000, databáza na +3000 (5250 → 9250 a 8250), takže viac sessions naraz si neprekáža.
 // index.html sa číta z disku pri každom načítaní: po zmene stačí node zdroj/zostav.js a obnoviť stránku. Nič nejde na web ani do ostrej databázy.
-const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process'), crypto = require('crypto');
 const R = path.join(__dirname, '..'), P = +process.argv[2], PROJ = 'demo-svet-za-3-minuty'; if (!(P > 5200 && P < 5300)) { console.log('Zadajte port 5201 až 5299.'); process.exit(1); }
 const AU = P + 4000, FI = P + 3000, H = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, DB = `http://127.0.0.1:${FI}/v1/projects/${PROJ}/databases/(default)/documents/`;
 const enk = v => v === null ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(enk) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([a, b]) => [a, enk(b)])) } };
@@ -30,6 +30,7 @@ const porty = s => s.replace(/127\.0\.0\.1:9199/g, '127.0.0.1:' + AU).replace(/1
 const strana = s => { s = porty(s.replace(/\r\n?/g, '\n')); const o = [...s.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`); return s.replace(/(script-src 'self')(?: 'sha256-[^']+')+/, (m, a) => a + ' ' + o.join(' ')); };
 const server = http.createServer((q, r) => {
   let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(R, u);
+  if (u === '/__koniec') { r.end('koniec'); return koniec(); } // čisté ukončenie: http://127.0.0.1:<port>/__koniec
   if (u === '/sw.js' || !f.startsWith(R) || /[\\/](\.|zdroj[\\/]|node_modules)/.test(f.slice(R.length)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); if (/\.html$/.test(f)) return r.end(strana(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(r);
 });
@@ -37,6 +38,9 @@ const server = http.createServer((q, r) => {
 const doc = path.join(R, 'node_modules', '.ukazka'), konf = path.join(doc, P + '.json'), prav = path.join(doc, P + '.rules'); fs.mkdirSync(doc, { recursive: true });
 fs.writeFileSync(prav, fs.readFileSync(path.join(R, 'firestore.rules'), 'utf8').replace(/(auth\.token\.email == )'[^']*'/g, "$1'vlastnik@example.sk'"));
 fs.writeFileSync(konf, JSON.stringify({ firestore: { rules: P + '.rules' }, emulators: { auth: { port: AU, host: '127.0.0.1' }, firestore: { port: FI, host: '127.0.0.1' }, ui: { enabled: false }, singleProjectMode: true } }));
+// keď ukážku niekto ukončil natvrdo, ostane po nej databáza (java). Ukončí sa len tá, ktorá bežala s týmto istým súborom pravidiel.
+try { execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains('${prav}') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`], { stdio: 'ignore' }); } catch (e) { /* nič po nej neostalo */ }
 const em = spawn(process.execPath, [path.join(R, 'node_modules/firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--only', 'auth,firestore', '--project', PROJ, '--config', konf], { cwd: R, stdio: ['ignore', 'pipe', 'inherit'] });
-let bezi = false; em.stdout.on('data', async d => { if (bezi || !/All emulators ready/.test(d)) return; bezi = true; try { if (!process.argv.includes('--bez-udajov')) await udaje(); server.listen(P, '127.0.0.1', () => console.log('UKAZKA http://127.0.0.1:' + P)); } catch (e) { console.log('CHYBA', e); em.kill(); process.exit(1); } });
-em.on('exit', c => { for (const f of [konf, prav]) fs.rmSync(f, { force: true }); console.log('Emulátor skončil', c); process.exit(c || 0); }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => em.kill('SIGINT'));
+let bezi = false; em.stdout.on('data', async d => { if (bezi || !/All emulators ready/.test(d)) return; bezi = true; try { if (!process.argv.includes('--bez-udajov')) await udaje(); server.listen(P, '127.0.0.1', () => console.log('UKAZKA http://127.0.0.1:' + P)); } catch (e) { console.log('CHYBA', e); koniec(); } });
+function koniec() { try { execFileSync('taskkill', ['/PID', String(em.pid), '/T', '/F'], { stdio: 'ignore' }); } catch (e) { em.kill(); } }
+em.on('exit', c => { for (const f of [konf, prav]) fs.rmSync(f, { force: true }); console.log('Emulátor skončil', c); process.exit(c || 0); }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, koniec);
