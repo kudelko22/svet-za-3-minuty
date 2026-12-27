@@ -90,25 +90,25 @@ const Majak = (() => {
   const zavriBub = () => { const b = K && q('.x-majak-bub'); if (b) b.remove(); };
 
   /* ---------- mapa oblohy ---------- */
-  const POZ = { v: [[24, 12], [76, 11], [22, 60], [78, 60], [25, 86], [75, 87]], s: [[14, 29], [32, 60], [13, 80], [68, 60], [86, 29], [87, 80]] };
+  const POZ = { v: [[24, 12], [76, 11], [22, 60], [78, 60], [25, 86], [75, 87]], s: [[14, 25], [32, 60], [13, 78], [68, 60], [86, 25], [87, 78]] };
   function mapa(zMiesta) {
-    const n = pocetO(), sv = ma('maj'), dalsi = rad(6).find(i => !hotO(i)), lodKde = zMiesta != null ? zMiesta : dalsi === undefined ? -1 : dalsi, vsetky = n === 6;
-    const html = `${obloha(1, sv)}${nadpis('Stratený maják', btn('velkost', `<span>${K.mala ? 'Menšia' : 'Väčšia'}</span>`, `aria-label="${K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'}"`, 'x-majak-tl x-majak-siroke') + btn('poklady', svgPl('-34 -34 68 68', ZV.poklad(4, 1, 0, 0, 1)), 'aria-label="Poklady"'))}
+    const m0 = 'k' + veci().kolo, n = pocetO(), sv = ma('maj'), dalsi = rad(6).find(i => !hotO(i)), lodKde = zMiesta != null ? zMiesta : dalsi === undefined ? -1 : dalsi, vsetky = n === 6;
+    const html = `${obloha(1, sv)}${nadpis('Stratený maják', btn('velkost', `<span>${K.mala ? 'Menšia' : 'Väčšia'}</span>`, `aria-label="${K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'}"`, 'x-majak-tl x-majak-siroke') + (sv ? btn('kolo', ikn('znova'), 'aria-label="Nové kolo"') : '') + btn('poklady', svgPl('-34 -34 68 68', ZV.poklad(4, 1, 0, 0, 1)), 'aria-label="Poklady"'))}
       <div class="x-majak-mapa">${rad(6).map(o => { const h = hotO(o), ot = otvoreny(o), z = HL.filter(k => ma(okl(o, k))).length; return btn('ostrov-' + o, `${svgPl('0 0 480 520', ostrov(o, { mapa: true }))}${h ? svgPl('-40 -44 80 80', svetielko(0, 0, 1, SVF[o]), 'x-majak-odznak') : ''}<b>${OST[o].n}</b>${ot && !h && z ? `<i>${rad(3).map(i => `<u class="${i < z ? 'on' : ''}"></u>`).join('')}</i>` : ''}`, `style="--p:${o}" aria-label="${OST[o].n}${h ? ', hotový' : ot ? '' : ', ešte v hmle'}"`, `x-majak-ost${h ? ' hotovy' : ot ? ' otvoreny' : ' hmla'}`); }).join('')}
       ${btn('majak', svgPl('0 0 480 520', ZV.majak(sv ? 6 : n)), `aria-label="Maják, ${n} zo 6 svetiel"`, `x-majak-ost x-majak-maj${vsetky && !sv ? ' caka' : ''}`)}${lodKde >= 0 && !sv ? `<div class="x-majak-lod" data-o="${lodKde}">${svgPl('-130 -160 250 220', ZV.lod())}</div>` : ''}</div>`;
     obrazovka('mapa', html, () => { rozloz(); ambient(-1); });
     lokDaj({ kde: 'mapa', h: null }); zapis(m => { m.kde = 'mapa'; });
-    if (vsetky && !sv) cas(() => bublina('m', 'Máme všetky svetlá! Rozsvieť maják.', btn('majak', 'Rozsvietiť', '', 'btn')), 500);
+    if (vsetky && !sv) cas(() => bublina('m', 'Máme všetky svetlá! Rozsvieť maják.', btn('majak', 'Rozsvietiť', '', 'btn') + btn('zavribub', 'Ešte nie', '', 'btn dve')), 500);
     else if (!n && !lok().uvod) { lokDaj({ uvod: 1 }); cas(() => bublina('m', 'Maják zhasol a jeho svetlo sa rozletelo na šesť ostrovov. Pomôžeš mi ho nájsť?', btn('zavribub', 'Pomôžem', '', 'btn'), { vyraz: 'zvedava' }), 500); }
-    else if (sv) cas(() => bublina('m', 'Svet zase svieti. Ostrovy majú nové hádanky a mláďatá sa znova skryli.', btn('kolo', 'Nové kolo', '', 'btn') + btn('zavribub', 'Pozerám sa', '', 'btn dve'), { vyraz: 'oslava' }), 500);
+    else if (sv && K.svieti !== m0) { K.svieti = m0; cas(() => bublina('m', 'Svet zase svieti! V novom kole čakajú iné hádanky a mláďatá sa znova skryjú.', btn('kolo', 'Nové kolo', '', 'btn') + btn('zavribub', 'Zatiaľ nie', '', 'btn dve'), { vyraz: 'oslava' }), 500); }
   }
   // veľkosti a miesta podľa okna
   function rozloz() {
-    const m = q('.x-majak-mapa'); if (!m) return; const w = m.clientWidth, h = m.clientHeight, lez = w > h * 1.05, P = lez ? POZ.s : POZ.v, s = lez ? Math.min(w * .23, h * .47) : Math.min(w * .42, h * .225), sm = lez ? Math.min(w * .3, h * .82) : Math.min(w * .56, h * .29);
+    const m = q('.x-majak-mapa'); if (!m) return; const w = m.clientWidth, h = m.clientHeight, lez = w > h * 1.05, P = lez ? POZ.s : POZ.v, s = lez ? Math.min(w * .23, h * .45) : Math.min(w * .42, h * .225), sm = lez ? Math.min(w * .3, h * .82) : Math.min(w * .56, h * .29);
     m.querySelectorAll('.x-majak-ost').forEach((el, i) => { const maj = i === 6, [x, y] = maj ? [50, lez ? 50 : 36] : P[i], v = maj ? sm : s, X = Math.max(v / 2 + 2, Math.min(w - v / 2 - 2, w * x / 100)), Y = Math.max(v * .54, Math.min(h - v * .56, h * y / 100)); el.style.cssText = `width:${f1(v)}px;left:${f1(X)}px;top:${f1(Y)}px;`; el._s = [X, Y, v]; });
     const l = q('.x-majak-lod'); if (l) lodNa(l, +l.dataset.o);
   }
-  function lodNa(l, o) { const e = K.el.querySelectorAll('.x-majak-ost')[o]._s, v = e[2] * .5, w = q('.x-majak-mapa').clientWidth; l.style.width = f1(v) + 'px'; const x = Math.min(w - v / 2 - 2, e[0] + e[2] * .34), y = e[1] - e[2] * .3; l.style.transform = `translate(${f1(x)}px, ${f1(y)}px) translate(-50%, -50%)`; }
+  function lodNa(l, o) { const e = K.el.querySelectorAll('.x-majak-ost')[o]._s, v = e[2] * .5, w = q('.x-majak-mapa').clientWidth; l.style.width = f1(v) + 'px'; const x = Math.max(v / 2 + 2, e[0] - e[2] * .3), y = e[1] - e[2] * .3; l.style.transform = `translate(${f1(x)}px, ${f1(y)}px) translate(-50%, -50%)`; }
   function naOstrov(o) {
     if (!otvoreny(o)) { const el = K.el.querySelectorAll('.x-majak-ost')[o]; animuj(el, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-52%,-50%)' }, { transform: 'translate(-48%,-50%)' }, { transform: 'translate(-50%,-50%)' }], 260); hraj('mj-nie'); bublina('m', 'Tento ostrov je ešte v hmle. Najprv prines svetlo z bližšieho.', '', { vyraz: 'premysla' }); return; }
     const l = q('.x-majak-lod'); zavriBub(); hraj('mj-vietor'); const uz = !tri(o) && HL.some(h => ma(okl(o, h))) || hotO(o) || tri(o);
@@ -130,7 +130,7 @@ const Majak = (() => {
   }
   // vypnuté pohyby: tri pokojné zastávky namiesto letu
   function pokojnyLet(o, krok = 0) {
-    const mam = pokladTeraz(o, 1); obrazovka('let', `${obloha(2 + o)}${nadpis(OST[o].n)}<div class="x-majak-pokoj">${rad(4).map(i => i === 3 ? btn('krok', svgPl('0 0 480 520', ostrov(o, { mapa: true })), `aria-label="Pristáť" ${krok < 2 ? 'disabled' : ''}`, 'x-majak-pk') : btn('krok', i === krok ? svgPl('-130 -160 250 220', ZV.lod()) : svgPl('-100 -80 200 100', oblak(0, 0, 1)), `aria-label="Letieť ďalej" ${i === krok + 1 ? '' : 'disabled'}`, 'x-majak-pk')).join('')}${krok === 1 && !mam ? btn('bublpokl', svgPl('-44 -44 88 88', `<circle r="40" fill="#D9F7FB" opacity=".6" stroke="#fff" stroke-width="4"/>${ZV.poklad(o, 1, 0, 0, .85)}`), 'aria-label="Poklad"', 'x-majak-pk') : ''}</div>`, null, () => mapa(o)); K.let = { o, krok };
+    const mam = pokladTeraz(o, 1); obrazovka('let', `${obloha(2 + o)}${nadpis(OST[o].n)}<div class="x-majak-pokoj">${rad(4).map(i => i === 3 ? btn('krok', svgPl('0 0 480 520', ostrov(o, { mapa: true })), `aria-label="Pristáť" ${krok < 2 ? 'disabled' : ''}`, 'x-majak-pk') : btn('krok', i === krok ? svgPl('-130 -160 250 220', ZV.lod()) : svgPl('-100 -80 200 100', oblak(0, 0, 1)), `aria-label="Letieť ďalej" ${i === krok + 1 ? '' : 'disabled'}`, i === krok ? 'x-majak-pk tu' : 'x-majak-pk')).join('')}${krok === 1 && !mam ? btn('bublpokl', svgPl('-44 -44 88 88', `<circle r="40" fill="#D9F7FB" opacity=".6" stroke="#fff" stroke-width="4"/>${ZV.poklad(o, 1, 0, 0, .85)}`), 'aria-label="Poklad"', 'x-majak-pk') : ''}</div>`, null, () => mapa(o)); K.let = { o, krok };
   }
   function spustLet(o) {
     const cv = q('canvas'), x2 = cv.getContext('2d'), r = nahoda([K.dieta, veci().kolo, 'let', o].join('/')), mala = K.mala, L = { t: 0, x: 0, dl: mala ? 3600 : 5200, y: .5, vy: 0, vx: 0, sx: .24, cx: .3, cy: .5, isk: 0, vsetko: 0, vtaky: [], odraz: 0, kon: 0, drzi: false, veci: [], stopa: [] }; K.L = L;
