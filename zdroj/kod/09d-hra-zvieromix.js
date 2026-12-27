@@ -52,7 +52,7 @@ const ZM_UROVNE = {
 };
 const ZM_KOL = 5;
 // o koľko siaha kresba prekážky doľava od svojho stredu (kde by do nej štartujúce zviera strkalo hlavu)
-const ZM_LAVY = { medved: 108, kopec: 104, tma: 152, mraz: 100, komare: 88, trava: 90, sisky: 80, zvon: 60, ohen: 50, vietor: 40 };
+const ZM_LAVY = { medved: 108, kopec: 104, tma: 152, mraz: 136, komare: 96, trava: 90, sisky: 92, zvon: 60, ohen: 50, vietor: 40 };
 const zmMiesaj = (a, los) => { const v = [...a]; for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(los() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
 // zvieratá, ktoré jednou časťou zvládnu všetky dané prekážky
 const zmSpolu = prek => prek.reduce((v, p) => v.filter(a => ZM_VIE[p][1].includes(a)), ZM_ZV);
@@ -103,7 +103,7 @@ const zmZKodu = k => [...String(k)].map(c => ZM_ZV[+c]);
 const zmUrKluc = mal => h51Kluc(mal ? 'zvieromix' : 'zvieromix-v');
 
 const Zm = {
-  beh: 0, u: 1, sir: 430, x: 0, y: 0, k: 0, s: 1, // s = 1 pozerá doprava, -1 doľava; beh = číslo prebiehajúcej animácie, u = mierka, sir = viditeľná šírka v jednotkách, x, y = kde zviera stojí, k = kamera
+  beh: 0, u: 1, nad: 300, zd: 0, sir: 430, x: 0, y: 0, k: 0, s: 1, // s = 1 pozerá doprava, -1 doľava; beh = číslo prebiehajúcej animácie, u = mierka, sir = viditeľná šírka v jednotkách, x, y = kde zviera stojí, k = kamera, nad = koľko bodov je nad zemou
   /* ---------- stav hry ---------- */
   odomknute(mal) { return Math.max(1, Math.min(ZM_UROVNE[mal ? 'm' : 's'].length, +S.get(zmUrKluc(mal), 1) || 1)); },
   album() { const a = S.get(zmAlbumKluc(), []); return Array.isArray(a) ? a.filter(k => /^[0-7]{3}$/.test(k)) : []; },
@@ -254,9 +254,9 @@ const Zm = {
     this.x = this.y = 0; this.zviera(h.mix); this.chybaS(h); const ms = Math.min(1000, 440 + Math.abs(x) * .32); this.kamera(0, ms, 'cubic-bezier(.45, .1, .55, .95)'); this.domov(x, y, ms, vlavo, sadze); this.lista(h); this.polica(h);
     document.querySelectorAll('#zm-dole .zm-vyb').forEach(b => { const c = +b.dataset.c, a = b.dataset.a; if (h.zle[c].includes(a) && !b.querySelector('.zm-flak-m')) { b.insertAdjacentHTML('beforeend', this.flakS); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', nevyšlo'); } });
   },
-  // aj na zvierati vidno, ktorá časť nesedela; zmizne, keď sa tá časť vymení
+  // aj na zvierati vidno, ktorá časť nesedela; zmizne, keď sa tá časť vymení. Je v .zm-zb, aby sa cestou domov otáčala a pružila so zvieraťom
   chybaS(h) {
-    const el = zmEl('zm-zv'), p = h.drahy[h.i].prek[h.kam]; if (!el || !p || !el.insertAdjacentHTML || !zmChybne(p, h.mix)) return;
+    const el = this.$('.zm-zb')[0], p = h.drahy[h.i].prek[h.kam]; if (!el || !p || !el.insertAdjacentHTML || !zmChybne(p, h.mix)) return;
     const c = ZM_VIE[p][0], [m, t] = h.mix, [x, y] = c === 0 ? zmBodHlavy(m, t, { zirafa: [-14, -128], kacka: [-16, -82] }[m] || [-10, -52]) : c === 1 ? [-34, 0] : [4, -this.cy - 22];
     el.insertAdjacentHTML('beforeend', `<span class="zm-chyba" style="left:${x.toFixed(0)}px;top:${(this.cy + y).toFixed(0)}px">${this.flakS}</span>`);
   },
@@ -292,7 +292,7 @@ const Zm = {
     const pod = h.faza === 'album' || kolo && innerWidth > innerHeight * 1.1 ? 52 : 40, vv = v - (ciel ? 24 : 0); // pod zemou je tabuľka s menom
     this.u = Math.min(vv / this.vyska(), (vv - pod) / (this.vyska() - 70), w / (ciel ? 288 + r[0] + r[2] : kolo ? Math.max(410, this.start() + 170) : 400)); this.sir = w / this.u;
     const kop = zmEl('zm-kopce'); if (kop && kop.style.setProperty) kop.style.setProperty('--kop', Math.max(1, Math.min(2.1, v / this.u / 330)).toFixed(2)); // vysoké javisko má vyššie kopce
-    m.style.transform = `scale(${this.u.toFixed(4)})`; m.style.top = Math.round(v - Math.max(pod,  Math.min(v * .19, 58 * this.u))) + 'px';
+    m.style.transform = this.mier(); this.nad = Math.round(v - Math.max(pod, Math.min(v * .19, 58 * this.u))); m.style.top = this.nad + 'px';
   },
   // koľko jednotiek na výšku treba, aby sa zmestilo aj najvyššie zviera, ktoré sa dá v kole zložiť
   vyska() {
@@ -343,8 +343,18 @@ const Zm = {
   trasa(body, ms, e = 'linear') {
     const n = body.length - 1, b = body.map(([x, y, t], i) => [x, y, t ?? i / n]), kf = b.map(([x, y, t]) => ({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, offset: t })), tk = [];
     b.forEach(([x, y, t], i) => { if (!i) { tk.push({ ...this.tienKf(x, y), offset: 0 }); return; } const [a, c, z] = b[i - 1], m = Math.max(1, Math.min(14, Math.ceil(Math.abs(x - a) / 16))); for (let j = 1; j <= m; j++) { const q = j / m; tk.push({ ...this.tienKf(a + (x - a) * q, c + (y - c) * q), offset: Math.min(1, z + (t - z) * q) }); } });
-    const [x, y] = b[n]; this.miesto(x, y); this.anim(zmEl('zm-zv'), kf, ms, { e }); this.anim(zmEl('zm-tn'), tk, ms, { e });
+    const [x, y] = b[n]; this.miesto(x, y); this.anim(zmEl('zm-zv'), kf, ms, { e }); this.anim(zmEl('zm-tn'), tk, ms, { e }); if (n > 1 || this.zd) this.zdvih(b, ms, { e });
   },
+  /* pri vysokom skoku ide kamera kúsok hore so zvieraťom, aby mu javisko neodrezalo hlavu: body [_, výška, čas, priebeh], zd = o koľko je práve zdvihnutá.
+     Na zemi je zdvih vždy 0, keď zviera ostane vo výške, kamera s ním počká. */
+  zdvih(b, ms, o = {}, namieste) {
+    const h = st.hra, m = h && (h.faza === 'vyber' || h.faza === 'album' ? h.ukaz : h.mix); if (!m || !m[0] || !zmPohyb()) return;
+    const hl = zmBodHlavy(m[0], m[1], ZM_VRCH[m[0]]), H = this.salto ? Math.hypot(...hl) - this.cy : 16 - this.cy - hl[1], strop = (this.nad - 8) / this.u, n = b.length - 1, hl3 = t => { const q = Math.min(1, t / .2); return q * q * (3 - 2 * q); };
+    const s = b.map(q => { const v = (H - q[1] - strop) / 12; return v > 30 ? v * 12 : 12 * Math.log1p(Math.exp(v)); }), z0 = this.zd, z1 = namieste ? z0 : b[n][1] < -40 && s[n] > 5 ? s[n] : 0, v = s.map((q, i) => { const a = hl3(b[i][2]), c = hl3(1 - b[i][2]); return i ? i < n ? q * a * c + z0 * (1 - a) + z1 * (1 - c) : z1 : z0; });
+    if (Math.max(...v) < 5) return; this.zd = z1; this.zdvihDo = Date.now() + ms * (o.n || 1); const el = zmEl('zm-mierka'); if (el) el.style.transform = this.mier();
+    this.anim(el, v.map((q, i) => ({ transform: this.mier(q), offset: b[i][2], ...(b[i][3] ? { easing: b[i][3] } : {}) })), ms, o);
+  },
+  mier(z = this.zd) { return `scale(${this.u.toFixed(4)}) translateY(${z.toFixed(1)}px)`; },
   $(v) { const el = zmEl('zm-zv'); return el && el.querySelectorAll ? [...el.querySelectorAll(v)] : []; },
   tvar(t) { this.$('.zm-zb').forEach(e => { e.className = `zm-zb zm-tv-${t}${e.classList.contains('blatove') ? ' blatove' : ''}${e.classList.contains('sadze') ? ' sadze' : ''}`; }); },
   miesto(x, y) { this.x = x; this.y = y; const el = zmEl('zm-zv'), t = zmEl('zm-tn'); if (el) el.style.transform = `translate(${x}px, ${y}px)`; if (t) Object.assign(t.style, this.tienKf(x, y)); },
@@ -362,7 +372,7 @@ const Zm = {
     if (o.drz) { const p = kf[kf.length - 1]; for (const k of Object.keys(p)) if (k !== 'offset' && k !== 'easing') el.style[k] = p[k]; }
     if (zmPohyb()) el.animate(kf, { duration: ms, easing: o.e || 'ease-in-out', iterations: o.n || 1, delay: o.d || 0, fill: o.fill || 'backwards', direction: o.smer || 'normal' });
   },
-  hr(v, kf, ms, o) { this.$(v).forEach(e => this.anim(e, kf, ms, o)); if (v === '.zm-zb') this.tienSkok(0, kf, ms, o); },
+  hr(v, kf, ms, o) { this.$(v).forEach(e => this.anim(e, kf, ms, o)); if (v === '.zm-zb') { this.tienSkok(0, kf, ms, o); if (Date.now() >= (this.zdvihDo || 0)) this.zdvih(kf.map((q, i) => { const y = /^translateY\((-?[\d.]+)px/.exec(q.transform); return [0, this.y + (y ? +y[1] : 0), q.offset ?? i / (kf.length - 1), q.easing]; }), ms, o, true); } },
   hlava(kf, ms, o) { this.hr('.zm-hlava, .zm-krk', kf, ms, o); },
   kyv(kf, ms, o) { this.hr('.zm-hlava > svg, .zm-krk > svg', kf, ms, o); },
   // celé zviera; s = -1 znamená, že je otočené doľava a otočenie musí ostať v každej snímke
@@ -379,7 +389,7 @@ const Zm = {
   cas(ms) { const b = this.beh, h = st.hra; return new Promise(r => { h.dalsia = setTimeout(() => { if (this.beh === b && st.hra === h) r(); }, zmPohyb() ? ms : Math.min(ms, 260)); }); },
   // niečo popri tom (zvuk, prach), tiež len v tomto behu
   neskor(ms, f) { const b = this.beh, h = st.hra; setTimeout(() => { if (this.beh === b && st.hra === h) f(); }, zmPohyb() ? ms : Math.min(ms, 120)); },
-  stop() { this.beh++; if (st.hra) clearTimeout(st.hra.dalsia); try { const z = zmEl('zm-jav'); if (z && z.getAnimations) z.getAnimations({ subtree: true }).forEach(a => { if (!(typeof CSSAnimation === 'function' && a instanceof CSSAnimation)) a.cancel(); }); const c = zmEl('zm-castice'); if (c) c.innerHTML = ''; } catch (e) { /* test bez stránky */ } },
+  stop() { this.beh++; this.salto = false; this.zdvihDo = 0; if (this.zd) { this.zd = 0; const m = zmEl('zm-mierka'); if (m) m.style.transform = this.mier(); } if (st.hra) clearTimeout(st.hra.dalsia); try { const z = zmEl('zm-jav'); if (z && z.getAnimations) z.getAnimations({ subtree: true }).forEach(a => { if (!(typeof CSSAnimation === 'function' && a instanceof CSSAnimation)) a.cancel(); }); const c = zmEl('zm-castice'); if (c) c.innerHTML = ''; } catch (e) { /* test bez stránky */ } },
 
   /* ---------- chôdza ----------
      Celá cesta je jedna animácia: nohy, telo, tieň aj kamera majú rovnaký čas aj priebeh. Dĺžka kroku sa počíta z dĺžky nohy (4 · h · sin uhla),
@@ -464,7 +474,7 @@ const Zm = {
       setTimeout(() => e.remove(), ms + (o.d || 0) * n + 60);
     }
   },
-  tras(sila = 5) { this.anim(zmEl('zm-mierka'), [0, -1, 1, -.6, .4, 0].map(q => ({ transform: `scale(${this.u}) translateY(${q * sila}px)` })), 340, { e: 'linear' }); },
+  tras(sila = 5) { this.anim(zmEl('zm-mierka'), [0, -1, 1, -.6, .4, 0].map(q => ({ transform: this.mier(this.zd + q * sila) })), 340, { e: 'linear' }); },
 
   /* ---------- skladanie: časť vyletí z police, doskočí na miesto, zviera zapruží a hneď ukáže, čo vie ---------- */
   // odkiaľ časť letí: od svojho tlačidla (javisko ju oreže, takže sa vynorí na jeho okraji)
@@ -523,7 +533,7 @@ const Zm = {
   postekli(h) {
     if (h.faza === 'bezi') return; this.stop();
     if (h.faza === 'vyber') { const n = a => { let x; do x = ZM_ZV[nahodne(8)]; while (x === a); return x; }; h.ukaz = h.ukaz.map(n); this.zviera(h.ukaz); Zvuk.play('zm-cvak'); this.meno(zmMeno(h.ukaz)); const c = nahodne(3); this.ozi(false).then(() => this.predved(c, h.ukaz[c])).then(() => this.tvar('n')); return; }
-    const m = h.faza === 'album' ? h.ukaz : h.mix, moz = [0, 1, 2].filter(c => m[c]); if (!moz.length) return; this.zviera(m); const c = moz[nahodne(moz.length)]; this.predved(c, m[c]).then(() => this.tvar(h.faza === 'hotovo' ? 'r' : 'n'));
+    const m = h.faza === 'album' ? h.ukaz : h.mix, moz = [0, 1, 2].filter(c => m[c]); if (!moz.length) return; this.zviera(m); if (h.faza === 'sklad') this.chybaS(h); const c = moz[nahodne(moz.length)]; this.predved(c, m[c]).then(() => this.tvar(h.faza === 'hotovo' ? 'r' : 'n'));
   },
   // mapa: kamera ukáže prekážku a vráti sa
   async nakukni(i) { this.stop(); this.zviera(st.hra.mix); this.chybaS(st.hra); this.kamera(Math.max(0, this.stred(i) - 130), 520, 'ease-in-out'); Zvuk.play('whoosh'); await this.cas(1500); this.kamera(0, 520, 'ease-in-out'); },
@@ -552,13 +562,13 @@ const Zm = {
   // žuchnutie do blata: vyletí z toho postoja, v akom práve je, a každé telo dopadne po svojom
   async zuch(x, mix, vys = 90, otoc = -1) {
     const t = mix[1], cy = this.cy, zi = this.$('.zm-zi')[0], pre = this.s < 0 ? 'scaleX(-1) ' : '', teraz = zi && zi.style.transform || 'none'; this.tvar('s'); if (this.s < 0) otoc = 1; // otočený doľava letí hlavou napred
-    const let_ = (uhly, ms, e = 'linear') => { const kf = uhly.map(([r, o, c = cy, hore = 0]) => ({ transform: `${pre}translateY(${(-hore).toFixed(1)}px) ${this.toc(r, c).transform}`, offset: o })); this.hr('.zm-zi', teraz === 'none' ? kf : [{ transform: teraz, offset: 0 }, ...kf.slice(1)], ms, { e }); if (zi) zi.style.transform = pre.trim(); };
+    this.salto = true; const let_ = (uhly, ms, e = 'linear') => { const kf = uhly.map(([r, o, c = cy, hore = 0]) => ({ transform: `${pre}translateY(${(-hore).toFixed(1)}px) ${this.toc(r, c).transform}`, offset: o })); this.hr('.zm-zi', teraz === 'none' ? kf : [{ transform: teraz, offset: 0 }, ...kf.slice(1)], ms, { e }); if (zi) zi.style.transform = pre.trim(); };
     this.hr('.zm-zb', [{ transform: 'scale(1.12, .8)' }, { transform: 'scale(.94, 1.09)', offset: .2 }, { transform: 'none', offset: .6 }, { transform: 'none' }], 640, { e: 'linear' });
     if (t === 'kacka') { this.cast(this.x, this.y + cy, 'pierko', 8, { sila: 80, pad: 60, ms: 1200 }); this.mavaj(900, 180, 24); let_([[0, 0], [-24, .25], [20, .5], [-14, .75], [0, 1]], 900); await this.obluk(x, 0, vys + 40, 900); }
     else if (t === 'koryt') { this.zvin(true, 260, 'h'); this.mavaj(600, 150); let_([[0, 0], [90, .5, (cy * 1.5 - 23) / 2], [180, 1, (cy - 46) / 2]], 620); if (zi) zi.style.transform = pre + this.toc(180, (cy - 46) / 2).transform; await this.obluk(x, 0, vys, 620); }
     else { const o = t === 'jezko' ? 720 : 360; this.mavaj(620, 160); const v = vys + (t === 'macka' ? 20 : 0), y0 = this.y; // nadvihnutie je v otáčaní, dráha letu ostáva obyčajný oblúk
       let_(Array.from({ length: 19 }, (_, i) => { const w = i / 18, q = t === 'macka' ? 1 - (1 - w) ** 1.7 : w, lift = v * 4 * w * (1 - w) - y0 * (1 - w); return [o * q * otoc, w, cy, i % 18 ? Math.max(0, this.podZem(mix, o * q * otoc) - Math.max(0, lift)) * (y0 > 20 ? Math.max(0, Math.min(1, lift / 60)) : 1) : 0]; }), 640); await this.obluk(x, 0, v, 640); }
-    Zvuk.play('zm-blato'); vibruj([40, 30, 40]); this.flak(x); this.$('.zm-zb').forEach(e => e.classList.add('blatove'));
+    this.salto = false; Zvuk.play('zm-blato'); vibruj([40, 30, 40]); this.flak(x); this.$('.zm-zb').forEach(e => e.classList.add('blatove'));
     this.cast(x, -4, 'blato', 14, { sila: 105, pad: 60, okolo: 90, ms: 700 });
     if (t === 'slon') { this.tras(12); this.hr('.zm-zb', [{ transform: 'scale(1, 1)' }, { transform: 'scale(1.25, .62)', offset: .1 }, { transform: 'scale(.94, 1.08)', offset: .5 }, { transform: 'none' }], 520, { e: 'ease-out' }); await this.cas(500); }
     else if (t === 'zaba') { this.hr('.zm-zb', [{ transform: 'scale(1, 1)' }, { transform: 'scale(1.5, .3)', offset: .07 }, { transform: 'scale(1.46, .34)', offset: .45 }, { transform: 'scale(.86, 1.2)', offset: .72 }, { transform: 'none' }], 760); await this.cas(400); Zvuk.play('pop'); await this.cas(350); }
@@ -716,7 +726,7 @@ const Zm = {
     await this.chod(c - 120, { ms: 480 }); this.tvar('s'); this.cele([{ transform: 'none' }, { transform: 'rotate(10deg)', offset: .3 }, { transform: 'rotate(-12deg)' }], 820, { drz: true }); this.mavaj(820, 120, 32); this.hlava([{ transform: 'none' }, { transform: 'rotate(-20deg)' }], 820, { drz: true }); // nohy bežia dopredu, vietor ho tlačí dozadu
     this.trasa([[this.x, 0], [this.x + 8, 0, .3], [c - 176, 0]], 820, 'ease-in'); this.kamera(c - 176, 820); await this.cas(820); fuk(1); Zvuk.play('zm-skok');
     const cy = this.cy; this.cele([{ transform: 'rotate(-12deg)' }, { ...this.toc(-200, cy), offset: .3 }, { ...this.toc(-450, cy), offset: .68 }, this.toc(-720, cy)], 1000, { e: 'linear' }); this.$('.zm-zi').forEach(e => { e.style.transform = ''; }); this.mavaj(1000, 170); this.hlava([{ transform: 'rotate(-20deg)' }, { transform: 'none' }], 300, { drz: true });
-    const x = this.x; this.trasa([[x, 0], [x - 14, -74, .2], [x - 4, -118, .45], [x - 24, -128, .7], [x - 40, -110, 1]], 1000); this.kamera(x - 70, 1000); await this.cas(1000); await this.zuch(c - 276, mix, 24);
+    const x = this.x; this.salto = true; this.trasa([[x, 0], [x - 14, -74, .2], [x - 4, -118, .45], [x - 24, -128, .7], [x - 40, -110, 1]], 1000); this.kamera(x - 70, 1000); await this.cas(1000); await this.zuch(c - 276, mix, 24);
   },
   async mraz(ok, c, i, a, mix) {
     const sneh = () => this.cast(c, -170, 'sneh', 14, { uhol: Math.PI / 2, sirka: 1.4, sila: 90, pad: 80, okolo: 200, d: 90, ms: 1200 }); sneh(); await this.chod(c - 140);

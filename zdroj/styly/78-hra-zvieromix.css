@@ -105,6 +105,10 @@ body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .h
 .zm-start:not(:disabled) { animation: zmVyskoc .4s var(--spring); }
 @keyframes zmVyskoc { from { transform: scale(.7); } }
 
+/* v noci je stena tmavá ako obrysy častí, preto majú časti za sebou osvetlené pozadie */
+:root[data-rezim="mesacny"] .zm-polica, :root[data-rezim="mesacny"] .zm-strany button:not([aria-pressed="true"]) { background: linear-gradient(#A3ABEC, #8088D2); }
+:root[data-rezim="mesacny"] .zm-polica { border-radius: 18px 22px 6px 6px / 20px 18px 6px 6px; } :root[data-rezim="mesacny"] .zm-strany button { color: #2A2356; }
+
 /* koniec kola */
 .zm-koniec { display: grid; justify-items: center; align-content: space-evenly; gap: clamp(8px, 1.500dvh, 18px); width: min(100%, 640px); margin: 0 auto; text-align: center; }
 .zm-kto { display: flex; align-items: center; justify-content: center; gap: 10px; } .zm-koniec h2.n1 { font-size: clamp(1.4rem, 4vmin, 2.3rem); }
