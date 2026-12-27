@@ -6,9 +6,10 @@
 
 .x-dedinka-tab { position: relative; flex: none; width: 188px; height: 120px; overflow: hidden; display: grid; place-items: center; scroll-snap-align: start; border: 2.5px solid var(--ink); border-radius: 22px 26px 20px 28px; background: linear-gradient(#221A5E, #150F42 60%, #1D4E89); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2.5px #FFC533; }
 .x-dedinka-tab > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.x-dedinka-tab > span { position: relative; display: grid; justify-items: center; gap: 7px; padding: 0 10px; text-align: center; }
+.x-dedinka-tab > span { position: relative; display: grid; justify-items: center; gap: 11px; padding: 0 10px; text-align: center; }
 .x-dedinka-tab small { font: 700 .84rem/1.2 var(--fd); color: #EDE8FF; }
-.x-logo.x-dedinka-logo { --ls: 1.55rem; }
+.x-logo.x-dedinka-logo { --ls: 1.6rem; --lo: #120F33; }
+.x-dedinka-logo .logo { color: var(--noc-text); }
 .x-dedinka-logo .x-znak { --xo: #120F33; }
 
 .dst-k.x-dedinka-k { border-color: #E0A21A; background: linear-gradient(color-mix(in srgb, #FFC533 20%, var(--card)), var(--card) 62%); }
@@ -20,3 +21,4 @@
 @media (orientation: landscape) and (min-width: 470px) { .x-dedinka-tab { grid-column: 1 / -1; width: auto; height: 84px; } .x-dedinka-tab > span { gap: 4px; } }
 @media (orientation: landscape) and (max-height: 520px) { .x-dedinka-tab { height: 62px; } .x-logo.x-dedinka-logo { --ls: 1.2rem; } }
 @media (max-height: 700px) and (orientation: portrait) { .x-dedinka-tab { height: 102px; width: 170px; } .x-logo.x-dedinka-logo { --ls: 1.35rem; } }
+@media (max-width: 430px) and (orientation: portrait) { .x-dedinka-chip b { letter-spacing: -.03em; } .dst-sk button.x-dedinka-chip { font-size: .7rem; } }
