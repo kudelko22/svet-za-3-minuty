@@ -328,6 +328,8 @@ const { doc, setDoc, getDoc, getDocs, collection, writeBatch, addDoc, deleteDoc,
     await t('5.17: najväčší profil dieťaťa so značkami prejde', setDoc(doc(fg, 'rodiny', 'ug', 'deti', G), dt), true);
     await t('5.17: dedinka so značkami prejde', setDoc(doc(fg, 'rodiny', 'ug', 'deti', G, 'hra', 'dedinka'), { v: 1, start: 0, dar: 100, minute: 0, zem: 2, miesta: {}, batoh: {}, dary: {}, izba: {}, cesta: { mes: '2026-12', kroky: 5, vzate: [], z: zn }, truhly: { cakaju: [] }, hryDen: '', hryHv: 0, upravene: serverTimestamp() }), true); }
 
+  await require('./pravidla-x.js')({ env, t, prof });
+
   await env.clearFirestore(); await env.cleanup();
   console.log('Pravidlá: prešlo', ok.length, 'z', ok.length + zle.length);
   if (zle.length) { console.log('ZLYHALO:\n- ' + zle.join('\n- ')); process.exit(1); }

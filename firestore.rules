@@ -101,7 +101,9 @@ service cloud.firestore {
           // štart (hviezdy pri založení dedinky) sa už nemení, inak by sa dal mešec nafúknuť
           && (resource == null || request.resource.data.start == resource.data.start))
           || (dok == 'ziadosti' && platneZiadosti(request.resource.data))
-          || (dok == 'postup' && platnyPostup(request.resource.data)));
+          || (dok == 'postup' && platnyPostup(request.resource.data))
+          || (dok == 'cesta' && platnaCesta(request.resource.data))
+          || (dok == 'x' && platneX(request.resource.data) && (maX(uid, 30) || (resource != null && xBezNovych(request.resource.data, resource.data)))));
     }
 
     // ---- Profil rodiča (verzia 3.5): jeden na rodinu, PIN len ako PBKDF2 hash; nikdy sa nezverejňuje (nie je v profily, kody ani správach) ----
@@ -127,6 +129,98 @@ service cloud.firestore {
       allow read, delete: if jeMoj(uid);
       allow create, update: if smiePisat(uid) && ((profil == 'profil' && platnyRodic(request.resource.data))
         || (profil == 'suhlas' && platnySuhlas(request.resource.data)));
+    }
+
+    // ---- Svetom X (5.25): platí pre celú rodinu, zapne ho len jednorazový kód od vlastníka ----
+    // svetomx/{uid} = { kod, od, dni (0 = bez konca), vypnute, zmenene }. Koniec sa počíta tu z času servera (od + dni), appka ho nevie poslať.
+    function xRodina(uid) { return /databases/$(database)/documents/svetomx/$(uid); }
+    function xKod(id) { return /databases/$(database)/documents/xkody/$(id); }
+    function xPlynie(x, navyse) { return x.vypnute == false && (x.dni == 0 || x.od + duration.value(x.dni + navyse, 'd') > request.time); }
+    // navyse = dni po konci, počas ktorých sa ešte prijmú veci získané bez internetu
+    function maX(uid, navyse) { return exists(xRodina(uid)) && xPlynie(get(xRodina(uid)).data, navyse); }
+    // krátke hodnoty z malých písmen, číslic a pomlčky (id vecí), nikdy voľný text; kontroluje naraz celý zoznam
+    function xIdcka(z, dlzka) { return z.join('').size() <= dlzka && z.join('').matches('^[a-z0-9-]*$'); }
+    function xCisla(m, dlzka) { return xIdcka(m.keys(), dlzka) && m.values().join('').size() <= dlzka && m.values().join('').matches('^[0-9]*$'); }
+    function xMiesta(m, kolko) { return m is map && m.size() <= kolko && xIdcka(m.keys(), 1500) && m.values().join('').size() <= 6000 && m.values().join('').matches('^[a-z0-9_-]*$'); }
+
+    // Veci dieťaťa zo Svetom X: hra/x. Samostatný dokument, staršia appka ho nepozná, neprepíše ani nezmaže.
+    function platneX(d) {
+      return d.keys().hasOnly(['v', 'sova', 'meno', 'skin', 'mam', 'ded', 'pro', 'majak', 'upravene'])
+        && d.v is int && d.v == 1
+        && d.sova is map && d.sova.keys().hasOnly(['perie', 'okuliare', 'klobuk', 'satka', 'bidlo', 'kostym']) && xIdcka(d.sova.values(), 120)
+        && d.meno is string && d.meno.matches('^[a-z0-9]{0,14}$')
+        && d.skin is map && d.skin.keys().hasOnly(['oblek', 'hlava', 'ruka', 'pozadie']) && xIdcka(d.skin.values(), 80)
+        && d.mam is list && d.mam.size() <= 200 && xIdcka(d.mam, 5000)
+        && d.ded is map && d.ded.keys().hasOnly(['miesta', 'batoh', 'izba'])
+        && xMiesta(d.ded.miesta, 120) && xMiesta(d.ded.izba, 40) && d.ded.batoh is map && d.ded.batoh.size() <= 60 && xCisla(d.ded.batoh, 1500)
+        && d.pro is map && d.pro.size() <= 36 && xCisla(d.pro, 400)
+        && d.majak is map && d.majak.keys().hasOnly(['kolo', 'kde', 's'])
+        && d.majak.kolo is int && d.majak.kolo >= 0 && d.majak.kolo <= 99
+        && d.majak.kde is string && d.majak.kde.matches('^[a-z0-9-]{0,20}$')
+        && d.majak.s is map && d.majak.s.size() <= 200 && xCisla(d.majak.s, 3000)
+        && d.upravene == request.time;
+    }
+    // Po skončení X získané veci ostanú a dá sa medzi nimi vyberať, nové už nepribudnú.
+    function xBezNovych(d, stare) { return stare.mam.hasAll(d.mam) && d.pro == stare.pro && d.majak == stare.majak; }
+
+    // Cesta mesiaca pre všetky deti: hra/cesta = denné (d) a týždenné (t) úlohy, vybraté odmeny (o) a kapitoly príbehu (pribeh)
+    function platnaCesta(d) {
+      return d.keys().hasOnly(['v', 'den', 'd', 'tyz', 't', 'o', 'pribeh', 'upravene'])
+        && d.v is int && d.v == 1
+        && d.den is string && d.den.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$') && d.tyz is string && d.tyz.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+        && d.d is map && d.d.size() <= 12 && xCisla(d.d, 300) && d.t is map && d.t.size() <= 12 && xCisla(d.t, 300)
+        && d.o is list && d.o.size() <= 40 && xIdcka(d.o, 1200)
+        && d.pribeh is map && d.pribeh.size() <= 36 && xCisla(d.pribeh, 400)
+        && d.upravene == request.time;
+    }
+
+    match /svetomx/{uid} {
+      allow get: if jeMoj(uid) || jeVlastnik();
+      allow list: if jeVlastnik();
+      // zapnutie alebo predĺženie: jedna dávka, v ktorej sa zároveň použije kód (xkody nižšie); ten istý kód druhýkrát neprejde
+      allow create, update: if smiePisat(uid)
+        && request.resource.data.keys().hasOnly(['kod', 'od', 'dni', 'vypnute', 'zmenene'])
+        && request.resource.data.kod is string && request.resource.data.kod.matches('^[0-9a-f]{64}$')
+        && request.resource.data.vypnute == false && request.resource.data.zmenene == request.time
+        && get(xKod(request.resource.data.kod)).data.pouzity == false
+        && getAfter(xKod(request.resource.data.kod)).data.pouzity == true
+        && (resource != null && xPlynie(resource.data, 0)
+          // X ešte plynie: ďalší kód pridá dni; keď je bez konca, kód sa nemá na čo minúť
+          ? (resource.data.dni > 0 && request.resource.data.od == resource.data.od
+            && request.resource.data.dni == (get(xKod(request.resource.data.kod)).data.dni == 0 ? 0 : resource.data.dni + get(xKod(request.resource.data.kod)).data.dni))
+          : (request.resource.data.od == request.time && request.resource.data.dni == get(xKod(request.resource.data.kod)).data.dni));
+      // vlastník len vypne alebo znova zapne, platnosť nemení
+      allow update: if jeVlastnik() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vypnute', 'zmenene'])
+        && request.resource.data.vypnute is bool && request.resource.data.zmenene == request.time;
+      allow delete: if jeMoj(uid) || jeVlastnik();
+    }
+
+    // Jednorazové kódy: xkody/{id} = { dni, kon (posledné 4 znaky), pouzity, vytvoreny, kedy, dokaz }. V databáze nie je kód, len odtlačok odtlačku:
+    // dokaz = sha256(kód), id = sha256(dokaz). Ani kto by videl celú databázu, nepoužitý kód z nej nezistí a nepoužije. Kto kód použil, tu nie je (vidno to v svetomx).
+    match /xkody/{id} {
+      allow get: if prihlaseny();
+      allow list: if jeVlastnik();
+      allow create: if jeVlastnik() && id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['dni', 'kon', 'pouzity', 'vytvoreny'])
+        && request.resource.data.dni is int && request.resource.data.dni >= 0 && request.resource.data.dni <= 3660
+        && request.resource.data.kon is string && request.resource.data.kon.matches('^[A-Z0-9]{4}$')
+        && request.resource.data.pouzity == false && request.resource.data.vytvoreny == request.time;
+      allow update: if prihlaseny() && nieJeBlok() && resource.data.pouzity == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pouzity', 'kedy', 'dokaz'])
+        && request.resource.data.pouzity == true && request.resource.data.kedy == request.time
+        && request.resource.data.dokaz is string && hashing.sha256(request.resource.data.dokaz).toHexString().lower() == id
+        && getAfter(xRodina(request.auth.uid)).data.kod == id && getAfter(xRodina(request.auth.uid)).data.zmenene == request.time;
+      // nepoužitý kód vlastník zruší, použitý ostáva zapísaný ako použitý
+      allow delete: if jeVlastnik() && resource.data.pouzity == false;
+    }
+
+    // Bonusové témy: xobsah/zoznam (verzia a odtlačky balíkov) a xobsah/b1…b20 (text JSON s viacerými témami). Nahráva ich len vlastník z admin.html.
+    match /xobsah/{dok} {
+      allow get: if jeVlastnik() || (prihlaseny() && maX(request.auth.uid, 0));
+      allow list, delete: if jeVlastnik();
+      allow create, update: if jeVlastnik() && request.resource.data.upravene == request.time
+        && ((dok == 'zoznam' && request.resource.data.keys().hasOnly(['baliky', 'tem', 'upravene']) && request.resource.data.baliky is map && request.resource.data.baliky.size() <= 20 && request.resource.data.tem is int)
+          || (dok.matches('^b[0-9]{1,2}$') && request.resource.data.keys().hasOnly(['text', 'upravene']) && request.resource.data.text is string && request.resource.data.text.size() <= 950000));
     }
 
     // Pokrok z verzie 5 (jedno dieťa na účet): appka ho pri prvom prihlásení prevedie na profil dieťaťa
@@ -160,7 +254,7 @@ service cloud.firestore {
 
     // Verejný profil dieťaťa pre priateľov: len meno, postavička a pokrok z hry (nikdy e-mail, vek ani fotka)
     function platnyProfil(d) {
-      return d.keys().hasOnly(['meno', 'avatar', 'body', 'seria', 'temy', 'odznaky', 'posledne', 'tyzKey', 'tyzStart', 'kod', 'rodina', 'zapnute', 'upravene', 'pisanie', 'pisanieKedy'])
+      return d.keys().hasOnly(['meno', 'avatar', 'body', 'seria', 'temy', 'odznaky', 'posledne', 'tyzKey', 'tyzStart', 'kod', 'rodina', 'zapnute', 'upravene', 'pisanie', 'pisanieKedy', 'x'])
         && d.meno is string && d.meno.size() >= 1 && d.meno.size() <= 20
         && platnyAvatar(d.avatar)
         && d.body is int && d.body >= 0 && d.body <= 1000000
@@ -172,6 +266,8 @@ service cloud.firestore {
         && d.tyzStart is int && d.tyzStart >= 0 && d.tyzStart <= 1000000
         && d.kod is string && d.kod.size() <= 12 && d.kod.matches('^[A-Za-z0-9-]*$')
         && d.rodina == request.auth.uid && d.zapnute is bool && (!('pisanie' in d) || d.pisanie is bool) && (!('pisanieKedy' in d) || d.pisanieKedy is timestamp)
+        // Svetom X: farba mena a oblečenie, len id z ponuky appky
+        && (!('x' in d) || (d.x is map && d.x.keys().hasOnly(['meno', 'oblek', 'hlava', 'ruka', 'pozadie']) && xIdcka(d.x.values(), 100)))
         && d.upravene == request.time;
     }
     // Voľné písanie sa zmení len zámerne (rodič v paneli, čas pisanieKedy). Zariadenie, ktoré posiela celý profil so starším stavom (appka do 5.16), ho neprepíše.
@@ -179,12 +275,16 @@ service cloud.firestore {
     function pisaniePlati(d, bolo) {
       return d.get('pisanie', false) == bolo || d.get('pisanieKedy', null) == request.time || (d.zapnute == false && d.get('pisanie', false) == false);
     }
+    // vzhľad zo Svetom X si zmení len rodina, ktorá X má alebo mala (získané ostáva); zobrať ho môže každá
+    function xVzhlad(d, bolo) { return d.get('x', {}) == bolo || d.get('x', {}).size() == 0 || exists(xRodina(request.auth.uid)); }
     match /profily/{pid} {
       allow get: if prihlaseny();
       allow create: if prihlaseny() && nieJeBlok() && pid.matches('^[a-z0-9]{6,32}$')
-        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(pid)) && platnyProfil(request.resource.data) && pisaniePlati(request.resource.data, false);
+        && exists(/databases/$(database)/documents/rodiny/$(request.auth.uid)/deti/$(pid)) && platnyProfil(request.resource.data) && pisaniePlati(request.resource.data, false)
+        && xVzhlad(request.resource.data, {});
       allow update: if prihlaseny() && nieJeBlok() && resource.data.rodina == request.auth.uid && platnyProfil(request.resource.data)
-        && pisaniePlati(request.resource.data, resource.data.get('pisanie', false));
+        && pisaniePlati(request.resource.data, resource.data.get('pisanie', false))
+        && xVzhlad(request.resource.data, resource.data.get('x', {}));
       allow delete: if prihlaseny() && resource.data.rodina == request.auth.uid;
 
       // žiadosť o priateľstvo od dieťaťa {od}; nikto nemôže deti hľadať, len zadať kód
