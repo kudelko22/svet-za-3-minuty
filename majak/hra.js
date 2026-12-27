@@ -213,7 +213,6 @@ const Majak = (() => {
   }
 
   /* ---------- hádanka ---------- */
-  const RAM = ['luc', 'zrkadlo']; void RAM;
   function otvorHadanku(o, h, obnova) {
     if (h === 'f' && !(tri(o) && ma(okl(o, 'b'))) && !hotO(o)) { hraj('mj-nie'); return bublina(o, tri(o) ? REC[o].b : 'Tu je svetlo. Najprv mi pomôž s tromi hádankami.', '', { e: 1 }); }
     if (h === 'v' && !hotO(o)) return; const kolo = veci().kolo, znova = !!ma(okl(o, h)), zr = znova ? (obnova && obnova.zr) || Date.now() % 1e6 : 0, X = hadanka(K.dieta + (zr ? '*' + zr : ''), kolo, o, h, K.mala);
@@ -320,7 +319,7 @@ const Majak = (() => {
     if (K && K.dieta === st.dietaId && K.el.isConnected) return; if (K) zavri(); const el = document.createElement('div'); el.id = 'x-majak'; el.className = 'x-majak'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Stratený maják'); el.innerHTML = '<div class="x-majak-pl"></div>'; document.body.appendChild(el);
     K = { el, dieta: st.dietaId, casy: [], znak: {}, mala: S.get('x-majak-mala-' + st.dietaId, st.vek === 'mladsi'), dotyk: Date.now() }; el.addEventListener('pointerdown', () => { K.dotyk = Date.now(); }, { capture: true, passive: true }); document.body.classList.add('x-majak-v'); const rz = () => { clearTimeout(K && K.rz); if (K) K.rz = setTimeout(velkost, 80); }; addEventListener('resize', rz); K.poZavreti = () => removeEventListener('resize', rz);
     // pokračovanie: rozohraná hádanka zo zariadenia, inak ostrov z účtu, inak mapa
-    const l = lok(), m = veci(); if (l.h && Number.isInteger(l.h.o) && MajakLogika.ZAST[l.h.h] && otvoreny(l.h.o)) { try { K.mala = !!l.h.mala; K.o = l.h.o; const kontrola = l.h.hist.length ? D[OSTROVY[l.h.o][0]] && true : true; if (kontrola) { otvorHadanku(l.h.o, l.h.h, l.h); return; } } catch (e) { console.error('Maják, pokračovanie:', e); lokDaj({ h: null }); } }
+    const l = lok(), m = veci(); if (l.h && Number.isInteger(l.h.o) && MajakLogika.ZAST[l.h.h] && otvoreny(l.h.o)) { try { K.mala = !!l.h.mala; K.o = l.h.o; otvorHadanku(l.h.o, l.h.h, l.h); return; } catch (e) { console.error('Maják, pokračovanie:', e); lokDaj({ h: null }); } }
     const o = /^ostrov-([1-6])$/.exec(m.kde); if (o && l.kde !== 'mapa' && !m.s.maj) otvorOstrov(+o[1] - 1); else mapa();
   }
   function zavri() { if (!K) return; const k = K; if (k.stop) k.stop(); k.casy.forEach(clearTimeout); k.poZavreti(); k.el.remove(); K = null; document.body.classList.remove('x-majak-v'); Hlas.stop(); }
