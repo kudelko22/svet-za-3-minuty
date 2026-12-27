@@ -55,7 +55,7 @@ SvetomX.cast('temy', {
   na: {
     obrazovka(view) { if (view !== 'temy' && view !== 'x-temy') return; for (const el of document.querySelectorAll('.xt-vejar, .xt-mr')) if (el.querySelector('.thumb[data-obr]')) doplnObrazky(el); },
     zapnute() { XT.sk = ''; },
-    tema(f) { if ((byId(f.id) || {}).x) f.ina = false; }, // veta „najviac 10 hviezd“ platí len pre bežné témy
+    tema(f) { if ((byId(f.id) || {}).x) { f.ina = false; if (!X_TEMA_HVIEZDY) f.dnesUz = false; } }, // vety o hviezdach na konci platia len pre bežné témy (a pre bonusové, len keď hviezdy dávajú)
   },
 });
 // Témy: po každom naplnení zoznamu (hľadanie, Uložené, oblasť) sa doplnia nájdené bonusové
