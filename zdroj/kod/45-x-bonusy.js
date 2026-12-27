@@ -40,12 +40,13 @@ const XB = {
   mriezka(hra) { const t = this.vzhlad(hra); return `<div class="xb-mr">${['', ...this.HRY[hra].map(x => x[0])].map(id => this.dlazdica(hra, id, t)).join('')}</div>`; },
   okno(hra) {
     if (document.querySelector('.xb-okno')) return;
-    const el = document.createElement('div'), kde = document.activeElement; el.className = 'okruh-okno xb-okno';
+    const el = document.createElement('div'), kde = document.activeElement; el.className = 'okruh-okno x-okno xb-okno'; // x-okno: Späť v telefóne ho zavrie cez [data-x-zavri] (Spat)
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Vzhľad hry');
-    el.innerHTML = `<div class="xb-k"><div class="xb-hl"><h2 class="n1">Vzhľad hry</h2><button type="button" class="btn kruh dve" data-xb-zavri aria-label="Zavrieť">${ikn('zavriet')}</button></div>${this.mriezka(hra)}</div>`;
+    el.innerHTML = `<div class="xb-k"><div class="xb-hl"><h2 class="n1">Vzhľad hry</h2><button type="button" class="btn kruh dve" data-x-zavri aria-label="Zavrieť">${ikn('zavriet')}</button></div>${this.mriezka(hra)}</div>`;
     const zavri = () => { if (el.classList.contains('pryc')) return; document.removeEventListener('keydown', kl, true); el.classList.add('pryc'); setTimeout(() => el.remove(), 250); const k = document.querySelector('.xb-tl') || kde; if (k && k.isConnected && k.focus) k.focus({ preventScroll: true }); };
-    const kl = e => { if (document.querySelector('.x-okno')) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zavri(); } else if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
-    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-xb-zavri]')) { e.stopPropagation(); Zvuk.play('tap'); zavri(); } });
+    const kl = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); zavri(); } else if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
+    el.addEventListener('click', e => { if (e.target.closest('[data-x-zamok]')) { document.removeEventListener('keydown', kl, true); el.remove(); return; } // miesto pre pokojné okno Patrí do Svetom X
+      if (e.target === el || e.target.closest('[data-x-zavri]')) { e.stopPropagation(); Zvuk.play('tap'); zavri(); } });
     this.zavri = zavri; document.addEventListener('keydown', kl, true); document.body.appendChild(el); this.dokresli(el); Zvuk.play('pop'); const p = el.querySelector('[aria-pressed="true"]') || el.querySelector('button'); p.focus({ preventScroll: true });
   },
   zavri() {},

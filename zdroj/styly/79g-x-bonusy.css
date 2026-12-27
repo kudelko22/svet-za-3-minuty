@@ -24,7 +24,7 @@
 .xb-dl .xb-nh > img { width: 100%; height: 100%; }
 .xb-dt { display: grid; gap: 2px; padding: 0 4px; } .xb-dt b { font: 800 1.03rem/1.15 var(--fd); } .xb-dt small { font: 500 .84rem/1.25 var(--fb); color: var(--muted); }
 .xb-dl[aria-pressed="true"] .xb-nh { box-shadow: 0 0 0 4px var(--sun); }
-.xb-ok { position: absolute; right: -5px; top: -5px; display: none; place-items: center; width: 32px; height: 32px; border: var(--obrys-m); border-radius: 50%; background: var(--sun); } .xb-ok .ikn { width: 18px; height: 18px; --iko: var(--dk); }
+.xb-ok { position: absolute; right: -5px; top: -5px; display: none; place-items: center; width: 32px; height: 32px; border: var(--obrys-m); border-radius: 50%; background: var(--sun); } .xb-ok .ikn { width: 18px; height: 18px; --iko: var(--dk); color: var(--dk); }
 .xb-dl[aria-pressed="true"] .xb-ok { display: grid; }
 .xb-dl.zamk .xb-nh > * { opacity: .5; filter: grayscale(.5); } .xb-dl.zamk .xb-nh { border-style: dashed; }
 .xb-zn { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; --xo: #2A2356; padding: 3px; border-radius: 50%; background: #FFF9EC; }
