@@ -38,6 +38,10 @@ module.exports = (A, ok) => {
     ok('do domčeka na strome sa nábytok nemieša', T.mozeNa('x-postel', kl[1]) === false && T.mozeNa('x-okno', 's7') && !T.mozeNa('x-okno', 's1') && T.mozeNa('x-klavir', 's1') && !T.mozeNa('x-klavir', 's7'));
     ok('široká vec nejde na kraj pri ceste', D.kluceMiest().filter(k => /c4$/.test(k)).every(k => !T.mozeNa('x-zahrada', k)));
     X.prijmi('ux', stav({ vypnute: true })); ok('po skončení X hrad ostáva', D.vlastni('x-hrad') === 1); const kam = D.kluceMiest().find(k => k !== kl[0] && T.mozeNa('x-hrad', k)); ok('a dá sa presunúť, prefarbiť aj uschovať', D.presun(kl[0], kam).ok && (D.farby(kam, '21'), D.vec(kam)[2] === '21') && D.odober(kam).ok && D.batoh()['x-hrad'] === 1);
+    // stará verzia appky postavila bežnú vec tam, kde stál široký hrad: bežná ostane, hrad sa vráti do batohu
+    D.poloz('x-hrad', kam); D.uloz(); const kopia = m => { const c = JSON.parse(JSON.stringify(d)); B.DedX.oddel(c); if (m) c.miesta[m] = ['jablon', 0, '']; return B.DedX.spoj('dx', c); }, sused = kam.replace(/\d+$/, n => +n + 1);
+    ok('uložený hrad sa načíta na svoje miesto', kopia().miesta[kam] && kopia().miesta[kam][0] === 'x-hrad' && !kopia().batoh['x-hrad']);
+    for (const m of [kam, sused]) { const c = kopia(m); ok('obsadené miesto ' + m + ': hrad ide do batohu, nestratí sa', c.miesta[m][0] === 'jablon' && !Object.values(c.miesta).some(v => v[0] === 'x-hrad') && c.batoh['x-hrad'] === 1); }
     ok('nová sa nekúpi', D.kup('x-mlyn').chyba === 'svetom-x'); T.zap = false;
   } else ok('dedinka skúšobného dieťaťa', false);
   st.dietaId = stareDieta; st.body = telo; X.ucet(null);
