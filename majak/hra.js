@@ -1,0 +1,330 @@
+/* Stratený maják (Svetom X) 4/4: beh hry. Mapa oblohy, let, ostrov, hádanka, maják a poklady v jednom okne nad appkou (#x-majak).
+   Uloženie: XVeci.majak { kolo, kde, s } (spoločné pre všetky zariadenia), kľúče o1-h1 o1-h2 o1-h3 o1-b (mláďa) o1-f (finále) o1-v (výzva), maj (maják svieti),
+   p-1a p-1b p-1c (poklady, koľkokrát nájdené, ostávajú aj v novom kole), hot (dohraté kolá). Rozohraná hádanka s krokmi späť je len v zariadení (x-majak-<dieťa>).
+   Bez hviezd a odmien v iných hrách. Nič sa nehýbe samo: let je hra, ostatné pohyby sú krátke odpovede na ťuknutie. */
+const Majak = (() => {
+  const { D, OSTROVY, hadanka, nahoda } = MajakLogika, { f1, O, rad, p, c, g, oblak, ziara, svetielko } = MK, { Z: OST, MIESTA, ostrov } = MK_OSTROVY, ZV = MK_ZIJE, { U } = MAJAK_UI;
+  const HL = ['h1', 'h2', 'h3'], tiche = () => matchMedia('(prefers-reduced-motion: reduce)').matches, SVF = ['#7FE3E8', '#8FE07A', '#FFB36B', '#D8A6FF', '#BFD4FF', '#FFD766'];
+  let K = null; // otvorená hra: { el, dieta, scr, znak, casy, mala }
+
+  /* ---------- zvuky ---------- */
+  if (!ZvukDielna.R['mj-tuk']) (() => {
+    const { N, pridaj: P } = ZvukDielna, { G4, A4, C5, D5, E5, G5, A5, C6, D6, E6, G6, A6 } = N, ST = [C5, D5, E5, G5, A5, C6, D6];
+    P('mj-tuk', .12, 'tuk', { v: 3, lad: .04, drobny: 1, zaklad: 'tap' }, (p, k) => { p.drevo(0, 720 + k * 60, .8, .011); p.sklo(0, G5, .12, .04); });
+    P('mj-nie', .4, 'tuk', { v: 2, drobny: 1, zaklad: 'bad' }, (p, k) => { p.mar(0, k ? D5 : E5, .6, .05); p.mar(.11, C5, .6, .06); });
+    P('mj-zrkadlo', .5, 'bezny', { v: 4, lad: .01, drobny: 1, zaklad: 'tick' }, (p, k) => { p.drevo(0, 1100, .4, .006); p.sum(0, .14, .3, 1800, 3600, 2, 'vlna'); p.sklo(.09, [E5, G5, A5, D6][k], .7, .12); });
+    P('mj-sklo', 1, 'sprava', { v: 3, zaklad: 'star' }, (p, k) => p.hraj('sklo', [[0, [C6, D6, E6][k]], [.07, [E6, G6, G6][k]], [.14, A6, .5]], .7, .22));
+    P('mj-kamen', .4, 'bezny', { v: 3, drobny: 1, zaklad: 'pop' }, (p, k) => { p.drevo(0, 860, .4, .008); p.sklo(.01, [G5, A5, C6][k], .7, .12); p.kal(.01, [C5, D5, E5][k], .4, .1); });
+    P('mj-plav', .6, 'bezny', { v: 3, lad: .04, drobny: 1, zaklad: 'whoosh' }, (p, k) => { p.sum(0, .45, .8, 480, 1300 + k * 100, 1.2, 'vlna'); p.kvapka(.2, 520 + k * 60, .4, .03, 1); p.kvapka(.36, 660, .3, .025, 1); p.drevo(.42, 420, .5, .018); });
+    P('mj-voda', .5, 'bezny', { v: 3, lad: .04, drobny: 1, zaklad: 'pop' }, (p, k) => { p.sum(0, .34, .4, 900, 1700, 1.6, 'vlna'); for (let i = 0; i < 6; i++) p.kvapka(i * .055, 420 + i * 55 + k * 30, .45, .026, .9); });
+    P('mj-svetlo', .8, 'bezny', { v: 5, stup: 1, zaklad: 'star' }, (p, k) => { const f = ST[k + 1]; p.kal(0, f, .8, .2); p.sklo(.04, f * 2, .3, .2); });
+    P('mj-volaj', .5, 'bezny', { v: 2, lad: .03, zaklad: 'mudra' }, (p, k) => { p.ton(0, .13, x => 700 + 260 * x, .5, [1, .4, .15], .015, .05); p.ton(.16, .22, x => (k ? 900 : 960) - 220 * x, .5, [1, .4, .15], .015, .12); });
+    P('mj-ozvena', .9, 'tuk', { v: 2, lad: .03, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 3; i++) p.ton(i * .24, .16, x => (k ? 900 : 960) - 200 * x, .5 / (i * 1.4 + 1), [1, .25], .02, .1); });
+    P('mj-hura', 1, 'sprava', { v: 2, zaklad: 'ok' }, (p, k) => { p.ton(0, .1, x => 900 + 500 * x, .35, [1, .4], .01, .05); p.ton(.12, .16, x => 1100 + 420 * Math.sin(x * 3), .35, [1, .4], .01, .08); p.hraj('mar', [[.1, G5], [.2, C6], [.3, k ? E6 : D6]], .7, .1); });
+    P('mj-huba', .7, 'bezny', { v: 7, stup: 1, zaklad: 'pop' }, (p, k) => { p.kvapka(0, 360 + k * 40, .35, .024, 1.3); p.mar(.01, ST[k], 1, .16); p.ton(.02, .24, ST[k], .18, [1, .3, .1], .03, .16); });
+    P('mj-krok', .14, 'tuk', { v: 4, lad: .05, drobny: 1, zaklad: 'tick' }, (p, k) => { p.buch(0, .5, 150, 520 + k * 40); p.listie(0, .05, .3); });
+    P('mj-slnko', .7, 'bezny', { v: 2, zaklad: 'star' }, (p, k) => { p.sum(0, .4, .2, 700, 2200, 1.5, 'vlna'); p.str(0, k ? E5 : C5, .5, .2, .4); p.kal(.14, k ? A5 : G5, .6, .24); });
+    P('mj-dielik', .3, 'bezny', { v: 3, lad: .03, drobny: 1, zaklad: 'pop' }, (p, k) => { p.papier(0, .07, .4, 1200, 2400); p.drevo(.05, 560 + k * 50, 1, .018); p.mar(.05, [C5, E5, G5][k], .35, .05); });
+    P('mj-hviezda', .8, 'bezny', { v: 7, stup: 1, zaklad: 'star' }, (p, k) => { p.str(0, ST[k], .5, .18, .7); p.sklo(.02, ST[k] * 2, .6, .22); });
+    P('mj-kruh', .4, 'bezny', { v: 3, lad: .03, drobny: 1, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 4; i++) p.drevo(i * .035, 760 + i * 40, .4, .006); p.kal(.14, [C5, E5, G5][k], .5, .12); });
+    P('mj-koleso', .7, 'bezny', { v: 2, lad: .03, drobny: 1, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 9; i++) p.drevo(i * .062, i % 2 ? 900 : 700, .6 - i * .04, .008); p.mody(0, 520 + k * 40, .3, .05, [[1, 1, 1], [2.7, .4, .5]]); });
+    P('mj-stroj', 2, 'sprava', { zaklad: 'ok' }, p => { for (let i = 0; i < 20; i++) p.drevo(i * .09, i % 2 ? 880 : 680, .45, .009); p.hraj('mar', [[.2, C5], [.4, E5], [.6, G5], [.8, C6], [1, E6, .8]], .7, .12); });
+    P('mj-tram', .35, 'bezny', { v: 3, lad: .04, drobny: 1, zaklad: 'pop' }, (p, k) => { p.sum(0, .16, .7, 420, 640, 1.4, 'vlna'); p.zrnka(0, .14, .3, 500, 1100, 12, .003); p.drevo(.16, 400 + k * 40, 1, .022); });
+    P('mj-vyriesene', 1.5, 'oslava', { oslava: 1, zaklad: 'win' }, p => { p.hraj('str', [[0, C5 / 2], [.24, G4], [.48, C5]], .5, .26); p.hraj('mar', [[0, G5], [.12, C6], [.24, E6], [.48, G6, .8]], .7, .12); p.hraj('kal', [[.48, C6], [.48, E5, .6], [.62, G5, .5]], .8, .34); p.sklo(.6, E6, .25, .3); });
+    P('mj-skrys', .4, 'bezny', { v: 3, lad: .04, zaklad: 'whoosh' }, (p, k) => { p.listie(0, .18, .8); p.drevo(.1, 500 + k * 60, .4); p.kvapka(.14, 500 + k * 70, .3, .02, 1.2); });
+    P('mj-poklad', 1.4, 'sprava', { zaklad: 'cink' }, p => { [0, .04, .08].forEach(t => p.drevo(t, 1300, .2, .005)); p.hraj('sklo', [[.1, C6], [.19, E6], [.28, G6], [.4, C6 * 2, .7]], .6, .24); p.hraj('kal', [[.1, C5], [.28, G5], [.4, C6]], .6, .3); });
+    P('mj-vietor', .9, 'tuk', { v: 2, drobny: 1, zaklad: 'whoosh' }, (p, k) => p.sum(0, .8, .9, 500, 1500 + k * 300, 1.5, 'vlna'));
+    P('mj-mrak', .4, 'bezny', { v: 2, lad: .05, drobny: 1, zaklad: 'boing' }, (p, k) => { p.sum(0, .2, .5, 900, 400, .9); p.ton(0, .3, (x, s) => (k ? 300 : 270) * (1 + .6 * x) * (1 + .06 * Math.sin(s * 90)), .5, [1, .5, .2], .006, .2); });
+    P('mj-pipi', .5, 'tuk', { v: 3, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 3; i++) p.ton(i * .11, .07, x => 1700 + k * 160 + 600 * Math.sin(x * 3.1), .4, [1, .2], .008, .04); });
+    P('mj-pristal', .8, 'sprava', { zaklad: 'start' }, p => { p.sum(0, .3, .4, 900, 400, 1, 'vlna'); p.drevo(.26, 420, .9, .02); p.drevo(.36, 480, .5, .016); p.hraj('mar', [[.3, G5], [.42, C6]], .6, .12); });
+    P('mj-majak', 3.4, 'oslava', { oslava: 1, zaklad: 'win' }, p => { p.buch(0, .6, 110, 460); p.sum(0, 1.2, .3, 400, 2600, 1.2, 'vlna'); p.hraj('str', [[.1, C5 / 2], [.5, G4], [.9, A4], [1.3, G4], [1.7, C5]], .6, .3); p.hraj('mar', [[.1, C5], [.3, E5], [.5, G5], [.7, C6], [.9, A5], [1.1, C6], [1.3, D6], [1.5, E6], [1.7, G6]], .6, .13); p.hraj('kal', [[1.7, C6], [1.7, E5, .7], [1.9, G5, .7], [2.1, E6, .6], [2.3, G6, .5]], .8, .4); });
+    // tiché zvuky ostrovov
+    P('mj-o0', 1.2, 'sum', { v: 4, zaklad: 'tick' }, (p, k) => p.hraj('sklo', [[0, [G5, C6, D6, E6][k]], [.3, [D6, G6, A5, C6][k], .6]], .7, .3));
+    P('mj-o1', 1.1, 'sum', { v: 4, lad: .05, zaklad: 'tick' }, (p, k) => { p.kvapka(0, 520 + k * 90, .9, .04, 1); p.kvapka(.3 + k * .07, 700 + k * 40, .6, .03, 1.1); p.sum(.1, .8, .25, 700, 1100, 1.2, 'vlna'); });
+    P('mj-o2', 1.6, 'sum', { v: 3, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 4; i++) p.pis(i * .34, [E5, G5, D5][k], .2, .8 / (1 + i * 1.3)); });
+    P('mj-o3', 1.3, 'sum', { v: 3, zaklad: 'tick' }, (p, k) => { p.listie(0, .7, .6); p.ton(.3, .4, (x, s) => (k ? 420 : 470) * (1 + .03 * Math.sin(s * 40)), .3, [1, .2], .06, .25); });
+    P('mj-o4', 1.6, 'sum', { v: 4, zaklad: 'tick' }, (p, k) => { p.sum(0, 1.4, .3, 1200, 2400, 2, 'vlna'); p.sklo(.3, [C6, E6, G6, D6][k] * 1.0, .5, .4); });
+    P('mj-o5', 1.2, 'sum', { v: 3, zaklad: 'tick' }, (p, k) => { for (let i = 0; i < 8; i++) p.drevo(i * .13, i % 2 ? 900 : 720, .6, .008); if (k) p.sum(.5, .3, .4, 1800, 3200, 1.4, 'vlna'); });
+  })();
+  const hraj = (n, st) => { if (!n) return; try { Zvuk.play(n, st); } catch (e) { /* bez zvuku */ } };
+
+  /* ---------- uloženie ---------- */
+  const veci = () => XVeci.daj(K.dieta).majak, ma = kl => veci().s[kl] || 0, okl = (o, h) => `o${o + 1}-${h}`;
+  const zapis = f => SvetomX.ma() ? XVeci.zmen(d => f(d.majak), K.dieta) : null;
+  const daj = (kl, v = 1) => zapis(m => { m.s[kl] = Math.max(m.s[kl] || 0, v); });
+  const lokKluc = () => 'x-majak-' + K.dieta, lok = () => { const l = S.get(lokKluc(), null); return l && typeof l === 'object' && l.kolo === veci().kolo ? l : { kolo: veci().kolo }; }, lokDaj = o => S.set(lokKluc(), { ...lok(), ...o });
+  const hotO = o => !!ma(okl(o, 'f')), pocetO = () => rad(6).filter(hotO).length, tri = o => HL.every(h => ma(okl(o, h)));
+  const otvoreny = o => hotO(o) || rad(6).filter(i => !hotO(i)).slice(0, 2).includes(o);
+  const poklad = (o, i) => { const kl = `p-${o + 1}${'abc'[i]}`; zapis(m => { m.s[kl] = Math.min(3, Math.max(m.s[kl] || 0, Math.min(3, m.kolo + 1))); }); };
+  const mamPokl = (o, i) => ma(`p-${o + 1}${'abc'[i]}`), pokladTeraz = (o, i) => mamPokl(o, i) >= Math.min(3, veci().kolo + 1);
+
+  /* ---------- pomocné ---------- */
+  const zije = z => K && K.el.isConnected && K.znak === z && st.dietaId === K.dieta && st.view === 'x-majak' && st.faza === 'appka';
+  const cas = (f, ms) => { const z = K.znak, t = setTimeout(() => { if (zije(z)) f(); }, ms); K.casy.push(t); return t; };
+  const q = v => K.el.querySelector(v), pl = () => q('.x-majak-pl'), btn = (a, v, x = '', t = '') => `<button type="button" class="${t || 'x-majak-tl'}" data-x="majak:${a}" ${x}>${v}</button>`;
+  const animuj = (el, kf, ms, o = {}) => el && el.animate && !tiche() ? el.animate(kf, { duration: ms, easing: 'ease-out', ...o }) : null;
+  const svgPl = (vb, v, t = '', par = 'xMidYMid meet') => `<svg class="${t}" viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">${v}</svg>`;
+  // obloha: tri vrstvy oblakov, vzdialené ostrovy; tá istá pre mapu, ostrov aj maják
+  const obloha = (zr = 1, hv = 0) => { const r = nahoda('ob' + zr), sil = (x, y, s) => g(x, y, s, '<path d="M-60 0Q-40-22-8-24Q30-26 60 0Q34 10 22 40Q14 26 4 62Q-8 30-20 34Q-30 8-60 0Z" fill="var(--mj-obt2)" opacity=".8"/><path d="M-60 0Q-40-22-8-24Q30-26 60 0Q0 12-60 0Z" fill="var(--mj-ob2)"/>');
+    return svgPl('0 0 1000 1000', `<g class="x-majak-hv" fill="#fff">${rad(70).map(() => `<circle cx="${f1(r() * 1000)}" cy="${f1(r() * 760)}" r="${f1(1 + r() * 2)}" opacity="${f1(.35 + r() * .6)}"/>`).join('')}</g>${hv ? ziara(500, 420, 460, '#FFE9A6', .8) : ''}${sil(300, 210, .5)}${sil(705, 300, .42)}${sil(620, 640, .36)}${sil(330, 700, .34)}${rad(7).map(i => oblak(90 + i * 140 + r() * 60, 150 + r() * 620, .45 + r() * .35, .75, 2)).join('')}${rad(6).map(i => oblak(40 + i * 190, 880 + r() * 40, 1.25 + r() * .5, .9, 3)).join('')}${rad(7).map(i => oblak(10 + i * 165, 985 + r() * 24, 1.5 + r() * .5, 1)).join('')}`, 'x-majak-nebo', 'xMidYMid slice'); };
+  function nadpis(t, x = '') { return `<header class="x-majak-hore">${btn('spat', ikn('spat'), 'data-x-spat aria-label="Späť"')}<h1>${t}</h1><span class="x-majak-vp">${x}</span></header>`; }
+
+  // výmena obrazovky: krátke priblíženie cez svetlo
+  function obrazovka(meno, html, po, spat) {
+    K.casy.forEach(clearTimeout); K.casy = []; if (K.stop) { K.stop(); K.stop = null; } K.znak = {}; K.scr = meno; K.spat = spat || null; K.B = null; Hlas.stop(); K.el.dataset.scr = meno; pl().innerHTML = html; if (po) po();
+    animuj(pl(), [{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], 260); const h = q('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  // iskry okolo miesta (v bodoch obrazovky): kruh svetla a päť hviezdičiek
+  function zablesk(x, y, r = 60, f = '#FFE27A') {
+    if (tiche()) return; const el = document.createElement('div'); el.className = 'x-majak-zab'; el.style.cssText = `left:${x}px;top:${y}px`; el.innerHTML = `<i style="width:${r * 2}px;height:${r * 2}px;margin:${-r}px;background:radial-gradient(circle, ${f}, transparent 68%)"></i>${rad(5).map(() => `<svg viewBox="-12 -12 24 24">${mStar4(0, 0, 11, '#FFFDF0')}</svg>`).join('')}`; K.el.appendChild(el);
+    el.firstChild.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 620, easing: 'ease-out', fill: 'forwards' });
+    [...el.children].slice(1).forEach((s, i) => { const a = i * 1.257 + .4; s.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(a) * r * 1.25}px, ${Math.sin(a) * r * 1.25}px) scale(0)`, opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }); }); setTimeout(() => el.remove(), 800);
+  }
+  const stredEl = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  // bublina: kto hovorí (o = obyvateľ ostrova, 'm' Múdra), text a tlačidlá
+  function bublina(kto, text, tl = '', x = {}) {
+    const b = q('.x-majak-bub'); if (b) b.remove(); const el = document.createElement('div'); el.className = 'x-majak-bub' + (x.trieda ? ' ' + x.trieda : ''); el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="x-majak-kto">${kto === 'm' ? mudra(x.vyraz || 'radost') : svgPl('-50 -112 100 118', (x.mlada ? ZV.mlada : ZV.zviera)(kto, 0, 0, 1, x.e == null ? 1 : x.e))}</span><div><p>${esc(text)}</p>${tl ? `<div class="x-majak-tlac">${tl}</div>` : ''}</div>${btn('citaj', ikn('zvuk'), 'aria-label="Prečítať"', 'x-majak-tl x-majak-maly')}${x.zostan || tl ? '' : btn('zavribub', ikn('zavriet'), 'aria-label="Zavrieť"', 'x-majak-tl x-majak-maly')}`;
+    el.dataset.t = text; pl().appendChild(el); animuj(el, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); if (K.mala && x.citaj !== false && Zvuk.on && Hlas.hovori === false && S.get('x-majak-hlas', false)) Hlas.citaj(text);
+  }
+  const zavriBub = () => { const b = K && q('.x-majak-bub'); if (b) b.remove(); };
+
+  /* ---------- mapa oblohy ---------- */
+  const POZ = { v: [[24, 19], [76, 17], [16, 48], [84, 48], [24, 78], [76, 80]], s: [[14, 29], [32, 60], [13, 80], [68, 60], [86, 29], [87, 80]] };
+  function mapa(zMiesta) {
+    const n = pocetO(), sv = ma('maj'), dalsi = rad(6).find(i => !hotO(i)), lodKde = zMiesta != null ? zMiesta : dalsi === undefined ? -1 : dalsi, vsetky = n === 6;
+    const html = `${obloha(1, sv)}${nadpis('Stratený maják', btn('velkost', `<span>${K.mala ? 'Menšia' : 'Väčšia'}</span>`, `aria-label="${K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'}"`, 'x-majak-tl x-majak-siroke') + btn('poklady', svgPl('-34 -34 68 68', ZV.poklad(4, 1, 0, 0, 1)), 'aria-label="Poklady"'))}
+      <div class="x-majak-mapa">${rad(6).map(o => { const h = hotO(o), ot = otvoreny(o), z = HL.filter(k => ma(okl(o, k))).length; return btn('ostrov-' + o, `${svgPl('0 0 480 520', ostrov(o, { mapa: true }))}${h ? svgPl('-40 -44 80 80', svetielko(0, 0, 1, SVF[o]), 'x-majak-odznak') : ''}<b>${OST[o].n}</b>${ot && !h && z ? `<i>${rad(3).map(i => `<u class="${i < z ? 'on' : ''}"></u>`).join('')}</i>` : ''}`, `style="--p:${o}" aria-label="${OST[o].n}${h ? ', hotový' : ot ? '' : ', ešte v hmle'}"`, `x-majak-ost${h ? ' hotovy' : ot ? ' otvoreny' : ' hmla'}`); }).join('')}
+      ${btn('majak', svgPl('0 0 480 520', ZV.majak(sv ? 6 : n)), `aria-label="Maják, ${n} zo 6 svetiel"`, `x-majak-ost x-majak-maj${vsetky && !sv ? ' caka' : ''}`)}${lodKde >= 0 && !sv ? `<div class="x-majak-lod" data-o="${lodKde}">${svgPl('-130 -160 250 220', ZV.lod())}</div>` : ''}</div>`;
+    obrazovka('mapa', html, () => { rozloz(); ambient(-1); });
+    lokDaj({ kde: 'mapa', h: null }); zapis(m => { m.kde = 'mapa'; });
+    if (vsetky && !sv) cas(() => bublina('m', 'Máme všetky svetlá! Rozsvieť maják.', btn('majak', 'Rozsvietiť', '', 'btn')), 500);
+    else if (!n && !lok().uvod) { lokDaj({ uvod: 1 }); cas(() => bublina('m', 'Maják zhasol a jeho svetlo sa rozletelo na šesť ostrovov. Pomôžeš mi ho nájsť?', btn('zavribub', 'Pomôžem', '', 'btn'), { vyraz: 'zvedava' }), 500); }
+    else if (sv) cas(() => bublina('m', 'Svet zase svieti. Ostrovy majú nové hádanky a mláďatá sa znova skryli.', btn('kolo', 'Nové kolo', '', 'btn') + btn('zavribub', 'Pozerám sa', '', 'btn dve'), { vyraz: 'oslava' }), 500);
+  }
+  // veľkosti a miesta podľa okna
+  function rozloz() {
+    const m = q('.x-majak-mapa'); if (!m) return; const w = m.clientWidth, h = m.clientHeight, lez = w > h * 1.05, P = lez ? POZ.s : POZ.v, s = lez ? Math.min(w * .23, h * .47) : Math.min(w * .4, h * .27), sm = lez ? Math.min(w * .3, h * .82) : Math.min(w * .48, h * .33);
+    m.querySelectorAll('.x-majak-ost').forEach((el, i) => { const maj = i === 6, [x, y] = maj ? [50, lez ? 50 : 48] : P[i], v = maj ? sm : s, X = Math.max(v / 2 + 2, Math.min(w - v / 2 - 2, w * x / 100)), Y = Math.max(v * .54, Math.min(h - v * .56, h * y / 100)); el.style.cssText = `width:${f1(v)}px;left:${f1(X)}px;top:${f1(Y)}px;`; el._s = [X, Y, v]; });
+    const l = q('.x-majak-lod'); if (l) lodNa(l, +l.dataset.o);
+  }
+  function lodNa(l, o) { const e = K.el.querySelectorAll('.x-majak-ost')[o]._s, v = e[2] * .5, w = q('.x-majak-mapa').clientWidth; l.style.width = f1(v) + 'px'; const x = Math.min(w - v / 2 - 2, e[0] + e[2] * .34), y = e[1] - e[2] * .3; l.style.transform = `translate(${f1(x)}px, ${f1(y)}px) translate(-50%, -50%)`; }
+  function naOstrov(o) {
+    if (!otvoreny(o)) { const el = K.el.querySelectorAll('.x-majak-ost')[o]; animuj(el, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-52%,-50%)' }, { transform: 'translate(-48%,-50%)' }, { transform: 'translate(-50%,-50%)' }], 260); hraj('mj-nie'); bublina('m', 'Tento ostrov je ešte v hmle. Najprv prines svetlo z bližšieho.', '', { vyraz: 'premysla' }); return; }
+    const l = q('.x-majak-lod'); zavriBub(); hraj('mj-vietor'); const uz = !tri(o) && HL.some(h => ma(okl(o, h))) || hotO(o) || tri(o);
+    if (l) { if (l.dataset.o !== String(o)) l.dataset.o = o; l.classList.add('leti'); lodNa(l, o); } cas(() => uz && ma('let' + (o + 1)) ? otvorOstrov(o) : letNa(o), tiche() ? 0 : 620);
+  }
+
+  /* ---------- let vzducholoďou ---------- */
+  const spr = new Map(); // kresba → obrázok na plátno (premenné farieb sa dosadia)
+  function obrazok(kl, vb, v) {
+    const cs = getComputedStyle(K.el), k = kl + (document.documentElement.dataset.rezim || ''); if (spr.has(k)) return spr.get(k); const [x, y, w, h] = vb, im = new Image(); const D2 = Math.min(2, devicePixelRatio || 1);
+    const t = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w * D2}" height="${h * D2}">${v}</svg>`.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g, (m, a) => cs.getPropertyValue(a).trim() || '#2A2356'); const o = { im, x, y, w, h, ok: false }; im.onload = () => { // raz na plátno, aby sa SVG neprekresľovalo každý snímok
+      const cv = document.createElement('canvas'); cv.width = w * D2; cv.height = h * D2; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); o.im = cv; o.ok = true; }; im.src = 'data:image/svg+xml,' + encodeURIComponent(t); spr.set(k, o); return o;
+  }
+  const VTAK = (kr) => `<g ${O} stroke-width="2.600">${p('M-16 2Q-26-2-28-8Q-18-8-12-4Z', '#FF8A75')}<ellipse rx="15" ry="11" fill="#FFB36B"/>${p('M-10 4Q0 12 12 5Q4 13-4 10Z', '#FFF3DD', 'stroke="none"')}${p(`M-6-3Q-2 ${kr} 8 ${kr * 1.15}Q8-6 5-1Z`, '#E8743B')}${p('M13-3L23 1L13 4Z', '#FFC533')}</g><circle cx="7" cy="-3" r="2.600" fill="#2A2356"/><circle cx="6.400" cy="-3.800" r=".9" fill="#fff"/>`;
+  function letNa(o) {
+    if (tiche()) return pokojnyLet(o);
+    const html = `<div class="x-majak-letobl x-majak-let${o}"></div><canvas class="x-majak-cv" tabindex="0" aria-label="Let vzducholoďou"></canvas>${nadpis(OST[o].n, btn('preskoc', `<span>Preskočiť</span>${ikn('dalej')}`, 'aria-label="Preskočiť let"', 'x-majak-tl x-majak-siroke'))}<div class="x-majak-lista"><i></i>${svgPl('-26 -34 52 56', svetielko(0, 0, .8))}<b>0</b></div>`;
+    obrazovka('let', html, () => spustLet(o), () => mapa(o));
+  }
+  // vypnuté pohyby: tri pokojné zastávky namiesto letu
+  function pokojnyLet(o, krok = 0) {
+    const mam = pokladTeraz(o, 1); obrazovka('let', `${obloha(2 + o)}${nadpis(OST[o].n)}<div class="x-majak-pokoj">${rad(4).map(i => i === 3 ? btn('krok', svgPl('0 0 480 520', ostrov(o, { mapa: true })), `aria-label="Pristáť" ${krok < 2 ? 'disabled' : ''}`, 'x-majak-pk') : btn('krok', i === krok ? svgPl('-130 -160 250 220', ZV.lod()) : svgPl('-100 -80 200 100', oblak(0, 0, 1)), `aria-label="Letieť ďalej" ${i === krok + 1 ? '' : 'disabled'}`, 'x-majak-pk')).join('')}${krok === 1 && !mam ? btn('bublpokl', svgPl('-44 -44 88 88', `<circle r="40" fill="#D9F7FB" opacity=".6" stroke="#fff" stroke-width="4"/>${ZV.poklad(o, 1, 0, 0, .85)}`), 'aria-label="Poklad"', 'x-majak-pk') : ''}</div>`, null, () => mapa(o)); K.let = { o, krok };
+  }
+  function spustLet(o) {
+    const cv = q('canvas'), x2 = cv.getContext('2d'), r = nahoda([K.dieta, veci().kolo, 'let', o].join('/')), mala = K.mala, L = { t: 0, x: 0, dl: mala ? 3600 : 5200, y: .5, vy: 0, vx: 0, sx: .24, cx: .3, cy: .5, isk: 0, vsetko: 0, vtaky: [], odraz: 0, kon: 0, drzi: false, veci: [], stopa: [] }; K.L = L;
+    let W, H, M, D2; const velkost = () => { D2 = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D2; cv.height = H * D2; M = Math.max(.62, Math.min(1.5, Math.min(H / 640, W / 420))); }; velkost(); K.naVelkost = velkost;
+    const SP = { lod: obrazok('lod', [-134, -162, 256, 222], ZV.lod()), lod2: obrazok('lod2', [-134, -162, 256, 222], ZV.lod([80, 16])), sv: obrazok('sv', [-46, -46, 92, 92], svetielko(0, 4, .8)), ob: obrazok('ob', [-92, -74, 184, 80], oblak(0, 0, 1)), ob2: obrazok('ob2', [-92, -74, 184, 80], oblak(0, 0, 1, 1, 2)), ob3: obrazok('ob3', [-92, -74, 184, 80], oblak(0, 0, 1, 1, 3)), v1: obrazok('v1', [-32, -26, 60, 44], VTAK(-20)), v2: obrazok('v2', [-32, -26, 60, 44], VTAK(12)), ost: obrazok('ost' + o, [-6, 20, 492, 500], ostrov(o, { mapa: true })), pok: obrazok('pok' + o, [-46, -46, 92, 92], `${ziara(0, 0, 45, '#FFF6C9')}<circle r="37" fill="#D9F7FB" fill-opacity=".55" stroke="#fff" stroke-width="4"/>${ZV.poklad(o, 1, 0, 0, .82)}<path d="M-26-14A28 28 0 0 1-12-27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`) };
+    // trať: skupiny svetielok (vlnka, oblúk, kruh), prúdy vetra, pružné oblaky, poklad mimo cesty
+    let x = 620, sk = 0; const V = L.veci, druhy = r.mix([0, 1, 2, 0, 1, 2, 0, 1]);
+    while (x < L.dl - 700) { const d = druhy[sk % 8], y0 = .28 + r() * .44, n = mala ? 5 : 7, id = sk++; L.vtaky.push({ id, n, ma: 0, on: false });
+      if (d === 2) for (let i = 0; i < n + 1; i++) { const a = i / (n + 1) * 6.283; V.push({ d: 'sv', x: x + 110 + Math.cos(a) * 95, y: y0, dy: Math.sin(a) * 95, id }); if (!i) L.vtaky[id].n = n + 1; } else for (let i = 0; i < n; i++) V.push({ d: 'sv', x: x + i * 62, y: Math.max(.16, Math.min(.84, y0 + (d ? -Math.sin(i / (n - 1) * 3.14) * .2 : Math.sin(i * .9) * .12))), dy: 0, id }); L.vsetko += L.vtaky[id].n; x += n * 62 + 90;
+      if (sk % 2) { const v0 = .22 + r() * .5; V.push({ d: 'vietor', x: x + 40, dl: 420, y: v0, k: (r() - .5) * .34 }); x += 200; } V.push({ d: 'mrak', x: x + 150, y: .2 + r() * .6, s: .85 + r() * .4, z: 0 }); if (!mala) V.push({ d: 'mrak', x: x + 330, y: .2 + r() * .6, s: .7 + r() * .3, z: 0 }); x += mala ? 360 : 420; }
+    if (!pokladTeraz(o, 1)) V.push({ d: 'pok', x: L.dl * (.42 + r() * .2), y: r() < .5 ? .1 : .9 });
+    const poz = rad(9).map(i => [r() * 1600, .06 + r() * .8, .5 + r() * .5, i % 2]), pr = rad(26).map(() => [r() * 900, r(), .4 + r()]), F = [['#C9FBF6', '#EFE2FF', '#FFDDEB'], ['#C9F2FB', '#E9FBFF'], ['#FFE6C2', '#FFD0A8'], ['#E3A0C9', '#FFC98B', '#B07AD6'], ['#FFFFFF', '#E4F4FF'], ['#FFE2A8', '#D8DAE8']][o];
+    const kresli = (s, X, Y, m = 1, u = 0, sx = 1, sy = 1) => { if (!s.ok) return; x2.save(); x2.translate(X, Y); if (u) x2.rotate(u); x2.scale(m * sx, m * sy); x2.drawImage(s.im, s.x, s.y, s.w, s.h); x2.restore(); };
+    const bod = e => { const b = cv.getBoundingClientRect(); L.cx = Math.max(.12, Math.min(.72, (e.clientX - b.left) / b.width)); L.cy = Math.max(.08, Math.min(.9, (e.clientY - b.top) / b.height)); L.pouz = true; };
+    cv.onpointerdown = e => { L.drzi = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* nič */ } bod(e); }; cv.onpointermove = e => { if (L.drzi || e.pointerType === 'mouse') bod(e); }; cv.onpointerup = cv.onpointercancel = () => { L.drzi = false; };
+    cv.onkeydown = e => { const k = { ArrowUp: [0, -.09], ArrowDown: [0, .09], ArrowLeft: [-.08, 0], ArrowRight: [.08, 0] }[e.key]; if (k) { e.preventDefault(); L.cx = Math.max(.12, Math.min(.72, L.cx + k[0])); L.cy = Math.max(.08, Math.min(.9, L.cy + k[1])); L.pouz = true; } };
+    const hore = 62; const Yv = v => hore + (H - hore - 20) * v.y + (v.dy || 0) * M; let posl = 0, raf = 0; const z = K.znak;
+    const krok = t => {
+      if (!zije(z)) return; raf = requestAnimationFrame(krok); if (document.hidden) { posl = t; return; } const dt = Math.min(.05, (t - (posl || t)) / 1000); posl = t; L.t += dt;
+      // pohyb lode: pružina za prstom, vietor popoženie, oblak odrazí
+      let vietor = 0; const X = W * L.sx, Y = hore + (H - hore - 20) * L.y; const ax = (L.cx - L.sx) * 9 - L.vx * 4.6, ay = (L.cy - L.y) * 16 - L.vy * 6; L.vx += ax * dt; L.vy += ay * dt;
+      for (const v of V) if (v.d === 'vietor') { const wx = L.x + X / M; if (wx > v.x && wx < v.x + v.dl) { const f = (wx - v.x) / v.dl, yy = hore + (H - hore - 20) * (v.y + Math.sin(f * 3.14) * v.k); if (Math.abs(yy - Y) < 56 * M) { vietor = 1; L.vy += ((yy - Y) / H) * 9 * dt; if (!v.bol) { v.bol = 1; hraj('mj-vietor'); } } } }
+      L.rych = (L.rych || 190) + ((L.kon ? 120 : vietor ? 400 : mala ? 175 : 205) - (L.rych || 190)) * Math.min(1, dt * 3); L.sx = Math.max(.1, Math.min(.74, L.sx + L.vx * dt)); L.y = Math.max(.04, Math.min(.94, L.y + L.vy * dt)); L.x += L.rych * dt; if (L.odraz > 0) L.odraz -= dt;
+      const zost = L.dl - L.x; if (!L.kon && zost < W / M * .75) { L.kon = 1; L.drzi = false; } if (L.kon) { L.cx = .46; L.cy = .3; }
+      // zrážky
+      for (const v of V) { if (v.pre) continue; const vx = (v.x - L.x) * M, vy = Yv(v), dx = vx - X, dy = vy - (Y + 4 * M); if (v.d === 'sv' && Math.abs(dx) < 62 * M && Math.abs(dy) < 62 * M) { v.pre = 1; L.isk++; hraj('mj-svetlo'); L.stopa.push([vx, vy, 0]); q('.x-majak-lista b').textContent = L.isk; const s = L.vtaky[v.id]; if (++s.ma === s.n && L.vtaky.filter(a => a.on).length < 5) { s.on = true; s.x = -60; s.y = vy; hraj('mj-pipi'); } }
+        if (v.d === 'pok' && Math.hypot(dx, dy) < 82 * M) { v.pre = 1; hraj('mj-poklad'); poklad(o, 1); L.stopa.push([vx, vy, 0, 1]); toast('Poklad: ' + OST[o].poklad[1]); }
+        if (v.d === 'mrak' && L.odraz <= 0 && Math.abs(dx) < (70 * v.s + 44) * M && Math.abs(dy) < (24 * v.s + 46) * M) { L.odraz = .5; v.z = 1; L.vy += (dy > 0 ? -1 : 1) * .95; L.vx -= .2; hraj('mj-mrak'); } if (v.z > 0) v.z = Math.max(0, v.z - dt * 1.6); }
+      q('.x-majak-lista i').style.transform = `scaleX(${f1(Math.min(1, L.x / (L.dl - 200)) * 100) / 100})`;
+      // kreslenie
+      x2.setTransform(D2, 0, 0, D2, 0, 0); x2.clearRect(0, 0, W, H); const pas = W + 300;
+      for (const [a, b, s, n] of poz) kresli(n ? SP.ob2 : SP.ob3, ((a - L.x * .22 * s) % pas + pas) % pas - 150, hore + (H - hore) * b, s * M * .8);
+      const oi = (L.dl + 60 - L.x) * M; if (oi < W + 300) kresli(SP.ost, Math.max(W * .5, oi) - 200 * M * .9, H * .52 - 190 * M * .9 + (L.kon ? 0 : 30), M * .9);
+      x2.lineCap = 'round'; for (const v of V) if (v.d === 'vietor') { const vx = (v.x - L.x) * M; if (vx > W + 40 || vx + v.dl * M < -40) continue; for (let i = 0; i < 9; i++) { const f0 = ((i * .37 + L.t * 1.1) % 1.2) - .1, od = (i % 5 - 2) * 13 * M; x2.beginPath(); for (let j = 0; j <= 6; j++) { const f = Math.max(0, Math.min(1, f0 + j * .028)), yy = hore + (H - hore - 20) * (v.y + Math.sin(f * 3.14) * v.k) + od; x2[j ? 'lineTo' : 'moveTo'](vx + f * v.dl * M, yy); } x2.strokeStyle = `rgba(255,255,255,${.85 - Math.abs(i % 5 - 2) * .2})`; x2.lineWidth = (5 - Math.abs(i % 5 - 2)) * M; x2.stroke(); } }
+      pr.forEach(([a, b, s], i) => { const px = ((a - L.x * (.5 + s * .4)) * M % (W + 40) + W + 40) % (W + 40) - 20, py = (b * H + (o === 4 || o === 3 ? L.t * 26 * s : o === 1 ? L.t * 60 * s : Math.sin(L.t + i) * 8)) % H; x2.fillStyle = F[i % F.length]; x2.globalAlpha = .75; const m = 4.5 * s * M; x2.beginPath(); if (o === 0) { x2.moveTo(px, py - m * 1.6); x2.lineTo(px + m, py); x2.lineTo(px, py + m * 1.6); x2.lineTo(px - m, py); } else if (o === 3) x2.ellipse(px, py, m * 1.5, m * .8, L.t + i, 0, 6.3); else if (o === 1) x2.ellipse(px, py, m * .5, m * 1.3, .3, 0, 6.3); else x2.arc(px, py, m * .8, 0, 6.3); x2.fill(); x2.globalAlpha = 1; });
+      for (const v of V) { const vx = (v.x - L.x) * M; if (v.pre || vx < -140 * M || vx > W + 160 * M) continue; const vy = Yv(v); if (v.d === 'mrak') kresli(SP.ob, vx, vy + 26 * v.s * M, v.s * M, 0, 1 + v.z * .18 * Math.sin(v.z * 18), 1 - v.z * .2 * Math.sin(v.z * 18)); else if (v.d === 'sv') kresli(SP.sv, vx, vy, .62 * M); else if (v.d === 'pok') kresli(SP.pok, vx, vy, .95 * M); }
+      L.vtaky.filter(a => a.on).forEach((a, i) => { const cx = X - (118 + i * 42) * M, cy = Y - (i % 2 ? -20 : 34) * M + Math.sin(L.t * 3 + i) * 6; a.x += (cx - a.x) * Math.min(1, dt * 3); a.y += (cy - a.y) * Math.min(1, dt * 3); kresli(Math.floor(L.t * 7 + i) % 2 ? SP.v1 : SP.v2, a.x, a.y, .85 * M); });
+      kresli(vietor && Math.floor(L.t * 9) % 2 || L.odraz > 0 ? SP.lod2 : SP.lod, X, Y + 42 * M, .62 * M, Math.max(-.22, Math.min(.22, L.vy * .22 + (vietor ? -.05 : 0))), 1 + Math.max(0, L.odraz) * .1, 1 - Math.max(0, L.odraz) * .12);
+      L.stopa = L.stopa.filter(s => (s[2] += dt * 2.4) < 1); for (const [a, b, f, vel] of L.stopa) { x2.strokeStyle = `rgba(255,246,201,${1 - f})`; x2.lineWidth = 5 * (1 - f) + 1; x2.beginPath(); x2.arc(a, b, (16 + f * (vel ? 90 : 34)) * M, 0, 6.3); x2.stroke(); }
+      if (!L.pouz && L.t < 6) { const a = Math.sin(L.t * 2.4) * .16; x2.globalAlpha = Math.min(1, L.t); x2.strokeStyle = '#fff'; x2.lineWidth = 4 * M; x2.setLineDash([1, 12]); x2.beginPath(); x2.moveTo(X + 120 * M, Y - .17 * H); x2.lineTo(X + 120 * M, Y + .17 * H); x2.stroke(); x2.setLineDash([]); kresli(obrazok('ruka', [-30, -8, 70, 76], ZV.ruka().replace(/<\/?svg[^>]*>/g, '')), X + 120 * M, Y + a * H, .8 * M); x2.globalAlpha = 1; }
+      if (L.x > L.dl - (W * .46) / M + 40 && !L.dole) { L.dole = 1; cancelAnimationFrame(raf); hraj('mj-pristal'); daj('let' + (o + 1)); cas(() => otvorOstrov(o), 260); }
+    }; raf = requestAnimationFrame(krok); K.stop = () => { cancelAnimationFrame(raf); K.naVelkost = null; }; cv.focus({ preventScroll: true });
+  }
+
+  /* ---------- ostrov ---------- */
+  const REC = [
+    { u: 'Ahoj! Bez svetla sú moje zrkadlá slepé. Oprav ich, prosím.', b: 'Všetko sa leskne! Len moje mláďa sa niekam skrylo. Nájdeš ho?', f: 'Ďakujem! Teraz otvor krištáľovú vežu. V nej sa skrýva svetlo.', d: 'Svetlo je tvoje. Nech maják zase žiari!' },
+    { u: 'Ahoj! Voda sa zamotala. Pomôž mi s plťou a farbami.', b: 'Voda zase tečie! Ale kde je moje mláďa? Určite sa šprihá v úkryte.', f: 'Tu si! Svetlo leží vo veľkej mušli pri vodopáde.', d: 'Svetlo je tvoje. Pošli mi z majáka zamávanie!' },
+    { u: 'Haló, haló! Na mojom ostrove nikoho nevidno, len počuť.', b: 'Krásne to znie! Počuješ to chichotanie? To je moje mláďa v úkryte.', f: 'Našiel sa! Zvony v skale strážia svetlo. Skús ich zobudiť.', d: 'Svetlo je tvoje. Haló, haló, šťastnú cestu!' },
+    { u: 'Ahoj. Na slnku ma bolia oči, chodím len tieňom. Poradíš mi?', b: 'Výborne! Moje mláďa sa rado hrá na schovávačku. Kde asi je?', f: 'Tu si, ty tôňa! Poď do divadla, svetlo je za oponou.', d: 'Svetlo je tvoje. Aj tiene ho potrebujú.' },
+    { u: 'Ahoj! Hviezdy sa mi rozsypali po oblohe. Poskladáme ich?', b: 'Ako svietia! Len moje mláďa spí niekde v snehu. Pohľadaj ho.', f: 'Dobré ránko! Vo hvezdárni sa točí obloha a v nej je svetlo.', d: 'Svetlo je tvoje. Uvidím ho aj ďalekohľadom!' },
+    { u: 'Vitaj! Všetko sa mi zaseklo. Vieš opraviť stroje?', b: 'Točí sa to! Moje mláďa sa zase hrá medzi súčiastkami. Nájdeš ho?', f: 'Tu si, uličník! Svetlo je vo vozíku pod mlynom. Pusť ho von.', d: 'Svetlo je tvoje. Stroje ti tlieskajú kolieskami!' }];
+  REC[1].b = 'Voda zase tečie! Ale kde je moje mláďa? Určite čľapká v úkryte.'; REC[2].f = 'Hurá, našlo sa! Zvony v skale strážia svetlo. Skús ich zobudiť.'; REC[3].f = 'Hurá, našlo sa! Poď do divadla, svetlo je za oponou.'; REC[5].f = 'Hurá, našlo sa! Svetlo je vo vozíku pod mlynom. Pusť ho von.';
+  const skryse = o => { const r = nahoda([K.dieta, veci().kolo, 'skrys', o].join('/')), v = r.mix(rad(6)); return { b: v[0], p: v[1] }; }; // kde je mláďa a kde poklad
+  function otvorOstrov(o, po) {
+    const h3 = tri(o), b = ma(okl(o, 'b')), f = hotO(o), sk = skryse(o), n = HL.filter(h => ma(okl(o, h))).length + (f ? 1 : 0), M = MIESTA; zapis(m => { m.kde = 'ostrov-' + (o + 1); }); lokDaj({ kde: 'o' + o, h: null });
+    const znacka = (x, y, k) => { const hot = ma(okl(o, k)), za = k === 'f' && !(h3 && b); return g(x, y, 1, hot ? `<g ${O} stroke-width="2.600"><circle r="13" fill="#5BC56B"/><path d="M-6 0L-2 5L7-5" fill="none" style="stroke:#fff" stroke-width="4"/></g>` : za ? `<g ${O} stroke-width="2.600"><circle r="13" fill="#D9D2EC"/>${p('M-6-1H6V7H-6Z', '#8882B0')}${c('M-4-1V-5a4 4 0 0 1 8 0V-1', 2.4)}</g>` : `${ziara(0, 0, 34, '#FFE58A')}<g ${O} stroke-width="3"><circle r="16" fill="#FFC533"/>${p('M-5-8L8 0L-5 8Z', '#FFFDF8')}</g>`); };
+    const spot = (x, y, a, t, d = 64, tr = '') => btn(a, '', `aria-label="${t}" style="left:${f1(x / 4.8)}%;top:${f1(y / 5.2)}%;--d:${f1(d / 4.8)}%"`, 'x-majak-spot ' + tr);
+    const Zp = { h1: [M.h1[0], M.h1[1] - 68], h2: [M.h2[0], M.h2[1] - 74], h3: [M.h3[0], M.h3[1] - 66], f: [240, 26] };
+    const html = `${obloha(2 + o, f)}${nadpis(OST[o].n, `<span class="x-majak-kusky">${rad(4).map(i => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</span>`)}<div class="x-majak-ostrov" style="--sv:${n}"><div class="x-majak-ram">
+      ${svgPl('0 0 480 520', ostrov(o), 'x-majak-krajina')}${svgPl('0 0 480 520', `<g class="x-majak-k" data-k="o">${ZV.zviera(o, M.o[0], M.o[1] - 8, .74, f ? 2 : 1)}</g>${b ? `<g class="x-majak-k" data-k="b">${ZV.mlada(o, M.o[0] + 46, M.o[1] - 1, .5, 2)}</g>` : ''}${HL.concat('f').map(k => `<g class="x-majak-zn" data-k="${k}">${znacka(...Zp[k], k)}</g>`).join('')}<g data-k="skr"></g>`, 'x-majak-vrch')}
+      ${HL.map((k, i) => spot(M[k][0], M[k][1] - 22, 'had-' + k, `Hádanka ${i + 1}${ma(okl(o, k)) ? ', hotová' : ''}`, 88)).join('')}${spot(240, 150, 'had-f', f ? 'Finále, hotové' : h3 && b ? 'Finále ostrova' : 'Finále, zatiaľ zamknuté', 120)}${M.s.map(([x, y], i) => spot(x, y - 14, 'skrys-' + i, 'Pozrieť do úkrytu', 62)).join('')}${spot(M.o[0], M.o[1] - 44, 'obyv', ZV.MENA[o], 78)}</div></div>`;
+    obrazovka('ostrov', html, () => { K.o = o; ambient(o); }, () => mapa(o));
+    if (po) cas(po, 350); else cas(() => povedz(o), 450);
+  }
+  function povedz(o) {
+    const n = HL.filter(h => ma(okl(o, h))).length, b = ma(okl(o, 'b')), f = hotO(o); if (f) { const v = ma(okl(o, 'v')); return bublina(o, REC[o].d, (v ? '' : btn('had-v', K.mala ? 'Ešte jedna' : 'Ťažšia výzva', '', 'btn')) + btn('domov', 'Letíme ďalej', '', 'btn dve'), { e: 2 }); }
+    if (n === 3 && b) return bublina(o, REC[o].f, btn('had-f', 'Ideme', '', 'btn')); if (n === 3) return bublina(o, REC[o].b, '', { e: 0 }); if (!n) return bublina(o, REC[o].u); return bublina(o, n === 1 ? 'To sa podarilo! Ešte dve.' : 'Skvelé! Ešte jedna.', '', { e: 2 });
+  }
+  function skrys(i) {
+    const o = K.o, sk = skryse(o), el = q(`.x-majak-krajina [data-k="s${i}"]`), [x, y] = MIESTA.s[i], hl = tri(o) && !ma(okl(o, 'b')); hraj('mj-skrys'); zavriBub();
+    if (el) { el.style.transformOrigin = `${x}px ${y}px`; animuj(el, [{ transform: 'none' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-4deg)' }, { transform: 'none' }], 420); }
+    const vrch = q('[data-k="skr"]'), ukaz = (v, ms, f) => { vrch.innerHTML = `<g transform="translate(${x} ${y - 18})"><g class="x-majak-vyk">${v}</g></g>`; animuj(vrch.querySelector('.x-majak-vyk'), [{ transform: 'translateY(26px) scale(.3)', opacity: 0 }, { transform: 'translateY(-16px) scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], 420); cas(() => { if (f) f(); }, ms); }, bod = () => stredEl(q(`[data-x="majak:skrys-${i}"]`));
+    if (i === sk.b && hl) { hraj('mj-hura'); zablesk(...bod()); return ukaz(ZV.mlada(o, 0, 6, .7, 2), 1500, () => { daj(okl(o, 'b')); otvorOstrov(o, () => bublina(o, REC[o].f, btn('had-f', 'Ideme', '', 'btn'), { e: 2 })); }); }
+    if (i === sk.p && !pokladTeraz(o, 0)) { poklad(o, 0); hraj('mj-poklad'); zablesk(...bod()); return ukaz(ZV.poklad(o, 0, 0, -10, 1.1), 1700, () => { vrch.innerHTML = ''; toast('Poklad: ' + OST[o].poklad[0]); }); }
+    if (i === sk.b && !hl && !ma(okl(o, 'b'))) hraj('mj-pipi'); // niekto sa chichoce, ešte sa neukáže
+    ukaz(rad(3).map(k => `<g transform="translate(${(k - 1) * 16} ${-6 - k % 2 * 10})">${[mStar4(0, 0, 7, '#fff'), MK.kvet(0, 6, '#FFD24D', .8), mStar4(0, 0, 6, '#FFE9A0')][(k + i) % 3]}</g>`).join(''), 700, () => { vrch.innerHTML = ''; });
+  }
+
+  /* ---------- hádanka ---------- */
+  const RAM = ['luc', 'zrkadlo']; void RAM;
+  function otvorHadanku(o, h, obnova) {
+    if (h === 'f' && !(tri(o) && ma(okl(o, 'b'))) && !hotO(o)) { hraj('mj-nie'); return bublina(o, tri(o) ? REC[o].b : 'Tu je svetlo. Najprv mi pomôž s tromi hádankami.', '', { e: 1 }); }
+    if (h === 'v' && !hotO(o)) return; const kolo = veci().kolo, znova = !!ma(okl(o, h)), zr = znova ? (obnova && obnova.zr) || Date.now() % 1e6 : 0, X = hadanka(K.dieta + (zr ? '*' + zr : ''), kolo, o, h, K.mala);
+    const B = { ...X, o, h, zr, znova, mala: K.mala, tiche: tiche(), hist: obnova && Array.isArray(obnova.hist) ? obnova.hist : [], hraj, cas, v: null, casT: Date.now() }; if (B.hist.length) B.s = obnova.s; const u = U[B.druh];
+    const text = !B.mala && u.textL && (B.druh !== 'prudy' || B.z.lampy.length) && (B.druh !== 'suhvezdie' || B.z.e.some(e => e[2] > 1)) && (B.druh !== 'kruhy' || B.z.spoj.some(x => x.length)) || B.druh === 'prudy' && B.z.lampy.length ? u.textL : u.text;
+    const html = `<div class="x-majak-pozadie x-majak-poz${o}">${svgPl('0 0 1000 1000', pozadie(o), '', 'xMidYMid slice')}</div>${nadpis(h === 'v' ? 'Výzva' : h === 'f' ? 'Finále' : OST[o].n, btn('citajulohu', ikn('zvuk'), 'aria-label="Prečítať úlohu"'))}
+      <p class="x-majak-uloha">${text}</p><div class="x-majak-pole"><svg id="x-majak-svg" role="img" aria-label="${esc(text)}"></svg></div>
+      <footer class="x-majak-dole">${btn('krokspat', `${ikn('znova')}<span>Krok späť</span>`, 'aria-label="O krok späť"')}${btn('odznova', `${ikn('zavriet')}<span>Odznova</span>`, 'aria-label="Odznova"')}${btn('pomoc', `${mudra('zvedava')}<span>Pomôž mi</span>`, 'aria-label="Pomoc od Múdrej"', 'x-majak-tl x-majak-pomoc')}</footer>`;
+    obrazovka('hadanka', html, () => { K.B = B; B.text = text; vykresli(); pridajDotyk(); ambient(o); uloz(); }, () => otvorOstrov(o)); K.o = o;
+    // ukážka ťahu: menšia vždy na začiatku, väčšia pri prvom stretnutí s druhom hádanky
+    const vid = S.get('x-majak-vid-' + K.dieta, []); if (!B.hist.length && (B.mala || !vid.includes(B.druh))) cas(() => rukaUkaz(1), 900); if (!vid.includes(B.druh)) S.set('x-majak-vid-' + K.dieta, [...vid, B.druh]); necinnost();
+  }
+  // pozadie hádanky: zblízka z krajiny ostrova, rozmazané svetlom
+  const pozadie = o => { const [a, b, t] = OST[o].P.s, [v] = OST[o].P.v; const r = nahoda('poz' + o); return `<rect width="1000" height="1000" fill="${b}"/><g fill="${t}" opacity=".5">${rad(9).map(i => `<path d="M${i * 130 - 60} 1000L${i * 130 - 20 + r.o(-20, 20)} ${r.o(520, 760)}L${i * 130 + 60} ${r.o(420, 640)}L${i * 130 + 130} 1000Z"/>`).join('')}</g><g fill="${a}" opacity=".5">${rad(8).map(i => `<path d="M${i * 150 - 80} 0L${i * 150 - 30} ${r.o(120, 260)}L${i * 150 + 30} ${r.o(60, 160)}L${i * 150 + 80} 0Z"/>`).join('')}</g>${ziara(500, 430, 520, v, .6)}<path d="M0 1000V905Q120 868 250 900T520 890T780 902T1000 880V1000Z" fill="${OST[o].P.v[1]}" stroke="var(--mj-o)" stroke-width="5"/><path d="M0 918Q120 882 250 914T520 904T780 916T1000 894" fill="none" stroke="${v}" stroke-width="8" opacity=".8"/>`; };
+  function vykresli() {
+    const B = K.B, svg = q('#x-majak-svg'), box = q('.x-majak-pole'); if (!B || !svg) return; const w = box.clientWidth, h = box.clientHeight, a = w / Math.max(1, h);
+    if (a < 1) { B.W = 360; B.H = Math.max(430, Math.min(560, 360 / a)); } else { B.H = 340; B.W = Math.max(540, Math.min(640, 340 * a)); } B.na = B.W > B.H; B.uhol = null; B.bolo = false; svg.setAttribute('viewBox', `0 0 ${f1(B.W)} ${f1(B.H)}`); const uz = U[B.druh];
+    svg.innerHTML = uz.kresli(B); const pam = {}; svg.querySelectorAll('[data-e]').forEach(el => { pam[el.dataset.e] = el; }); B.e = n => pam[n]; uz.obnov(B); tlacidla();
+  }
+  const uloz = () => { const B = K.B; lokDaj({ h: { o: B.o, h: B.h, mala: B.mala, zr: B.zr, s: B.s, hist: B.hist.slice(-40) } }); }, tlacidla = () => { const B = K.B; for (const a of ['krokspat', 'odznova']) q(`[data-x="majak:${a}"]`).disabled = !B.hist.length; };
+  const bodPola = (svg, e) => { const m = svg.getScreenCTM(); return m ? [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d] : [0, 0]; };
+  function pridajDotyk() {
+    const svg = q('#x-majak-svg'), B = K.B, uz = U[B.druh]; let id = null, z0 = null, drz = false; const smie = () => !B.zamok && K.B === B;
+    svg.onpointerdown = e => { if (id !== null || !smie()) return; id = e.pointerId; try { svg.setPointerCapture(id); } catch (x) { /* nič */ } z0 = bodPola(svg, e); drz = !!(uz.dole && uz.dole(B, ...z0)); zrusRuku(); necinnost(); };
+    svg.onpointermove = e => { if (e.pointerId !== id || !smie()) return; if (drz && uz.pohyb) { const t = uz.pohyb(B, ...bodPola(svg, e)); if (t) urob(t); } };
+    svg.onpointerup = e => { if (e.pointerId !== id) return; id = null; if (!smie()) return; const [x, y] = bodPola(svg, e); let t = null; if (drz) t = uz.hore ? uz.hore(B, x, y) : null; else if (uz.svih && Math.hypot(x - z0[0], y - z0[1]) > 26) t = uz.svih(B, x - z0[0], y - z0[1]); else t = uz.tuk(B, x, y); drz = false; if (t) urob(t); };
+    svg.onpointercancel = e => { if (e.pointerId !== id) return; id = null; if (drz) { drz = false; svg.querySelectorAll('.tahany').forEach(x => x.classList.remove('tahany')); svg.querySelectorAll('.x-majak-tram, .x-majak-slnko').forEach(x => { x.style.transition = ''; }); if (B.e('prst')) B.e('prst').innerHTML = ''; uz.obnov(B); } };
+  }
+  function urob(t) {
+    const B = K.B, Dr = D[B.druh], uz = U[B.druh]; if (B.zamok) return; const pred = B.s, n = Dr.tah(B.z, pred, t);
+    if (!n) { hraj('mj-nie'); animuj(q('#x-majak-svg'), [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 180); uz.obnov(B); return; }
+    B.hist.push(pred); B.s = n; if (B.pl && JSON.stringify(B.pl.ts[0]) === JSON.stringify(t)) { B.pl.ts.shift(); B.pl.k = JSON.stringify(n); } else B.pl = null; hraj(uz.zvuk); const ms = uz.obnov(B, pred, t) || 0; uloz(); tlacidla(); necinnost();
+    if (Dr.hotovo(B.z, n)) { B.zamok = true; clearTimeout(B.nec); cas(vyriesene, Math.max(260, ms)); } else if (ms) { B.zamok = true; cas(() => { B.zamok = false; }, Math.min(ms, 1100)); }
+  }
+  function plan() { const B = K.B, k = JSON.stringify(B.s); if (!B.pl || B.pl.k !== k || !B.pl.ts.length) B.pl = { k, ts: D[B.druh].plan(B.z, B.s) }; return B.pl.ts; }
+  const krokSpat = () => { const B = K.B; if (B.zamok || !B.hist.length) return; B.s = B.hist.pop(); B.pl = null; hraj('mj-tuk'); U[B.druh].obnov(B); uloz(); tlacidla(); };
+  // Múdrej pomoc: ruka ukáže najbližší ťah
+  const zrusRuku = () => { const r = K && q('.x-majak-ruka'); if (r) r.remove(); };
+  const naObr = ([x, y]) => { const m = q('#x-majak-svg').getScreenCTM(), b = K.el.getBoundingClientRect(); return [x * m.a + m.e - b.left, y * m.d + m.f - b.top]; };
+  function rukaUkaz(opak = 1) {
+    const B = K.B; if (!B || B.zamok) return; zrusRuku(); const t = plan()[0]; if (!t) return; if (t.spat) { const b = q('[data-x="majak:krokspat"]'); if (!b.disabled) { animuj(b, [{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], 500, { iterations: 2 }); b.classList.add('ukaz'); setTimeout(() => b.classList.remove('ukaz'), 2600); } return; }
+    const G = U[B.druh].gesto(B, t), b = (G.tah || G.tuky).map(naObr), d = document.createElement('div'); d.innerHTML = ZV.ruka(); const el = d.firstElementChild; K.el.appendChild(el); const T = ([x, y], s = 1) => `translate(${f1(x)}px, ${f1(y)}px) scale(${s})`; el.style.transform = T(b[0]); if (tiche()) { cas(zrusRuku, 3500); return; }
+    const kf = [{ transform: T(b[0], 1.2), opacity: 0 }, { transform: T(b[0], 1.2), opacity: 1 }, { transform: T(b[0], .86), opacity: 1 }]; if (G.tah) kf.push({ transform: T(b[1], .86), opacity: 1 }, { transform: T(b[1], 1.15), opacity: 1 }); else { kf.push({ transform: T(b[0], 1.15), opacity: 1 }); if (b[1]) kf.push({ transform: T(b[1], 1.2), opacity: 1 }, { transform: T(b[1], .86), opacity: 1 }, { transform: T(b[1], 1.15), opacity: 1 }); } kf.push({ transform: T(b[b.length - 1], 1.15), opacity: 0 });
+    const a = el.animate(kf, { duration: G.tah || b[1] ? 1900 : 1300, iterations: opak, easing: 'ease-in-out', fill: 'forwards' }); a.onfinish = () => el.remove();
+  }
+  function pomoc() { const B = K.B; if (!B || B.zamok) return; hraj('mudra'); const s = q('.x-majak-pomoc'); Mudra.reaguj(s, 'radost'); rukaUkaz(2); necinnost(); }
+  function necinnost() { const B = K.B; if (!B) return; clearTimeout(B.nec); B.nec = cas(() => { if (K.B !== B || B.zamok) return; const s = q('.x-majak-pomoc'); Mudra.reaguj(s, 'zvedava'); animuj(s, [{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], 500, { iterations: 2 }); if (B.mala) rukaUkaz(1); }, B.mala ? 16000 : 40000); }
+  const CHVALA = ['Hotovo!', 'Podarilo sa!', 'Výborne!', 'To je ono!'];
+  function vyriesene() {
+    const B = K.B, { o, h } = B, nove = !ma(okl(o, h)); if (nove) daj(okl(o, h)); lokDaj({ h: null }); hraj('mj-vyriesene'); vibruj([30, 40, 30]); const pole = q('.x-majak-pole'), [x, y] = stredEl(pole); zablesk(x, y, Math.min(pole.clientWidth, pole.clientHeight) * .5); Mudra.reaguj(q('.x-majak-pomoc'), 'oslava');
+    let extra = ''; if (h === 'v' && nove) { poklad(o, 2); extra = `<div class="x-majak-cena">${svgPl('-40 -40 80 80', ziara(0, 0, 40, '#FFE58A') + ZV.poklad(o, 2, 0, 0, .95))}<p>Poklad: ${OST[o].poklad[2]}</p></div>`; }
+    cas(() => { if (h === 'f' && nove) return kusok(o); const el = document.createElement('div'); el.className = 'x-majak-hot'; el.innerHTML = `<div class="x-majak-hotk"><b>${CHVALA[Date.now() % 4]}</b>${extra}<div class="x-majak-tlac">${btn('naostrov', 'Ďalej', '', 'btn')}${B.znova ? btn('este', 'Ešte raz', '', 'btn dve') : ''}</div></div>`; pl().appendChild(el); animuj(el.firstChild, [{ transform: 'translateY(30px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260); el.querySelector('.btn').focus({ preventScroll: true }); }, 750);
+  }
+  // finále ostrova: kúsok svetla vyjde z domu a letí do lode
+  function kusok(o) {
+    const h = `${obloha(2 + o, 1)}<div class="x-majak-kus"><div class="x-majak-kuso">${svgPl('0 0 480 520', ostrov(o, { mapa: true }))}</div><div class="x-majak-kusl">${svgPl('-60 -60 120 120', svetielko(0, 6, 1.5, SVF[o]))}</div><div class="x-majak-kusp"><h1>Kúsok svetla je náš!</h1><p>${pocetO()} zo 6</p>${btn('domov', 'K majáku', '', 'btn')}</div><div class="x-majak-kusz">${svgPl('-60 -100 170 108', ZV.zviera(o, 0, 0, .9, 2) + ZV.mlada(o, 66, 4, .62, 2))}</div></div>`;
+    obrazovka('kusok', h, () => { hraj('mj-poklad'); animuj(q('.x-majak-kusl'), [{ transform: 'translate(-50%, 60%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%, -70%) scale(1.25)', opacity: 1, offset: .7 }, { transform: 'translate(-50%, -50%) scale(1)' }], 1300, { easing: 'cubic-bezier(.3,1.2,.5,1)' }); animuj(q('.x-majak-kusp'), [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 1500); }, () => mapa(o)); K.o = o;
+  }
+
+  /* ---------- maják ---------- */
+  function majak() {
+    const n = pocetO(); if (n < 6) { hraj('mj-tuk'); return bublina('m', n ? `Máme ${n} zo 6 svetiel. Letíme pre ďalšie!` : 'Maják je tmavý. Svetlá sú na ostrovoch.', '', { vyraz: 'premysla' }); } if (ma('maj')) return panorama();
+    K.vloz = 0; obrazovka('majak', `${obloha(9)}${nadpis('Rozsvieť maják')}<div class="x-majak-velky"><div class="x-majak-ram">${svgPl('0 0 480 520', ZV.majak(0), 'x-majak-mv')}</div></div><div class="x-majak-svetla">${rad(6).map(i => btn('sv-' + i, svgPl('-34 -40 68 68', svetielko(0, 2, .95, SVF[i])), `aria-label="Vložiť ${i + 1}. svetlo"`, 'x-majak-sv')).join('')}</div>`, null, () => mapa());
+  }
+  function vlozSvetlo(i) {
+    const b = q(`[data-x="majak:sv-${i}"]`); if (!b || b.disabled) return; b.disabled = true; const [x, y] = stredEl(b), r = q('.x-majak-mv').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .225, n = ++K.vloz; hraj('mj-svetlo');
+    const hot = () => { q('.x-majak-mv').innerHTML = ZV.majak(n); zablesk(cx, cy, 50 + n * 8, SVF[i]); hraj('mj-sklo'); if (n === 6) cas(rozsviet, 700); }; const a = animuj(b.firstElementChild, [{ transform: 'none' }, { transform: `translate(${(cx - x) * .5}px, ${(cy - y) * .5 - 60}px) scale(1.2)`, offset: .5 }, { transform: `translate(${cx - x}px, ${cy - y}px) scale(.5)`, opacity: .9 }], 700, { easing: 'ease-in-out', fill: 'forwards' }); if (a) a.onfinish = () => { b.classList.add('von'); if (K && K.scr === 'majak') hot(); }; else { b.classList.add('von'); hot(); }
+  }
+  const lucM = '<path d="M0 0L1200-190V190Z" fill="url(#x-majak-luc)"/><path d="M0 0L-1200-190V190Z" fill="url(#x-majak-luc)"/><defs><radialGradient id="x-majak-luc" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1100"><stop offset="0" stop-color="#FFF6C9" stop-opacity=".95"/><stop offset=".5" stop-color="#FFE58A" stop-opacity=".45"/><stop offset="1" stop-color="#FFE58A" stop-opacity="0"/></radialGradient></defs>';
+  function rozsviet() { daj('maj'); zapis(m => { m.s.hot = Math.min(9, Math.max(m.s.hot || 0, m.kolo + 1)); }); panorama(true); }
+  function panorama(prvy) {
+    obrazovka('panorama', `${obloha(1, 1)}<div class="x-majak-mapa x-majak-pan">${rad(6).map(o => `<div class="x-majak-ost hotovy">${svgPl('0 0 480 520', ostrov(o, { mapa: true }) + ZV.zviera(o, 318, 338, .9, 2) + ZV.mlada(o, 384, 340, .62, 2))}</div>`).join('')}<div class="x-majak-ost x-majak-maj">${svgPl('0 0 480 520', ZV.majak(6))}</div><div class="x-majak-lucs">${svgPl('-1200 -1200 2400 2400', lucM)}</div></div><div class="x-majak-lod2">${svgPl('-130 -160 250 220', ZV.lod())}</div><div class="x-majak-zaver"><h1>Svet zase svieti!</h1><div class="x-majak-tlac">${btn('kolo', 'Nové kolo', '', 'btn')}${btn('poklady', 'Poklady', '', 'btn dve')}${btn('namapu', 'Na mapu', '', 'btn dve')}</div></div>`, () => {
+      rozloz(); const m = q('.x-majak-maj')._s, l = q('.x-majak-lucs'); l.style.left = m[0] + 'px'; l.style.top = m[1] - m[2] * .29 + 'px'; hraj('mj-majak');
+      animuj(l, [{ transform: 'translate(-50%,-50%) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(60deg)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%) rotate(372deg)', opacity: 1 }], prvy ? 6500 : 3500, { easing: 'ease-in-out' }); q('.x-majak-lucs').style.transform = 'translate(-50%,-50%) rotate(12deg)';
+      if (prvy) { animuj(q('.x-majak-pan'), [{ transform: 'scale(2.3)' }, { transform: 'scale(2.3)', offset: .2 }, { transform: 'none' }], 4200, { easing: 'ease-in-out' }); animuj(q('.x-majak-zaver'), [{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], 4600); K.el.querySelectorAll('.x-majak-pan .x-majak-ost').forEach((e, i) => { if (i < 6) animuj(e.firstElementChild, [{ filter: 'brightness(.45) saturate(.5)' }, { filter: 'brightness(.45) saturate(.5)', offset: .3 + i * .08 }, { filter: 'none', offset: .42 + i * .08 }, { filter: 'none' }], 4600); }); }
+      animuj(q('.x-majak-lod2'), [{ transform: 'translate(-40vw, 12vh)' }, { transform: 'none' }], prvy ? 5200 : 2600, { easing: 'ease-out' });
+    }, () => mapa());
+  }
+  function noveKolo() { if (!ma('maj')) return mapa(); zapis(m => { if (m.kolo >= 99) return; m.s = Object.fromEntries(Object.entries(m.s).filter(([k]) => /^p-|^hot$/.test(k))); m.kolo++; m.kde = 'mapa'; }); S.set(lokKluc(), { kolo: veci().kolo, uvod: 1 }); hraj('start'); mapa(); }
+
+  /* ---------- poklady ---------- */
+  function poklady() {
+    const zp = K.scr, n = rad(6).reduce((s, o) => s + rad(3).filter(i => mamPokl(o, i)).length, 0);
+    obrazovka('poklady', `${obloha(12)}${nadpis('Poklady', `<span class="x-majak-pocet">${n} z 18</span>`)}<div class="x-majak-police">${rad(6).map(o => `<section><h2>${OST[o].n}</h2><div class="x-majak-polica">${rad(3).map(i => { const m = mamPokl(o, i); return `<figure class="x-majak-pok m${m}">${svgPl('-40 -40 80 80', `${m ? `<circle r="36" fill="${['', '#FFF1C9', '#E4E8F5', '#FFE27A'][m]}" stroke="${['', '#D9A05F', '#9A9DC4', '#E79C00'][m]}" stroke-width="4"/>` : '<circle r="36" fill="var(--mj-obt2)" stroke="var(--mj-obt)" stroke-width="3" stroke-dasharray="5 6"/>'}${ZV.poklad(o, i, 0, 0, .74)}`)}<figcaption>${m ? OST[o].poklad[i] : ['v úkryte', 'v oblakoch', 'za výzvu'][i]}</figcaption></figure>`; }).join('')}</div></section>`).join('')}</div>`, null, () => zp === 'panorama' ? panorama() : mapa());
+  }
+
+  /* ---------- tiché zvuky ostrova: len kým dieťa hrá (po minúte bez dotyku stíchnu) ---------- */
+  function ambient(o) { if (o < 0) return; const z = K.znak, d = () => { if (!zije(z)) return; if (!document.hidden && Date.now() - K.dotyk < 60000 && !Hlas.hovori) hraj('mj-o' + o); cas(d, 7000 + Math.random() * 6000); }; cas(d, 2500); }
+
+  /* ---------- ovládanie ---------- */
+  function klik(a) {
+    if (!K) return; const [m, i] = a.split('-'); hraj(/^(skrys|had|ostrov|krokspat|pomoc|sv|kolo|majak)$/.test(m) ? '' : 'mj-tuk');
+    switch (m) {
+      case 'ostrov': return naOstrov(+i); case 'majak': zavriBub(); return majak(); case 'poklady': return poklady(); case 'velkost': K.mala = !K.mala; S.set('x-majak-mala-' + K.dieta, K.mala); lokDaj({ h: null }); { const b = q('[data-x="majak:velkost"]'); b.firstChild.textContent = K.mala ? 'Menšia' : 'Väčšia'; b.setAttribute('aria-label', K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'); } return bublina('m', K.mala ? 'Menšia verzia: kratšie hádanky a viac pomoci.' : 'Väčšia verzia: viac krokov a ťažšie výzvy.');
+      case 'zavribub': return zavriBub(); case 'citaj': return Hlas.citaj(q('.x-majak-bub').dataset.t); case 'citajulohu': return Hlas.citaj(K.B.text); case 'preskoc': daj('let' + (K.L && K.letO + 1 || 1)); return otvorOstrov(K.letO); case 'krok': if (K.let.krok < 2) return pokojnyLet(K.let.o, K.let.krok + 1); daj('let' + (K.let.o + 1)); return otvorOstrov(K.let.o);
+      case 'bublpokl': poklad(K.let.o, 1); hraj('mj-poklad'); toast('Poklad: ' + OST[K.let.o].poklad[1]); return pokojnyLet(K.let.o, 1); case 'had': return otvorHadanku(K.o, i); case 'skrys': return skrys(+i); case 'obyv': { const e = q('[data-k="o"]'); animuj(e, [{ transform: 'none' }, { transform: 'translateY(-14px)' }, { transform: 'none' }], 320); hraj('mj-pipi'); return povedz(K.o); }
+      case 'domov': return mapa(K.o); case 'naostrov': return otvorOstrov(K.o); case 'este': return otvorHadanku(K.o, K.B.h); case 'krokspat': return krokSpat(); case 'odznova': { const B = K.B; if (B.zamok || !B.hist.length) return; B.s = B.hist[0]; B.s = D[B.druh].start(B.z); B.hist = []; B.pl = null; B.v = B.druh === 'zrkadlo' ? 1 : null; U[B.druh].obnov(B); uloz(); return tlacidla(); } case 'pomoc': return pomoc(); case 'sv': return vlozSvetlo(+i); case 'kolo': return noveKolo(); case 'namapu': return mapa();
+    }
+  }
+  // Späť: v hádanke na ostrov, z ostrova na mapu, z mapy von (vráti false)
+  function spat() { if (!K || !K.spat) return false; K.spat(); return true; }
+  function velkost() { if (!K) return; if (K.naVelkost) K.naVelkost(); if (K.scr === 'mapa' || K.scr === 'panorama') rozloz(); if (K.B) { zrusRuku(); vykresli(); } }
+  function otvor() {
+    if (K && K.dieta === st.dietaId && K.el.isConnected) return; if (K) zavri(); const el = document.createElement('div'); el.id = 'x-majak'; el.className = 'x-majak'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Stratený maják'); el.innerHTML = '<div class="x-majak-pl"></div>'; document.body.appendChild(el);
+    K = { el, dieta: st.dietaId, casy: [], znak: {}, mala: S.get('x-majak-mala-' + st.dietaId, st.vek === 'mladsi'), dotyk: Date.now() }; el.addEventListener('pointerdown', () => { K.dotyk = Date.now(); }, { capture: true, passive: true }); document.body.classList.add('x-majak-v'); const rz = () => { clearTimeout(K && K.rz); if (K) K.rz = setTimeout(velkost, 80); }; addEventListener('resize', rz); K.poZavreti = () => removeEventListener('resize', rz);
+    // pokračovanie: rozohraná hádanka zo zariadenia, inak ostrov z účtu, inak mapa
+    const l = lok(), m = veci(); if (l.h && Number.isInteger(l.h.o) && MajakLogika.ZAST[l.h.h] && otvoreny(l.h.o)) { try { K.mala = !!l.h.mala; K.o = l.h.o; const kontrola = l.h.hist.length ? D[OSTROVY[l.h.o][0]] && true : true; if (kontrola) { otvorHadanku(l.h.o, l.h.h, l.h); return; } } catch (e) { console.error('Maják, pokračovanie:', e); lokDaj({ h: null }); } }
+    const o = /^ostrov-([1-6])$/.exec(m.kde); if (o && l.kde !== 'mapa' && !m.s.maj) otvorOstrov(+o[1] - 1); else mapa();
+  }
+  function zavri() { if (!K) return; const k = K; if (k.stop) k.stop(); k.casy.forEach(clearTimeout); k.poZavreti(); k.el.remove(); K = null; document.body.classList.remove('x-majak-v'); Hlas.stop(); }
+  // z účtu prišiel postup z iného zariadenia: mapa a ostrov sa prekreslia, rozohraná hádanka ostáva
+  function zmena() { if (!K) return; if (K.dieta !== st.dietaId) return zavri(); if (K.scr === 'mapa' && !q('.x-majak-bub')) { const sig = JSON.stringify(veci().s); if (K.sig !== sig) { if (K.sig) mapa(); K.sig = sig; } } }
+  const _let = letNa; letNa = o => { K.letO = o; _let(o); }; // eslint-disable-line no-func-assign
+  return { otvor, zavri, klik, spat, zmena, get bezi() { return !!K; }, // stav a najbližší ťah pre skúšky
+    skuska: { get K() { return K; }, dalej() { const B = K.B; if (!B || B.zamok) return null; const t = plan()[0]; if (!t) return null; if (t.spat) return { spat: 1 }; const G = U[B.druh].gesto(B, t), b = K.el.getBoundingClientRect(), m = (G.tah || G.tuky).map(naObr).map(([x, y]) => [x + b.left, y + b.top]); return G.tah ? { tah: m } : { tuky: m }; } } };
+})();
