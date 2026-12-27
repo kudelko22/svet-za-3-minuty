@@ -730,6 +730,9 @@ const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
    extra: doplnky okolo (iskry, lupa, srdce, hviezdičky, bubliny) presahujú rám, preto len tam, kde je okolo miesto.
    owl(m) ostáva pre starý kód: hi = ahoj, cheer = oslava, happy = radost, oops = povzbudenie. */
 let mudraUid = 0;
+/* Svetom X: vzhľad sovy dieťaťa. Funkciu sem dá 43-x-sova.js a vráti null (obyčajná Múdra) alebo { kluc, f: farby, hlava, telo, brucho, kridlo, klobuk, okuliare, satka, zad }.
+   Farby aj kresby sú pevné hodnoty (nie premenné CSS), lebo tie isté kresby idú aj do obrázkov letu a hry. */
+let mudraVzhlad = null;
 const mStar4 = (x, y, r, fill = '#fff', extra = 'stroke="none"') => `<path d="M${x} ${y - r}C${x} ${y - r * .3} ${x + r * .3} ${y} ${x + r} ${y}C${x + r * .3} ${y} ${x} ${y + r * .3} ${x} ${y + r}C${x} ${y + r * .3} ${x - r * .3} ${y} ${x - r} ${y}C${x - r * .3} ${y} ${x} ${y - r * .3} ${x} ${y - r}Z" fill="${fill}" ${extra}/>`;
 const mStar5 = (x, y, R, fill, sw = 3) => { let d = ''; for (let i = 0; i < 10; i++) { const r = i % 2 ? R * .46 : R, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (x + r * Math.cos(a)).toFixed(1) + ' ' + (y + r * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${fill}" stroke-width="${sw}"/>`; };
 /* ---------- Múdra „Mláďa“ (5.0.1, milšia tvár): bucľatá, veľké tmavé lesklé oči nižšie na tvári, kučierka, žiadna biela okolo zrenice ---------- */
@@ -744,14 +747,15 @@ const VYRAZY = {
 };
 function mudraCasti(e, prepis) {
   const v = Object.assign({ look: [1, 1], tilt: 0, skok: 0 }, VYRAZY[e] || VYRAZY.ahoj, prepis);
-  const V = 'var(--m1,#7A5AF8)', VD = 'var(--m2,#5536CC)', VL = '#A893FF', CR = '#FFF3D6', OR = '#FFA928', CO = '#FF6A4D', OKO = '#2A2356';
+  const z = (!v.holy && mudraVzhlad && mudraVzhlad()) || {}, zf = z.f || {}; // Svetom X
+  const V = zf.V || 'var(--m1,#7A5AF8)', VD = zf.VD || 'var(--m2,#5536CC)', VL = zf.VL || '#A893FF', CR = zf.CR || '#FFF3D6', OR = '#FFA928', CO = '#FF6A4D', OKO = '#2A2356';
   /* sovie krídlo v pokoji (zložené pri tele): letky s oblými koncami, nad nimi rad krovok v tóne tela so svetlými bodkami,
      svetlá hrana zhora (rovnaké svetlo ako hlava) a tenké tmavé čiary medzi letkami. Rameno je v bode 0 0, krídlo visí dole. */
   const kridlo = `<path d="M6 -6C-12 -2-24 20-22 40Q-22 49-15 52Q-11 58-5 54Q0 58 4 51C12 34 14 14 6 -6Z" fill="${VD}"/>`
     + `<path d="M-15 52Q-16 40-14 30M-5 54Q-7 42-5 30M4 51Q4 40 4 29" fill="none" stroke-width="2" opacity=".45"/>`
     + `<path d="M6 -4C-8 -1-18 10-19 24Q-14 29-8 25Q-3 30 2 25Q7 28 10 21C12 11 11 3 6 -4Z" fill="${V}" stroke-width="3.2"/>`
     + `<path d="M3 -2C-8 1-15 10-17 19" fill="none" stroke="${VL}" stroke-width="3" opacity=".85"/>`
-    + `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-9" cy="14" r="1.8"/><circle cx="-1" cy="10" r="1.6"/><circle cx="3" cy="17" r="1.5"/></g>`;
+    + (z.kridlo || `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-9" cy="14" r="1.8"/><circle cx="-1" cy="10" r="1.6"/><circle cx="3" cy="17" r="1.5"/></g>`);
   /* letové krídlo (obrázky letu): rameno s krovkami a ruka s piatimi letkami, ktorá sa v zápästí ohýba o uhol o
      (pri ťahu dole letky zaostávajú hore, pri ťahu hore sa krídlo prihne k telu). Ruka je pod krovkami. */
   const letka = (o = 0) => `<g transform="rotate(${o} -6 30)"><path d="M-25 22C-31 40-31 56-26 66Q-22 75-15 68Q-12 78-5 70Q-1 78 4 68Q9 74 11 62Q15 60 13 50C14 40 12 32 10 24Z" fill="${VD}"/>`
@@ -761,7 +765,7 @@ function mudraCasti(e, prepis) {
     + `<path d="M-15 35Q-14 26-10 18M-3 36Q-2 27 1 18" fill="none" stroke-width="2" opacity=".4"/>`
     + `<path d="M8 -6C-6 -4-18 8-21 21Q-15 26-9 21Q-4 27 1 21Q6 25 10 18C12 9 11 1 8 -6Z" fill="${V}" stroke-width="3.2"/>`
     + `<path d="M5 -4C-6 -2-14 6-18 15" fill="none" stroke="${VL}" stroke-width="3" opacity=".85"/>`
-    + `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-10" cy="12" r="1.8"/><circle cx="-2" cy="8" r="1.6"/><circle cx="3" cy="14" r="1.5"/><circle cx="-7" cy="27" r="1.4"/></g>`;
+    + (z.kridlo || `<g fill="${CR}" stroke="none" opacity=".75"><circle cx="-10" cy="12" r="1.8"/><circle cx="-2" cy="8" r="1.6"/><circle cx="3" cy="14" r="1.5"/><circle cx="-7" cy="27" r="1.4"/></g>`);
   /* zdvihnuté krídlo (uhol nad 90) vychádza spoza hlavy, aby nezakrylo tvár */
   const wL = v.let ? `<g transform="translate(60 142) rotate(${v.wl}) scale(1.36)"><g class="ow-wl">${letka(v.ohyb)}</g></g>` : v.wl > 90 ? `<g transform="translate(46 140) rotate(${v.wl}) scale(1.12)"><g class="ow-wl">${kridlo}</g></g>` : `<g transform="translate(56 150) rotate(${v.wl})"><g class="ow-wl">${kridlo}</g></g>`;
   const wR = v.let ? `<g transform="translate(140 142) scale(-1 1) rotate(${v.wr}) scale(1.36)"><g class="ow-wr">${letka(v.ohyb)}</g></g>` : v.wr > 90 ? `<g transform="translate(154 140) scale(-1 1) rotate(${v.wr}) scale(1.12)"><g class="ow-wr">${kridlo}</g></g>` : `<g transform="translate(144 150) scale(-1 1) rotate(${v.wr})"><g class="ow-wr">${kridlo}</g></g>`;
@@ -784,38 +788,38 @@ function mudraCasti(e, prepis) {
     <path d="M48 52C38 44 34 32 38 24Q42 20 48 24C56 30 62 36 68 44Z" fill="${VD}"/>
     <path class="mz-pierko" d="M124 38C130 22 146 12 162 14C174 16 180 26 176 34Q173 38 169 34C165 28 158 26 152 29C145 32 140 38 136 44Z" fill="${VD}"/>
     <path d="M100 28C152 28 182 58 182 96C182 130 150 146 100 146C50 146 18 130 18 96C18 58 48 28 100 28Z" fill="${V}"/>
-    <path d="M42 72C48 56 62 46 80 41" fill="none" stroke="${VL}" stroke-width="6"/>
+    <path d="M42 72C48 56 62 46 80 41" fill="none" stroke="${VL}" stroke-width="6"/>${z.hlava ? z.hlava + '<path d="M100 28C152 28 182 58 182 96C182 130 150 146 100 146C50 146 18 130 18 96C18 58 48 28 100 28Z" fill="none"/>' : ''}
     <path d="M100 76C110 58 152 54 158 80C165 106 146 128 122 126C112 125 105 120 100 113C95 120 88 125 78 126C54 128 35 106 42 80C48 54 90 58 100 76Z" fill="${CR}"/>
     <ellipse cx="57" cy="112" rx="12" ry="8" fill="#FF8FA3" stroke="none" opacity=".75"/><ellipse cx="143" cy="112" rx="12" ry="8" fill="#FF8FA3" stroke="none" opacity=".75"/>
-    ${oko(76, 1)}${oko(124, -1)}<g class="mz-zob">${zobak}</g></g></g>`;
-  const telo = `<path d="M100 120C146 120 160 152 158 178C156 202 132 208 100 208C68 208 44 202 42 178C40 152 54 120 100 120Z" fill="${V}"/>
+    ${oko(76, 1)}${oko(124, -1)}${z.okuliare || ''}<g class="mz-zob">${zobak}</g>${z.klobuk || ''}</g></g>`;
+  const telo = `${z.zad || ''}<path d="M100 120C146 120 160 152 158 178C156 202 132 208 100 208C68 208 44 202 42 178C40 152 54 120 100 120Z" fill="${V}"/>${z.telo || ''}
     <path d="M100 150C124 150 134 166 132 182C130 197 117 202 100 202C83 202 70 197 68 182C66 166 76 150 100 150Z" fill="${CR}"/>
-    <path d="M90 178q5 5 10 0q5 5 10 0" fill="none" stroke-width="3"/>
+    ${z.brucho || '<path d="M90 178q5 5 10 0q5 5 10 0" fill="none" stroke-width="3"/>'}
     <ellipse cx="80" cy="207" rx="15" ry="8" fill="${OR}"/><ellipse cx="120" cy="207" rx="15" ry="8" fill="${OR}"/>
     <g class="mz-pazury" display="none"><path d="M67 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M69.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/><path d="M76 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M78.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/><path d="M85 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M87.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/><path d="M107 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M109.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/><path d="M116 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M118.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/><path d="M125 207c-1 6 1 11 4 13c3-2 5-7 4-13z" fill="${OR}" stroke-width="3.5"/><path d="M127.5 218.5q1.5 3 3 0" fill="none" stroke-width="3"/></g>
-    <g transform="translate(0 4)"><path d="M54 134C80 152 120 152 146 134L147 149C122 166 78 166 53 149Z" fill="${CO}"/><path class="mz-satka" d="M126 156l13 20l-15-5zM122 157l-3 21l-9-12z" fill="${CO}"/><circle cx="125" cy="155" r="6.5" fill="${CO}"/></g>`;
+    ${z.satka || `<g transform="translate(0 4)"><path d="M54 134C80 152 120 152 146 134L147 149C122 166 78 166 53 149Z" fill="${CO}"/><path class="mz-satka" d="M126 156l13 20l-15-5zM122 157l-3 21l-9-12z" fill="${CO}"/><circle cx="125" cy="155" r="6.5" fill="${CO}"/></g>`}`;
   const X = {
     iskry: mStar4(2, 44, 11, '#FFC533', 'stroke-width="3.5"') + mStar4(200, 26, 9, '#FFC533', 'stroke-width="3.5"') + mStar4(214, 122, 7, '#fff', 'stroke-width="3"') + mStar4(-16, 118, 6, '#fff', 'stroke-width="3"'),
     lupa: `<path d="M207 112L204 144" stroke-width="11"/><path d="M207 113L204 143" stroke="#FFA928" stroke-width="5"/><circle cx="208" cy="92" r="20" fill="#D5EDFF" fill-opacity=".9" stroke-width="5.5"/><path d="M198 88c2-5 6-8 11-9" fill="none" stroke="#fff" stroke-width="4"/>`,
     srdce: `<path transform="translate(180 20) scale(1.550)" d="M12 20.500C7 17 3.5 13.8 3.5 9.800A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 8.5 1.800c0 4-3.5 7.2-8.5 10.700z" fill="#FF6A4D" stroke-width="2.6"/>`,
-    trblietky: mStar4(-6, 30, 12, '#FFC533', 'stroke-width="3.5"') + mStar4(206, 18, 10, '#FFC533', 'stroke-width="3.5"') + mStar4(100, -18, 8, '#FFE9A6', 'stroke-width="3"') + mStar4(222, 112, 7, '#fff', 'stroke-width="3"') + mStar4(-20, 124, 6, '#fff', 'stroke-width="3"') + `<circle cx="34" cy="2" r="3.5" fill="#FFC533" stroke-width="2.5"/><circle cx="176" cy="-6" r="3" fill="#fff" stroke-width="2.5"/>`,
+    trblietky: mStar4(-6, 30, 12, '#FFC533', 'stroke-width="3.5"') + mStar4(206, 18, 10, '#FFC533', 'stroke-width="3.5"') + (z.klobuk ? '' : mStar4(100, -18, 8, '#FFE9A6', 'stroke-width="3"')) + mStar4(222, 112, 7, '#fff', 'stroke-width="3"') + mStar4(-20, 124, 6, '#fff', 'stroke-width="3"') + `<circle cx="34" cy="2" r="3.5" fill="#FFC533" stroke-width="2.5"/><circle cx="176" cy="-6" r="3" fill="#fff" stroke-width="2.5"/>`,
     bubliny: `<circle cx="164" cy="20" r="5" fill="#fff" stroke-width="3"/><circle cx="180" cy="4" r="8" fill="#fff" stroke-width="3.5"/><circle cx="206" cy="-8" r="13" fill="#fff" stroke-width="4"/>`,
   };
-  return { v, wL, wR, hlava, telo, extra: X[v.extra] || '', lupa: v.extra === 'lupa' };
+  return { v, vz: z.kluc || '', wL, wR, hlava, telo, extra: X[v.extra] || '', lupa: v.extra === 'lupa' };
 }
 function mudra(e = 'ahoj', o = {}) {
   if (!VYRAZY[e]) e = 'ahoj';
   // o.krid: obe krídla v jednom uhle, alebo [uhol, ohyb v zápästí] (obrázky letu, 20b-dizajn.js), bez doplnkov
   const kr = o.krid == null ? null : [].concat(o.krid), c = mudraCasti(e, kr && { wl: kr[0], wr: kr[0], ohyb: kr[1] || 0, wlF: 0, wrF: 0, let: 1 }), v = c.v, ex = o.extra && c.extra ? `<g class="mz-extra">${c.extra}</g>` : '';
   /* vrstvy mz-* (celá, hlava, oko, zobák, pierko, šatka, doplnky) a data-x, data-t hýbe styly/59-mudra.css a kod/24-mudra.js */
-  return `<svg class="owl mudra" data-m="${o.m || MUDRA_STARE[e] || e}" data-v="${e}"${o.extra ? ' data-x="1"' : ''}${o.tien ? ' data-t="1"' : ''} viewBox="8 -2 184 222" aria-hidden="true">${o.tien ? `<ellipse cx="100" cy="214" rx="${52 - v.skok}" ry="6" fill="#2A2356" opacity=".14"/>` : ''}<g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${-v.skok})"><g class="mz-cele">${c.telo}${v.let ? c.wL + c.wR : ''}${v.let ? '' : v.wlF ? '' : c.wL}${v.let || v.wrF ? '' : c.wR}${c.lupa ? ex : ''}${c.hlava}${v.wlF ? c.wL : ''}${v.wrF ? c.wR : ''}${c.lupa ? '' : ex}</g></g></svg>`;
+  return `<svg class="owl mudra" data-m="${o.m || MUDRA_STARE[e] || e}" data-v="${e}"${c.vz ? ` data-vz="${c.vz}"` : ''}${o.extra ? ' data-x="1"' : ''}${o.tien ? ' data-t="1"' : ''} viewBox="8 -2 184 222" aria-hidden="true">${o.tien ? `<ellipse cx="100" cy="214" rx="${52 - v.skok}" ry="6" fill="#2A2356" opacity=".14"/>` : ''}<g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${-v.skok})"><g class="mz-cele">${c.telo}${v.let ? c.wL + c.wR : ''}${v.let ? '' : v.wlF ? '' : c.wL}${v.let || v.wrF ? '' : c.wR}${c.lupa ? ex : ''}${c.hlava}${v.wlF ? c.wL : ''}${v.wrF ? c.wR : ''}${c.lupa ? '' : ex}</g></g></svg>`;
 }
 const MUDRA_NOVE = { hi: 'ahoj', cheer: 'oslava', happy: 'radost', oops: 'povzbudenie' }, MUDRA_STARE = { ahoj: 'hi', oslava: 'cheer', radost: 'happy', povzbudenie: 'oops' };
 function owl(m = 'hi') { return mudra(MUDRA_NOVE[m] || m, { m }); }
 /* Ikona appky 5.0: Múdra nad zemeguľou so žltými lúčmi (rám 120). okraj: voľné miesto dookola pre maskovateľnú ikonu (Android ju oreže). */
 const mLuce = (cx, cy, R, n, f1, f2, od = 0, po = 360) => { let t = ''; const k = (po - od) / n; for (let i = 0; i < n; i++) { const a = (od + i * k) * Math.PI / 180, b = (od + (i + 1) * k) * Math.PI / 180; t += `<path d="M${cx} ${cy}L${(cx + R * Math.cos(a)).toFixed(1)} ${(cy + R * Math.sin(a)).toFixed(1)}L${(cx + R * Math.cos(b)).toFixed(1)} ${(cy + R * Math.sin(b)).toFixed(1)}Z" fill="${i % 2 ? f1 : f2}" stroke="none"/>`; } return t; };
 function ikonaAppky(okraj = 0) {
-  const c = mudraCasti('stoji'), m = 1 - 2 * okraj;
+  const c = mudraCasti('stoji', { holy: 1 }), m = 1 - 2 * okraj;
   return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#FFC533"/>${mLuce(60, 72, 130, 16, '#FFC533', '#FFD768')}<g transform="translate(${60 * (1 - m)} ${60 * (1 - m)}) scale(${m})"><circle cx="60" cy="158" r="74" fill="#52B6FF" stroke="#2A2356" stroke-width="3.5"/><path d="M14 104c8-6 20-6 26 0 4 5-2 10-8 12s-10 8-18 6z" fill="#5BC56B"/><path d="M78 100c8-4 20-2 28 4v16H82c-6-6-8-14-4-20z" fill="#5BC56B"/><g stroke="#2A2356" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(11 13) scale(.49)">${c.hlava}</g></g></svg>`;
 }
 const STAR = (f = '#FFC533') => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${f}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -894,7 +898,9 @@ function postavicka(a, kruh = false) {
   a = a || {};
   const fv = farbaOk(a.farbaVlasov, '#6B4226'), k = farbaOk(a.koza, '#F6C9A0'), tr = farbaOk(a.tricko, '#4C7DFF'), poz = farbaOk(a.pozadie, '#D6E6FF');
   // pokrývka hlavy, ktorá zakryje temeno: číro pod ňou nevidno, drdoly sú nižšie, afro a kučery len po stranách
-  const klobuk = ['siltovka', 'ciapka', 'pirat', 'cylinder', 'carodej', 'kovboj', 'viking', 'kuchar', 'oslava', 'roh'].includes(a.doplnok), temeno = klobuk || ['korunka', 'cisarska', 'tiara', 'svatozar'].includes(a.doplnok);
+  const xs = (kde, id) => (id && typeof xSkinVrstva === 'function' ? xSkinVrstva(kde, id, { farbaVlasov: fv, koza: k, tricko: tr }) : ''), xv = kde => xs(kde, a.x && a.x[kde]); // Svetom X: oblečenie nakreslené v 43-x-sova.js, idú doň len overené farby
+  const xOblek = xv('oblek'), xHlava = xv('hlava'), xPoz = xv('pozadie');
+  const klobuk = xHlava ? !!xs('klobuk', a.x.hlava) : ['siltovka', 'ciapka', 'pirat', 'cylinder', 'carodej', 'kovboj', 'viking', 'kuchar', 'oslava', 'roh'].includes(a.doplnok), temeno = klobuk || !xHlava && ['korunka', 'cisarska', 'tiara', 'svatozar'].includes(a.doplnok);
   const chumac = body => { const c = body.map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}"/>`).join(''); return `<g fill="${fv}">${c}</g><g fill="${fv}" stroke="none">${c}</g>`; };
   // ofina zľava doprava: výplň siaha až po zadné vlasy, obrys má len spodný okraj
   const ofina = d => `<path d="M28.6 62 Q25.5 27.8 60 27.8 Q94.5 27.8 91.4 62 L90 62 ${d}Z" fill="${fv}" stroke="none"/><path d="M90 62 ${d}" fill="none"/>`;
@@ -1026,16 +1032,15 @@ function postavicka(a, kruh = false) {
     aura: iskra(20, 26, .2) + iskra(100, 26, .9),
     srdcia: [[16, 34, 0, '#FF5A5F'], [104, 26, .5, '#FF9EC7'], [14, 92, 1, '#FF9EC7'], [106, 84, .3, '#FF5A5F'], [60, 9, .8, '#FF6FA8']].map(([x, y, d, c]) => `<g transform="translate(${x} ${y})"><g class="twinkle" style="animation-delay:${d}s"><path d="M0 6 C-8 1 -8 -6 -3.5 -6 C-1.5 -6 0 -4.5 0 -3 C0 -4.5 1.5 -6 3.5 -6 C8 -6 8 1 0 6Z" fill="${c}" stroke-width="1.5"/></g></g>`).join(''),
   }[a.kuzlo] || '';
-  const xv = kde => a.x && a.x[kde] && typeof xSkinVrstva === 'function' ? xSkinVrstva(kde, a.x[kde], a) : ''; // Svetom X: oblečenie nakreslené v 43-x-sova.js
-  return `<svg class="postavicka" viewBox="0 0 120 130" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  return `<svg class="postavicka${xPoz ? ' x-sova-poz' : ''}" viewBox="0 0 120 130" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     ${kruh ? `<circle cx="60" cy="64" r="58" fill="${poz}" stroke="none"/>` : ''}
-    ${xv('pozadie')}${kuzloZ}${vzadu}
-    <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${vzor}${xv('oblek')}
-    <path d="M50 86 V100 Q60 106 70 100 V86Z" fill="${k}"/><path d="M47 97 Q60 108 73 97" fill="none" stroke-width="3"/>${krk}
+    ${xPoz}${kuzloZ}${vzadu}
+    <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${xOblek || vzor}
+    <path d="M50 86 V100 Q60 106 70 100 V86Z" fill="${k}"/><path d="M47 97 Q60 108 73 97" fill="none" stroke-width="3"/>${xOblek ? xs('golier', a.x.oblek) : krk}
     <circle cx="31" cy="66" r="7" fill="${k}"/><circle cx="89" cy="66" r="7" fill="${k}"/>
     <circle cx="60" cy="62" r="30" fill="${k}"/>
     <circle cx="42" cy="74" r="4.5" fill="#FF8FB1" opacity=".75" stroke="none"/><circle cx="78" cy="74" r="4.5" fill="#FF8FB1" opacity=".75" stroke="none"/>
-    ${oci}${usta}${vpredu}${okuliare}${a.x && a.x.hlava ? xv('hlava') : doplnok}${xv('ruka')}
+    ${oci}${usta}${vpredu}${okuliare}${xHlava || doplnok}${xv('ruka')}
     ${zvieratko ? `<g transform="translate(91 104) scale(1.2)" stroke-width="2.4"><g class="bob">${zvieratko}</g></g>` : ''}${kuzloP}</g></svg>`;
 }
 
