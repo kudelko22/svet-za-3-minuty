@@ -59,7 +59,6 @@ const DedCesta = {
     if (o.typ === 'truhla') return { n: this.truhlaMeno(o.t), ikona: this.truhlaSvg(o.t), truhla: o.t };
     return { n: DED_VEC[o.id].n, ikona: this.vecSvg(o.id) };
   },
-  mesTeraz() { const d = Dedinka.ziskaj(); return +String(this.mes || (d && d.cesta.mes) || Dedinka.mesiac()).slice(5, 7); },
   // nočná scéna (kresba v 27b-dedinka-cesta-noc.js): navrchu nadpis a postup, pod ním mesiac, cesta zdola od dedinky nahor, pod dedinkou úlohy týždňa.
   // Od januára 2027 ide vedľa hlavnej cesty Pro chodník (CestaPro v 41-x-cesta.js). Dnešné úlohy sú stále na očiach hore vpravo, pri ceste sú kapitoly príbehu.
   html() {
@@ -67,6 +66,7 @@ const DedCesta = {
     const d = Dedinka.ziskaj(), s = d && Dedinka.cestaStav(this.mes || undefined);
     const spat = pip => `<div class="ct-lista"><button class="btn ct-spat" data-cesta-spat aria-label="Späť do dedinky">${ikn('spat')}<span>Dedinka</span></button>${pip}</div>`;
     if (!s) return `<section class="ct ct-noc" aria-label="Cesta mesiaca">${spat('')}<p class="ct-prazdno">Cesta sa pripravuje.</p></section>`;
+    DedCestaNoc.farby(+s.mes.slice(5, 7));
     const dosl = Math.min(DED_ZASTAVOK, Math.floor(s.kroky / DED_KROKOV)), tento = s.mes === d.cesta.mes, proc = s.dalsia ? (DED_KROKOV - s.dalsia) / DED_KROKOV : 1;
     const ul = tento ? Dedinka.ulohy() : [], dnes = tento ? CestaUlohy.denne() : [], cak = Dedinka.cakajuTruhly(), staremesiace = tento ? Object.keys(d.cesta.min || {}).sort() : [], pro = CestaPro.stav(s);
     const sc = DedCestaNoc.rozlozenie(DED_ZASTAVOK, +s.mes.slice(5, 7), !!pro), N = DED_ZASTAVOK, cil = dosl >= N && !s.dalsia; sc.cil = cil; sc.x = !!(pro && pro.x); const plne = k => k < dosl ? 1 : k === dosl && k < N ? proc : dosl >= N && !s.dalsia ? 1 : 0;
@@ -143,11 +143,11 @@ const DedCesta = {
       k('strom', 40, 158, .8) + k('strom', 288, 152, .7, 1) + k('stavba', 226, 150, .62) + k('kam', 118, 184, 1.25),
       k('strom', 292, 156, .95) + k('a', 226, 166, .95) + k('kam', 158, 190, 1.05, 1) + k('lampa', 44, 58, .9),
       k('a', 56, 168, 1.05) + k('b', 262, 176, 1.1) + k('kam', 160, 186, 1.2) + k('lampa', 116, 50, .7) + k('lampa', 214, 62, .8),
-      k('strom', 34, 156, .95) + k('strom', 88, 150, .7, 1) + k('b', 214, 182, 1.25) + k('kam', 282, 188, 1.05, 1),
+      k('strom', 34, 156, .95) + k('strom', 88, 150, .7, 1) + k('b', 214, 182, 1.25) + k('kam', m === 7 ? 270 : 282, 188, m === 7 ? .95 : 1.05, 1),
       k('stavba', 160, 160, .98) + k('strom', 30, 164, .8) + k('strom', 296, 164, .8, 1) + k('kam', 252, 192, 1) + k('lampa', 58, 56, .8) + k('lampa', 268, 52, .8),
     ][i];
     return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ctk-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${F.nebo[0]}"/><stop offset="1" stop-color="${F.nebo[2]}"/></linearGradient></defs><rect width="320" height="200" fill="url(#ctk-n)"/>${hv}
-      <circle cx="${[262, 72, 286, 150, 160][i]}" cy="${[38, 36, 30, 40, 40][i]}" r="${i === 4 ? 34 : 19}" fill="#FFF2C6"/>${i === 4 ? '<circle cx="160" cy="40" r="60" fill="#FFF2C6" opacity=".18"/>' : ''}
+      <circle cx="${[262, 128, 286, 150, 160][i]}" cy="${[38, 36, 30, 40, 40][i]}" r="${i === 4 ? 34 : 19}" fill="#FFF2C6"/>${i === 4 ? '<circle cx="160" cy="40" r="60" fill="#FFF2C6" opacity=".18"/>' : ''}
       <g stroke="${CTO}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 132Q60 104 140 126T330 116V210H-10z" fill="${F.kopce[1]}"/><path d="M-10 158Q80 136 170 152T330 146V210H-10z" fill="${F.kopce[3]}"/>${Z}</g></svg>`;
   },
   kniha(s, i) {
@@ -166,7 +166,7 @@ const DedCesta = {
   },
   prisiel: false, // po príchode na Cestu sa pohľad zdola (od dedinky) posunie na aktuálnu zastávku; pri ďalšom prekreslení ostane, kde je
   po() {
-    try { document.body.classList.add('ct-noc-on'); DedCestaNoc.farby(this.mesTeraz()); } catch (x) { /* test */ }
+    try { document.body.classList.add('ct-noc-on'); } catch (x) { /* test */ }
     this.viestStav(); setTimeout(() => this.viestStav(), 500); if (!this.prisiel) return; this.prisiel = false;
     try {
       const e = document.querySelector('.ct-stop.dost, .ct-stop.nasl') || document.querySelector('.ct-stop:last-of-type'); if (!e || !e.getBoundingClientRect) return;

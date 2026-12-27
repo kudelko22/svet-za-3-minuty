@@ -13,7 +13,7 @@ const CESTA_DENNE = [
   [ // čítanie
     { id: 'tema', ik: 'domov', n: () => 'Zvládni tému dňa', c: [1, 1], kam: 'domov', h: o => +(st.kedy[Tyzden.temaDna(o.dnes)] === o.dnes) },
     cestaObl('priroda'), { id: 'temy2', ik: 'temy', n: () => 'Prečítaj 2 rôzne témy', c: [2, 2], kam: 'temy', h: o => o.temy.length },
-    cestaObl('ludia'), cestaObl('svet'), { id: 'spravne', ik: 'terc', n: c => `Odpovedz správne ${c}-krát`, c: [3, 5], kam: 'temy' }, cestaObl('veda'),
+    cestaObl('ludia'), cestaObl('svet'), { id: 'spravne', ik: 'terc', n: c => 'Zbieraj: ' + cestaKrat(c, 'správna odpoveď', 'správne odpovede', 'správnych odpovedí'), c: [3, 5], kam: 'temy' }, cestaObl('veda'),
   ],
   [ // hry a kvízy
     { id: 'hra', ik: 'hry', n: () => 'Zahraj si hru', c: [1, 1], kam: 'hry', od: 200 }, { id: 'sova', ik: 'hry', n: () => 'Zalietaj si s Múdrou', c: [1, 1], kam: 'hry', od: 300 },
@@ -29,7 +29,7 @@ const CESTA_DENNE = [
 const CESTA_TYZDENNE = [
   [
     { id: 'dna3', ik: 'domov', n: () => 'Zvládni tému dňa v 3 dňoch', c: [3, 3], kam: 'domov', kroky: 15, kluce: 'td' }, { id: 'temy5', ik: 'temy', n: c => `Prečítaj ${cestaKrat(c, 'tému', 'rôzne témy', 'rôznych tém')}`, c: [4, 6], kam: 'temy', kroky: 15, h: o => o.temy.length },
-    { id: 'oblasti', ik: 'mapa', n: () => 'Prečítaj témy z 3 oblastí', c: [3, 3], kam: 'temy', kroky: 15, h: o => new Set(o.temy.map(t => (skupinaKat(t.k) || {}).id).filter(Boolean)).size }, { id: 'spravne20', ik: 'terc', n: c => `Odpovedz správne ${c}-krát`, c: [15, 25], kam: 'temy', kroky: 15 },
+    { id: 'oblasti', ik: 'mapa', n: () => 'Prečítaj témy z 3 oblastí', c: [3, 3], kam: 'temy', kroky: 15, h: o => new Set(o.temy.map(t => (skupinaKat(t.k) || {}).id).filter(Boolean)).size }, { id: 'spravne20', ik: 'terc', n: c => 'Zbieraj: ' + cestaKrat(c, 'správna odpoveď', 'správne odpovede', 'správnych odpovedí'), c: [15, 25], kam: 'temy', kroky: 15 },
   ],
   [
     { id: 'hry3', ik: 'hry', n: () => 'Zahraj 3 rôzne hry', c: [3, 3], kam: 'hry', kroky: 10, od: 360, h: o => o.hry.length }, { id: 'kvizy2', ik: 'blesk', n: () => 'Zahraj 2 kvízy', c: [2, 2], kam: 'objavuj', kroky: 10 },

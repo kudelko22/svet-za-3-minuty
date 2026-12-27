@@ -9,7 +9,7 @@
 .x-cesta-pip .ikn { width: 17px; height: 17px; --iko: #1B1640; color: #1B1640; }
 .x-cesta-pip:focus-visible, .x-cesta-ul:focus-visible, .x-cesta-tyz:focus-visible, .x-cesta-med:focus-visible, .x-cesta-kn:focus-visible, .x-cesta-znacka:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
 .x-cesta-dnes { position: absolute; top: 60px; right: 0; display: none; gap: 8px; width: min(100%, 350px); padding: 14px 12px 12px; border: 2.5px solid #0E0B2C; border-radius: 24px 22px 26px 22px; color: #F6F2FF; background: linear-gradient(#352C82, #211B5C); box-shadow: 0 5px 0 #0E0B2C, inset 0 2px 0 rgb(255 255 255 / .14); }
-.x-cesta-dnes.otv { display: grid; }
+.x-cesta-dnes.otv { display: grid; max-height: calc(100dvh / var(--tz, 1) - 80px); overflow: auto; }
 .x-cesta-dnes .ct-h2 { margin: 0 4px 2px; }
 .x-cesta-ul { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 52px; padding: 7px 8px; border: 0; border-radius: 16px; cursor: pointer; text-align: left; color: #F6F2FF; background: rgb(255 255 255 / .09); font: 700 1rem/1.25 var(--fb); -webkit-tap-highlight-color: transparent; }
 .x-cesta-ul:active { background: rgb(255 255 255 / .18); }
@@ -55,7 +55,7 @@
 
 /* ---------- príbeh ---------- */
 .x-cesta-kn { position: absolute; z-index: 2; display: grid; place-items: center; width: 52px; height: 48px; padding: 0; translate: -50% -50%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.x-cesta-kn svg { width: 46px; height: auto; filter: drop-shadow(0 3px 0 #120F33); }
+.x-cesta-kn svg { width: 46px; height: auto; }
 .x-cesta-kn b { position: absolute; right: 0; top: -5px; display: grid; place-items: center; min-width: 21px; height: 21px; border: 2px solid #120F33; border-radius: 999px; background: #FFF4D2; color: #1B1640; font: 800 .74rem/1 var(--fb); }
 .x-cesta-kn.nova::before { content: ''; position: absolute; inset: -14px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 140 / .8), rgb(255 216 115 / .25) 60%, transparent); }
 .x-cesta-kn.nova b { background: #FFD95E; }
@@ -64,7 +64,7 @@
 .x-cesta-obr { position: relative; overflow: hidden; border-bottom: 3px solid #120F33; border-radius: 23px 27px 0 0; }
 .x-cesta-obr > svg { display: block; width: 100%; height: auto; }
 .x-cesta-obr-m { position: absolute; width: 21%; bottom: 4%; left: 14%; } .x-cesta-obr-m svg { display: block; width: 100%; height: auto; }
-.x-cesta-obr-m.m0 { left: 74%; bottom: 3%; } .x-cesta-obr-m.m1 { left: 18%; } .x-cesta-obr-m.m2 { left: 24%; bottom: 0; width: 18%; } .x-cesta-obr-m.m3 { left: 32%; } .x-cesta-obr-m.m4 { left: 14%; bottom: 0; }
+.x-cesta-obr-m.m0 { left: 74%; bottom: 3%; } .x-cesta-obr-m.m1 { left: 13%; } .x-cesta-obr-m.m2 { left: 24%; bottom: 0; width: 18%; } .x-cesta-obr-m.m3 { left: 32%; } .x-cesta-obr-m.m4 { left: 14%; bottom: 0; }
 .x-cesta-str { padding: 14px 20px 20px; text-align: center; background: linear-gradient(90deg, rgb(140 100 60 / .14), transparent 8%, transparent 92%, rgb(140 100 60 / .14)); }
 .x-cesta-kap { margin: 0; font: 800 .86rem/1.2 var(--fb); color: #8A4A3C; }
 .x-cesta-str h2 { margin: 2px 0 8px; font: 800 1.4rem/1.1 var(--fd); color: #2A2145; text-wrap: balance; }
@@ -74,6 +74,6 @@
 @media (max-height: 520px) and (min-width: 600px) { .x-cesta-kniha { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 720px); } .x-cesta-obr { border-bottom: 0; border-right: 3px solid #120F33; border-radius: 23px 0 0 21px; } .x-cesta-obr > svg { height: 100%; } .x-cesta-text { min-height: 0; } }
 
 /* Múdra pri zastávke, kde dieťa je */
-.x-cesta-mudra { position: absolute; width: 54px; translate: -50% -56%; }
+.x-cesta-mudra { position: absolute; width: 54px; margin: -36px 0 0 -27px; } /* okraje, nie translate: DzSova.miera ráta len offset */
 .x-cesta-os .ct-os-vec { background: radial-gradient(circle at 50% 28%, #A9C0FF, #5C78CC 60%, #3A55AC); box-shadow: inset 0 0 0 5px #E9B93A, 0 4px 0 var(--ink); }
 .x-cesta-os .ct-os-vec > svg { display: block; } .x-cesta-os .x-cesta-kostym { width: 62%; height: auto; }

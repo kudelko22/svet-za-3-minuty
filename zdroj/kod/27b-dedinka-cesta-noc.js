@@ -187,7 +187,7 @@ const DedCestaNoc = {
   svetla(sc) {
     const p = (x, y) => `left:${(x / this.W * 100).toFixed(1)}%;top:${(y / sc.H * 100).toFixed(2)}%`, [mx, my] = sc.mes, r = this.rnd(23);
     const bod = [[-150, -70, 22], [146, -96, 17], [160, 60, 24], [-140, 96, 15]].map(([a, b, v]) => [mx + a, my + b, v]);
-    for (let i = 0; i < 9; i++) { const y = 720 + i * 330 + r() * 120, st = this.cestaX(sc.body, y) > 200 ? -1 : 1; bod.push([200 + st * (105 + r() * 70), y, 13 + r() * 9]); }
+    for (let i = 0; i < 5; i++) { const y = 760 + i * 600 + r() * 120, st = this.cestaX(sc.body, y) > 200 ? -1 : 1; bod.push([200 + st * (105 + r() * 70), y, 13 + r() * 9]); }
     return `<i class="ct-dych${sc.cil ? ' cil' : ''}" style="${p(mx, my)}" aria-hidden="true"></i>` + bod.map(([x, y, v], i) => `<svg class="ct-iskra" style="${p(x, y)};--v:${v.toFixed(0)}px;--d:-${(i * 1.13).toFixed(1)}s" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="#FFF6D2"/></svg>`).join('');
   },
   // stojaci lampáš pri ceste dole na kopcoch (kresba lampy z dedinky) so žiarou a svetelnou škvrnou na zemi
@@ -218,7 +218,8 @@ const DedCestaNoc = {
   cestaX(b, y) { for (let i = 1; i < b.length; i++) { const p = b[i - 1], q = b[i]; if (y <= p[1] && y >= q[1]) return p[0] + (q[0] - p[0]) * (p[1] - y) / (p[1] - q[1] || 1); } return 200; },
   // ---------- celá scéna ----------
   tema: m => CT_MESIAC[m] || CT_MESIAC[12],
-  farby(m) { try { const F = this.tema(m), s = document.documentElement.style; F.nebo.forEach((f, i) => s.setProperty('--ctm' + (i + 1), f)); s.setProperty('--ctm-zem', F.kopce[3]); } catch (e) { /* test */ } }, // pozadie stránky a prechod
+  farbyM: 0, // premenné na koreni prepočítajú štýl celej stránky, preto len pri zmene mesiaca a ešte pred vložením scény
+  farby(m) { if (this.farbyM === m) return; try { const F = this.tema(m), s = document.documentElement.style; F.nebo.forEach((f, i) => s.setProperty('--ctm' + (i + 1), f)); s.setProperty('--ctm-zem', F.kopce[3]); this.farbyM = m; } catch (e) { /* test */ } }, // pozadie stránky a prechod
   // samostatná kresba mesiaca (odmeny, knižka)
   kus(m, co, vb = '-64 -122 128 132') { return `<svg class="x-cesta-kus" viewBox="${vb}" stroke="${CTO}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${this.tema(m)[co]()}</svg>`; },
   svg(sc, plne) { // plne(k) = 0..1, koľko z úseku k je prejdené; sc.x = Pro chodník je odomknutý
@@ -228,7 +229,7 @@ const DedCestaNoc = {
     const defs = ['stavba', 'strom', 'a', 'b', 'kam', 'lampa'].map(k => `<g id="ctm-${k}">${F[k]()}</g>`).join('') + [0, 1, 2].map(i => `<g id="ctm-lem${i}">${F.lem(0, i, 1)}</g>`).join('');
     // hviezdy po celej oblohe, dve súhvezdia a padajúce hviezdy
     let hv = '';
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 220; i++) {
       const y = 20 + r() * (G - 560), x = i % 3 ? -120 + r() * 640 : -700 + r() * 1800, dm = Math.hypot(x - sc.mes[0], y - sc.mes[1]); if (dm < 150) continue;
       const v = r(), c = v < .7 ? '#FFF8DE' : F.oblak[2];
       hv += i % 11 === 0 ? `<path transform="translate(${f1(x)} ${f1(y)}) scale(${(.6 + v * .7).toFixed(2)})" d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6z" fill="${c}"/>`
@@ -246,7 +247,7 @@ const DedCestaNoc = {
     let os = ostrov(L, pri(8) + 30, 0, 1.22, ['strom', -26, .8], ['a', 24, .62]) + ostrov(P, pri(12) + 84, 1, 1.15, ['strom', 10, .85], ['b', -26, .6]) + ostrov(L, pri(15) + 30, 2, 1.2, ['kam', 12, .86], ['strom', -36, .66])
       + ostrov(P, pri(18) + 88, 0, 1.15, ['a', -14, .7], ['strom', 26, .8]) + ostrov(L, pri(22) + 28, 1, 1.2, ['b', 18, .74], ['strom', -26, .84]) + ostrov(P, pri(25) + 84, 2, 1.1, ['b', -18, .68], ['a', 26, .7]) + ostrov(L - 4, pri(28) + 14, 0, 1, ['a', 0, .84]);
     // drobnosti mesiaca poletujú (stoja) po oblohe
-    let pol = ''; if (sc.m !== 7 && sc.m !== 11) for (let i = 0; i < 46; i++) pol += `<use href="#ctm-lem${i % 3}" transform="translate(${f1(i % 4 ? r() * 400 : -380 + r() * 1160)} ${f1(560 + (i + r()) * (G - 1240) / 46)}) rotate(${(r() * 60 - 30).toFixed(0)}) scale(${(1 + r() * 1.3).toFixed(2)})" opacity="${(.35 + r() * .35).toFixed(2)}"/>`;
+    let pol = ''; if (sc.m !== 7 && sc.m !== 11) for (let i = 0; i < 24; i++) pol += `<use href="#ctm-lem${i % 3}" transform="translate(${f1(i % 4 ? r() * 400 : -380 + r() * 1160)} ${f1(560 + (i + r()) * (G - 1240) / 24)}) rotate(${(r() * 60 - 30).toFixed(0)}) scale(${(.8 + r() * .7).toFixed(2)})"/>`;
     // po stranách (tablet a počítač)
     const bok = [['strom', 'a'], ['kam', 'strom'], ['stavba', 'b'], ['b', 'strom'], ['a', 'strom'], ['strom', 'b']];
     for (let y = 760, k = 0; y < G - 700; y += 470, k++) for (const st of [-1, 1]) { const [p, q] = bok[(k * 2 + (st > 0 ? 3 : 0)) % 6], x = st < 0 ? -205 - r() * 60 : 610 + r() * 60; os += ostrov(x, y + (st > 0 ? 190 : 0), k + 1, 1.45, [p, -28, p === 'stavba' ? .56 : .84], [q, 34, .7]); if (k % 2) os += ob(st < 0 ? -470 : 880, y + 60, 1.5, k); }
@@ -258,15 +259,15 @@ const DedCestaNoc = {
     const volne = (x, y, d) => Math.abs(x - this.cestaX(b, y)) > d && (!pb || Math.abs(x - this.cestaX(pb, y)) > d);
     const stromy = (kp, s0, pocet, seed) => { const q = this.rnd(seed), v = []; for (let i = 0; i < pocet; i++) { const x = -520 + q() * 1440, y = kp.v(x) + 10 + q() * 26; if (volne(x, y, 34 + s0 * 30)) v.push([y, kus('strom', x, y, s0 * (.85 + q() * .3), q() > .5)]); else q(); } return v.sort((a, c) => a[0] - c[0]).map(x => x[1]).join(''); };
     const hmla = y => `<rect x="-900" y="${y}" width="2200" height="150" fill="url(#ctn-hmla)" stroke="none"/>`;
-    const krajina = K[0].svg + stromy(K[0], .5, 22, 3) + hmla(G - 560) + K[1].svg + kus('stavba', -210, K[1].v(-210) + 46, .9) + kus('stavba', 620, K[1].v(620) + 46, .8, true) + stromy(K[1], .66, 16, 4)
+    const krajina = K[0].svg + stromy(K[0], .5, 18, 3) + hmla(G - 560) + K[1].svg + kus('stavba', -210, K[1].v(-210) + 46, .9) + kus('stavba', 620, K[1].v(620) + 46, .8, true) + stromy(K[1], .66, 13, 4)
       + hmla(G - 410) + K[2].svg + kus('stavba', pb ? 64 : 76, K[2].v(64) + 46, .84) + stromy(K[2], .84, 11, 6) + kus('b', 470, K[2].v(470) + 50, .9) + kus('kam', -96, K[2].v(-96) + 62, 1) + hmla(G - 250);
     const Z = this.kopec(G - 120, 20, F.kopce[3], 11, F.hrany[3]);
     const popredie = dedinkaVec('plot', { x: 92, y: G + 6, s: .7 }) + dedinkaVec('plot', { x: 310, y: G + 6, s: .7, zrkadlo: true }) + kus('kam', 330, G + 4, .82, true) + kus('strom', -46, G + 70, 1.25) + kus('strom', 458, G + 64, 1.3, true) + kus('strom', -190, G + 40, 1.1) + kus('a', 590, G + 96, 1.2)
       + dedinkaVec('chalupka', { x: 46, y: G + 92, s: .92 }) + dedinkaVec('domov', { x: 356, y: G + 104, s: .72, zrkadlo: true }) + kus('a', 128, G + 132, .56) + kus('b', 272, G + 138, .56) + kus('b', -120, G + 130, 1.1);
     const lampy = (pb ? [1] : [1, 2, 3]).map(i => { const [x, y] = b[i], st = x > 200 ? -1 : 1; return this.lampaZem(x + st * (42 - i * 2), y + 16, .62 - i * .04, st); }).join('') + this.lampaZem(150, G + 40, .72, 1) + this.lampaZem(250, G + 40, .72, -1);
-    let sv = ''; for (let i = 0; i < 20; i++) { const y = G - 600 + r() * 780, x = -60 + r() * 520; sv += this.svetluska(x, y); }
+    let sv = ''; for (let i = 0; i < 14; i++) { const y = G - 600 + r() * 780, x = -60 + r() * 520; sv += this.svetluska(x, y); }
     // drobnosti mesiaca lemujú cestu z oboch strán
-    let lem = ''; for (let i = 1; i < n; i++) { const [x, y] = b[i], [x2, y2] = b[i + 1]; for (let j = 0; j < 3; j++) { const t = .22 + j * .26 + r() * .08, st = (i + j) % 2 ? 1 : -1, w = this.sirka(i) / 2 + 9 + r() * 6; lem += `<use href="#ctm-lem${(i + j) % 3}" transform="translate(${f1(x + (x2 - x) * t + st * w)} ${f1(y + (y2 - y) * t)}) scale(${(1.15 - i * .014).toFixed(2)})"/>`; } }
+    let lem = ''; for (let i = 1; i < n; i++) { const [x, y] = b[i], [x2, y2] = b[i + 1]; for (let j = 0; j < 2; j++) { const t = .3 + j * .34 + r() * .08, st = (i + j) % 2 ? 1 : -1, w = this.sirka(i) / 2 + 9 + r() * 6; lem += `<use href="#ctm-lem${(i + j) % 3}" transform="translate(${f1(x + (x2 - x) * t + st * w)} ${f1(y + (y2 - y) * t)}) scale(${(1.15 - i * .014).toFixed(2)})"/>`; } }
     // cesta: tieň, obrys, kameň, svetlá hrana zhora, dlažba; prejdená časť zlatá so žiarou
     const U = [{ d: `M200 ${G + 108}L${b[0][0]} ${b[0][1]}`, w: 50, p: plne(0) > 0 ? 1 : 0 }].concat(Array.from({ length: n + 1 }, (_, k) => ({ d: this.usek(b, k), w: this.sirka(k), p: plne(k) })));
     const vrstva = (fn) => U.map(u => fn(u.d, u.w, u.p)).join('');
@@ -276,18 +277,18 @@ const DedCestaNoc = {
       ${vrstva((d, w) => `<path d="${d}" stroke="#120F33" stroke-width="${f1(w + 6)}"/>`)}
       ${vrstva((d, w) => `<path d="${d}" stroke="${F.ces[0]}" stroke-width="${f1(w)}"/>`)}
       ${vrstva((d, w) => `<path d="${d}" stroke="${F.ces[1]}" stroke-width="${f1(w * .42)}" opacity=".5" transform="translate(-2 -3)"/>`)}
-      ${vrstva((d, w, k) => zlata(d, w, k, w + 14, '#FFD873', .24))}
+      ${vrstva((d, w, k) => zlata(d, w, k, w + 12, '#FFD873', .24))}
       ${vrstva((d, w, k) => zlata(d, w, k, w - 4, '#F5BE3C', 1))}
       ${vrstva((d, w, k) => zlata(d, w, k, w * .4, '#FFF0B0', .8, ' transform="translate(-2 -3)"'))}
       <g stroke-linecap="butt">${vrstva((d, w) => `<path d="${d}" stroke="#0E0B2C" stroke-width="${f1(w - 3)}" stroke-dasharray="2 ${f1(15 - w * .05)}" opacity=".2"/>`)}</g>
     </g>`;
     // Pro chodník: nočná modrá stuha so zlatým lemom a hviezdičkami, ku každej druhej zastávke vedú kamienky; bez Svetom X je pokojne tlmený
     let pro = ''; if (pb) {
-      const d = pb.slice(1).map((_, k) => this.usek(pb, k)).join(''), hot = Array.from({ length: n + 1 }, (_, k) => plne(k)), most = i => `M${f1(b[i][0] + 42)} ${b[i][1]}L${f1(pb[i][0] - 38)} ${pb[i][1]}`, parne = Array.from({ length: n / 2 }, (_, k) => 2 * k + 2), dosl = hot.findIndex(v => v < 1) < 0 ? n + 1 : hot.findIndex(v => v < 1);
-      pro = `<g fill="none" stroke-linecap="round"${sc.x ? '' : ' opacity=".62"'}><path d="${d}" stroke="#0B0926" stroke-width="34" opacity=".3" transform="translate(0 6)"/><path d="${d}" stroke="#120F33" stroke-width="30"/><path d="${d}" stroke="#E9B93A" stroke-width="25"/><path d="${d}" stroke="#1B2C6E" stroke-width="18"/><path d="${d}" stroke="#3E63B8" stroke-width="6" opacity=".7" transform="translate(-3 -2)"/>
-        ${sc.x ? hot.map((p, k) => p > 0 ? zlata(this.usek(pb, k), 0, p, 18, '#FFD25A', 1) + zlata(this.usek(pb, k), 0, p, 6, '#FFF6CC', .85, ' transform="translate(-3 -2)"') : '').join('') : ''}
-        <path d="${d}" stroke="#FFF3C4" stroke-width="3.4" stroke-dasharray="0 23" opacity=".9"/>
-        <path d="${parne.map(most).join('')}" stroke="#120F33" stroke-width="11" stroke-dasharray="0 15"/><path d="${parne.map(most).join('')}" stroke="${F.ces[1]}" stroke-width="7" stroke-dasharray="0 15" opacity=".75"/>${dosl > 2 ? `<path d="${parne.filter(i => i <= dosl).map(most).join('')}" stroke="#FFD25A" stroke-width="7" stroke-dasharray="0 15"/>` : ''}</g>`;
+      // ťahy sú po štyroch úsekoch: jeden dlhý ťah by sa pri posúvaní prekresľoval celý v každom kúsku obrazovky
+      const kusy = []; for (let k = 0; k <= n; k += 4) kusy.push(Array.from({ length: Math.min(4, n + 1 - k) }, (_, j) => this.usek(pb, k + j)).join('')); const tah = (farba, w, ine = '') => kusy.map(d => `<path d="${d}" stroke="${farba}" stroke-width="${w}"${ine}/>`).join('');
+      const dosl = Array.from({ length: n + 1 }, (_, k) => plne(k)).filter(v => v >= 1).length, mosty = Array.from({ length: n / 2 }, (_, k) => { const i = 2 * k + 2, x1 = b[i][0] + 42, x2 = pb[i][0] - 38, p = Math.floor((x2 - x1) / 15); return Array.from({ length: p + 1 }, (_, j) => `<circle cx="${f1(x1 + j * 15)}" cy="${b[i][1]}" r="4.4" fill="${i <= dosl ? '#FFD25A' : F.ces[1]}" stroke="#120F33" stroke-width="1.8"/>`).join(''); }).join('');
+      pro = `<g fill="none" stroke-linecap="round"${sc.x ? '' : ' class="x-cesta-tlm"'}>${tah('#120F33', 30)}${tah(sc.x ? '#E9B93A' : '#8C7A4C', 25)}${tah(sc.x ? '#1B2C6E' : '#1E2856', 18)}${tah(sc.x ? '#3E63B8' : '#34457F', 6, ' transform="translate(-3 -2)"')}
+        ${sc.x ? Array.from({ length: n + 1 }, (_, k) => zlata(this.usek(pb, k), 0, plne(k), 18, '#FFD25A', 1) + zlata(this.usek(pb, k), 0, plne(k), 6, '#FFF6CC', .85, ' transform="translate(-3 -2)"')).join('') : ''}${tah(sc.x ? '#FFF3C4' : '#A79D7C', 3.4, ' stroke-dasharray="0 23"')}</g>${mosty}`;
     }
     const brana = dedinkaVec('obluk', { x: b[0][0], y: b[0][1] + 6, s: 1.15 });
     return `<svg class="ct-scena-svg dv-nocny" viewBox="0 0 ${this.W} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
