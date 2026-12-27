@@ -1,0 +1,171 @@
+/* Stratený maják (Svetom X): štýly hry, načítajú sa až s hrou (40-x-majak.js). Triedy začínajú .x-majak. Žiadny stály pohyb. */
+.x-majak { --mj-o: #2A2356; --mj-n1: #6FB7EE; --mj-n2: #A9DBF5; --mj-n3: #EDE6FA; --mj-ob: #FFFFFF; --mj-obt: #C9DDF5; --mj-obl: #fff; --mj-ob2: #D7E9FA; --mj-obt2: #B4CFEC; --mj-ob3: #E9D9F2; --mj-obt3: #CDB9E2; }
+html[data-rezim="mesacny"] .x-majak { --mj-o: #120F33; --mj-n1: #17123F; --mj-n2: #2B2468; --mj-n3: #5A4391; --mj-ob: #6A62AE; --mj-obt: #4A4289; --mj-obl: #938BD6; --mj-ob2: #3B3479; --mj-obt2: #2E2866; --mj-ob3: #4A3C85; --mj-obt3: #382E6E; }
+body.x-majak-v { overflow: hidden; }
+#x-majak { position: fixed; inset: 0; z-index: 58; overflow: hidden; color: var(--mj-t); background: linear-gradient(var(--mj-n1), var(--mj-n2) 52%, var(--mj-n3)); --mj-t: #2A2356; --mj-pap: #FFFDF8; --mj-tlmene: #5E5686; font-family: var(--fb); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+html[data-rezim="mesacny"] #x-majak { --mj-t: #F4EFFF; --mj-pap: #352C6E; --mj-tlmene: #C5BDEB; }
+#x-majak svg { display: block; overflow: visible; }
+#x-majak h1, #x-majak h2, #x-majak p, #x-majak figure { margin: 0; }
+#x-majak h1:focus { outline: none; }
+#x-majak button { font-family: var(--fd); color: var(--mj-t); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#x-majak .btn { color: var(--cta-t); font-size: clamp(1rem, 2.6vmin + .3rem, 1.3rem); }
+#x-majak button:focus-visible { outline: 3px solid #7A5AF8; outline-offset: 3px; }
+.x-majak-pl { position: absolute; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.x-majak-nebo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.x-majak-hv { display: none; }
+html[data-rezim="mesacny"] .x-majak-hv { display: block; }
+.x-majak-zab { position: absolute; z-index: 9; pointer-events: none; }
+.x-majak-zab > * { position: absolute; border-radius: 50%; }
+.x-majak-zab > svg { width: 24px; height: 24px; margin: -12px; }
+
+/* hlavička */
+.x-majak-hore { position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.x-majak-hore h1 { flex: 1; min-width: 0; font: 800 clamp(1.15rem, 3.4vmin + .4rem, 1.9rem)/1.1 var(--fd); color: var(--mj-t); text-wrap: balance; }
+.x-majak-vp { display: flex; align-items: center; gap: 8px; }
+.x-majak-tl { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; height: 48px; padding: 0; border: 2.5px solid var(--mj-o); border-radius: 17px 19px 16px 20px; background: var(--mj-pap); box-shadow: 0 3px 0 var(--mj-o); font-weight: 800; font-size: 1rem; }
+.x-majak-tl:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--mj-o); }
+.x-majak-tl > svg { width: 28px; height: 28px; }
+.x-majak-tl:disabled { opacity: .45; cursor: default; }
+.x-majak-siroke { padding: 0 14px; }
+.x-majak-maly { width: 48px; height: 48px; border: 0; background: none; box-shadow: none; }
+.x-majak-maly > svg { width: 24px; height: 24px; }
+.x-majak-pocet { padding: 8px 14px; border-radius: 14px; background: var(--mj-pap); border: 2.5px solid var(--mj-o); font: 800 1.05rem/1.2 var(--fd); }
+.x-majak-tlac { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+/* bublina */
+.x-majak-bub { position: absolute; z-index: 6; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(560px, calc(100% - 20px)); display: flex; align-items: center; gap: 8px; padding: 10px 8px 12px 10px; border: 3px solid var(--mj-o); border-radius: 26px 22px 28px 20px; background: var(--mj-pap); box-shadow: 0 4px 0 var(--mj-o); }
+.x-majak-bub > div { flex: 1; min-width: 0; }
+.x-majak-bub p { font: 600 clamp(1.02rem, 1.6vmin + .7rem, 1.25rem)/1.35 var(--fb); color: var(--mj-t); }
+.x-majak-bub .x-majak-tlac { justify-content: flex-start; margin-top: 10px; }
+.x-majak-kto { flex: none; width: 68px; align-self: flex-end; }
+.x-majak-kto svg { width: 100%; height: auto; }
+
+/* mapa oblohy */
+.x-majak-mapa { position: relative; flex: 1; min-height: 0; margin: 0 6px 10px; }
+.x-majak-ost { position: absolute; padding: 0; border: 0; background: none; translate: -50% -50%; aspect-ratio: 480 / 520; border-radius: 40%; }
+.x-majak-ost > svg:first-child { width: 100%; height: 100%; }
+.x-majak-ost.otvoreny > svg:first-child { filter: saturate(.72) brightness(.94); }
+.x-majak-ost.hmla > svg:first-child { filter: saturate(.18) brightness(1.02); opacity: .5; }
+html[data-rezim="mesacny"] .x-majak-ost.otvoreny > svg:first-child { filter: saturate(.7) brightness(.76); }
+html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturate(.2) brightness(.6); }
+.x-majak-ost b { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; width: max-content; max-width: 116%; padding: 4px 10px 5px; border: 2.5px solid var(--mj-o); border-radius: 13px 15px 12px 16px; background: var(--mj-pap); font: 800 clamp(.86rem, 1.5vmin + .5rem, 1.15rem)/1.1 var(--fd); text-align: center; color: var(--mj-t); }
+.x-majak-ost.hmla b { color: var(--mj-tlmene); border-style: dashed; }
+.x-majak-ost i { position: absolute; left: 50%; bottom: -8%; translate: -50% 0; display: flex; gap: 5px; }
+.x-majak-ost u, .x-majak-kusky u { width: 13px; height: 13px; border: 2.5px solid var(--mj-o); border-radius: 50%; background: var(--mj-pap); }
+.x-majak-ost u.on, .x-majak-kusky u.on { background: #FFC533; }
+.x-majak-odznak { position: absolute; right: 0; top: 6%; width: 27%; aspect-ratio: 1; }
+.x-majak-kusky { display: flex; gap: 6px; }
+.x-majak-kusky u { width: 17px; height: 17px; }
+.x-majak-lod { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; aspect-ratio: 250 / 220; }
+.x-majak-lod.leti { transition: transform .6s cubic-bezier(.4, 0, .3, 1); }
+.x-majak-lod svg { width: 100%; height: 100%; }
+.x-majak-lucs { position: absolute; width: 260vmax; height: 260vmax; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); mix-blend-mode: soft-light; }
+.x-majak-lucs svg { width: 100%; height: 100%; }
+.x-majak-lod2 { position: absolute; z-index: 4; right: 6%; top: 3%; width: min(24vw, 21vh); pointer-events: none; }
+#x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 128px; }
+.x-majak-zaver { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; justify-items: center; padding: 0 10px; text-align: center; }
+.x-majak-zaver h1, .x-majak-kusp h1 { font: 800 clamp(1.5rem, 5vmin + .4rem, 2.6rem)/1.1 var(--fd); color: var(--mj-t); }
+
+/* let */
+.x-majak-letobl { position: absolute; inset: 0; }
+.x-majak-let0 { background: linear-gradient(#8FA8F2, #C5C8FA 55%, #FFDCEF); } .x-majak-let1 { background: linear-gradient(#4FB4E0, #9BE0EC 55%, #E5FBEF); } .x-majak-let2 { background: linear-gradient(#F09A6B, #FBC48F 55%, #FFEBC4); }
+.x-majak-let3 { background: linear-gradient(#7B5BB8, #C48AC9 55%, #FFC2A8); } .x-majak-let4 { background: linear-gradient(#5E8FD6, #A5CBF0 55%, #F0F7FF); } .x-majak-let5 { background: linear-gradient(#7CA6C9, #C4D3D6 55%, #FFE3B0); }
+html[data-rezim="mesacny"] .x-majak-letobl::after, html[data-rezim="mesacny"] .x-majak-pozadie::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 15 62 / .86), rgb(48 34 112 / .7)); }
+.x-majak-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+.x-majak-lista { position: relative; z-index: 4; align-self: center; width: min(420px, calc(100% - 90px)); height: 14px; margin-top: 4px; border: 2.5px solid var(--mj-o); border-radius: 9px; background: var(--mj-pap); pointer-events: none; }
+.x-majak-lista i { display: block; height: 100%; border-radius: 6px; background: #FFC533; transform: scaleX(0); transform-origin: left; }
+.x-majak-lista svg { position: absolute; right: -24px; top: -15px; width: 34px; height: 38px; }
+.x-majak-lista b { position: absolute; right: -30px; top: 24px; width: 46px; text-align: center; font: 800 1.1rem/1 var(--fd); color: var(--mj-t); }
+.x-majak-pokoj { position: relative; z-index: 2; flex: 1; display: flex; flex-wrap: wrap; gap: 4vmin; align-items: center; justify-content: center; align-content: center; padding: 12px; }
+.x-majak-pk { width: min(38vw, 34vh); aspect-ratio: 1; padding: 0; border: 0; background: none; }
+.x-majak-pk svg { width: 100%; height: 100%; }
+.x-majak-pk:disabled { opacity: .5; } .x-majak-pk.tu { opacity: 1; }
+
+/* ostrov */
+.x-majak-ostrov { position: relative; z-index: 1; flex: 1; min-height: 0; margin: 0 4px 128px; container-type: size; display: grid; place-items: center; }
+.x-majak-ram { position: relative; width: min(100cqw, 92.3cqh); aspect-ratio: 480 / 520; }
+.x-majak-ram > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.x-majak-krajina { filter: saturate(calc(.62 + var(--sv) * .095)) brightness(calc(.92 + var(--sv) * .02)); }
+html[data-rezim="mesacny"] .x-majak-krajina { filter: saturate(calc(.6 + var(--sv) * .1)) brightness(calc(.7 + var(--sv) * .065)); }
+.x-majak-spot { position: absolute; width: max(48px, var(--d)); aspect-ratio: 1; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: none; }
+.x-majak-k { transform-box: view-box; }
+.x-majak-vyk, .x-majak-zn { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* hádanka */
+.x-majak-pozadie, .x-majak-pozadie svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.x-majak-uloha { position: relative; z-index: 2; align-self: center; max-width: min(680px, calc(100% - 20px)); padding: 7px 16px 8px; border: 2.5px solid var(--mj-o); border-radius: 17px 20px 16px 21px; background: var(--mj-pap); font: 700 clamp(1rem, 1.7vmin + .64rem, 1.28rem)/1.3 var(--fb); text-align: center; color: var(--mj-t); text-wrap: balance; }
+#x-majak[data-scr="hadanka"] .x-majak-hore h1 { padding: 5px 14px 6px; flex: 0 1 auto; border: 2.5px solid var(--mj-o); border-radius: 15px 17px 14px 18px; background: var(--mj-pap); font-size: clamp(1rem, 2vmin + .55rem, 1.4rem); }
+#x-majak[data-scr="hadanka"] .x-majak-vp { margin-left: auto; }
+.x-majak-pole { position: relative; z-index: 1; flex: 1; min-height: 0; margin: 6px; }
+#x-majak-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.x-majak-dole { position: relative; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding: 4px 10px 12px; }
+.x-majak-dole .x-majak-tl { height: 52px; padding: 0 12px; }
+.x-majak-dole .x-majak-pomoc { background: #FFC533; color: #2A2356; }
+#x-majak .x-majak-pomoc { color: #2A2356; }
+.x-majak-pomoc > svg { width: 48px; height: 52px; margin-top: -16px; }
+.x-majak-tl.ukaz { background: #FFC533; color: #2A2356; }
+.x-majak-ruka { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; --r: clamp(62px, 9.5vmin, 92px); width: var(--r); height: auto; margin: calc(var(--r) * -.05) 0 0 calc(var(--r) * -.44); transform-origin: 44% 5%; }
+.x-majak-hot { position: absolute; inset: 0; z-index: 7; display: grid; place-items: end center; padding: 14px 10px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.x-majak-hot { pointer-events: none; } .x-majak-hotk { pointer-events: auto; }
+.x-majak-hotk { display: grid; gap: 12px; justify-items: center; padding: 16px 26px 20px; border: 3px solid var(--mj-o); border-radius: 30px 26px 32px 24px; background: var(--mj-pap); box-shadow: 0 5px 0 var(--mj-o); text-align: center; }
+.x-majak-hotk > b { font: 800 clamp(1.5rem, 4vmin + .6rem, 2.2rem)/1.1 var(--fd); }
+.x-majak-cena svg { width: 110px; height: 110px; margin: 0 auto; }
+.x-majak-cena p { font-weight: 700; }
+/* diely hádaniek */
+.x-majak-vid { opacity: 0; transition: opacity .24s; } .x-majak-vid.on { opacity: 1; }
+.x-majak-p, .x-majak-tram, .x-majak-dielik, .x-majak-slnko { transition: transform .26s cubic-bezier(.3, 1.3, .5, 1); }
+.x-majak-p, .x-majak-kruh { transition: transform .28s ease-out; }
+.x-majak-krystal { transition: filter .2s; } .x-majak-krystal.svieti { filter: brightness(1.25) saturate(1.2); }
+.x-majak-pal, .x-majak-vysk { opacity: 0; transition: opacity .2s; } .x-majak-pal.on, .x-majak-vysk.on { opacity: 1; }
+.x-majak-sipky { transition: opacity .15s; } .x-majak-sipky.skry { opacity: 0; }
+.x-majak-dielik.tahany { transition: none; } .x-majak-dielik.vybraty { filter: drop-shadow(0 0 5px #FFC533) drop-shadow(0 0 2px #FFC533); }
+.x-majak-hviezda { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .2s; } .x-majak-hviezda.teraz { transform: scale(1.35); }
+.x-majak-vlna { transform-box: fill-box; transform-origin: 50% 50%; animation: x-majak-vlna .9s ease-out forwards; }
+@keyframes x-majak-vlna { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+/* kúsok svetla */
+.x-majak-kus { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.x-majak-kuso { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; height: 62%; aspect-ratio: 480 / 520; max-width: 96%; } .x-majak-kuso svg { width: 100%; height: 100%; }
+.x-majak-kusl { position: absolute; left: 50%; top: 32%; width: min(44vmin, 260px); aspect-ratio: 1; transform: translate(-50%, -50%); } .x-majak-kusl svg { width: 100%; height: 100%; }
+.x-majak-kusp { position: absolute; left: 0; right: 0; bottom: 20px; display: grid; gap: 8px; justify-items: center; text-align: center; } .x-majak-kusp p { font: 800 1.2rem/1 var(--fd); }
+
+/* maják */
+.x-majak-velky { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.x-majak-svetla { position: relative; z-index: 3; display: flex; justify-content: center; gap: clamp(2px, 1.5vw, 18px); padding: 6px 8px 22px; }
+.x-majak-sv { flex: 0 1 92px; min-width: 48px; aspect-ratio: 1; padding: 0; border: 0; background: none; } .x-majak-sv svg { width: 100%; height: 100%; } .x-majak-sv.von { visibility: hidden; }
+
+/* poklady */
+.x-majak-police { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-content: start; padding: 6px 12px 24px; }
+.x-majak-police section { padding: 10px 12px 14px; border: 3px solid var(--mj-o); border-radius: 26px 22px 28px 20px; background: var(--mj-pap); }
+.x-majak-police h2 { font: 800 1.15rem/1.2 var(--fd); }
+.x-majak-polica { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.x-majak-pok { text-align: center; } .x-majak-pok svg { width: 88px; max-width: 100%; margin: 0 auto; } .x-majak-pok.m0 svg > :not(circle) { filter: brightness(0) opacity(.16); }
+html[data-rezim="mesacny"] .x-majak-pok.m0 svg > :not(circle) { filter: brightness(0) invert(1) opacity(.18); }
+.x-majak-pok figcaption { margin-top: 4px; font: 700 .92rem/1.2 var(--fb); } .x-majak-pok.m0 figcaption { color: var(--mj-tlmene); }
+
+/* naležato: bublina vpravo, ostrov vľavo; na nízkej obrazovke má hádanka ovládanie po stranách */
+@media (orientation: landscape) {
+  .x-majak-ostrov { margin: 0 min(36vw, 460px) 6px 6px; } #x-majak[data-scr="ostrov"] .x-majak-bub { flex-wrap: wrap; } #x-majak[data-scr="ostrov"] .x-majak-bub > div { flex: 1 1 60%; }
+  #x-majak[data-scr="ostrov"] .x-majak-bub { left: auto; right: 14px; width: min(34vw, 440px); bottom: auto; top: 50%; translate: 0 -50%; }
+  #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 104px; }
+ 
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .x-majak-hore { padding: 5px 10px; }
+  #x-majak[data-scr="ostrov"] .x-majak-kto { width: 52px; }
+  #x-majak[data-scr="hadanka"] .x-majak-pl { display: grid; grid-template: "h u d" auto "p p d" minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
+  #x-majak[data-scr="hadanka"] .x-majak-hore { grid-area: h; padding-right: 0; } #x-majak[data-scr="hadanka"] .x-majak-hore h1 { display: none; }
+  .x-majak-uloha { grid-area: u; font-size: 1rem; padding-block: 5px 6px; } .x-majak-pole { grid-area: p; margin: 2px 6px 6px; }
+  .x-majak-dole { grid-area: d; flex-direction: column; justify-content: center; align-items: stretch; padding: 8px 10px 8px 0; }
+  .x-majak-kusp { left: 56%; right: 2%; bottom: 14%; } .x-majak-kuso, .x-majak-kusl { left: 34%; } .x-majak-kuso { bottom: 3%; height: 82%; }
+  .x-majak-hot { place-items: center end; }
+  #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 8px; } .x-majak-zaver { left: auto; bottom: 8px; right: 0; left: 0; }
+}
+/* tablet a počítač: väčšie písmo a tlačidlá, ako zvyšok appky */
+@media (min-width: 700px) and (min-height: 600px) {
+  .x-majak-hore, .x-majak-bub, .x-majak-uloha, .x-majak-dole, .x-majak-zaver, .x-majak-lista, .x-majak-hotk, .x-majak-kusp, .x-majak-police { zoom: 1.28; }
+  .x-majak-ostrov { margin-bottom: 170px; } #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 160px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: landscape) { .x-majak-ostrov { margin-bottom: 6px; } #x-majak[data-scr="ostrov"] .x-majak-bub { width: min(27vw, 350px); } #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 130px; } }
+@media (max-width: 480px) { #x-majak[data-scr="mapa"] .x-majak-hore { gap: 8px; padding-inline: 9px; } #x-majak[data-scr="mapa"] .x-majak-hore h1 { font-size: 1.08rem; } #x-majak[data-scr="mapa"] .x-majak-vp { gap: 6px; } #x-majak[data-scr="mapa"] .x-majak-siroke { padding: 0 9px; } .x-majak-dole .x-majak-tl:not(.x-majak-pomoc) { width: 56px; padding: 0; } .x-majak-dole .x-majak-tl:not(.x-majak-pomoc) > span { display: none; } }
+@media (prefers-reduced-motion: reduce) { #x-majak *, #x-majak *::before { transition: none !important; animation: none !important; } }
