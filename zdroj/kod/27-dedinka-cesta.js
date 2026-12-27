@@ -49,7 +49,7 @@ const DedCesta = {
     return `<button class="btn ds-cesta-vstup" data-cesta-vstup aria-label="Cesta mesiaca${n ? ', čaká ' + n + (n === 1 ? ' odmena' : n < 5 ? ' odmeny' : ' odmien') : ''}"><svg class="ds-cv-ik" viewBox="0 0 32 32" aria-hidden="true"><circle cx="17" cy="14" r="13" fill="#FFE9A0" opacity=".3"/><path d="M20 4.5a10 10 0 1 0 7.5 15.2a8.2 8.2 0 0 1-7.5-15.2z" fill="#FFF0BE" stroke="#120F33" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="17" r="1.6" fill="#EDCB78"/><circle cx="17.5" cy="22" r="1.1" fill="#EDCB78"/><path d="M11 10.5a7 7 0 0 1 3.5-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/><path class="ds-cv-hv" d="M27 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#FFF6D2"/><path class="ds-cv-hv b" d="M5 23l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" fill="#FFF6D2"/></svg>Cesta mesiaca${n ? `<b class="ds-cv-n">${n}</b>` : ''}</button>`;
   },
   klik(d) {
-    if (d === 'cesta') { Zvuk.play('whoosh'); DedCestaNoc.farby(+Dedinka.mesiac().slice(5, 7)); DedCestaNoc.prechod(() => { this.mes = null; this.prisiel = true; st.view = 'cesta'; Render.nova = true; render(); }); return true; } // posun nahor do noci
+    if (d === 'cesta') { Zvuk.play('whoosh'); try { CestaUlohy.prepocitaj(); } catch (e) { SvetomX.chyba('cesta', e); } DedCestaNoc.farby(+Dedinka.mesiac().slice(5, 7)); DedCestaNoc.prechod(() => { this.mes = null; this.prisiel = true; st.view = 'cesta'; Render.nova = true; render(); }); return true; } // posun nahor do noci
     if (d === 'truhla') { const c = Dedinka.cakajuTruhly(); if (c.length) { Zvuk.play('pop'); this.otvor(c.includes('zlato') ? 'zlato' : c.includes('striebro') ? 'striebro' : c.includes('drevo') ? 'drevo' : c[0]); } return true; }
     return false;
   },
@@ -62,7 +62,6 @@ const DedCesta = {
   // nočná scéna (kresba v 27b-dedinka-cesta-noc.js): navrchu nadpis a postup, pod ním mesiac, cesta zdola od dedinky nahor, pod dedinkou úlohy týždňa.
   // Od januára 2027 ide vedľa hlavnej cesty Pro chodník (CestaPro v 41-x-cesta.js). Dnešné úlohy sú stále na očiach hore vpravo, pri ceste sú kapitoly príbehu.
   html() {
-    try { CestaUlohy.prepocitaj(); } catch (e) { SvetomX.chyba('cesta', e); }
     const d = Dedinka.ziskaj(), s = d && Dedinka.cestaStav(this.mes || undefined);
     const spat = pip => `<div class="ct-lista"><button class="btn ct-spat" data-cesta-spat aria-label="Späť do dedinky">${ikn('spat')}<span>Dedinka</span></button>${pip}</div>`;
     if (!s) return `<section class="ct ct-noc" aria-label="Cesta mesiaca">${spat('')}<p class="ct-prazdno">Cesta sa pripravuje.</p></section>`;

@@ -108,9 +108,13 @@ const CestaUlohy = {
   pridajKluc(id, k, dt = new Date()) { // rôzne hry a rôzne dni: každý kľúč sa ráta raz, aj z dvoch zariadení
     for (const typ of ['d', 't']) { const u = this.vyber(typ, dt).find(x => x.id === id); if (!u) continue; const z = u.kluce || 'h-', p = this.pocty(typ, dt); if (!p[z + k] && Object.keys(p).filter(x => x.startsWith(z)).length < this.ciel(u)) this.zapis(typ, dt, q => { q[z + k] = 1; }); }
   },
-  hra(id, dt = new Date()) {
+  poHre(id, dt = new Date()) { // z hry: počítadlo hneď, zaplatenie až po započítaní hviezd za hru
+    const kto = st.dietaId; this.hraPocty(id, dt); setTimeout(() => { if (kto && st.dietaId === kto) try { this.prepocitaj(dt); } catch (e) { SvetomX.chyba('cesta', e); } }, 0);
+  },
+  hra(id, dt = new Date()) { this.hraPocty(id, dt); this.prepocitaj(dt); },
+  hraPocty(id, dt) {
     if (!st.dietaId) return; this.pridaj('hra', 1, dt); if (id === 'sova' || id === 'zvieromix') this.pridaj(id, 1, dt);
-    this.pridajKluc('hry2', id, dt); this.pridajKluc('hry3', id, dt); this.pridajKluc('hraj3', (dt.getDay() + 6) % 7, dt); this.prepocitaj(dt);
+    this.pridajKluc('hry2', id, dt); this.pridajKluc('hry3', id, dt); this.pridajKluc('hraj3', (dt.getDay() + 6) % 7, dt);
   },
   tema(f, dt = new Date()) { // dokončená téma alebo kvíz (precvičovanie sem nepríde)
     const o = Object.values(f.odp || {}), dobre = o.filter(x => x.ok).length;
@@ -121,7 +125,9 @@ const CestaUlohy = {
   },
   dna(dt = new Date()) { if (st.kedy[Tyzden.temaDna(key(dt))] === key(dt)) this.pridajKluc('dna3', (dt.getDay() + 6) % 7, dt); }, // aj z Režimu do auta
   stavanie(dt = new Date()) { this.pridaj('dedinka', 1, dt); this.pridaj('stavaj3', 1, dt); this.prepocitaj(dt); },
-  obrazovka(view, dt = new Date()) { if (st.faza !== 'appka' || !st.dietaId) return; if (view === 'odznaky') this.pridaj('pas', 1, dt); if (view === 'izba') this.pridaj('izba', 1, dt); this.dna(dt); this.prepocitaj(dt); CestaPro.minuly(dt); this.ohlas(); },
+  obrazovka(view, dt = new Date()) { if (st.faza !== 'appka' || !st.dietaId) return; if (view === 'odznaky') this.pridaj('pas', 1, dt); if (view === 'izba') this.pridaj('izba', 1, dt); this.dna(dt); const nove = this.prepocitaj(dt); CestaPro.minuly(dt); this.ohlas(); if (nove.length && view === 'cesta') setTimeout(() => this.obnovCestu(), 0); },
+  // samotné kreslenie postup nemení; ak sa úloha zaplatila, kým je cesta otvorená (polnoc, iné zariadenie), raz sa prekreslí
+  obnovCestu() { if (st.view !== 'cesta') return; if (document.querySelector('.x-cesta-pride')) { setTimeout(() => this.obnovCestu(), 400); return; } render(); },
 };
 XCesta.zapnute = true;
 
