@@ -727,6 +727,7 @@ const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
 /* Múdra 5.0, variant B „Objaviteľka“, od 16. 11. s milšou tvárou „Mláďa“ (bez bieleho kruhu v očiach, bucľatá, kučierka namiesto ostrého pierka),
    jantárový odraz a hviezdička v očiach, maska v tvare M, koralová šatka.
    mudra(vyraz, { extra, tien, m }) kreslí výraz: ahoj, stoji, radost, zvedava, povzbudenie, oslava, premysla.
+   kostym: 'k-2027-01' ukáže Múdru v mesačnom kostýme (obrázok odmeny), nech má dieťa na sebe čokoľvek.
    extra: doplnky okolo (iskry, lupa, srdce, hviezdičky, bubliny) presahujú rám, preto len tam, kde je okolo miesto.
    owl(m) ostáva pre starý kód: hi = ahoj, cheer = oslava, happy = radost, oops = povzbudenie. */
 let mudraUid = 0;
@@ -747,7 +748,7 @@ const VYRAZY = {
 };
 function mudraCasti(e, prepis) {
   const v = Object.assign({ look: [1, 1], tilt: 0, skok: 0 }, VYRAZY[e] || VYRAZY.ahoj, prepis);
-  const z = (!v.holy && mudraVzhlad && mudraVzhlad()) || {}, zf = z.f || {}; // Svetom X
+  const z = (!v.holy && mudraVzhlad && mudraVzhlad(v.kostym)) || {}, zf = z.f || {}; // Svetom X
   const V = zf.V || 'var(--m1,#7A5AF8)', VD = zf.VD || 'var(--m2,#5536CC)', VL = zf.VL || '#A893FF', CR = zf.CR || '#FFF3D6', OR = '#FFA928', CO = '#FF6A4D', OKO = '#2A2356';
   /* sovie krídlo v pokoji (zložené pri tele): letky s oblými koncami, nad nimi rad krovok v tóne tela so svetlými bodkami,
      svetlá hrana zhora (rovnaké svetlo ako hlava) a tenké tmavé čiary medzi letkami. Rameno je v bode 0 0, krídlo visí dole. */
@@ -810,7 +811,7 @@ function mudraCasti(e, prepis) {
 function mudra(e = 'ahoj', o = {}) {
   if (!VYRAZY[e]) e = 'ahoj';
   // o.krid: obe krídla v jednom uhle, alebo [uhol, ohyb v zápästí] (obrázky letu, 20b-dizajn.js), bez doplnkov
-  const kr = o.krid == null ? null : [].concat(o.krid), c = mudraCasti(e, kr && { wl: kr[0], wr: kr[0], ohyb: kr[1] || 0, wlF: 0, wrF: 0, let: 1 }), v = c.v, ex = o.extra && c.extra ? `<g class="mz-extra">${c.extra}</g>` : '';
+  const kr = o.krid == null ? null : [].concat(o.krid), c = mudraCasti(e, { ...(o.kostym ? { kostym: o.kostym } : {}), ...(kr && { wl: kr[0], wr: kr[0], ohyb: kr[1] || 0, wlF: 0, wrF: 0, let: 1 }) }), v = c.v, ex = o.extra && c.extra ? `<g class="mz-extra">${c.extra}</g>` : '';
   /* vrstvy mz-* (celá, hlava, oko, zobák, pierko, šatka, doplnky) a data-x, data-t hýbe styly/59-mudra.css a kod/24-mudra.js */
   return `<svg class="owl mudra" data-m="${o.m || MUDRA_STARE[e] || e}" data-v="${e}"${c.vz ? ` data-vz="${c.vz}"` : ''}${o.extra ? ' data-x="1"' : ''}${o.tien ? ' data-t="1"' : ''} viewBox="8 -2 184 222" aria-hidden="true">${o.tien ? `<ellipse cx="100" cy="214" rx="${52 - v.skok}" ry="6" fill="#2A2356" opacity=".14"/>` : ''}<g stroke="var(--mink,#2A2356)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 ${-v.skok})"><g class="mz-cele">${c.telo}${v.let ? c.wL + c.wR : ''}${v.let ? '' : v.wlF ? '' : c.wL}${v.let || v.wrF ? '' : c.wR}${c.lupa ? ex : ''}${c.hlava}${v.wlF ? c.wL : ''}${v.wrF ? c.wR : ''}${c.lupa ? '' : ex}</g></g></svg>`;
 }
@@ -899,8 +900,9 @@ function postavicka(a, kruh = false) {
   const fv = farbaOk(a.farbaVlasov, '#6B4226'), k = farbaOk(a.koza, '#F6C9A0'), tr = farbaOk(a.tricko, '#4C7DFF'), poz = farbaOk(a.pozadie, '#D6E6FF');
   // pokrývka hlavy, ktorá zakryje temeno: číro pod ňou nevidno, drdoly sú nižšie, afro a kučery len po stranách
   const xs = (kde, id) => (id && typeof xSkinVrstva === 'function' ? xSkinVrstva(kde, id, { farbaVlasov: fv, koza: k, tricko: tr }) : ''), xv = kde => xs(kde, a.x && a.x[kde]); // Svetom X: oblečenie nakreslené v 43-x-sova.js, idú doň len overené farby
+  // xKlobuk: '1' zakryje temeno, '2' je celá prilba alebo kapucňa (účes vzadu sa pod ňu zmestí)
   const xOblek = xv('oblek'), xHlava = xv('hlava'), xPoz = xv('pozadie');
-  const klobuk = xHlava ? !!xs('klobuk', a.x.hlava) : ['siltovka', 'ciapka', 'pirat', 'cylinder', 'carodej', 'kovboj', 'viking', 'kuchar', 'oslava', 'roh'].includes(a.doplnok), temeno = klobuk || !xHlava && ['korunka', 'cisarska', 'tiara', 'svatozar'].includes(a.doplnok);
+  const xKlobuk = xHlava && xs('klobuk', a.x.hlava), klobuk = xHlava ? !!xKlobuk : ['siltovka', 'ciapka', 'pirat', 'cylinder', 'carodej', 'kovboj', 'viking', 'kuchar', 'oslava', 'roh'].includes(a.doplnok), temeno = klobuk || !xHlava && ['korunka', 'cisarska', 'tiara', 'svatozar'].includes(a.doplnok);
   const chumac = body => { const c = body.map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}"/>`).join(''); return `<g fill="${fv}">${c}</g><g fill="${fv}" stroke="none">${c}</g>`; };
   // ofina zľava doprava: výplň siaha až po zadné vlasy, obrys má len spodný okraj
   const ofina = d => `<path d="M28.6 62 Q25.5 27.8 60 27.8 Q94.5 27.8 91.4 62 L90 62 ${d}Z" fill="${fv}" stroke="none"/><path d="M90 62 ${d}" fill="none"/>`;
@@ -1034,7 +1036,7 @@ function postavicka(a, kruh = false) {
   }[a.kuzlo] || '';
   return `<svg class="postavicka${xPoz ? ' x-sova-poz' : ''}" viewBox="0 0 120 130" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     ${kruh ? `<circle cx="60" cy="64" r="58" fill="${poz}" stroke="none"/>` : ''}
-    ${xPoz}${kuzloZ}${vzadu}
+    ${xPoz}${kuzloZ}${xOblek ? xs('zad', a.x.oblek) : ''}${xKlobuk === '2' ? `<g transform="translate(60 60) scale(.84) translate(-60 -60)">${vzadu}</g>` : vzadu}
     <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${xOblek || vzor}
     <path d="M50 86 V100 Q60 106 70 100 V86Z" fill="${k}"/><path d="M47 97 Q60 108 73 97" fill="none" stroke-width="3"/>${xOblek ? xs('golier', a.x.oblek) : krk}
     <circle cx="31" cy="66" r="7" fill="${k}"/><circle cx="89" cy="66" r="7" fill="${k}"/>

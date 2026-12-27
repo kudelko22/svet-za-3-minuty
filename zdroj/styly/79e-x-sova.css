@@ -1,1 +1,126 @@
 /* Svetom X: štýly časti sova. Triedy začínajú .x-sova- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke. */
+.x-sova-ob, .x-sova-vstup, .x-sova-zosat { --xs-obr: #2A2356; --xs-drevo: #E3AC6B; --xs-drevo-s: #D29653; --xs-drevo-d: #A96D34; --xs-stena: #F1CB93; --xs-spara: #DDAE6E; --xs-nebo: #A9DCFF; --xs-kopec: #8FD96B; --xs-lampa: #FFF3C4; --xs-opona: #E0506A; --xs-zlah: #C23A57; --xs-podium: #F1CB93; --xs-skrina: #FBE7C6; }
+:root[data-rezim="mesacny"] :is(.x-sova-ob, .x-sova-vstup, .x-sova-zosat) { --xs-obr: #120F33; --xs-drevo: #8C6248; --xs-drevo-s: #77503B; --xs-drevo-d: #573729; --xs-stena: #5B4054; --xs-spara: #4B3449; --xs-nebo: #221A5E; --xs-kopec: #2C6B4C; --xs-lampa: #FFD75E; --xs-opona: #8A2F57; --xs-zlah: #6E2348; --xs-podium: #8C6248; --xs-skrina: #3A2F63; }
+.x-sova-ob { --jh: clamp(240px, 38vh, 360px); display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.x-sova-ob .hra-top h1 { flex: 1; min-width: 0; }
+/* javisko ostáva pri rolovaní hore, aby dieťa stále videlo, čo sa mení */
+.x-sova-jav { position: sticky; top: 8px; z-index: 2; overflow: hidden; height: var(--jh); border: var(--obrys); border-color: var(--xs-obr); border-radius: 26px 30px 24px 28px; background: var(--xs-stena); isolation: isolate; }
+.x-sova-stena, .x-sova-zaves { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.xs-stena { fill: var(--xs-stena); } .xs-s { stroke: var(--xs-spara); stroke-width: 3; fill: none; } .xs-ram { fill: var(--xs-drevo); } .xs-nebo { fill: var(--xs-nebo); } .xs-kopec { fill: var(--xs-kopec); } .xs-priec { stroke: var(--xs-drevo); stroke-width: 4; } .xs-podlaha { fill: var(--xs-drevo-s); } .xs-lampa { fill: var(--xs-lampa); }
+.xs-opona { fill: var(--xs-opona); } .xs-zlah path { fill: none; stroke: var(--xs-zlah); stroke-width: 9; } .xs-volan { fill: var(--sun); } .xs-podium { fill: var(--xs-podium); }
+.xs-noc, :root[data-rezim="mesacny"] .xs-den { display: none; } :root[data-rezim="mesacny"] .xs-noc { display: inline; }
+/* Múdra na bidle: šírka --s je šírka jej rámu, ostatné sa počíta z nej */
+.x-sova-ja { --s: clamp(136px, calc(var(--jh) * .56), 200px); position: absolute; left: 50%; top: calc(var(--s) * .16 + 8px); width: var(--s); height: calc(var(--s) * 1.207); margin-left: calc(var(--s) * -.5); }
+.x-sova-mudra { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.x-sova-mudra > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.x-sova-mudra .mz-pazury { display: inline; }
+.x-sova-bidlo { position: absolute; left: -20.900%; top: 70.500%; width: 135%; }
+.x-sova-bidlo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.x-sova-kmen { position: absolute; left: 113%; top: -60%; width: 46%; height: 260%; border: var(--obrys); border-color: var(--xs-obr); background: repeating-linear-gradient(92deg, var(--xs-drevo-d) 0 11px, var(--xs-drevo-s) 11px 15px); }
+.x-sova-z { position: absolute; padding: 0; border: 0; background: none; border-radius: 30px; }
+.x-sova-z-hlava { left: 4%; right: 4%; top: -12%; height: 36%; } .x-sova-z-oci { left: 8%; right: 8%; top: 28%; height: 27%; } .x-sova-z-krk { left: 18%; right: 18%; top: 58%; height: 20%; } .x-sova-z-brusko { left: 4%; right: 4%; top: 78%; height: 16%; } .x-sova-z-nohy { left: -18%; right: -18%; top: 95%; height: 24%; }
+.x-sova-ced { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); margin: 0; padding: 7px 14px 6px; border: var(--obrys-m); border-color: var(--xs-obr); border-radius: 8px 12px 9px 13px; background: #FFF6E0; color: #2A2356; font: 800 1rem/1.2 var(--fd); }
+.x-sova-let { position: fixed; z-index: 70; pointer-events: none; }
+.x-sova-let svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* skriňa: zásuvky a police */
+.x-sova-skrina { border: var(--obrys); border-color: var(--xs-obr); border-radius: 22px 24px 20px 26px; background: var(--xs-skrina); overflow: hidden; overflow: clip; align-self: start; }
+/* zásuvky ostávajú prilepené pod javiskom */
+.x-sova-zasuvky { position: sticky; top: calc(8px + var(--jh)); z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 6px 6px 8px; background: var(--xs-drevo); border-bottom: var(--obrys); border-color: var(--xs-obr); }
+.x-sova-zas { position: relative; display: grid; place-items: center; min-width: 48px; height: 56px; padding: 3px 3px 9px; border: var(--obrys-m); border-color: var(--xs-obr); border-radius: 10px; background: var(--xs-drevo-s); }
+.x-sova-zas::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 14px; height: 4px; margin-left: -7px; border-radius: 4px; background: var(--xs-obr); }
+.x-sova-zas[aria-pressed="true"] { background: #FFE7A3; }
+.x-sova-zas span { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+.x-sova-zas svg { display: block; width: 100%; max-width: 56px; height: 38px; overflow: visible; } .x-sova-zas svg.orez { width: 40px; height: 36px; overflow: hidden; border-radius: 8px; }
+.x-sova-police { --r: 104px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); grid-auto-rows: var(--r); background: linear-gradient(transparent calc(100% - 13px), var(--xs-obr) 0 calc(100% - 10.500px), var(--xs-drevo) 0 calc(100% - 4px), var(--xs-drevo-d) 0) 0 0 / 100% var(--r) repeat-y; }
+.x-sova-police[data-sk="kostym"] { --r: 128px; } .x-sova-ob-skin .x-sova-police { --r: 112px; }
+.x-sova-vec { position: relative; display: grid; place-items: end center; min-width: 0; padding: 12px 8px 16px; border: 0; background: none; }
+.x-sova-kus { display: grid; place-items: end center; width: 100%; height: 100%; min-height: 0; transition: transform .15s; }
+.x-sova-vec:active .x-sova-kus { transform: translateY(3px) scale(.96); }
+.x-sova-kus > svg { display: block; width: 100%; height: 74px; max-width: 100px; overflow: visible; }
+.x-sova-vec.na .x-sova-kus > :is(svg, .kruh-av) { opacity: .34; }
+.x-sova-ok { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 34px; height: 34px; margin: -20px 0 0 -17px; border: 2.5px solid #2A2356; border-radius: 50%; background: #5BC56B; color: #2A2356; }
+.x-sova-ok .ikn { --iko: #2A2356; width: 22px; height: 22px; }
+.x-sova-vec > .x-znak, .x-sova-past > .x-znak, .x-sova-vstup > .x-znak { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; }
+.x-sova-mes { position: absolute; right: 4px; top: 4px; padding: 3px 8px 2px; border: 2px solid #2A2356; border-radius: 8px; background: #FFC533; color: #2A2356; font: 800 .78rem/1.1 var(--fd); }
+.v-kostym .x-sova-kus > svg { height: 98px; }
+.x-sova-vec.v-bidlo .x-sova-kus > svg { height: 56px; }
+.v-skin .kruh-av { width: 80px; height: 80px; border-width: 2.5px; border-color: #2A2356; }
+.x-sova-poz { overflow: visible; clip-path: circle(51.500% at 50% 49.800%); } /* pozadie postavičky vyplní celý kruh a nevylezie z neho */
+/* meno */
+.x-sova-ob.x-sova-ob-meno .x-sova-jav { height: auto; overflow: visible; border: 0; background: none; padding: 34px 0 0; }
+.x-sova-lana { position: absolute; left: 0; top: 0; width: 100%; height: 44px; }
+.x-sova-tab { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border: var(--obrys); border-color: var(--xs-obr); border-radius: 18px 22px 17px 24px; container-type: inline-size; }
+.x-sova-tab::after { content: ""; position: absolute; inset: 0; border: 7px solid var(--xs-drevo); border-radius: 15px 19px 14px 21px; pointer-events: none; }
+.x-sova-pol { display: grid; place-items: center; min-height: 92px; padding: 18px 18px 14px; font: 900 min(3.4rem, calc(100cqw / var(--d) * 1.15))/1.1 var(--fd); white-space: nowrap; }
+.x-sova-den { background: #FFFDF8; color: #2A2356; } .x-sova-noc { background: #27215F; color: #F4EFFF; }
+.x-sova-dn { position: absolute; right: 18px; top: 52px; bottom: 14px; display: flex; flex-direction: column; justify-content: space-between; margin: 0; pointer-events: none; }
+.x-sova-dn .ikn { --iko: #2A2356; width: 24px; height: 24px; } .x-sova-dn .ikn:last-child { --iko: #F4EFFF; margin-bottom: 54px; }
+.x-sova-ob-meno .x-sova-police { display: block; background: none; }
+.x-sova-pasy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 4px; }
+.x-sova-vec.v-meno { height: 58px; padding: 4px 10px; place-items: center; border: 2.5px solid var(--xs-obr); border-radius: 12px 15px 11px 16px; background: var(--card); color: var(--text); font: 900 1.4rem/1.2 var(--fd); }
+.v-meno .x-sova-kus { display: block; height: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; padding-top: 3px; }
+.v-meno.na { box-shadow: inset 0 0 0 4px #5BC56B; } .v-meno .x-sova-ok { left: auto; right: -5px; top: -7px; margin: 0; width: 26px; height: 26px; } .v-meno .x-sova-ok .ikn { width: 16px; height: 16px; } .v-meno.zam .x-sova-kus { padding-right: 18px; }
+.x-sova-past { position: relative; display: grid; grid-template-columns: repeat(6, minmax(48px, 1fr)); gap: 0 2px; padding: 8px 12px; }
+.x-sova-pst { display: grid; place-items: end center; height: 72px; padding: 0; border: 0; background: none; }
+.x-sova-pst svg { display: block; width: 26px; height: 66px; transition: transform .18s; } .x-sova-pst:active svg, .x-sova-pst[aria-pressed="true"] svg { transform: translateY(-8px); }
+.x-sova-duha { display: block; padding: 4px 16px 16px; } .x-sova-duha .skryte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.x-sova-odtien { display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, #E33, #EE3 16.600%, #3E3 33.300%, #3EE 50%, #33E 66.600%, #E3E 83.300%, #E33) center / 100% 20px no-repeat; border-radius: 12px; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.x-sova-odtien::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; border: 3px solid #2A2356; border-radius: 50%; background: #FFFDF8; }
+.x-sova-odtien::-moz-range-thumb { width: 34px; height: 34px; border: 3px solid #2A2356; border-radius: 50%; background: #FFFDF8; }
+/* oblečenie */
+.x-sova-ob-skin .x-sova-jav { background: var(--xs-opona); }
+.x-sova-post { position: absolute; left: 50%; top: 50%; width: min(210px, 62%); translate: -50% -50%; }
+.x-sova-post .kruh-av { width: 100%; aspect-ratio: 1; border-color: #2A2356; }
+/* vstup na obrazovke Ja a v šatníku */
+.x-sova-vstup { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: var(--obrys); border-color: var(--xs-obr); border-radius: 22px 24px 20px 26px; background: var(--xs-skrina); }
+.x-sova-vst { display: grid; grid-template-rows: 92px auto; justify-items: center; align-items: end; min-width: 0; padding: 10px 4px 0; border: 0; background: none; color: #2A2356; }
+.x-sova-vst-o { display: grid; place-items: end center; width: 100%; height: 100%; padding-bottom: 3px; } .x-sova-vst-o > svg { display: block; height: 84px; width: 96px; max-width: 100%; } .x-sova-vst-o .kruh-av { width: 82px; height: 82px; border-width: 2.5px; border-color: #2A2356; }
+.x-sova-vst b { align-self: stretch; width: calc(100% + 8px); padding: 8px 2px 9px; border-top: 2.5px solid var(--xs-obr); background: var(--xs-drevo); font: 800 .98rem/1.1 var(--fd); text-align: center; }
+:root[data-rezim="mesacny"] .x-sova-vst b, :root[data-rezim="mesacny"] .x-sova-zosat b { color: #FFF6E0; }
+.x-sova-vst:active .x-sova-vst-o { transform: translateY(3px); }
+.x-sova-stit { display: grid; place-items: center; width: 100%; height: 62px; margin-bottom: 8px; padding: 4px 2px 0; border: 2.5px solid var(--xs-obr); border-radius: 12px 15px 11px 16px; background: var(--card); font: 900 1.24rem/1.2 var(--fd); overflow: hidden; white-space: nowrap; }
+.x-sova-zosat { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 14px 8px 10px; border: var(--obrys); border-color: var(--xs-obr); border-radius: 20px 22px 18px 24px; background: var(--xs-drevo); color: #2A2356; text-align: left; }
+.x-sova-zosat b { flex: 1; font: 800 1.1rem/1.15 var(--fd); } .x-sova-zosat-o { display: flex; } .x-sova-zosat .kruh-av { width: 50px; height: 50px; border-width: 2.5px; border-color: #2A2356; } .x-sova-zosat .kruh-av + .kruh-av { margin-left: -14px; } .x-sova-zosat > .x-znak { width: 30px; height: 30px; }
+/* ---------- farby mena: --xa a --xb sú konce prechodu, --xg celý prechod; dvojica pre deň a pre noc, obe overené na všetkých podkladoch (test-x-sova.js) ---------- */
+.x-meno { --xa: #7A4D00; --xb: #A05F00; }
+.x-m-ohnive { --xa: #B3261E; --xb: #A14400; } .x-m-morske { --xa: #0A6480; --xb: #1D4E9E; } .x-m-lesne { --xa: #1F6E30; --xb: #5A6200; } .x-m-jahodove { --xa: #B01E5A; --xb: #BA2F1A; } .x-m-levandul { --xa: #6D3BC9; --xb: #A0308A; } .x-m-polarne { --xa: #00695C; --xb: #5B3FC4; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-meno { --xa: #FFC533; --xb: #FFEEB5; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-ohnive { --xa: #FFB08A; --xb: #FFD45C; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-morske { --xa: #7FE3F0; --xb: #A9CCFF; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-lesne { --xa: #8FE69A; --xb: #DDE68A; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-jahodove { --xa: #FFB0CC; --xb: #FFC4B4; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-levandul { --xa: #CDB8FF; --xb: #FFB3E6; }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-polarne { --xa: #7FF0D2; --xb: #CFC0FF; }
+/* denná polovica tabuľky je denná aj v noci */
+.x-sova-den.x-sova-den.x-sova-den .x-meno { --xa: #7A4D00; --xb: #A05F00; } .x-sova-den.x-sova-den.x-sova-den .x-m-ohnive { --xa: #B3261E; --xb: #A14400; } .x-sova-den.x-sova-den.x-sova-den .x-m-morske { --xa: #0A6480; --xb: #1D4E9E; } .x-sova-den.x-sova-den.x-sova-den .x-m-lesne { --xa: #1F6E30; --xb: #5A6200; } .x-sova-den.x-sova-den.x-sova-den .x-m-jahodove { --xa: #B01E5A; --xb: #BA2F1A; } .x-sova-den.x-sova-den.x-sova-den .x-m-levandul { --xa: #6D3BC9; --xb: #A0308A; } .x-sova-den.x-sova-den.x-sova-den .x-m-polarne { --xa: #00695C; --xb: #5B3FC4; }
+.x-meno { --xg: linear-gradient(100deg, var(--xa), var(--xb) 50%, var(--xa)); }
+.x-m-duhove, .x-sova-den.x-sova-den.x-sova-den .x-m-duhove { --xg: linear-gradient(90deg, #B82D18, #974B00 22%, #1C6F30 44%, #0A6284 62%, #5536CC 80%, #A02777); }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-duhove { --xg: linear-gradient(90deg, #FFA896, #FFC533 22%, #7FE08C 44%, #8CD1FF 62%, #C9BAFF 80%, #FFACD8); }
+/* vlastná farba: odtieň ostane, svetlosť sa sama posunie tak, aby bolo meno čitateľné */
+.x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 30%, #1B1540); }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 28%, #fff); }
+.x-sova-den.x-sova-den.x-sova-den .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 30%, #1B1540); }
+@supports (color: oklch(from red l c h)) {
+  .x-m-vlastne { --xv: oklch(from var(--xm) min(l, .46) min(c, .17) h); }
+  :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-vlastne { --xv: oklch(from var(--xm) max(l, .84) min(c, .13) h); }
+  .x-sova-den.x-sova-den.x-sova-den .x-m-vlastne { --xv: oklch(from var(--xm) min(l, .46) min(c, .17) h); }
+}
+.x-m-vlastne.x-m-vlastne.x-m-vlastne { --xa: var(--xv); --xb: var(--xv); }
+:is(.x-meno):not(#pozdrav) { color: transparent; background: var(--xg); -webkit-background-clip: text; background-clip: text; }
+:root[data-rezim] .x-meno:not(#pozdrav), .x-m-vlastne:not(#pozdrav) { color: transparent; }
+/* lesk raz pri zmene farby */
+.x-meno.x-sova-lesk:not(#pozdrav) { background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .9) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, var(--xg); -webkit-background-clip: text; background-clip: text; animation: xSovaLesk .85s ease-in-out 1 both; }
+@keyframes xSovaLesk { to { background-position: -40% 0, 0 0; } }
+/* hlavička Domova: každé písmeno je zvlášť, farby sa striedajú */
+#pozdrav.x-meno { color: var(--xa); background: none; }
+#pozdrav.x-meno:not(.x-m-duhove) .pz-s span { color: var(--xa); } #pozdrav.x-meno:not(.x-m-duhove) .pz-s span:nth-child(even) { color: color-mix(in srgb, var(--xa), var(--xb)); } #pozdrav.x-meno:not(.x-m-duhove) .pz-s span:nth-child(3n) { color: var(--xb); }
+/* veľké zlaté meno vo dne: žlté písmená s tmavým obrysom (malé ostáva tmavozlaté, aby sa dalo čítať) */
+:is(:root:not([data-rezim="mesacny"]) h1, .x-sova-den.x-sova-den.x-sova-den) .x-m-zlate:not(.x-sova-lesk) { color: #FFC533; background: none; -webkit-text-stroke: .13em #2A2356; paint-order: stroke fill; }
+:root:not([data-rezim="mesacny"]) #pozdrav.x-m-zlate .pz-meno .pz-s span { color: #FFC533; -webkit-text-stroke: .13em #2A2356; paint-order: stroke fill; }
+/* široká obrazovka a telefón naležato: javisko vľavo, skriňa vpravo */
+@media (min-width: 700px) and (orientation: landscape) {
+  .x-sova-ob { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .x-sova-ob > .hra-top { grid-column: 1 / -1; }
+  .x-sova-ob { --jh: clamp(210px, 62vh, 460px); } .x-sova-ja { --s: clamp(112px, calc(var(--jh) * .56), 240px); } .x-sova-zasuvky { top: 0; }
+}
+@media (min-width: 700px) and (min-height: 600px) { .x-sova-police { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 520px) { .x-sova-ob { --jh: 196px; } .x-sova-ob-meno .x-sova-jav { height: auto; } .x-sova-ja { --s: 106px; } .x-sova-ced { padding: 4px 10px 3px; font-size: .88rem; } .x-sova-pol { min-height: 62px; padding: 12px; } .x-sova-dn .ikn:last-child { margin-bottom: 30px; } .x-sova-dn { top: 46px; } }
