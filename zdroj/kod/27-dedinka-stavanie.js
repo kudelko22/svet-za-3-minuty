@@ -74,7 +74,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
   // ---------- ťuknutia v scéne (vráti true, ak ich spracovalo stavanie) ----------
   klik(el) {
     const d = el.dataset.ded || '';
-    if (!this.zap) { if (d.startsWith('vec:')) { Zvuk.hraj('pop'); DedScena.tras(el); return true; } return false; }
+    if (!this.zap) { if (d.startsWith('vec:')) { if (!XDed.tukIzba(d.slice(4), el)) { Zvuk.hraj('pop'); DedScena.tras(el); } return true; } return false; }
     if (Date.now() - this._skrol < 220 || Date.now() - this._tahKoniec < 400) return true; // ťuk hneď po posúvaní scény alebo po ťahaní nič nepoloží
     if (d.startsWith('miesto:')) { this.naMiesto(d.slice(7), el); return true; }
     const bl = d !== 'vec:' + this.oznac && this.blizko(26); if (bl) { this.naMiesto(bl.dataset.ded.slice(7), bl); return true; }
@@ -96,7 +96,8 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     // nič vybrané: ťuk na voľné miesto otvorí výber vecí, ktoré sa sem zmestia (najprv batoh, inak domčeky / nábytok)
     if (!id) {
       this.reset(); this.miesto = kl; const kupi = v => !v.nekupne && this.mozeNa(v.id, kl) && this.odomknute(v) && (v.viac || !Dedinka.vlastni(v.id)) && Dedinka.mesec() >= v.cena;
-      if (this.vBatohu().some(v => this.mozeNa(v, kl))) this.sk = 'batoh'; // najprv to, čo už má
+      if (this.sk === 'x' && SvetomX.ma() && DED_VECI_X.some(kupi)) { /* 5.25: dieťa si práve prezerá prémiové veci, ostane pri nich */ }
+      else if (this.vBatohu().some(v => this.mozeNa(v, kl))) this.sk = 'batoh'; // najprv to, čo už má
       else { const sk = (izba ? [DST_SKUPINY[5]] : DST_SKUPINY.slice(0, 5)), aj = g => DED_VECI.some(v => g.sk.includes(v.sk) && kupi(v)), dnes = sk.find(g => g.id === this.sk);
         this.sk = (dnes && aj(dnes) ? dnes : sk.find(aj) || sk[0]).id; } // skupina, v ktorej si dieťa naozaj môže niečo kúpiť
       Zvuk.hraj('pop'); this.prekresli(); return;
@@ -320,11 +321,11 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const vyb = this.vyber && this.vyber.id === v.id && this.vyber.z === z, b = Dedinka.batoh()[v.id] || 0;
     let dole, tr = '';
     if (z === 'batoh') dole = `<span class="dst-cena dst-pocet">${ikn('batoh')}<b>×${b}</b></span>`;
-    else if (v.x && !Dedinka.vlastni(v.id) && !SvetomX.ma()) { tr = ' zam'; dole = `<span class="dst-kedy">Svetom X</span>${SvetomX.znak('dst-x')}`; }
+    else if (v.x && !Dedinka.vlastni(v.id) && !SvetomX.ma()) { tr = ' zam'; dole = '<span class="dst-kedy">Svetom X</span>'; }
     else if (!this.odomknute(v)) { tr = ' zam'; dole = `<span class="dst-kedy">${esc(STROM_STUPNE[dstStupen(v)].n)}</span><span class="dst-zamok">${ikn('zamok')}</span>`; }
     else if (!v.viac && Dedinka.vlastni(v.id)) { tr = ' mam'; dole = `<span class="dst-cena dst-ma">${ikn('check')}máš</span>`; }
     else { if (Dedinka.mesec() < v.cena) tr = ' malo'; dole = `<span class="dst-cena">${ikn('hviezda')}<b>${v.cena}</b></span>`; }
-    return `<button class="dst-k${tr}${vyb ? ' vyb' : ''}" data-dst="vec" data-id="${v.id}" data-z="${z}" aria-pressed="${vyb}">${this.nahlad(v.id)}<b class="dst-kn">${esc(v.n)}</b>${dole}</button>`;
+    return `<button class="dst-k${v.x ? ' x-dedinka-k' : ''}${tr}${vyb ? ' vyb' : ''}" data-dst="vec" data-id="${v.id}" data-z="${z}" aria-pressed="${vyb}">${this.nahlad(v.id)}<b class="dst-kn">${esc(v.n)}</b>${dole}${v.x ? XDed.znak() : ''}</button>`;
   },
   suflik() {
     const izba = this.izba(), kl = this.oznac, vec = kl && Dedinka.vec(kl);
@@ -332,11 +333,11 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     // jeden rad skupín: Batoh (ak v ňom niečo je), potom skupiny obchodu; každá s kresbou, aby ju dieťa spoznalo aj bez čítania
     const tu = !this.vyber && this.miesto, sedi = v => !tu || this.mozeNa(v.id, tu); // pri ťuknutom mieste len veci, ktoré sa sem zmestia
     const b = Dedinka.batoh(), vBatohu = this.vBatohu().map(id => DED_VEC[id]).filter(sedi).sort((a, c) => a.cena - c.cena), pocet = vBatohu.reduce((a, v) => a + b[v.id], 0);
-    const xv = DED_VECI_X.filter(v => (v.sk === 'nabytok') === !!izba), skup = [...(izba ? [DST_SKUPINY[5]] : DST_SKUPINY.slice(0, 5)), ...(xv.length ? [{ id: 'x', n: 'Svetom X', kr: 'Svetom X', sk: [], ob: xv[0].id }] : [])]; // prémiové veci: 42-x-dedinka.js
+    const xv = DED_VECI_X.filter(v => (v.sk === 'nabytok') === !!izba), skup = [...(izba ? [DST_SKUPINY[5]] : DST_SKUPINY.slice(0, 5)), ...(xv.length ? [{ id: 'x', n: 'Svetom X', kr: 'Svetom X', sk: [] }] : [])]; // prémiové veci: 42-x-dedinka.js
     const sk = this.sk === 'batoh' && pocet ? 'batoh' : (skup.find(g => g.id === this.sk) || skup.find(g => g.id === this.skObchod) || skup[0]).id;
-    const ikona = g => { const ob = g.ob || (DED_VECI.filter(v => g.sk.includes(v.sk) && !v.nekupne).sort((a, c) => a.cena - c.cena)[0] || {}).id; return ob ? this.nahlad(ob, ' ik') : ''; };
+    const ikona = g => { if (g.id === 'x') return `<span class="dst-obr ik x-dedinka-ik">${SvetomX.znak()}</span>`; const ob = g.ob || (DED_VECI.filter(v => g.sk.includes(v.sk) && !v.nekupne).sort((a, c) => a.cena - c.cena)[0] || {}).id; return ob ? this.nahlad(ob, ' ik') : ''; };
     const chips = skup.length < 2 && !pocet ? '' : `<div class="dst-sk" role="tablist" aria-label="Skupiny">${pocet ? `<button role="tab" data-dst="sk" data-k="batoh" aria-selected="${sk === 'batoh'}" aria-label="Batoh: ${pocet}"><span class="dst-obr ik">${ikn('batoh')}</span><b>Batoh</b><i class="dst-poc">${pocet}</i></button>` : ''}`
-      + skup.map(g => `<button role="tab" data-dst="sk" data-k="${g.id}" aria-selected="${sk === g.id}" aria-label="${g.n}">${ikona(g)}<b>${g.kr || g.n}</b></button>`).join('') + '</div>';
+      + skup.map(g => `<button${g.id === 'x' ? ' class="x-dedinka-chip"' : ''} role="tab" data-dst="sk" data-k="${g.id}" aria-selected="${sk === g.id}" aria-label="${g.n}">${ikona(g)}<b>${g.kr || g.n}</b></button>`).join('') + '</div>';
     const obsah = sk === 'batoh' ? vBatohu.map(v => this.kartaVeci(v, 'batoh')).join('')
       : sk === 'x' ? SvetomX.html('obchod') + xv.filter(v => (!v.nekupne || Dedinka.vlastni(v.id)) && sedi(v)).sort((a, c) => a.cena - c.cena).map(v => this.kartaVeci(v, 'obchod')).join('')
       : DED_VECI.filter(v => skup.find(g => g.id === sk).sk.includes(v.sk) && !v.nekupne && sedi(v)).sort((a, c) => a.cena - c.cena).map(v => this.kartaVeci(v, 'obchod')).join('');
@@ -356,7 +357,7 @@ var DedStav = { // var: render() sa volá aj skôr, než sa tento súbor načít
     const [id, , retazec] = vec, v = DED_VEC[id], kres = dedKresba(id), V = DEDINKA_VOLBY[kres] || {}, predajne = Dedinka.predajne(id) > 0, vrat = Math.floor(v.cena / 2);
     const akc = [['otoc', 'Otočiť'], ['uschovaj', 'Uschovať']].map(([a, n]) => `<button class="dst-a" data-dst="${a}">${ikn(a === 'uschovaj' ? 'uschovat' : a)}<span>${n}</span></button>`).join('')
       + (predajne ? `<button class="dst-a${this.istota === kl ? ' istota' : ''}" data-dst="predaj">${ikn('predat')}<span>${this.istota === kl ? 'Naozaj?' : 'Predať'} <i>+${vrat}</i></span></button>`
-        : `<button class="dst-a" data-dst="predaj" aria-disabled="true">${ikn('darcek')}<span>Darček</span></button>`);
+        : v.x ? '' /* prémiová vec sa nepredáva, ostáva dieťaťu navždy */ : `<button class="dst-a" data-dst="predaj" aria-disabled="true">${ikn('darcek')}<span>Darček</span></button>`);
     const volby = Object.keys(V).map((dim, i) => {
       const cur = parseInt((retazec || '')[i] || '0', 36);
       const btns = [`<button class="dst-v dst-vz" data-dst="volba" data-i="${i}" data-h="0" aria-pressed="${cur === 0}" aria-label="Pôvodná">${this.nahlad(id, ' mini')}</button>`]
@@ -480,3 +481,5 @@ document.addEventListener('click', e => {
   if (Date.now() - DedStav._tahKoniec < 400 && t.dataset.dst === 'vec') return; // klik po ťahaní by vec znova odznačil
   e.stopPropagation(); DedStav.akcia(t);
 });
+
+XDed.pripoj(); // 5.25: reakcie, pokojné pohyby a svetlá prémiových vecí (42-x-dedinka.js sa načíta skôr než Dedinka)
