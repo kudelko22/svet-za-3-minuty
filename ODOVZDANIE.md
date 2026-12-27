@@ -3416,7 +3416,7 @@ Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladan
 - **Neoverené:** skutočný telefón, iPhone a Safari, zvuky počúvaním. Postup spojenia s rozložením a kresbami je v `519-zm-animacie/poznamky.md` v poznámkach hlavnej session.
 
 ## 5.19: zlúčenie Zvieromixu (vetva `claude/v519-zlucenie-8646c6`, základ `bfb8493`, NENASADENÉ, nepushnuté)
-Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a animácie (`c6063be`). Verzia 5.19 (`VERZIA_APPKY` 105, cache `svet3-v69`), živá je 5.18 (104, `svet3-v68`). Novinky sú dve: maštaľ v Dedinke a krajší Zvieromix.
+Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a animácie (`c6063be`). Verzia 5.19 (`VERZIA_APPKY` 105, cache `svet3-v69`), živá je 5.18 (104, `svet3-v68`). Novinky sú štyri: hlavné hry, živá Dedinka, maštaľ a krajší Zvieromix.
 - **Krížik chyby** je v `.zm-zb` (nie v `#zm-zv`), aby sa pri návrate otáčal a pružil so zvieraťom. Vkladá ho `chybaS(h)`, volá sa aj z `postekli()`.
 - **Kamera pri vysokom skoku** (`zdvih`, `mier`, polia `nad`, `zd`, `salto`, `zdvihDo`): na nízkom javisku (telefón naležato, notebook) by zviera hlavou vyletelo nad okraj, preto sa `#zm-mierka` hladko zdvihne s ním a vráti. Volá sa sama z `trasa()` a z krokov na `.zm-zb`. `#zm-mierka` má teda tri veci naraz: mierku, tras a zdvih; ďalšia animácia na nej musí ísť cez `mier()`.
 - **`ZM_LAVY`** (ako ďaleko doľava siaha prekážka) je podľa nových kresieb: mráz 136, komáre 96, šišky 92. Po každej zmene kresby prekážky premerať, inak prvá prekážka zakryje zviera.
@@ -3428,9 +3428,9 @@ Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a an
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari, zvuky počúvaním.
 
 ### 5.19: hlavné hry a živé domčeky (tá istá vetva, 27. 12. 2026)
-- **Hlavné hry** (`09e-hlavne-hry.js`, `52b-hlavne-hry.css`): Lietajúca sova a Zvieromix majú hore na obrazovke Všetky hry spoločný kreslený obraz, zoznam je v `HLAVNE_HRY`. V dlaždiciach, „Hrané naposledy“ ani „Ďalšia hra“ už nie sú. Kým nie je odomknutá ani jedna z nich a iná hra áno, obraz je až pod hrateľnými hrami. Obraz sa sám nehýbe.
+- **Hlavné hry** (`09e-hlavne-hry.js`, `52b-hlavne-hry.css`): Lietajúca sova a Zvieromix majú hore na obrazovke Všetky hry spoločný kreslený obraz, zoznam je v `HLAVNE_HRY`. V dlaždiciach, „Hrané naposledy“ ani „Ďalšia hra“ už nie sú. Obraz je hore vždy, aj keď sú obe zamknuté. Obraz sa sám nehýbe.
 - **Domčeky v Dedinke žijú aj bez ťuknutia** (pokyn vlastníka z 27. 12., je to výnimka z pravidla, že sa nič nehýbe samo): tabuľka `DED_POKOJ` a pohyby `DED_ZIVE` v `26b-dedinka-zivot.js`, časti majú v `obrazky.js` značku `ziva('meno', …)` (trieda `dv-zi-meno`). Naraz sa hýbu najviac 3 domčeky (v noci 2), na rade je ten, čo stál najdlhšie. Nová hra musí dostať riadok v `DED_POKOJ`, stráži to test.
 - `ziva()` obaľuje časť bez posunu a otočenia (okrem osi ručičiek). `zivi()` drží poradie vo vnútri kresby: čo je nakreslené neskôr a pohyblivú časť prekrýva, dá nad ňu.
 - Miesta hier v Dedinke sú bez zmeny, aby sa nepohli uložené dedinky.
-- **Overené:** v čase 0 je pohyb zhodný s kľudnou kresbou (všetky hry, môj domček aj kúpené domčeky okrem zvonice, tú stráži len test), deň aj noc; ťuk počas pohybu, stavanie, odchod a návrat, obmedzený pohyb; zoznam hier na 320, 390, 768, 844×390, 1024 a 1440, zamknuté, vädnutie. Dedinka pri 4× spomalenom procesore 52 snímok/s (predtým 51), hlavné vlákno 21 % (15 %). `test`, `test:cesty` v poriadku.
+- **Overené:** v čase 0 je pohyb zhodný s kľudnou kresbou (všetky hry, môj domček aj všetky kúpené domčeky), deň aj noc; hosť s vlajkou a domček sa neprekryjú (`beh.zona`); ťuk počas pohybu, stavanie, odchod a návrat, obmedzený pohyb; zoznam hier na 320, 390, 768, 844×390, 1024 a 1440, zamknuté, vädnutie. Dedinka pri 4× spomalenom procesore 52 snímok/s (predtým 51), hlavné vlákno 21 % (15 %). `test`, `test:cesty` v poriadku.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari.

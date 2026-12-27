@@ -176,7 +176,7 @@ const DedZivot = {
       const [ox, oy] = P.o === 0 ? [(M.e - e._b.x) / e._b.w, (M.f - e._b.y) / e._b.h] : P.o ? [((b.x + b.w * (M.a < 0 ? 1 - P.o[0] : P.o[0])) - e._b.x) / e._b.w, ((b.y + b.h * P.o[1]) - e._b.y) / e._b.h] : [.5, 1];
       e.style.transformOrigin = `${(ox * 100).toFixed(2)}% ${(oy * 100).toFixed(2)}%`; this.hyb(e, P.k, q, { duration: P.d, delay: i * 90, easing: P.e || 'ease-in-out' }); beh.ms = Math.max(beh.ms, P.d + i * 90);
       if (!rod) { beh.skryte.push(n); n.style.opacity = 0; const R = P.o === 0 ? Math.max(b.w, b.h) * .12 : 6; pridajZonu({ x: b.x - R, y: b.y - R, w: b.w + 2 * R, h: b.h + 2 * R }); } });
-    if (zona) this.zakry(beh, el, zona, nahore);
+    if (zona) { beh.zona = zona; this.zakry(beh, el, zona, nahore); }
   },
   // ---------- domčeky žijú ----------
   // skutočný okraj prvku na obrazovke (aj s otočením) v jednotkách scény
@@ -190,7 +190,8 @@ const DedZivot = {
     casti.forEach(([c, p, od = 0]) => [...koren.querySelectorAll('.' + (c === 'vrtula' ? '' : 'dv-') + c)].forEach((n, i) => { const P = DED_ZIVE[p] || DED_POHYBY[p]; uz.set(n, [P, od + i * (P.r || 0)]); }));
     // za kresbou domčeka ide ešte tráva v päte, chodník a schody
     const za = n => { const v = []; while (n = n.nextElementSibling) v.push(n); return v; };
-    [...koren.children, ...za(koren), ...za(koren.parentNode).filter(x => x !== el && el.contains(x))].forEach(c => { const moje = [...uz.keys()].filter(n => c === n || c.contains(n));
+    const plocho = c => !uz.has(c) && [...uz.keys()].some(n => c.contains(n)) ? [...c.children].flatMap(plocho) : [c]; // časť v ďalšom obale (vrtuľa mlyna a jej os)
+    [...koren.children, ...za(koren), ...za(koren.parentNode).filter(x => x !== el && el.contains(x))].flatMap(plocho).forEach(c => { const moje = [...uz.keys()].filter(n => c === n || c.contains(n));
       if (moje.length) { kus = null; moje.forEach(n => { const [P, od] = uz.get(n), o = this.okraj(n), a = Math.max(...P.k.map(x => Math.hypot(x[1] || 0, x[2] || 0))) * K.s, u = P.o === 0 ? 1 : Math.max(...P.k.map(x => Math.abs(x[3] || 0) / 57 + Math.max(0, (x[4] || 1) - 1, (x[5] || 1) - 1))); Z.push(this.okraj(n, 3 * K.s + a + Math.max(o.w, o.h) * Math.min(1, u))); kroky.push([n, P, od]); }); }
       else if (Z.length) { const o = this.okraj(c, 1.6 * K.s); if (Z.some(z => this.cez(z, o))) { Z.push(o); if (!kus) kroky.push([kus = []]); kus.push(c); } } });
     kroky.forEach(([n, P, od]) => {

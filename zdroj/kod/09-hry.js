@@ -963,10 +963,10 @@ function renderHra() {
 /* Ihrisko (zoznam hier, 5.0 variant A): hlavné hry v spoločnom obraze, hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */
 function hryZoznam() {
   const vsetky = HRY_VID(), mam = bodyHry(), vid = vsetky.filter(h => !jeHlavna(h)), ok = vid.filter(h => mam >= h.cena), zamk = vid.filter(h => mam < h.cena).sort((a, b) => a.cena - b.cena);
-  // hlavné hry (09e-hlavne-hry.js) majú vlastný obraz: hore, keď je aspoň jedna odomknutá; inak pod hrami, ktoré sa už dajú hrať
+  // hlavné hry (09e-hlavne-hry.js) majú vlastný obraz vždy hore
   const spi = h => st.body >= h.cena; // strom vädne: hra je zaplatená, len si oddychuje
   const rek = h => S.get(rekordKluc(h.id), null);
-  const hlOk = vsetky.some(h => jeHlavna(h) && mam >= h.cena), hlavne = hlavneHry(vsetky, mam), hrana = ok.find(h => h.id === st.hraPosledna);
+  const hlOk = vsetky.some(h => jeHlavna(h) && mam >= h.cena), hrana = ok.find(h => h.id === st.hraPosledna);
   const hore = hrana || (hlOk ? null : [...ok].sort((a, b) => b.cena - a.cena)[0]);
   const dalsia = zamk.find(h => !spi(h)), ostatne = zamk.filter(h => h !== dalsia);
   let i = 0;
@@ -981,14 +981,13 @@ function hryZoznam() {
   return `<div class="ihrisko">
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
     ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} ${slovoHviezdy(bodyUbudlo())} ${[2, 3, 4].includes(bodyUbudlo()) ? 'spia' : 'spí'}. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
-    ${hlOk || !ok.length ? hlavne : ''}
+    ${hlavneHry(vsetky, mam)}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
       <span class="hr-obr">${OBR_HRY[hore.id]}</span>
       <span class="inf"><b>${hore.n}</b>${r0 != null ? `<span class="st">${ikn("pohar")}${rekordText(hore.id, r0).replace(" hneď správne", "").replace(" správne", "")}</span>` : '<span class="pec" style="--pc:var(--link)">Nová</span>'}</span>
       <span class="hraj-v">${ikn('hraj')}</span></button>` : ''}
     ${ok.some(h => h !== hore) ? `<div class="dlazdice">${ok.filter(h => h !== hore).map(dlazdica).join('')}</div>` : ''}
-    ${hlOk || !ok.length ? '' : hlavne}
     ${dalsia ? `<button class="karta dalsia-hra" data-hra="${dalsia.id}" aria-label="Ďalšia hra ${esc(dalsia.n)}, chýba ${dalsia.cena - st.body}"><span class="zal">Ďalšia hra</span>
       <span class="hr-obr">${OBR_HRY[dalsia.id]}</span>
       <span class="inf"><b>${dalsia.n}</b><span class="pruh"><i style="width:${Math.max(6, Math.min(100, Math.round(st.body / dalsia.cena * 100)))}%"></i></span><small>Chýba ${dalsia.cena - st.body} ${slovoHviezdy(dalsia.cena - st.body)} z učenia</small></span>

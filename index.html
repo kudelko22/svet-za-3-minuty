@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-XaCBrI4+5kJpLrJFXYr4ZOMJpTjd0NSwRUsQWVOcAYY=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CyloiGSzNTxeQd0wrCB2pATKERHSVomgjhmTkZ+8TUE=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-rNPwlaF6NmYxzNdHfeKhidrfl8GpuAQF9NwFru8Aw7c=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-vot4FDk6A6sEez8VfnZzSQoDLlGEZ9hMkKeIZn7fiWw=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -9079,10 +9079,10 @@ function renderHra() {
 /* Ihrisko (zoznam hier, 5.0 variant A): hlavné hry v spoločnom obraze, hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */
 function hryZoznam() {
   const vsetky = HRY_VID(), mam = bodyHry(), vid = vsetky.filter(h => !jeHlavna(h)), ok = vid.filter(h => mam >= h.cena), zamk = vid.filter(h => mam < h.cena).sort((a, b) => a.cena - b.cena);
-  // hlavné hry (09e-hlavne-hry.js) majú vlastný obraz: hore, keď je aspoň jedna odomknutá; inak pod hrami, ktoré sa už dajú hrať
+  // hlavné hry (09e-hlavne-hry.js) majú vlastný obraz vždy hore
   const spi = h => st.body >= h.cena; // strom vädne: hra je zaplatená, len si oddychuje
   const rek = h => S.get(rekordKluc(h.id), null);
-  const hlOk = vsetky.some(h => jeHlavna(h) && mam >= h.cena), hlavne = hlavneHry(vsetky, mam), hrana = ok.find(h => h.id === st.hraPosledna);
+  const hlOk = vsetky.some(h => jeHlavna(h) && mam >= h.cena), hrana = ok.find(h => h.id === st.hraPosledna);
   const hore = hrana || (hlOk ? null : [...ok].sort((a, b) => b.cena - a.cena)[0]);
   const dalsia = zamk.find(h => !spi(h)), ostatne = zamk.filter(h => h !== dalsia);
   let i = 0;
@@ -9097,14 +9097,13 @@ function hryZoznam() {
   return `<div class="ihrisko">
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
     ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} ${slovoHviezdy(bodyUbudlo())} ${[2, 3, 4].includes(bodyUbudlo()) ? 'spia' : 'spí'}. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
-    ${hlOk || !ok.length ? hlavne : ''}
+    ${hlavneHry(vsetky, mam)}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
       <span class="hr-obr">${OBR_HRY[hore.id]}</span>
       <span class="inf"><b>${hore.n}</b>${r0 != null ? `<span class="st">${ikn("pohar")}${rekordText(hore.id, r0).replace(" hneď správne", "").replace(" správne", "")}</span>` : '<span class="pec" style="--pc:var(--link)">Nová</span>'}</span>
       <span class="hraj-v">${ikn('hraj')}</span></button>` : ''}
     ${ok.some(h => h !== hore) ? `<div class="dlazdice">${ok.filter(h => h !== hore).map(dlazdica).join('')}</div>` : ''}
-    ${hlOk || !ok.length ? '' : hlavne}
     ${dalsia ? `<button class="karta dalsia-hra" data-hra="${dalsia.id}" aria-label="Ďalšia hra ${esc(dalsia.n)}, chýba ${dalsia.cena - st.body}"><span class="zal">Ďalšia hra</span>
       <span class="hr-obr">${OBR_HRY[dalsia.id]}</span>
       <span class="inf"><b>${dalsia.n}</b><span class="pruh"><i style="width:${Math.max(6, Math.min(100, Math.round(st.body / dalsia.cena * 100)))}%"></i></span><small>Chýba ${dalsia.cena - st.body} ${slovoHviezdy(dalsia.cena - st.body)} z učenia</small></span>
@@ -16627,7 +16626,7 @@ const DedZivot = {
       const [ox, oy] = P.o === 0 ? [(M.e - e._b.x) / e._b.w, (M.f - e._b.y) / e._b.h] : P.o ? [((b.x + b.w * (M.a < 0 ? 1 - P.o[0] : P.o[0])) - e._b.x) / e._b.w, ((b.y + b.h * P.o[1]) - e._b.y) / e._b.h] : [.5, 1];
       e.style.transformOrigin = `${(ox * 100).toFixed(2)}% ${(oy * 100).toFixed(2)}%`; this.hyb(e, P.k, q, { duration: P.d, delay: i * 90, easing: P.e || 'ease-in-out' }); beh.ms = Math.max(beh.ms, P.d + i * 90);
       if (!rod) { beh.skryte.push(n); n.style.opacity = 0; const R = P.o === 0 ? Math.max(b.w, b.h) * .12 : 6; pridajZonu({ x: b.x - R, y: b.y - R, w: b.w + 2 * R, h: b.h + 2 * R }); } });
-    if (zona) this.zakry(beh, el, zona, nahore);
+    if (zona) { beh.zona = zona; this.zakry(beh, el, zona, nahore); }
   },
   // ---------- domčeky žijú ----------
   // skutočný okraj prvku na obrazovke (aj s otočením) v jednotkách scény
@@ -16641,7 +16640,8 @@ const DedZivot = {
     casti.forEach(([c, p, od = 0]) => [...koren.querySelectorAll('.' + (c === 'vrtula' ? '' : 'dv-') + c)].forEach((n, i) => { const P = DED_ZIVE[p] || DED_POHYBY[p]; uz.set(n, [P, od + i * (P.r || 0)]); }));
     // za kresbou domčeka ide ešte tráva v päte, chodník a schody
     const za = n => { const v = []; while (n = n.nextElementSibling) v.push(n); return v; };
-    [...koren.children, ...za(koren), ...za(koren.parentNode).filter(x => x !== el && el.contains(x))].forEach(c => { const moje = [...uz.keys()].filter(n => c === n || c.contains(n));
+    const plocho = c => !uz.has(c) && [...uz.keys()].some(n => c.contains(n)) ? [...c.children].flatMap(plocho) : [c]; // časť v ďalšom obale (vrtuľa mlyna a jej os)
+    [...koren.children, ...za(koren), ...za(koren.parentNode).filter(x => x !== el && el.contains(x))].flatMap(plocho).forEach(c => { const moje = [...uz.keys()].filter(n => c === n || c.contains(n));
       if (moje.length) { kus = null; moje.forEach(n => { const [P, od] = uz.get(n), o = this.okraj(n), a = Math.max(...P.k.map(x => Math.hypot(x[1] || 0, x[2] || 0))) * K.s, u = P.o === 0 ? 1 : Math.max(...P.k.map(x => Math.abs(x[3] || 0) / 57 + Math.max(0, (x[4] || 1) - 1, (x[5] || 1) - 1))); Z.push(this.okraj(n, 3 * K.s + a + Math.max(o.w, o.h) * Math.min(1, u))); kroky.push([n, P, od]); }); }
       else if (Z.length) { const o = this.okraj(c, 1.6 * K.s); if (Z.some(z => this.cez(z, o))) { Z.push(o); if (!kus) kroky.push([kus = []]); kus.push(c); } } });
     kroky.forEach(([n, P, od]) => {
