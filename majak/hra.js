@@ -71,7 +71,7 @@ const Majak = (() => {
 
   // výmena obrazovky: krátke priblíženie cez svetlo
   function obrazovka(meno, html, po, spat) {
-    K.casy.forEach(clearTimeout); K.casy = []; if (K.stop) { K.stop(); K.stop = null; } K.znak = {}; K.scr = meno; K.spat = spat || null; K.B = null; Hlas.stop(); K.el.dataset.scr = meno; pl().innerHTML = html; if (po) po();
+    K.casy.forEach(clearTimeout); K.casy = []; if (K.stop) { K.stop(); K.stop = null; } K.znak = {}; K.scr = meno; K.kolo = veci().kolo; K.spat = spat || null; K.B = null; Hlas.stop(); zrusRuku(); K.el.dataset.scr = meno; pl().innerHTML = html; if (po) po();
     animuj(pl(), [{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], 260); const h = q('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
   // iskry okolo miesta (v bodoch obrazovky): kruh svetla a päť hviezdičiek
@@ -85,15 +85,17 @@ const Majak = (() => {
   function bublina(kto, text, tl = '', x = {}) {
     const b = q('.x-majak-bub'); if (b) b.remove(); const el = document.createElement('div'); el.className = 'x-majak-bub' + (x.trieda ? ' ' + x.trieda : ''); el.setAttribute('role', 'status');
     el.innerHTML = `<span class="x-majak-kto">${kto === 'm' ? mudra(x.vyraz || 'radost') : svgPl('-50 -112 100 118', (x.mlada ? ZV.mlada : ZV.zviera)(kto, 0, 0, 1, x.e == null ? 1 : x.e))}</span><div><p>${esc(text)}</p>${tl ? `<div class="x-majak-tlac">${tl}</div>` : ''}</div>${btn('citaj', ikn('zvuk'), 'aria-label="Prečítať"', 'x-majak-tl x-majak-maly')}${x.zostan || tl ? '' : btn('zavribub', ikn('zavriet'), 'aria-label="Zavrieť"', 'x-majak-tl x-majak-maly')}`;
-    el.dataset.t = text; pl().appendChild(el); animuj(el, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); if (K.mala && x.citaj !== false && Zvuk.on && Hlas.hovori === false && S.get('x-majak-hlas', false)) Hlas.citaj(text);
+    el.dataset.t = text; pl().appendChild(el); animuj(el, [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); precitaj(text);
   }
-  const zavriBub = () => { const b = K && q('.x-majak-bub'); if (b) b.remove(); };
+  // menšia verzia číta sama, len keď je zapnutý zvuk a zariadenie má slovenský hlas
+  function precitaj(t) { if (!K.mala || !Zvuk.on || typeof hlasSk !== 'function' || !hlasSk()) return; Hlas.stop(); Hlas.citaj(t); }
+  const zavriBub = () => { const b = K && q('.x-majak-bub'); if (b) { b.remove(); if (Hlas.hovori) Hlas.stop(); } };
 
   /* ---------- mapa oblohy ---------- */
   const POZ = { v: [[24, 12], [76, 11], [22, 60], [78, 60], [25, 86], [75, 87]], s: [[14, 25], [32, 60], [13, 78], [68, 60], [86, 25], [87, 78]] };
   function mapa(zMiesta) {
     const m0 = 'k' + veci().kolo, n = pocetO(), sv = ma('maj'), dalsi = rad(6).find(i => !hotO(i)), lodKde = zMiesta != null ? zMiesta : dalsi === undefined ? -1 : dalsi, vsetky = n === 6;
-    const html = `${obloha(1, sv)}${nadpis('Stratený maják', btn('velkost', `<span>${K.mala ? 'Menšia' : 'Väčšia'}</span>`, `aria-label="${K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'}"`, 'x-majak-tl x-majak-siroke') + (sv ? btn('kolo', ikn('znova'), 'aria-label="Nové kolo"') : '') + btn('poklady', svgPl('-34 -34 68 68', ZV.poklad(4, 1, 0, 0, 1)), 'aria-label="Poklady"'))}
+    const html = `${obloha(1, sv)}${nadpis('Stratený maják', btn('velkost', `<span>${K.mala ? 'Menšia' : 'Väčšia'}</span>`, `aria-label="${K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'}"`, 'x-majak-tl x-majak-siroke') + (sv ? btn('pytaj', ikn('znova'), 'aria-label="Nové kolo"') : '') + btn('poklady', svgPl('-34 -34 68 68', ZV.poklad(4, 1, 0, 0, 1)), 'aria-label="Poklady"'))}
       <div class="x-majak-mapa">${rad(6).map(o => { const h = hotO(o), ot = otvoreny(o), z = HL.filter(k => ma(okl(o, k))).length; return btn('ostrov-' + o, `${svgPl('0 0 480 520', ostrov(o, { mapa: true }))}${h ? svgPl('-40 -44 80 80', svetielko(0, 0, 1, SVF[o]), 'x-majak-odznak') : ''}<b>${OST[o].n}</b>${ot && !h && z ? `<i>${rad(3).map(i => `<u class="${i < z ? 'on' : ''}"></u>`).join('')}</i>` : ''}`, `style="--p:${o}" aria-label="${OST[o].n}${h ? ', hotový' : ot ? '' : ', ešte v hmle'}"`, `x-majak-ost${h ? ' hotovy' : ot ? ' otvoreny' : ' hmla'}`); }).join('')}
       ${btn('majak', svgPl('0 0 480 520', ZV.majak(sv ? 6 : n)), `aria-label="Maják, ${n} zo 6 svetiel"`, `x-majak-ost x-majak-maj${vsetky && !sv ? ' caka' : ''}`)}${lodKde >= 0 && !sv ? `<div class="x-majak-lod" data-o="${lodKde}">${svgPl('-130 -160 250 220', ZV.lod())}</div>` : ''}</div>`;
     obrazovka('mapa', html, () => { rozloz(); ambient(-1); });
@@ -110,9 +112,9 @@ const Majak = (() => {
   }
   function lodNa(l, o) { const e = K.el.querySelectorAll('.x-majak-ost')[o]._s, v = e[2] * .5, w = q('.x-majak-mapa').clientWidth; l.style.width = f1(v) + 'px'; const x = Math.max(v / 2 + 2, e[0] - e[2] * .3), y = e[1] - e[2] * .3; l.style.transform = `translate(${f1(x)}px, ${f1(y)}px) translate(-50%, -50%)`; }
   function naOstrov(o) {
-    if (!otvoreny(o)) { const el = K.el.querySelectorAll('.x-majak-ost')[o]; animuj(el, [{ transform: 'translate(-50%,-50%)' }, { transform: 'translate(-52%,-50%)' }, { transform: 'translate(-48%,-50%)' }, { transform: 'translate(-50%,-50%)' }], 260); hraj('mj-nie'); bublina('m', 'Tento ostrov je ešte v hmle. Najprv prines svetlo z bližšieho.', '', { vyraz: 'premysla' }); return; }
+    if (!otvoreny(o)) { const el = K.el.querySelectorAll('.x-majak-ost')[o]; animuj(el, [{ transform: 'none' }, { transform: 'translateX(-2%)' }, { transform: 'translateX(2%)' }, { transform: 'none' }], 260); hraj('mj-nie'); bublina('m', 'Tento ostrov je ešte v hmle. Najprv prines svetlo z bližšieho.', '', { vyraz: 'premysla' }); return; }
     const l = q('.x-majak-lod'); zavriBub(); hraj('mj-vietor'); const uz = !tri(o) && HL.some(h => ma(okl(o, h))) || hotO(o) || tri(o);
-    if (l) { if (l.dataset.o !== String(o)) l.dataset.o = o; l.classList.add('leti'); lodNa(l, o); } cas(() => uz && ma('let' + (o + 1)) ? otvorOstrov(o) : letNa(o), tiche() ? 0 : 620);
+    if (l) { if (l.dataset.o !== String(o)) l.dataset.o = o; l.classList.add('leti'); lodNa(l, o); } cas(() => uz && ma('let' + (o + 1)) && !(hotO(o) && !pokladTeraz(o, 1)) ? otvorOstrov(o) : letNa(o), tiche() ? 0 : 620);
   }
 
   /* ---------- let vzducholoďou ---------- */
@@ -195,8 +197,13 @@ const Majak = (() => {
     const html = `${obloha(2 + o, f)}${nadpis(OST[o].n, `<span class="x-majak-kusky">${rad(4).map(i => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</span>`)}<div class="x-majak-ostrov" style="--sv:${n}"><div class="x-majak-ram">
       ${svgPl('0 0 480 520', ostrov(o), 'x-majak-krajina')}${svgPl('0 0 480 520', `<g class="x-majak-k" data-k="o">${ZV.zviera(o, M.o[0], M.o[1] - 8, .74, f ? 2 : 1)}</g>${b ? `<g class="x-majak-k" data-k="b">${ZV.mlada(o, M.o[0] + 46, M.o[1] - 1, .5, 2)}</g>` : ''}${HL.concat('f').map(k => `<g class="x-majak-zn" data-k="${k}">${znacka(...Zp[k], k)}</g>`).join('')}<g data-k="skr"></g>`, 'x-majak-vrch')}
       ${HL.map((k, i) => spot(M[k][0], M[k][1] - 22, 'had-' + k, `Hádanka ${i + 1}${ma(okl(o, k)) ? ', hotová' : ''}`, 88)).join('')}${spot(240, 150, 'had-f', f ? 'Finále, hotové' : h3 && b ? 'Finále ostrova' : 'Finále, zatiaľ zamknuté', 120)}${M.s.map(([x, y], i) => spot(x, y - 14, 'skrys-' + i, 'Pozrieť do úkrytu', 62)).join('')}${spot(M.o[0], M.o[1] - 44, 'obyv', ZV.MENA[o], 78)}</div></div>`;
-    obrazovka('ostrov', html, () => { K.o = o; ambient(o); }, () => mapa(o));
+    obrazovka('ostrov', html, () => { K.o = o; ambient(o); if (h3 && !b) napoveda(o, sk.b); }, () => mapa(o));
     if (po) cas(po, 350); else cas(() => povedz(o), 450);
+  }
+  // hľadanie mláďaťa: po chvíli sa úkryt pohne, neskôr naň ukáže ruka (menšia verzia skôr)
+  function napoveda(o, i, n = 0) {
+    cas(() => { if (ma(okl(o, 'b'))) return; const el = q(`.x-majak-krajina [data-k="s${i}"]`), [x, y] = MIESTA.s[i], b = stredEl(q(`[data-x="majak:skrys-${i}"]`)); if (el) { el.style.transformOrigin = `${x}px ${y}px`; animuj(el, [{ transform: 'none' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], 360, { iterations: 2 }); } hraj('mj-pipi');
+      if (n >= (K.mala ? 1 : 2) || tiche()) { zrusRuku(); const d = document.createElement('div'); d.innerHTML = ZV.ruka(); const r = d.firstElementChild; K.el.appendChild(r); r.style.transform = `translate(${f1(b[0])}px, ${f1(b[1])}px)`; animuj(r, [{ transform: `translate(${f1(b[0])}px, ${f1(b[1] + 22)}px)`, opacity: 0 }, { transform: `translate(${f1(b[0])}px, ${f1(b[1])}px)`, opacity: 1 }], 400); cas(zrusRuku, 3000); } napoveda(o, i, n + 1); }, K.mala ? 6000 : 15000);
   }
   function povedz(o) {
     const n = HL.filter(h => ma(okl(o, h))).length, b = ma(okl(o, 'b')), f = hotO(o); if (f) { const v = ma(okl(o, 'v')); return bublina(o, REC[o].d, (v ? '' : btn('had-v', K.mala ? 'Ešte jedna' : 'Ťažšia výzva', '', 'btn')) + btn('domov', 'Letíme ďalej', '', 'btn dve'), { e: 2 }); }
@@ -215,7 +222,7 @@ const Majak = (() => {
   /* ---------- hádanka ---------- */
   function otvorHadanku(o, h, obnova) {
     if (h === 'f' && !(tri(o) && ma(okl(o, 'b'))) && !hotO(o)) { hraj('mj-nie'); return bublina(o, tri(o) ? REC[o].b : 'Tu je svetlo. Najprv mi pomôž s tromi hádankami.', '', { e: 1 }); }
-    if (h === 'v' && !hotO(o)) return; const kolo = veci().kolo, znova = !!ma(okl(o, h)), zr = znova ? (obnova && obnova.zr) || Date.now() % 1e6 : 0, X = hadanka(K.dieta + (zr ? '*' + zr : ''), kolo, o, h, K.mala);
+    if (h === 'v' && !hotO(o)) return; const kolo = veci().kolo, znova = !!ma(okl(o, h)), zr = obnova ? obnova.zr || 0 : znova ? Date.now() % 1e6 || 1 : 0, X = hadanka(K.dieta + (zr ? '*' + zr : ''), kolo, o, h, K.mala);
     const B = { ...X, o, h, zr, znova, mala: K.mala, tiche: tiche(), hist: obnova && Array.isArray(obnova.hist) ? obnova.hist : [], hraj, cas, v: null, casT: Date.now() }; if (B.hist.length) B.s = obnova.s; const u = U[B.druh];
     const text = !B.mala && u.textL && (B.druh !== 'prudy' || B.z.lampy.length) && (B.druh !== 'suhvezdie' || B.z.e.some(e => e[2] > 1)) && (B.druh !== 'kruhy' || B.z.spoj.some(x => x.length)) || B.druh === 'prudy' && B.z.lampy.length ? u.textL : u.text;
     const html = `<div class="x-majak-pozadie x-majak-poz${o}">${svgPl('0 0 1000 1000', pozadie(o), '', 'xMidYMid slice')}</div>${nadpis(h === 'v' ? 'Výzva' : h === 'f' ? 'Finále' : OST[o].n, btn('citajulohu', ikn('zvuk'), 'aria-label="Prečítať úlohu"'))}
@@ -223,7 +230,7 @@ const Majak = (() => {
       <footer class="x-majak-dole">${btn('krokspat', `${ikn('znova')}<span>Krok späť</span>`, 'aria-label="O krok späť"')}${btn('odznova', `${ikn('zavriet')}<span>Odznova</span>`, 'aria-label="Odznova"')}${btn('pomoc', `${mudra('zvedava')}<span>Pomôž mi</span>`, 'aria-label="Pomoc od Múdrej"', 'x-majak-tl x-majak-pomoc')}</footer>`;
     obrazovka('hadanka', html, () => { K.B = B; B.text = text; vykresli(); pridajDotyk(); ambient(o); uloz(); }, () => otvorOstrov(o)); K.o = o;
     // ukážka ťahu: menšia vždy na začiatku, väčšia pri prvom stretnutí s druhom hádanky
-    const vid = S.get('x-majak-vid-' + K.dieta, []); if (!B.hist.length && (B.mala || !vid.includes(B.druh))) cas(() => rukaUkaz(1), 900); if (!vid.includes(B.druh)) S.set('x-majak-vid-' + K.dieta, [...vid, B.druh]); necinnost();
+    const vid = S.get('x-majak-vid-' + K.dieta, []); if (!B.hist.length && (B.mala || !vid.includes(B.druh))) cas(() => rukaUkaz(1), 900); if (!vid.includes(B.druh)) cas(() => precitaj(text), 400); if (!vid.includes(B.druh)) S.set('x-majak-vid-' + K.dieta, [...vid, B.druh]); necinnost();
   }
   // pozadie hádanky: zblízka z krajiny ostrova, rozmazané svetlom
   const pozadie = o => { const [a, b, t] = OST[o].P.s, [v] = OST[o].P.v; const r = nahoda('poz' + o); return `<rect width="1000" height="1000" fill="${b}"/><g fill="${t}" opacity=".5">${rad(9).map(i => `<path d="M${i * 130 - 60} 1000L${i * 130 - 20 + r.o(-20, 20)} ${r.o(520, 760)}L${i * 130 + 60} ${r.o(420, 640)}L${i * 130 + 130} 1000Z"/>`).join('')}</g><g fill="${a}" opacity=".5">${rad(8).map(i => `<path d="M${i * 150 - 80} 0L${i * 150 - 30} ${r.o(120, 260)}L${i * 150 + 30} ${r.o(60, 160)}L${i * 150 + 80} 0Z"/>`).join('')}</g>${ziara(500, 430, 520, v, .6)}<g transform="translate(-260 60) scale(3.2)" opacity=".3">${ostrov(o, { mapa: true })}</g><rect y="560" width="1000" height="440" fill="${b}" opacity=".45"/><path d="M0 1000V905Q120 868 250 900T520 890T780 902T1000 880V1000Z" fill="${OST[o].P.v[1]}" stroke="var(--mj-o)" stroke-width="5"/><path d="M0 918Q120 882 250 914T520 904T780 916T1000 894" fill="none" stroke="${v}" stroke-width="8" opacity=".8"/>`; };
@@ -309,7 +316,7 @@ const Majak = (() => {
       case 'ostrov': return naOstrov(+i); case 'majak': zavriBub(); return majak(); case 'poklady': return poklady(); case 'velkost': K.mala = !K.mala; S.set('x-majak-mala-' + K.dieta, K.mala); lokDaj({ h: null }); { const b = q('[data-x="majak:velkost"]'); b.firstChild.textContent = K.mala ? 'Menšia' : 'Väčšia'; b.setAttribute('aria-label', K.mala ? 'Menšia verzia, prepnúť na väčšiu' : 'Väčšia verzia, prepnúť na menšiu'); } return bublina('m', K.mala ? 'Menšia verzia: kratšie hádanky a viac pomoci.' : 'Väčšia verzia: viac krokov a ťažšie výzvy.');
       case 'zavribub': return zavriBub(); case 'citaj': return Hlas.citaj(q('.x-majak-bub').dataset.t); case 'citajulohu': return Hlas.citaj(K.B.text); case 'preskoc': daj('let' + (K.L && K.letO + 1 || 1)); return otvorOstrov(K.letO); case 'krok': if (K.let.krok < 2) return pokojnyLet(K.let.o, K.let.krok + 1); daj('let' + (K.let.o + 1)); return otvorOstrov(K.let.o);
       case 'bublpokl': poklad(K.let.o, 1); hraj('mj-poklad'); toast('Poklad: ' + OST[K.let.o].poklad[1]); return pokojnyLet(K.let.o, 1); case 'had': return otvorHadanku(K.o, i); case 'skrys': return skrys(+i); case 'obyv': { const e = q('[data-k="o"]'); animuj(e, [{ transform: 'none' }, { transform: 'translateY(-14px)' }, { transform: 'none' }], 320); hraj('mj-pipi'); return povedz(K.o); }
-      case 'domov': return mapa(K.o); case 'naostrov': return otvorOstrov(K.o); case 'este': return otvorHadanku(K.o, K.B.h); case 'krokspat': return krokSpat(); case 'odznova': { const B = K.B; if (B.zamok || !B.hist.length) return; B.s = B.hist[0]; B.s = D[B.druh].start(B.z); B.hist = []; B.pl = null; B.v = B.druh === 'zrkadlo' ? 1 : null; U[B.druh].obnov(B); uloz(); return tlacidla(); } case 'pomoc': return pomoc(); case 'sv': return vlozSvetlo(+i); case 'kolo': return noveKolo(); case 'namapu': return mapa();
+      case 'domov': return mapa(K.o); case 'naostrov': return otvorOstrov(K.o); case 'este': return otvorHadanku(K.o, K.B.h); case 'krokspat': return krokSpat(); case 'odznova': { const B = K.B; if (B.zamok || !B.hist.length) return; B.s = B.hist[0]; B.s = D[B.druh].start(B.z); B.hist = []; B.pl = null; B.v = B.druh === 'zrkadlo' ? 1 : null; U[B.druh].obnov(B); uloz(); return tlacidla(); } case 'pomoc': return pomoc(); case 'sv': return vlozSvetlo(+i); case 'kolo': return noveKolo(); case 'pytaj': return bublina('m', 'Začneme nové kolo? Ostrovy budú mať iné hádanky, poklady ti ostanú.', btn('kolo', 'Nové kolo', '', 'btn') + btn('zavribub', 'Zatiaľ nie', '', 'btn dve'), { vyraz: 'zvedava' }); case 'namapu': return mapa();
     }
   }
   // Späť: v hádanke na ostrov, z ostrova na mapu, z mapy von (vráti false)
@@ -324,7 +331,8 @@ const Majak = (() => {
   }
   function zavri() { if (!K) return; const k = K; if (k.stop) k.stop(); k.casy.forEach(clearTimeout); k.poZavreti(); k.el.remove(); K = null; document.body.classList.remove('x-majak-v'); Hlas.stop(); }
   // z účtu prišiel postup z iného zariadenia: mapa a ostrov sa prekreslia, rozohraná hádanka ostáva
-  function zmena() { if (!K) return; if (K.dieta !== st.dietaId) return zavri(); if (K.scr === 'mapa' && !q('.x-majak-bub')) { const sig = JSON.stringify(veci().s); if (K.sig !== sig) { if (K.sig) mapa(); K.sig = sig; } } }
+  function zmena() { if (!K) return; if (K.dieta !== st.dietaId) return zavri(); if (K.kolo !== veci().kolo) { S.set(lokKluc(), { kolo: veci().kolo, uvod: 1 }); return mapa(); } // nové kolo začalo na inom zariadení
+    if (K.scr === 'mapa' && !q('.x-majak-bub')) { const sig = JSON.stringify(veci().s); if (K.sig !== sig) { if (K.sig) mapa(); K.sig = sig; } } }
   const _let = letNa; letNa = o => { K.letO = o; _let(o); }; // eslint-disable-line no-func-assign
   return { otvor, zavri, klik, spat, zmena, get bezi() { return !!K; }, // stav a najbližší ťah pre skúšky
     skuska: { get K() { return K; }, dalej() { const B = K.B; if (!B || B.zamok) return null; const t = plan()[0]; if (!t) return null; if (t.spat) return { spat: 1 }; const G = U[B.druh].gesto(B, t), b = K.el.getBoundingClientRect(), m = (G.tah || G.tuky).map(naObr).map(([x, y]) => [x + b.left, y + b.top]); return G.tah ? { tah: m } : { tuky: m }; } } };
