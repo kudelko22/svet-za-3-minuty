@@ -9,7 +9,7 @@ SvetomX.cast('dedinka', {
 
 const XDed = {
   // nočná tabuľka so znakom na začiatku prémiových vecí: hovorí, čo to je, nič neponúka
-  tabula() { return `<div class="x-dedinka-tab">${xNebo(320, 120, 3, 22)}<span>${SvetomX.logo('x-dedinka-logo')}<small>Vzácne veci do Dedinky</small></span></div>`; },
+  tabula() { return `<div class="x-dedinka-tab">${xNebo(320, 120, 180, 22)}<span>${SvetomX.logo('x-dedinka-logo')}<small>Vzácne veci do Dedinky</small></span></div>`; },
   znak() { return SvetomX.znak('x-dedinka-roh'); }, // zlatý znak v rohu karty
 
   // pohyby častí po ťuknutí (tvar ako DED_POHYBY: d = trvanie, o = bod otáčania, k = [čas, x, y, otočenie, šírka, výška])
@@ -39,7 +39,7 @@ const XDed = {
   reakcie: {
     'x-hrad': { c: [['vlajka', 'vlajka']], e: [['okna', 160], ['iskry', 0, -118]], z: 'oslava-mala' }, 'x-strom-dom': { c: [['zi-vedro', 'x-visi'], ['zi-rebrik', 'x-vlaj']], e: [['okna', 200], ['jablko', 27, -86]], z: 'krid' },
     'x-hvezdaren': { c: [['zi-tubus', 'x-tubus'], ['zi-planety', 'x-planety']], e: [['okna', 220], ['iskry', 24, -92]], z: 'star' }, 'x-mlyn': { c: [['vrtula', 'toc']], e: [['okna', 200]], z: 'whoosh' },
-    'x-zahrada': { e: [['okna', 220], ['motyl', -30, -44], ['motyl', 26, -48, 2]], z: 'iskra' }, 'x-cajnik': { t: 'dom', c: [['zi-para', 'x-para']], e: [['okna']], z: 'boing' }, 'x-kolotoc': { c: [['zi-kon', 'x-kon'], ['vlajka', 'vlajka']], e: [['okna', 200]], z: 'cink' },
+    'x-zahrada': { e: [['svetlo', -34, -20, 13], ['svetlo', 0, -46, 15], ['svetlo', 34, -20, 13], ['motyl', -30, -44], ['motyl', 26, -48, 2]], z: 'iskra' }, 'x-cajnik': { t: 'dom', c: [['zi-para', 'x-para']], e: [['okna']], z: 'boing' }, 'x-kolotoc': { c: [['zi-kon', 'x-kon'], ['vlajka', 'vlajka']], e: [['iskry', 0, -84]], z: 'cink' },
     'x-vodopad': { c: [['zi-prud', 'x-prud'], ['zi-prud2', 'x-prud']], e: [['kvapky', 2, -10, 1], ['ryba', -14, -2, .7]], z: 'pop' }, 'x-vzducholod': { c: [['zi-lod', 'x-lod']], z: 'whoosh' }, 'x-hniezdo': { c: [['zi-drak', 'x-drak']], e: [['iskry', 0, -66]], z: 'boing' },
     'x-most': { c: [['zi-lampiony', 'x-vlaj']], e: [['svetlo', -27, -26, 13], ['svetlo', -9, -32, 13], ['svetlo', 9, -32, 13], ['svetlo', 27, -26, 13]], z: 'okno' }, 'x-strom-priani': { c: [['zi-priania', 'x-vlaj']], e: [['iskry', 0, -34], ['listy', 0, -46, 'var(--dv-ruzova)']], z: 'star' },
     'x-huby': { t: 'skok', e: [['svetlo', 10, -24, 20], ['svetlo', -10, -16, 16]], z: 'boing' }, 'x-lampa': { c: [['zi-mesiac', 'x-visi']], e: [['svetlo', 13, -39, 24]], z: 'okno' }, 'x-lavicka': { t: 'dom', e: [['srdce']], z: 'tap' }, 'x-lev': { t: 'dom', e: [['iskry', -2, -60]], z: 'star' },
@@ -50,7 +50,7 @@ const XDed = {
   },
   // čo sa samo jemne pohne (naraz tri, v noci dve veci; strieda to DedZivot.pokoj)
   pokoj: {
-    'x-hrad': { c: [['vlajka', 'vlnka']], okna: 1 }, 'x-strom-dom': { c: [['zi-vedro', 'x-visi-t']], okna: 1 }, 'x-hvezdaren': { c: [['zi-tubus', 'x-tubus-t']] }, 'x-mlyn': { c: [['vrtula', 'pomaly']] }, 'x-zahrada': { e: ['okna', 260] }, 'x-cajnik': { c: [['zi-para', 'x-para-t']], okna: 1 },
+    'x-hrad': { c: [['vlajka', 'vlnka']], okna: 1 }, 'x-strom-dom': { c: [['zi-vedro', 'x-visi-t']], okna: 1 }, 'x-hvezdaren': { c: [['zi-tubus', 'x-tubus-t']] }, 'x-mlyn': { c: [['vrtula', 'pomaly']] }, 'x-zahrada': { e: ['svetlo', 0, -46, 15] }, 'x-cajnik': { c: [['zi-para', 'x-para-t']], okna: 1 },
     'x-kolotoc': { c: [['zi-kon', 'x-kon-t']] }, 'x-vodopad': { c: [['zi-prud', 'x-prud-t'], ['zi-prud2', 'x-prud-t', 300]] }, 'x-vzducholod': { c: [['zi-lod', 'x-lod-t']] }, 'x-hniezdo': { c: [['zi-chvost', 'x-chvost-t']] }, 'x-most': { c: [['zi-lampiony', 'x-visi-t']] },
     'x-strom-priani': { c: [['zi-priania', 'x-visi-t']] }, 'x-lampa': { c: [['zi-mesiac', 'x-visi-t']] }, 'x-kupalisko': { c: [['zi-vtak', 'x-vtak-t'], ['zi-vtak2', 'x-vtak-t', 700]] },
     'ladovy-palac': { e: ['okna', 260] }, 'sane': { c: [['zi-lampas', 'x-visi-t']] }, 'sapito': { c: [['vlajka', 'vlnka']] }, 'balonovy-obluk': { c: [['zi-stuhy', 'x-visi-t']] }, 'strom-masiek': { c: [['zi-masky', 'x-visi-t']] }, 'vodny-mlyncek': { c: [['zi-koleso', 'pomaly']] }, 'strom-s-hniezdom': { c: [['zi-vtacik', 'x-vtak-t']] },
@@ -59,6 +59,7 @@ const XDed = {
   pripoj() { Object.assign(DED_POHYBY, this.pohyby); Object.assign(DED_ZIVE, this.zive); Object.assign(DED_REAKCIE, this.reakcie); Object.assign(DED_POKOJ, this.pokoj); this.svieti.forEach(k => DS_SVIETI.add(k)); this.stena.forEach(k => DST_NA_STENU.add(k)); },
 
   // ---------- izba: ťuk na prémiový nábytok ----------
+  // Celá vec sa hýbe cez obal: kresba (.dv) má svoju polohu v atribúte transform a animácia by ju prepísala.
   // [trieda časti alebo '' = celá vec, trvanie, bod otáčania, kroky]; kroky sú hodnoty transform v jednotkách kresby
   izba: {
     'x-postel': { z: 'boing', p: [['', 700, '50% 100%', ['none', 'scale(1.05, .93)', 'scale(.97, 1.05)', 'scale(1.02, .98)', 'none']]] },
@@ -69,7 +70,7 @@ const XDed = {
   },
   tukIzba(kl, el) {
     const v = Dedinka.vec(kl), r = v && this.izba[v[0]]; if (!r) return false; Zvuk.play(r.z);
-    if (!tiche) r.p.forEach(([c, d, o, k]) => el.querySelectorAll(c ? '.dv-zi-' + c : '.dv').forEach(n => { if (!n.animate || (n.getAnimations && n.getAnimations().length)) return; n.style.transformBox = 'fill-box'; n.style.transformOrigin = o; n.animate(k.map(t => ({ transform: t })), { duration: d, easing: 'ease-in-out' }); }));
+    if (!tiche) r.p.forEach(([c, d, o, k]) => (c ? [...el.querySelectorAll('.dv-zi-' + c)] : [el]).forEach(n => { if (!n.animate || (n.getAnimations && n.getAnimations().length)) return; n.style.transformBox = 'fill-box'; n.style.transformOrigin = o; n.animate(k.map(t => ({ transform: t })), { duration: d, easing: 'ease-in-out' }); }));
     return true;
   },
 };

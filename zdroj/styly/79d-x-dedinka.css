@@ -21,4 +21,9 @@
 @media (orientation: landscape) and (min-width: 470px) { .x-dedinka-tab { grid-column: 1 / -1; width: auto; height: 84px; } .x-dedinka-tab > span { gap: 4px; } }
 @media (orientation: landscape) and (max-height: 520px) { .x-dedinka-tab { height: 62px; } .x-logo.x-dedinka-logo { --ls: 1.2rem; } }
 @media (max-height: 700px) and (orientation: portrait) { .x-dedinka-tab { height: 102px; width: 170px; } .x-logo.x-dedinka-logo { --ls: 1.35rem; } }
-@media (max-width: 430px) and (orientation: portrait) { .x-dedinka-chip b { letter-spacing: -.03em; } .dst-sk button.x-dedinka-chip { font-size: .7rem; } }
+/* s batohom a Svetom X je štítkov sedem: menšie písmo, aby sa názvy nedotýkali okrajov */
+.dst-sk button.x-dedinka-chip { flex-shrink: 0; padding-inline: 5px; }
+.dst-sk button.x-dedinka-chip b { letter-spacing: -.03em; }
+.dst-sk button:first-child:nth-last-child(7), .dst-sk button:first-child:nth-last-child(7) ~ button { font-size: .7rem; padding-inline: 2px; letter-spacing: -.02em; }
+.dst-sk button:first-child:nth-last-child(7) ~ button.x-dedinka-chip { padding-inline: 5px; }
+@media (max-width: 374px) { .dst-sk button:first-child:nth-last-child(7), .dst-sk button:first-child:nth-last-child(7) ~ button { font-size: .64rem; } }

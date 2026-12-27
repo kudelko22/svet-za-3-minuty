@@ -23,6 +23,10 @@ module.exports = (A, ok) => {
     if (B.XDed.izba[id]) B.XDed.izba[id].p.forEach(([c]) => ok(`časť izby ${c} ${id}`, !c || zakl.includes('dv-zi-' + c)));
     if (v.sk === 'domcek') ok('dvere ' + id, Number.isFinite(K.dvereX(id)));
   }
+  // okná sa po ťuku rozsvietia celou plochou: veľké sklo (skleník, rozeta) sa do toho nesmie počítať, inak žltá zaleje celú stavbu
+  for (const v of V) if (/"okna"/.test(JSON.stringify([B.DED_REAKCIE[v.id], B.DED_POKOJ[v.id]])) || (B.DED_POKOJ[v.id] || {}).okna) for (const [, w] of (K.telo ? K.telo(v.id) : K.svg(v.id, {})).matchAll(/<path d="M(-?[\d.]+ -?[\d.]+[^"]*)"[^>]*fill="var\(--dv-okno\)"/g)) ok('okno nie je pol stavby ' + v.id, (w.match(/M/g) || []).length === 0 && w.length < 60, w);
+  // izba: kresba má polohu v atribúte transform, preto sa smie hýbať len jej časť alebo obal
+  ok('izba: celá vec sa hýbe cez obal, nie cez .dv', !/'\.dv'/.test(String(B.XDed.tukIzba)));
   ok('dedinka: v noci svietia lampa, most a huby', ['x-lampa', 'x-most', 'x-huby'].every(k => B.DS_SVIETI.has(k))); ok('dedinka: okno do vesmíru patrí na stenu', B.DST_NA_STENU.has('x-okno'));
 
   // --- obchod: s X sa kupuje, bez X je vec pokojne zamknutá, po skončení X ostáva dieťaťu ---
