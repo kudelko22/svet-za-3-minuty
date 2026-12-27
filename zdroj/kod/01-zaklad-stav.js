@@ -44,8 +44,8 @@ const Rezim = {
     if (!d || !d.dataset) return noc;
     if (noc) d.dataset.rezim = 'mesacny'; else delete d.dataset.rezim;
     try {
-      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', noc ? '#1C1A44' : '#FBF6EE');
-      const b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b && b.setAttribute) b.setAttribute('content', noc ? 'black-translucent' : 'default');
+      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', d.classList && d.classList.contains('x-ocel') ? (noc ? '#0A0C16' : '#171B30') : noc ? '#1C1A44' : '#FBF6EE');
+      const b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b && b.setAttribute) b.setAttribute('content', noc || (d.classList && d.classList.contains('x-ocel')) ? 'black-translucent' : 'default');
     } catch (e) {}
     return noc;
   },

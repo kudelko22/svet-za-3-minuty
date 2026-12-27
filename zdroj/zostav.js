@@ -12,6 +12,8 @@ s = s.replace(/src="(temy|obrazky|misie|kvizy|tyzden|anglictina|rodic-brana|rodi
 const STARTY = [[440, 956, 3], [420, 912, 3], [402, 874, 3], [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3], [414, 896, 3], [414, 896, 2], [414, 736, 3], [375, 667, 2], [320, 568, 2],
   [1032, 1376, 2], [1024, 1366, 2], [834, 1210, 2], [834, 1194, 2], [820, 1180, 2], [834, 1112, 2], [810, 1080, 2], [768, 1024, 2], [744, 1133, 2]];
 const starty = STARTY.map(([w, h, d]) => `<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="ikony/start/${w * d}x${h * d}.png">`).join('\n');
+const xVzhlad = (s.match(/^const X_VZHLAD = '([a-z-]*)';/m) || [])[1]; // vzhľad rodín s X, vypína sa v kod/03x-svetom-x.js
+if (xVzhlad === undefined) throw new Error('X_VZHLAD sa nenašiel');
 const koniecHlavy = s.indexOf('</style>') + '</style>'.length;
 let hlava = s.slice(0, koniecHlavy), telo = s.slice(koniecHlavy).trim();
 hlava = hlava.replace('<style>\n', `<style>
@@ -50,7 +52,7 @@ let html = `<!doctype html>
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
 <meta name="theme-color" content="#FBF6EE">
-<script>(function(){try{var v=JSON.parse(localStorage.getItem('svet3:rezim'));if(v==='mesacny'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.rezim='mesacny';document.querySelector('meta[name=theme-color]').content='#1C1A44';}}catch(e){}try{var x=JSON.parse(localStorage.getItem('svet3:x-teraz'));if(x&&(x.do===0||x.do>Date.now()))document.documentElement.dataset.svetomx='1';}catch(e){}})()</script>
+<script>(function(){try{var v=JSON.parse(localStorage.getItem('svet3:rezim'));if(v==='mesacny'||(v==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.rezim='mesacny';document.querySelector('meta[name=theme-color]').content='#1C1A44';}}catch(e){}try{var x=JSON.parse(localStorage.getItem('svet3:x-teraz'));if(x&&(x.do===0||x.do>Date.now()))document.documentElement.dataset.svetomx='1';${xVzhlad ? `if(x&&(x.do===0||x.do>Date.now())){document.documentElement.classList.add('${xVzhlad}');document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.rezim?'#0A0C16':'#171B30';}` : ''}}catch(e){}})()</script>
 <link rel="preload" href="pisma/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pisma/mali-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pisma/mali-400-latin.woff2" as="font" type="font/woff2" crossorigin>

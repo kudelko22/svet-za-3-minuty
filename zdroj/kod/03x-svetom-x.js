@@ -8,6 +8,9 @@
      SvetomX.znak() stitok() zamok() jednotný znak, zlatý štítok a zamknutý stav (07x-znak.js)
      XVeci, XCesta                   veci dieťaťa a cesta mesiaca (03y-x-veci.js)
    Čo platí, určuje len databáza (svetomx/{uid}, firestore.rules); tu je posledná známa hodnota v zariadení. */
+/* Vzhľad „matná oceľ“ (79z-x-ocel.css): trieda na <html>, kým X platí. '' = vypnuté, rodina s X vidí bežný vzhľad. Pred vykreslením ju dáva
+   aj skript v hlave (zostav.js číta hodnotu odtiaľto), preto pri štarte nič neblikne. */
+const X_VZHLAD = 'x-ocel';
 const SvetomX = {
   casti: {}, uid: null, stav: null, // stav = { od: ms, dni (0 = bez konca), vypnute, kod } alebo null
   // ---------- platnosť ----------
@@ -27,7 +30,7 @@ const SvetomX = {
   znacka() {
     const m = !!this.uid && this.plynie(this.stav), k = m ? this.koniec(this.stav) : 0, z = m ? { do: k === Infinity ? 0 : k } : null;
     if (JSON.stringify(S.get('x-teraz', null)) !== JSON.stringify(z)) S.set('x-teraz', z);
-    try { const h = document.documentElement; if (h.dataset) { if (m) h.dataset.svetomx = '1'; else delete h.dataset.svetomx; } } catch (e) { /* test bez stránky */ }
+    try { const h = document.documentElement; if (h.dataset) { if (m) h.dataset.svetomx = '1'; else delete h.dataset.svetomx; if (X_VZHLAD && h.classList && h.classList.contains(X_VZHLAD) !== m) { h.classList.toggle(X_VZHLAD, m); Rezim.pouzi(); } } } catch (e) { /* test bez stránky */ }
   },
   // odpoveď databázy: s = stav alebo null (server povedal, že X nie je). Prázdna odpoveď z pamäte sem nesmie prísť (35-cloud-x.js).
   prijmi(uid, s) {
