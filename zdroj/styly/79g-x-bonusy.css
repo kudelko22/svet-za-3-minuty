@@ -1,1 +1,49 @@
-/* Svetom X: štýly časti bonusy. Triedy začínajú .x-bonusy- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke. */
+/* Svetom X: štýly časti bonusy (svety a kostýmy do hier). Triedy začínajú .xb- (tlačidlo, výber) alebo .xb (hra so vzhľadom). Bez :has(…) > *, nič sa nehýbe samo.
+   Vzhľad nesmie meniť rozmery, polohu ani čitateľnosť hracích prvkov, len pozadia, farby okolia a kresby. */
+.xb-nh { position: relative; display: block; overflow: hidden; border-radius: inherit; }
+.xb-nh > * { display: block; width: 100%; height: 100%; }
+.xb-nh > img { position: absolute; inset: 0; object-fit: cover; } .xb-nh > img + svg { position: relative; }
+.xb-nh .x-znak { width: auto; }
+.xb-zv { background: linear-gradient(#BFE8FF 0 72%, #8FD88A 72%); } .xb-zv .zm-obr { width: 92%; height: 92%; margin: 0 auto; translate: 0 2%; }
+/* tlačidlo v lište hry: na mieste Múdrej, kým hra nezačala */
+.hra-top .xb-tl { position: relative; grid-column: 3; grid-row: 1; z-index: 1; width: 48px; height: 48px; margin: -2px -1px; padding: 0; border: 3px solid var(--ink); border-radius: 15px 16px 14px 17px; background: var(--card); box-shadow: 0 3px 0 var(--ink); }
+.hra-top .xb-tl::after { content: ""; position: absolute; inset: -4px; }
+.hra-top .hra-mud { grid-column: 3; grid-row: 1; } .hra-top .hra-stav { grid-column: 4; grid-row: 1; }
+.xb-tl .xb-nh { width: 100%; height: 100%; border-radius: 11px; } .xb-tl .xb-nh > * { width: 162%; margin-left: -31%; } .xb-tl .xb-nh > img { margin: 0; width: 100%; }
+.xb-tl .x-znak { position: absolute; right: -9px; bottom: -9px; width: 25px; height: 25px; --xo: #2A2356; padding: 2px; border-radius: 50%; background: #FFF9EC; box-shadow: 0 0 0 2px #2A2356; }
+.xb-tl:active { transform: translateY(3px); box-shadow: none; }
+.hra-top .xb-tl ~ .hra-stav { margin-left: 2px; }
+.xb-skry { visibility: hidden; }
+/* okno a obrazovka výberu */
+.xb-k { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; width: min(100%, 560px); max-height: calc(100dvh - 32px); padding: 14px 16px 18px; overflow: hidden; border: var(--obrys); border-radius: 26px 28px 26px 30px; background: var(--card); color: var(--text); }
+.xb-hl, .xb-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .xb-hl .n1, .xb-sh .n1 { margin: 0; }
+.xb-okno .xb-mr { overflow-y: auto; padding: 4px 4px 8px; margin: 0 -4px; }
+.xb-mr { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); align-content: start; gap: 14px 12px; }
+.xb-dl { position: relative; display: grid; align-content: start; gap: 7px; min-width: 0; padding: 0 0 8px; border: 0; background: none; color: var(--text); text-align: left; font: inherit; }
+.xb-dl .xb-nh { aspect-ratio: 8 / 5; border: var(--obrys); border-radius: 17px 19px 16px 20px; background: var(--card); }
+.xb-dl .xb-nh > img { width: 100%; height: 100%; }
+.xb-dt { display: grid; gap: 2px; padding: 0 4px; } .xb-dt b { font: 800 1.03rem/1.15 var(--fd); } .xb-dt small { font: 500 .84rem/1.25 var(--fb); color: var(--muted); }
+.xb-dl[aria-pressed="true"] .xb-nh { box-shadow: 0 0 0 4px var(--sun); }
+.xb-ok { position: absolute; right: -5px; top: -5px; display: none; place-items: center; width: 32px; height: 32px; border: var(--obrys-m); border-radius: 50%; background: var(--sun); } .xb-ok .ikn { width: 18px; height: 18px; --iko: var(--dk); }
+.xb-dl[aria-pressed="true"] .xb-ok { display: grid; }
+.xb-dl.zamk .xb-nh > * { opacity: .5; filter: grayscale(.5); } .xb-dl.zamk .xb-nh { border-style: dashed; }
+.xb-zn { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; --xo: #2A2356; padding: 3px; border-radius: 50%; background: #FFF9EC; }
+.xb-dl:active .xb-nh { translate: 0 2px; }
+.xb-st { display: grid; gap: 22px; } .xb-sek { display: grid; gap: 12px; }
+/* vstup v zozname hier */
+.xb-pas { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr) 26px; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 12px 14px; overflow: hidden; border: var(--obrys); border-radius: 24px 22px 26px 20px; background: linear-gradient(165deg, #150F42, #221A5E 60%, #1D4E89); color: #FFF9EC; text-align: left; font: inherit; }
+.xb-pas > .x-nebo { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 36%, transparent 42%); mask-image: linear-gradient(90deg, #000 36%, transparent 42%); }
+.xb-ob { position: relative; display: block; height: 72px; } .xb-ob .xb-nh { position: absolute; width: 88px; height: 58px; border: 3px solid #FFF9EC; border-radius: 10px; box-shadow: 0 0 0 2.5px #120F33; } .xb-ob .xb-nh:first-child { left: 2px; top: 1px; rotate: -7deg; } .xb-ob .xb-nh:last-child { right: 0; bottom: 0; rotate: 6deg; }
+.xb-pt { position: relative; display: grid; justify-items: start; gap: 7px; min-width: 0; } .xb-pt b { font: 800 1.16rem/1.15 var(--fd); }
+.xb-pas .xb-sip { position: relative; width: 24px; height: 24px; }
+/* hry so vzhľadom */
+.xb .nebo, .xb .luka, .xb .bub-pole, :root[data-rezim="mesacny"] .xb .luka, :root[data-rezim="mesacny"] .xb .bub-pole { background-image: var(--xb); background-size: 100% 100%; background-position: 50% 100%; }
+.xb .nebo { background-size: cover; background-color: #120E3C; } .xb .luka { background-color: #C9C3EC; } .xb .bub-pole { background-color: #5CC4E6; }
+.xb-krtko-mesiac .diera-v { background: #4A4182; } .xb-krtko-mesiac .diera-p { background: #9087C6; }
+.xb-pexeso-vesmir .pex-rub { background-color: #2C2478; background-image: radial-gradient(rgb(255 255 255 / .5) 1px, transparent 1.6px), radial-gradient(rgb(255 226 138 / .55) 1.4px, transparent 2px); background-size: 19px 19px, 31px 31px; background-position: 0 0, 9px 13px; }
+.xb-pexeso-vesmir .pex-rub svg { width: min(66%, 84px); }
+.xb-opakuj-kapela .pad svg { width: 70%; height: 70%; }
+/* kostým: hlavička zvieraťa, ktoré je pod ním */
+.xb-pod { position: absolute; right: 2px; top: 2px; width: 30px; height: 30px; padding: 2px; border: 2.5px solid var(--dk); border-radius: 50%; background: #FFFDF8; overflow: hidden; pointer-events: none; } .xb-pod .zm-obr { width: 100%; height: 100%; }
+@media (orientation: landscape) and (max-height: 500px) { .xb-k { width: min(100%, 760px); } .hra-top .xb-tl { width: 42px; height: 42px; } }
+@media (min-width: 700px) { .xb-pas { grid-template-columns: 190px minmax(0, 1fr) 30px; padding: 16px 20px; } .xb-ob { height: 92px; } .xb-ob .xb-nh { width: 116px; height: 74px; } .xb-pt b { font-size: 1.4rem; } .xb-mr { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }

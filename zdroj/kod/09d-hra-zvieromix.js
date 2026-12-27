@@ -113,7 +113,7 @@ const Zm = {
     h.uroven = this.odomknute(mal); return h; },
   spusti(u) {
     const h = st.hra; if (!h || !h.zm || u < 1 || u > this.odomknute(h.mal)) return;
-    this.stop(); Object.assign(h, { uroven: u, i: 0, skore: 0, drahy: zmLevel(h.mal, u) }); h.kola = { length: ZM_KOL * 3 }; // hviezdy Dedinky sa počítajú z podielu hviezd
+    XB.zacalo(); this.stop(); Object.assign(h, { uroven: u, i: 0, skore: 0, drahy: zmLevel(h.mal, u) }); h.kola = { length: ZM_KOL * 3 }; // hviezdy Dedinky sa počítajú z podielu hviezd
     Zvuk.play('start'); this.kolo(h);
   },
   kolo(h) {
@@ -139,7 +139,7 @@ const Zm = {
     if (st.hra !== h || h.faza !== 'bezi') return '';
     const d = h.drahy[h.i];
     if (h.vysl.ok) {
-      const p = d.prek[Math.floor(Math.random() * d.prek.length)]; h.hv = zmHviezdy(h.pokus); h.skore += h.hv; h.faza = 'hotovo'; h.kam = -1; h.preco = ZM_PRECO[p + ':' + h.mix[ZM_VIE[p][0]]];
+      const p = d.prek[Math.floor(Math.random() * d.prek.length)]; h.hv = zmHviezdy(h.pokus); h.skore += h.hv; h.faza = 'hotovo'; h.kam = -1; h.preco = zmPrecoText(p + ':' + h.mix[ZM_VIE[p][0]], h.mix[ZM_VIE[p][0]]);
       Haptika.hraj('spravne'); return h.faza;
     }
     const cast = ZM_VIE[d.prek[h.vysl.kde]][0]; if (!h.zle[cast].includes(h.mix[cast])) h.zle[cast].push(h.mix[cast]);
@@ -225,7 +225,7 @@ const Zm = {
   // drevená polica s časťami; časť, s ktorou to nevyšlo, má na sebe blato
   policaHtml(h) {
     const d = h.drahy[h.i], bezi = h.faza === 'bezi';
-    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}${d.pon.some(p => p.length > 4) ? ' zm-vela' : ''}" style="--m:${Math.max(...d.pon.map(p => p.length))}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}${p.length > 4 ? ' zm-vela' : ''}${h.zle[c].includes(h.mix[c]) ? ' oprav' : ''}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}${h.zle[c].includes(a) ? ' zle' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
+    return `<div class="zm-police zm-p${d.pon.filter(p => p.length > 1).length}${d.pon.some(p => p.length > 4) ? ' zm-vela' : ''}" style="--m:${Math.max(...d.pon.map(p => p.length))}">${d.pon.map((p, c) => p.length < 2 ? '' : `<div class="zm-polica zm-c${c}${p.length > 4 ? ' zm-vela' : ''}${h.zle[c].includes(h.mix[c]) ? ' oprav' : ''}" style="--n:${p.length}" role="group" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}">${p.map(a => `<button class="zm-vyb${h.mix[c] === a ? ' je' : ''}${h.zle[c].includes(a) ? ' zle' : ''}" data-zm="cast" data-c="${c}" data-a="${a}" aria-pressed="${h.mix[c] === a}" aria-label="${['Hlava', 'Telo', 'Nohy'][c]}: ${esc(ZM_MENO[a][1])}${zmPodText(a)}${h.zle[c].includes(a) ? ', nevyšlo' : ''}"${bezi ? ' disabled' : ''}>${zmCastObr(c, a)}${zmZnacka(a)}${h.zle[c].includes(a) ? this.flakS : ''}</button>`).join('')}</div>`).join('')}</div>
       <button class="zm-start" data-zm="posli" aria-label="Poslať na dráhu"${bezi || !h.mix.every(Boolean) ? ' disabled' : ''}>${ikn('hraj')}</button>`;
   },
   polica(h) { const el = zmEl('zm-dole'); if (!el || !el.querySelectorAll) return; // len stavy, bez prekreslenia obrázkov

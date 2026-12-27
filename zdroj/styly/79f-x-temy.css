@@ -2,3 +2,40 @@
 .xt { display: grid; gap: 10px; margin: 14px 0 18px; }
 .xt-n { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 #hladaj + .x-zam { margin: 14px 0; }
+#zoznam.xt-skry { display: none; }
+.xt-vstup[hidden] { display: none; }
+.xt-pas, .xt-hero { --x-noc: #221A5E; --x-noc-d: #150F42; --x-more: #1D4E89; --xo: #120F33; background: linear-gradient(170deg, var(--x-noc-d), var(--x-noc) 55%, var(--x-more)); color: #FFF9EC; }
+.xt-pas .x-nebo, .xt-hero .x-nebo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xt-pas .x-nebo { -webkit-mask-image: linear-gradient(90deg, transparent 46%, #000 56%); mask-image: linear-gradient(90deg, transparent 46%, #000 56%); }
+.xt-hero .x-nebo { -webkit-mask-image: linear-gradient(#000 24%, transparent 32%); mask-image: linear-gradient(#000 24%, transparent 32%); }
+/* vstup v Témach: nočná obloha s vejárom troch obrázkov */
+.xt-pas { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 156px 30px; align-items: center; gap: 6px; width: 100%; min-height: 132px; margin: 0; padding: 14px 10px 14px 16px; overflow: hidden; border: var(--obrys); border-radius: 26px 22px 28px 20px; text-align: left; font: inherit; }
+.xt-pt { position: relative; grid-column: 1; grid-row: 1; display: grid; justify-items: start; gap: 7px; min-width: 0; }
+.xt-pt b { font: 800 1.36rem/1.1 var(--fd); }
+.xt-pt small { font: 600 .92rem/1.2 var(--fb); color: #DCD6FF; }
+.xt-vejar { position: relative; grid-column: 2; grid-row: 1; height: 104px; }
+.xt-vejar .thumb { position: absolute; left: 26px; top: 14px; width: 104px; height: auto; aspect-ratio: 4 / 3; overflow: hidden; border: 3px solid #FFF9EC; border-radius: 10px; background: #FFF9EC; box-shadow: 0 0 0 2.5px #120F33; }
+.xt-vejar .thumb svg { display: block; width: 100%; height: 100%; }
+.xt-vejar .xt-o0 { rotate: -3deg; }
+.xt-vejar .xt-o1 { rotate: 13deg; translate: 22px 2px; scale: .92; }
+.xt-vejar .xt-o2 { rotate: -16deg; translate: -22px 4px; scale: .92; }
+.xt-pas .xt-sip { position: relative; grid-column: 3; grid-row: 1; width: 26px; height: 26px; }
+.xt-pas:active { filter: brightness(1.08); }
+/* obrazovka všetkých tém */
+.xt-st { display: grid; gap: 14px; }
+.xt-hero { position: relative; display: grid; gap: 14px; overflow: hidden; padding: 14px; border: var(--obrys); border-radius: 28px 24px 30px 22px; }
+.xt-hs { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 3px solid #FFF9EC; border-radius: 18px; background: #FFF9EC; box-shadow: 0 0 0 2.5px #120F33; }
+.xt-hs .scene { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 16 / 9; }
+.xt-hs .scene svg { display: block; width: 100%; height: 100%; }
+.xt-ht { position: relative; display: grid; justify-items: start; gap: 10px; min-width: 0; }
+.xt-ht .n1 { margin: 0; color: #FFF9EC; }
+.xt-hb { display: flex; flex-wrap: wrap; gap: 10px; }
+.xt-post { display: flex; align-items: center; gap: 10px; width: 100%; }
+.xt-post .pruh { flex: 1; min-width: 60px; }
+.xt-post small { font: 700 .9rem/1.2 var(--fb); color: #DCD6FF; white-space: nowrap; }
+.xt-chips .chip { min-height: 44px; }
+.xt-chips .chip .ikn { width: 20px; height: 20px; }
+.xt-mr .thumb { background: color-mix(in srgb, var(--c) 30%, var(--card)); }
+@media (max-width: 374px) { .xt-pas { grid-template-columns: minmax(0, 1fr) 128px 24px; padding-left: 12px; } .xt-vejar .thumb { left: 18px; width: 88px; } .xt-pt b { font-size: 1.2rem; } }
+@media (min-width: 700px), (orientation: landscape) and (min-width: 640px) { .xt-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; padding: 18px; } }
+@media (min-width: 700px) { .xt-pas { grid-template-columns: minmax(0, 1fr) 210px 34px; min-height: 150px; padding-left: 24px; } .xt-vejar { height: 124px; } .xt-vejar .thumb { left: 40px; width: 126px; } .xt-pt b { font-size: 1.6rem; } }
