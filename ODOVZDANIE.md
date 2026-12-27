@@ -3404,7 +3404,7 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
 - **Rozostupy:** `stred(i)` a `ciel(h)` závisia od ponúknutých hláv (`start()`, `ZM_LAVY`), nikdy ich nenahrádzať číslom. V cieli stojí zviera až za bránou (`kamCiel`).
 - **Overené** na ukážke bez prihlásenia: 320, 360, 390 (780 aj 844), 667×375, 844×390, 800×1280, 1280×800, 1440, deň aj noc; 14 prekážok výhra aj prehra ťuknutiami, celé úrovne oboch verzií. Neoverené: skutočný telefón, tablet a Safari.
 
-### 5.19: Zvieromix, animácie (vetva `claude/v519-zm-animacie-e9b9fb`, základ `932a3a7`, NENASADENÉ, nepushnuté)
+### 5.19: Zvieromix, animácie (vetva `claude/v519-zm-animacie-e9b9fb`, základ `932a3a7`, spojené v 5.19 nižšie)
 
 Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladanie sú bez zmeny.
 
@@ -3414,3 +3414,12 @@ Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladan
 - **Po prehre** je hra hneď pripravená a návrat (`domov`) sa len prehrá, preto ho možno kedykoľvek prerušiť.
 - **Overené:** test, build, 14 prekážok výhra aj prehra s dvoma sadami mixov, prerušenia, obe verzie na telefóne, tablete a širokej obrazovke, vypnuté pohyby. Pri 4× spomalenom procesore 55,7 snímok/s, predtým 55,8.
 - **Neoverené:** skutočný telefón, iPhone a Safari, zvuky počúvaním. Postup spojenia s rozložením a kresbami je v `519-zm-animacie/poznamky.md` v poznámkach hlavnej session.
+
+## 5.19: zlúčenie Zvieromixu (vetva `claude/v519-zlucenie-8646c6`, základ `bfb8493`, NENASADENÉ, nepushnuté)
+Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a animácie (`c6063be`). Verzia 5.19 (`VERZIA_APPKY` 105, cache `svet3-v69`), živá je 5.18 (104, `svet3-v68`). Novinky sú dve: maštaľ v Dedinke a krajší Zvieromix.
+- **Krížik chyby** je v `.zm-zb` (nie v `#zm-zv`), aby sa pri návrate otáčal a pružil so zvieraťom. Vkladá ho `chybaS(h)`, volá sa aj z `postekli()`.
+- **Kamera pri vysokom skoku** (`zdvih`, `mier`, polia `nad`, `zd`, `salto`, `zdvihDo`): na nízkom javisku (telefón naležato, notebook) by zviera hlavou vyletelo nad okraj, preto sa `#zm-mierka` hladko zdvihne s ním a vráti. Volá sa sama z `trasa()` a z krokov na `.zm-zb`. `#zm-mierka` má teda tri veci naraz: mierku, tras a zdvih; ďalšia animácia na nej musí ísť cez `mier()`.
+- **`ZM_LAVY`** (ako ďaleko doľava siaha prekážka) je podľa nových kresieb: mráz 136, komáre 96, šišky 92. Po každej zmene kresby prekážky premerať, inak prvá prekážka zakryje zviera.
+- **Noc:** police a tlačidlá hláv v albume majú svetlejšie pozadie (`78-hra-zvieromix.css`), aby boli tmavé obrysy čitateľné.
+- **Skúšky** sú v poznámkach hlavnej session, `519-zlucenie/skripty` (celé behy `behy.js`, statické snímky `snim.js`, plynulosť `plyn.js`, účet `ucet/`). Ladiaci port Chrome brať podľa čísla procesu, náhodný sa pri súbežných behoch stretol a dve skúšky si písali do jednej hry.
+- **Neoverené:** skutočný telefón, tablet, iPhone a Safari, zvuky počúvaním.

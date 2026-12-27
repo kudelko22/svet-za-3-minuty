@@ -349,7 +349,7 @@ const Zm = {
      Na zemi je zdvih vždy 0, keď zviera ostane vo výške, kamera s ním počká. */
   zdvih(b, ms, o = {}, namieste) {
     const h = st.hra, m = h && (h.faza === 'vyber' || h.faza === 'album' ? h.ukaz : h.mix); if (!m || !m[0] || !zmPohyb()) return;
-    const hl = zmBodHlavy(m[0], m[1], ZM_VRCH[m[0]]), H = this.salto ? Math.hypot(...hl) - this.cy : 16 - this.cy - hl[1], strop = (this.nad - 8) / this.u, n = b.length - 1, hl3 = t => { const q = Math.min(1, t / .2); return q * q * (3 - 2 * q); };
+    const hl = zmBodHlavy(m[0], m[1], ZM_VRCH[m[0]]), H = this.salto ? Math.max(Math.hypot(...hl), Math.hypot(...zmBodHlavy(m[0], m[1], [ZM_NOS[m[0]], 0]))) + 10 - this.cy : 16 - this.cy - hl[1], strop = (this.nad - 8) / this.u, n = b.length - 1, hl3 = t => { const q = Math.min(1, t / .2); return q * q * (3 - 2 * q); };
     const s = b.map(q => { const v = (H - q[1] - strop) / 12; return v > 30 ? v * 12 : 12 * Math.log1p(Math.exp(v)); }), z0 = this.zd, z1 = namieste ? z0 : b[n][1] < -40 && s[n] > 5 ? s[n] : 0, v = s.map((q, i) => { const a = hl3(b[i][2]), c = hl3(1 - b[i][2]); return i ? i < n ? q * a * c + z0 * (1 - a) + z1 * (1 - c) : z1 : z0; });
     if (Math.max(...v) < 5) return; this.zd = z1; this.zdvihDo = Date.now() + ms * (o.n || 1); const el = zmEl('zm-mierka'); if (el) el.style.transform = this.mier();
     this.anim(el, v.map((q, i) => ({ transform: this.mier(q), offset: b[i][2], ...(b[i][3] ? { easing: b[i][3] } : {}) })), ms, o);
