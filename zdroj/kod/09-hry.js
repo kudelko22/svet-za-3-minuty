@@ -249,9 +249,9 @@ const Hra = {
       let p; do p = mix(sl * ri); while (p.every((x, i) => x === i));
       st.hra = { id, t: temyDoHry(1)[0].id, sl, ri, p, vyber: null, tahy: 0 };
     }
-    Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0);
+    XB.start(st.hra); Zvuk.play('start'); Zvuk.sada(id); render(); scrollTo(0, 0); // vzhľad hry zo Svetom X (45-x-bonusy.js), len kresby
   },
-  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); if (h.zm) { Zm.stop(); Zvuk.utis('zm-'); } } st.hra = null; },
+  zrus() { zrusVysledok(); const h = st.hra; if (h) { h.beh = false; clearInterval(h.casovac); if (h.id !== 'sova') clearTimeout(h.dalsia); if (h.hore) Object.values(h.hore).forEach(k => clearTimeout(k.to)); if (h.zm) { Zm.stop(); Zvuk.utis('zm-'); } XB.zrus(h); } st.hra = null; },
   koniec(menejJeLepsie, hodnota) {
     const h = st.hra; h.beh = false; const kl = rekordKluc(h.id), stary = S.get(kl, null);
     const lepsi = stary == null || (menejJeLepsie ? hodnota < stary : hodnota > stary);
@@ -270,7 +270,7 @@ const Hra = {
     const h = st.hra;
     if (!h || h.id !== 'sova' || h.beh || h.hotovo || h.zivoty <= 0) return;
     const cv = document.getElementById('sova-cv'); if (!cv) return;
-    const b = main.querySelector('.sova-hra .hv-start'); if (b) b.remove();
+    const b = main.querySelector('.sova-hra .hv-start'); if (b) b.remove(); XB.zacalo();
     bonusLegendaPrec();
     Object.assign(h, sovaSvet(cv.clientWidth || 360, cv.clientHeight || 480, h.mal), { beh: true });
     Zvuk.play('start'); this.mav();
@@ -315,8 +315,10 @@ const Hra = {
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'), pos = h.posun || 0, zem = H - 26, cas = h.cas || 0;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK;
-    if (h.rezimKresby !== hNoc()) { h.rezimKresby = hNoc(); sovaSprite.zabudni(); } // prepnutý Mesačný režim: bitmapy nakresliť nanovo
+    const V = XB_SOVA[h.vzhlad], rez = (h.vzhlad || '') + hNoc(); // svet zo Svetom X má vlastné kresby v rovnakých rozmeroch
+    if (h.rezimKresby !== rez) { h.rezimKresby = rez; sovaSprite.zabudni(); } // prepnutý Mesačný režim: bitmapy nakresliť nanovo
     const obloha = sovaSprite('obloha' + W + 'x' + H, W, H, dpr, c => {
+      if (V) return V.obloha(c, W, H);
       const noc = hNoc(); c.fillStyle = noc ? hFarba('--noc-bg', '#18143F') : hFarba('--h-nebo', '#D5EDFF'); c.fillRect(0, 0, W, H);
       c.fillStyle = noc ? 'rgb(255 255 255 / .1)' : 'rgb(255 255 255 / .45)';
       for (let y = 12, r = 0; y < H; y += 22, r++) for (let x = r % 2 ? 11 : 0; x < W; x += 22) { c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); }
@@ -327,6 +329,7 @@ const Hra = {
     if (obloha) g.drawImage(obloha, 0, 0, W, H);
     // oblaky (pomaly sa posúvajú)
     const oblak = sovaSprite('oblak', 84, 56, dpr, c => {
+      if (V) return V.oblak(c);
       const kruhy = [[21, 34, 18], [41, 26, 22], [63, 34, 17]];
       c.strokeStyle = INK; c.fillStyle = hNoc() ? hFarba('--noc-sand', '#352E7A') : hFarba('--h-biela', '#FFFDF8'); c.lineWidth = 6;
       kruhy.forEach(([a, b, rr]) => { c.beginPath(); c.arc(a, b, rr, 0, 7); c.stroke(); });
@@ -336,6 +339,7 @@ const Hra = {
     // kopce v diaľke: pás nakreslený raz a len posúvaný (vlna sa opakuje po 2π·64 bodoch)
     const P = Math.PI * 128, kh = zem - 58, ks = Math.ceil(W + P) + 2;
     const kopce = sovaSprite('kopce' + W + 'x' + H, ks, H - kh, dpr, c => {
+      if (V) return V.kopce(c, ks, H - kh, P);
       c.strokeStyle = INK; c.lineJoin = 'round'; c.fillStyle = hNoc() ? hFarba('--leaf-l', '#22525A') : hFarba('--h-kopec', '#A8E3A6'); c.lineWidth = 3; c.beginPath(); c.moveTo(0, H - kh);
       for (let x = 0; x <= ks + 8; x += 8) c.lineTo(x, zem - 34 - 20 * Math.sin(x / 64) - kh);
       c.lineTo(ks, H - kh); c.closePath(); c.fill(); c.stroke();
@@ -343,7 +347,7 @@ const Hra = {
     if (kopce) g.drawImage(kopce, -(pos * .35 % P), kh, ks, H - kh);
     // ceruzky: bitmapa pre každú farbu a smer, dlhšia ako ihrisko (čo prečnieva, sa neukáže)
     const L = H + 14, cs = SIRKA_CERUZKY + 6;
-    const ceruzka = (f, smer) => sovaSprite('ceruzka' + f + (smer < 0 ? 'h' : 'd') + H, cs, L, dpr, c => sovaCeruzka(c, 3, smer < 0 ? L - 2 : 2, smer, smer < 0 ? -4 : L + 4, f));
+    const ceruzka = (f, smer) => sovaSprite('ceruzka' + f + (smer < 0 ? 'h' : 'd') + H, cs, L, dpr, c => (V ? V.prekazka : sovaCeruzka)(c, 3, smer < 0 ? L - 2 : 2, smer, smer < 0 ? -4 : L + 4, f));
     (h.prekazky || []).forEach(p => {
       const hore = ceruzka(p.f, -1), dole = ceruzka(p.f2, 1);
       if (hore) g.drawImage(hore, p.x - 3, p.stred - h.medzera / 2 - (L - 2), cs, L);
@@ -379,6 +383,7 @@ const Hra = {
     g.globalAlpha = 1;
     // zem s trávou: pás o jeden trs širší, posúvaný (trsy sa opakujú po 30 bodoch)
     const zemObr = sovaSprite('zem' + W + 'x' + H, W + 30, H - zem + 2, dpr, c => {
+      if (V) return V.zem(c, W + 30, H - zem + 2);
       c.fillStyle = hFarba('--leaf', '#5BC56B'); c.fillRect(0, 2, W + 30, H - zem); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 2); c.lineTo(W + 30, 2); c.stroke();
       c.fillStyle = hFarba('--leaf-d', '#2F9A49'); c.beginPath(); for (let x = 0; x < W + 30; x += 30) { c.moveTo(x, 10); c.lineTo(x + 6, 20); c.lineTo(x + 12, 10); } c.fill();
     });
@@ -429,7 +434,7 @@ const Hra = {
   pex(i, b) {
     const h = st.hra;
     if (!h || h.hotovo || h.zamok || h.otocene.includes(i) || h.najdene.includes(h.karty[i])) return;
-    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('pexeso-tuk');
+    h.otocene.push(i); b.classList.add('otocena'); Zvuk.play('pexeso-tuk'); XB.zacalo();
     if (h.otocene.length < 2) return;
     h.tahy++; obnovStavHry();
     const [a, c] = h.otocene, karty = [...main.querySelectorAll('.pex')];
@@ -464,7 +469,7 @@ const Hra = {
   hviezdyStart() {
     const h = st.hra;
     if (!h || h.id !== 'hviezdy' || h.beh || h.hotovo) return;
-    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec();
+    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec(); XB.zacalo();
     const nebo = document.getElementById('nebo'); if (nebo) nebo.innerHTML = '';
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
@@ -516,7 +521,7 @@ const Hra = {
   krtkoStart() {
     const h = st.hra;
     if (!h || h.id !== 'krtko' || h.beh || h.hotovo) return;
-    h.beh = true; h.hore = {}; Zvuk.play('start'); Haptika.hraj('tuk'); Bonus.novy(h); bonusLegendaPrec();
+    h.beh = true; h.hore = {}; Zvuk.play('start'); Haptika.hraj('tuk'); Bonus.novy(h); bonusLegendaPrec(); XB.zacalo();
     const sb = main.querySelector('.luka .hv-start'); if (sb) sb.remove();
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
@@ -620,7 +625,7 @@ const Hra = {
   bublinyStart() {
     const h = st.hra;
     if (!h || h.id !== 'bubliny' || h.beh || h.hotovo) return;
-    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec(); this.novyPriklad(h);
+    h.beh = true; Zvuk.play('start'); Bonus.novy(h); bonusLegendaPrec(); XB.zacalo(); this.novyPriklad(h);
     h.casovac = setInterval(() => {
       if (st.hra !== h) { clearInterval(h.casovac); return; }
       if (document.hidden) return; // skrytá karta: čas stojí
@@ -665,7 +670,7 @@ const Hra = {
   simonStart() {
     const h = st.hra;
     if (!h || h.id !== 'opakuj' || h.beh || h.hotovo) return;
-    h.beh = true; h.sanca = false; Zvuk.play('start');
+    h.beh = true; h.sanca = false; Zvuk.play('start'); XB.zacalo();
     const s = document.querySelector('.simon .hv-start'); if (s) s.remove();
     h.seq = [Math.floor(Math.random() * 4)];
     h.dalsia = setTimeout(() => { if (st.hra === h) this.ukaz(h); }, 700);
@@ -923,7 +928,7 @@ function renderHra() {
   } else if (h.zm) {
     telo = Zm.html(h);
   } else if (h.id === 'pexeso') {
-    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>
+    telo = `<div class="pexeso" style="--st:${h.karty.length > 12 ? 4 : 3}">${h.karty.map((tid, i) => `<button class="pex${h.najdene.includes(tid) ? ' otocena najdena' : h.otocene.includes(i) ? ' otocena' : ''}" data-pex="${i}" aria-label="Karta ${i + 1}" style="--i:${i}"><span class="pex-in"><span class="pex-rub">${h.vzhlad ? xbRub() : STAR('var(--sun)')}</span><span class="pex-lic">${svg(byId(tid)).replace('xMidYMid slice', 'xMidYMid meet')}</span></span></button>`).join('')}</div>
       <div class="pex-lupa" id="pex-lupa">${pexLupaHtml(h)}</div>`;
   } else if (h.id === 'hviezdy') {
     telo = `${bonusObal(`<div class="nebo" id="nebo">${startTl(h)}</div>`, h)}
@@ -931,7 +936,7 @@ function renderHra() {
   } else if (h.id === 'sova') {
     telo = `<div class="sova-hra"><canvas id="sova-cv" class="sova-cv" aria-label="Obloha: ťukni a sovička mávne krídlami"></canvas>${startTl(h)}${h.beh || h.hotovo ? '' : bonusLegenda(['stit', 'slimak', 'raketa', 'srdce', 'hviezda'])}</div>`;
   } else if (h.id === 'krtko') {
-    telo = bonusObal(`<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${KRT_OBR}${KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>`, h);
+    telo = bonusObal(`<div class="luka" id="luka">${Array.from({ length: 9 }, (_, i) => `<button class="diera" data-krt="${i}" aria-label="Diera ${i + 1}"><span class="diera-v"></span><span class="krt">${h.vzhlad ? xbKrt(false) + xbKrt(true) : KRT_OBR + KRT_ZLATY}</span><span class="diera-p"></span></button>`).join('')}${startTl(h)}</div>`, h);
   } else if (h.id === 'pocitaj') {
     telo = `<div id="pocitaj" class="pocitaj" data-kolo="${h.i}">${pocitajHtml(h)}</div>`;
   } else if (h.kv) {
@@ -943,21 +948,22 @@ function renderHra() {
       ${bonusObal(`<div class="bub-pole${h.mal ? '' : ' styri'}" id="bubliny">${startTl(h)}</div>`, h)}`;
   } else if (h.id === 'opakuj') {
     telo = `<p class="simon-stav" id="simon-stav">${h.beh ? '' : 'Pozeraj a opakuj'}</p>
-      <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g stroke="${INK}">${face(0, 0, 1.1)}</g></svg></button>`).join('')}
+      <div class="simon">${SIMON_FARBY.map((c, i) => `<button class="pad" data-pad="${i}" style="--c:${c}" aria-label="Farba ${i + 1}"><svg viewBox="-20 -20 40 40" aria-hidden="true">${xbNastroj(i, h)}</svg></button>`).join('')}
       ${startTl(h)}</div>
       <p class="simon-sanca" id="simon-sanca">${simonSancaHtml(h)}</p>`;
   } else {
     telo = `<div class="sklad-ob"><div class="sklad${h.hotovo ? ' hotova' : ''}" id="sklad" style="--sl:${h.sl};--ri:${h.ri}">${skladHtml(h)}</div></div><div class="sklad-info" id="sklad-info">${skladInfo(h)}</div>`;
   }
   main.classList.add('anim');
-  main.innerHTML = `<div class="hra hra-${h.id}">
-    <div class="hra-top"><button class="btn kruh dve" ${h.zm && h.faza === 'album' ? 'data-zm="spat" aria-label="Späť"' : 'data-hra-spat aria-label="Späť na hry"'}>${ikn('zavriet')}</button><b class="hra-nazov">${info.n}</b><span class="hra-mud" id="hra-mud" aria-hidden="true">${mudra('zvedava')}</span><span class="st cis hra-stav" id="hra-stav" aria-live="polite">${stavHry(h)}</span></div>
+  main.innerHTML = `<div class="hra hra-${h.id}${XB.trieda(h)}"${XB.styl(h)}>
+    <div class="hra-top"><button class="btn kruh dve" ${h.zm && h.faza === 'album' ? 'data-zm="spat" aria-label="Späť"' : 'data-hra-spat aria-label="Späť na hry"'}>${ikn('zavriet')}</button><b class="hra-nazov">${info.n}</b><span class="hra-mud" id="hra-mud" aria-hidden="true">${mudra('zvedava')}</span>${XB.tl(h)}<span class="st cis hra-stav" id="hra-stav" aria-live="polite">${stavHry(h)}</span></div>
     ${telo}</div>`;
   ocisluj();
   if (h.hotovo) ukazVysledok(h); else zrusVysledok();
   if (h.id === 'sova') requestAnimationFrame(() => Hra.sovaKresli(h));
   if (h.id === 'pexeso') pexMriezka();
   if (h.zm) Zm.po();
+  XB.dokresli(main);
 }
 
 /* Ihrisko (zoznam hier, 5.0 variant A): hlavné hry v spoločnom obraze, hraná naposledy hore, odomknuté dlaždice nakrivo, karta Ďalšia hra, zamknuté pieskové s cenou */
