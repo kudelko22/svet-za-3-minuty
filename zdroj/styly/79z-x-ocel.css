@@ -99,6 +99,8 @@
 .x-ocel .pr-ja .st { color: var(--dk); }
 .x-ocel .auto { --au-hrana: var(--xk-hrana); --au-ciara: var(--xk-hrana-t); }
 .x-ocel .ds-menu-tl { --iko: var(--text); color: var(--text); }
+.x-ocel .sr-nadpis b { color: #FFC0AE; }
+.x-ocel .up-tab[aria-pressed="true"] { background: #5B46C2; color: #fff; }
 .x-ocel .rd-tyzd i { border-color: var(--xk-hrana-t); }
 .x-ocel .rez-sw { box-shadow: inset 0 2px 4px var(--xk-tien); }
 .x-ocel .ja-preukaz-hl { background: linear-gradient(#5A4BB4, #493B9C); }
