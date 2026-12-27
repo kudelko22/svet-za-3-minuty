@@ -1,0 +1,44 @@
+/* Hlavné hry (09e-hlavne-hry.js): jeden kreslený obraz s dvoma hrami. Telefón: obloha hore, lúka pod ňou; od 600 bodov vedľa seba. Nič sa nehýbe samo. */
+.hlavne { position: relative; margin-top: 14px; }
+.hlavne > .zal { margin: 0; z-index: 2; left: 18px; top: -17px; height: 32px; font-size: 1rem; }
+.hl-obraz { display: grid; overflow: hidden; border: var(--obrys); border-radius: 26px 30px 24px 32px; background: linear-gradient(var(--zm-nebo-h), var(--zm-nebo) 58%); box-shadow: 0 6px 0 var(--ink); }
+.hlavna { position: relative; display: block; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hl-kresba, .hl-kresba > svg { display: block; width: 100%; }
+.hl-kresba > svg { aspect-ratio: 360 / 212; height: auto; overflow: visible; pointer-events: none; }
+.hl-zvieromix .hl-kresba { overflow: hidden; }
+.hl-noc, :root[data-rezim="mesacny"] .hl-den { display: none; } :root[data-rezim="mesacny"] .hl-noc { display: inline; }
+/* tabuľka a tlačidlo sú nad oboma kresbami (kopce presahujú do vedľajšej) */
+.hl-info, .hl-zamok, .hlavna .hraj-v { z-index: 3; }
+.hl-info { position: absolute; left: 12px; right: 78px; bottom: 11px; display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px 9px; }
+.hl-info b { font: 800 1.08rem/1 var(--fd); white-space: nowrap; color: var(--dk); padding-top: 3px; }
+.hl-info .st, .hl-info .pec { background: var(--card); }
+/* meno na ceruzke: guma, kovanie, telo s tromi hranami, drevený hrot */
+.hl-ceruzka { display: inline-flex; align-items: stretch; height: 40px; rotate: -2deg; }
+.hl-ceruzka i { border: var(--obrys); border-right: 0; }
+.hl-guma { width: 13px; border-radius: 9px 0 0 9px; background: var(--h-ruz); }
+.hl-kov { width: 11px; background: repeating-linear-gradient(90deg, #E9E4F5 0 3px, #A79FC4 3px 5px); }
+.hl-ceruzka b { display: flex; align-items: center; padding: 3px 5px 0 7px; border: var(--obrys); border-right-width: 2px; background: linear-gradient(#FFE07A 0 30%, #FFC533 30% 70%, #F0AC1E 70%); }
+.hl-ceruzka svg { width: 26px; height: 40px; margin-left: -2px; }
+/* meno na doske */
+.hl-doska { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; rotate: 1.5deg; position: relative; border: var(--obrys); border-radius: 9px 12px 8px 13px; background: linear-gradient(transparent 56%, rgb(90 48 20 / .32) 56% 61%, transparent 61%), linear-gradient(#EDBB85, #D9985C); box-shadow: 0 3px 0 rgb(42 35 86 / .28); }
+.hl-doska::before, .hl-doska::after { content: ''; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--dk); } .hl-doska::before { left: 7px; } .hl-doska::after { right: 7px; }
+/* zamknutá hra: obraz bledne, zámok a cena sú tam, kde inak tlačidlo hrať */
+.hlavna.zamknuta .hl-kresba > svg { filter: grayscale(.7); opacity: .72; }
+.hl-zamok { position: absolute; right: 12px; bottom: 11px; display: grid; justify-items: center; gap: 5px; }
+.hl-zamok > .ikn { box-sizing: border-box; width: 46px; height: 46px; padding: 8px; border: var(--obrys); border-radius: 50%; background: var(--card); }
+.hlavna.spi .hl-zamok > .ikn { background: var(--violet-l); }
+/* dotyk */
+.hlavna:active .hraj-v { transform: translateY(3px); }
+.hlavna.ide .hraj-v { scale: 1.16; transition: scale .2s var(--spring); }
+.hlavna.trasie .hl-info, .hlavna.trasie .hl-zamok { animation: shake .45s; }
+.hlavna:focus-visible { outline: 4px solid var(--link); outline-offset: -6px; border-radius: 22px; }
+
+@media (max-width: 350px) { .hl-info b { font-size: 1.04rem; } .hl-ceruzka, .hl-ceruzka svg, .hl-doska { height: 36px; } .hl-info { left: 9px; right: 72px; } }
+@media (min-width: 600px) {
+  .hl-zvieromix .hl-kresba { overflow: visible; }
+  .hl-obraz { grid-template-columns: 1fr 1fr; background: linear-gradient(var(--zm-nebo-h), var(--zm-nebo) 80%); }
+}
+@media (min-width: 900px) { .hl-info { left: 18px; bottom: 16px; } .hl-info b { font-size: 1.36rem; } .hl-ceruzka, .hl-ceruzka svg, .hl-doska { height: 46px; } .hlavna .hraj-v { right: 18px; bottom: 16px; width: 66px; height: 66px; } }
+@media (prefers-reduced-motion: reduce) { .hlavna.trasie .hl-info, .hlavna.trasie .hl-zamok { animation: none; } .hlavna.ide .hraj-v { transition: none; } }
+/* menší tablet a telefón na šírku: polovica obrazu je úzka, tabuľka a tlačidlo sú menšie */
+@media (min-width: 600px) and (max-width: 899px) { .hl-info { left: 10px; right: 64px; } .hl-info b { font-size: .94rem; } .hl-ceruzka, .hl-ceruzka svg, .hl-doska { height: 34px; } .hl-ceruzka svg { width: 21px; } .hl-doska { padding: 0 16px; } .hl-guma { width: 10px; } .hl-kov { width: 8px; } .hlavna .hraj-v { right: 9px; bottom: 9px; width: 50px; height: 50px; } .hl-zamok { right: 9px; bottom: 9px; } }

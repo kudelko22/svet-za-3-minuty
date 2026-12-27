@@ -2,6 +2,8 @@
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
   // 5.19: Zvieromix v Dedinke, nové kresby a pohyby (26. 12.)
+  { v: 105, obr: () => ikn('hviezda'), n: 'Hlavné hry', p: 'Lietajúca sova a Zvieromix sú teraz hore na veľkom obraze. Ťukni a hraj!' },
+  { v: 105, obr: () => ikn('dedinka'), n: 'Dedinka ožila', p: 'Krtko sa schováva, hodiny sa točia a z kríka niekto kuká. V každom domčeku sa niečo deje.' },
   { v: 105, obr: () => ikn('hry'), n: 'Zvieromix má maštaľ', p: 'V Dedinke pribudla bláznivá maštaľ. Ťukni na ňu a skladaj zvieratká!' },
   { v: 105, obr: () => mudra('radost'), n: 'Krajší Zvieromix', p: 'Zvieratká, prekážky aj celá krajina sú nakreslené nanovo. Každé zvieratko sa hýbe po svojom: žaba skáče, ježko sa kotúľa a slon dupoce.' },
   // 5.18: hra Zvieromix a nové zvuky (26. 12.)

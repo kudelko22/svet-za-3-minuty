@@ -3,6 +3,7 @@
    (aj nadskočenie sliepky) prinútila prehliadač znova poskladať celú dedinku, na pomalom telefóne asi 20 ms na snímok.
    - okolie(): stále drobnosti v zábere (dym z komína, motýľ, v noci svetlušky), spolu najviac LIMIT vrstiev
    - host(): každých pár sekúnd jedna drobnosť navyše (vtáky, list, mlyn, zvieratko, vlajka, ryba)
+   - pokoj(): domčeky žijú aj bez ťuknutia; striedavo sa v každom pohne jeho časť (DED_POKOJ), naraz len dva alebo tri v zábere
    - reaguj(): odpoveď na ťuk; každý domček a ozdoba má svoju (DED_REAKCIE). Vec sa na chvíľu nahradí kópiou vo vrstve, veci pred ňou tiež.
    Pri stavaní, skrytej stránke a obmedzení pohybu nič nebeží (ťuk vtedy len zaznie a rozsvieti). Štýly: 61b-dedinka-zivot.css. */
 
@@ -59,6 +60,38 @@ const DED_REAKCIE = {
   jazierko: { e: [['ryba', 0, -5, .8]], z: 'pop' }, rybnik: { e: [['ryba', 4, -6, .9]], z: 'pop' }, fontana: { e: [['kvapky', 0, -38, 1]], z: 'pop' }, socha: { t: 'dom', e: [['iskry', 0, -34]], z: 'star' }, snehuliak: { t: 'kyv', e: [['sneh', 0, -34]], z: 'pop' },
   polienka: { t: 'dom', e: [['lienka', 2, -28]], z: 'tap' }, vetrnik: { c: [['vrtula', 'toc']], z: 'whoosh' }, vtacibudka: { t: 'kyv', e: [['vtacik', 0, -40]], z: 'pop' }, piesok: { t: 'dom', e: [['prach', 0, -10]], z: 'krid' },
   vozik: { t: 'vozik', z: 'tap' }, ul: { t: 'kyv', e: [['vcely', 0, -30]], z: 'krid' }, obluk: { t: 'kvet', e: [['listy', 0, -48, 'var(--pink, var(--dv-ruzova))']], z: 'krid' },
+};
+
+// ---------- domčeky žijú aj bez ťuknutia (27. 12. 2026) ----------
+// pokojné pohyby častí: r = o koľko ms neskôr začne ďalšia rovnaká časť, l = počas pohybu sa časť rozsvieti; ostatné ako DED_POHYBY
+const dedLet = f => ({ d: 4200, r: 0, e: 'linear', o: f ? [f > 0 ? 1 : 0, .8] : [.5, .5], k: Array.from({ length: 43 }, (_, i) => { const u = i / 42, s = Math.sin(Math.PI * u); return [u, 1.6 * Math.sin(2 * Math.PI * u), -5 * s * s, f ? f * 26 * Math.min(1, 3 * s) * Math.sin(16 * Math.PI * u) : 0]; }) });
+const DED_ZIVE = {
+  otoc: { d: 3200, o: [.5, .5], k: [[0], [.17, 0, -1.6, 0, .05, 1.02], [.34, 0, -2, 0, 1, 1.02], [.6, 0, -2, 0, 1, 1.02], [.77, 0, -1.6, 0, .05, 1.02], [1]] },
+  hop: { d: 950, r: 340, k: [[0], [.18, 0, 0, 0, 1.07, .91], [.45, 0, -4.2, 0, .97, 1.05], [.72, 0, 0, 0, 1.05, .94], [1]] },
+  pulz: { d: 1100, r: 420, o: [.5, .5], k: [[0], [.35, 0, 0, 0, 1.16, 1.16], [.62, 0, 0, 0, 1.12, 1.12], [1]] },
+  farba: { d: 900, r: 620, l: 1, o: [.5, .5], k: [[0], [.3, 0, 0, 0, 1.1, 1.1], [.7, 0, 0, 0, 1.1, 1.1], [1]] },
+  kolisa: { d: 3200, r: 360, o: [.5, .5], k: [[0], [.2, 0, -.8, -9, 1.04, 1.04], [.45, 0, -.8, 8, 1.04, 1.04], [.68, 0, 0, -5], [.86, 0, 0, 2], [1]] },
+  visi: { d: 3600, r: 260, o: [.5, 0], k: [[0], [.16, 0, 0, 13], [.38, 0, 0, -11], [.58, 0, 0, 7], [.78, 0, 0, -4], [.92, 0, 0, 1.2], [1]] },
+  vznos: { d: 4200, r: 460, o: [.5, .5], k: [[0], [.25, 1.2, -2.8, 2], [.5, 0, -5, 0, 1.02, 1.02], [.75, -1.2, -2.4, -2], [1]] },
+  lietaj: dedLet(0), 'mavaj-l': dedLet(1), 'mavaj-p': dedLet(-1),
+  cupni: { d: 3600, k: [[0], [.1, 0, -.6, 0, .97, 1.05], [.2, 0, 0, 0, 1.06, .56], [.5, 0, 0, 0, 1.06, .56], [.6, 0, 0, 0, .95, 1.07], [.7], [1]] },
+  kvietok: { d: 3000, o: [.3, 1], k: [[0], [.25, 0, 0, 10], [.55, 0, 0, -8], [.8, 0, 0, 3], [1]] },
+  kuk: { d: 3800, o: [.5, .5], k: [[0], [.1, -2, 0], [.36, -2, 0], [.46, 1.3, .2], [.72, 1.3, .2], [.78, 1.3, .2, 0, 1, .12], [.84, 0, 0], [1]] },
+  lupa: { d: 3800, o: [.4, .4], k: [[0], [.25, 1.5, -2.2, -7], [.6, -1.5, -1, 6], [1]] },
+  minuty: { d: 6400, o: 0, e: 'cubic-bezier(.45, 0, .3, 1)', k: [[0], [1, 0, 0, 360]] }, hodiny: { d: 6400, o: 0, e: 'cubic-bezier(.45, 0, .3, 1)', k: [[0], [.82, 0, 0, 30], [1]] },
+  'sip-p': { d: 2600, o: [0, .5], k: [[0], [.22, 0, 0, -6], [.5, 0, 0, 5], [.76, 0, 0, -2], [1]] }, 'sip-l': { d: 2600, o: [1, .5], k: [[0], [.26, 0, 0, 6], [.54, 0, 0, -5], [.8, 0, 0, 2], [1]] },
+  zvonik: { d: 3000, o: [.5, 0], k: [[0], [.14, 0, 0, 17], [.36, 0, 0, -14], [.56, 0, 0, 9], [.75, 0, 0, -5], [.9, 0, 0, 2], [1]] },
+  dych: { d: 3600, k: [[0], [.3, 0, -1.2, -1.2, 1.02, 1.05], [.6, 0, 0, 1, 1.02, .97], [1]] },
+  chvost: { d: 3400, o: [1, .8], k: [[0], [.25, 0, 0, 8], [.55, 0, 0, -6], [.8, 0, 0, 3], [1]] }, chobot: { d: 3400, r: 0, o: [0, .8], k: [[0], [.3, 0, 0, -8], [.6, 0, 0, 6], [.84, 0, 0, -2], [1]] }, zaba: { d: 3000, k: [[0], [.12, 0, 2.6], [.34, 0, 2.6], [.44, 0, -1], [.54], [1]] },
+};
+// čo v ktorom domčeku žije: c = časti [trieda, pohyb], e = efekt, noc = 1: v noci sa namiesto toho rozsvietia okná; okna = 1: v noci okrem pohybu aj okná
+const DED_POKOJ = {
+  pexeso: { c: [['zi-karta', 'otoc']] }, pocitaj: { c: [['zi-jablko', 'hop']] }, iny: { c: [['zi-okno', 'kolisa']] }, hadaj: { c: [['zi-minca', 'otoc']] }, tien: { c: [['zi-hv', 'kolisa'], ['zi-tien', 'kolisa', 420]] },
+  sova: { c: [['zi-kridlo-l', 'mavaj-l'], ['zi-kridlo-p', 'mavaj-p'], ['zi-sova', 'lietaj']] }, hviezdy: { c: [['zi-hv', 'visi']] }, poradie: { c: [['zi-cislo', 'hop']] }, krtko: { c: [['zi-krtko', 'cupni'], ['zi-kvet', 'kvietok']] },
+  ine: { c: [['zi-karta', 'pulz']] }, opakuj: { c: [['zi-farba', 'farba']] }, bubliny: { c: [['zi-bublina', 'vznos']] }, slovo: { c: [['zi-pismeno', 'hop']] }, skladacka: { c: [['zi-dielik', 'vznos']] }, kosiky: { c: [['zi-ovocie', 'hop']] },
+  skryte: { c: [['zi-oko', 'kuk'], ['zi-lupa', 'lupa']] }, slabiky: { c: [['zi-slabika', 'hop']] }, ypsilon: { c: [['zi-zvon', 'zvonik'], ['zi-pismeno', 'pulz']] }, cesticka: { c: [['zi-sipka-p', 'sip-p'], ['zi-sipka-l', 'sip-l']] }, hodiny: { c: [['zi-hodiny', 'hodiny'], ['zi-minuty', 'minuty']] },
+  zvieromix: { c: [['zm-chvost', 'chvost'], ['zm-chobot', 'chobot'], ['zm-zaba', 'zaba']] }, domov: { c: [['vlajka', 'vlnka']], okna: 1 },
+  stan: { c: [['vlajka', 'vlnka']] }, chalupka: { e: ['okna', 260] }, hrib: { c: [['klobuk', 'dych']] }, stodola: { e: ['vrata'], noc: 1 }, vezicka: { c: [['vlajka', 'vlnka']] }, mlyn: { c: [['vrtula', 'pomaly']] }, zamocek: { c: [['vlajka', 'vlnka']] }, iglu: { c: [['vlajka', 'vlnka']] }, sklenik: { e: ['lesk'], noc: 1 }, zvonica: { c: [['zvon', 'zvonik']] },
 };
 
 // malé kresby častíc (stred 0, 0)
@@ -145,6 +178,45 @@ const DedZivot = {
       if (!rod) { beh.skryte.push(n); n.style.opacity = 0; const R = P.o === 0 ? Math.max(b.w, b.h) * .12 : 6; pridajZonu({ x: b.x - R, y: b.y - R, w: b.w + 2 * R, h: b.h + 2 * R }); } });
     if (zona) this.zakry(beh, el, zona, nahore);
   },
+  // ---------- domčeky žijú ----------
+  // skutočný okraj prvku na obrazovke (aj s otočením) v jednotkách scény
+  okraj(n, v = 0) { const m = this.m, z = m.sc.currentCSSZoom || 1, r0 = m.sc.getBoundingClientRect(), r = n.getBoundingClientRect(), k = z * m.k; return { x: ((r.left - r0.left) / z + m.sc.scrollLeft - m.x0) / m.k - v, y: ((r.top - r0.top) / z - m.y0) / m.k - v, w: r.width / k + 2 * v, h: r.height / k + 2 * v }; },
+  cez(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; },
+  spolu(Z) { const x = Math.min(...Z.map(b => b.x)), y = Math.min(...Z.map(b => b.y)); return { x, y, w: Math.max(...Z.map(b => b.x + b.w)) - x, h: Math.max(...Z.map(b => b.y + b.h)) - y }; },
+  obsadene(b) { return this.behy.some(x => x.zona && this.cez(x.zona, b)); },
+  // ako nahrad(), ale drží poradie vnútri kresby: čo je v domčeku nakreslené neskôr a pohyblivú časť prekrýva (labky krtka, os hodín, košík), dostane sa nad ňu
+  zivi(beh, el, casti) {
+    const m = this.m, K = this.kotva(el); if (!K) return; const q = K.s * m.k, koren = el.querySelector('.dv > g:nth-of-type(2)'), uz = new Map(), Z = [], kroky = []; let kus = null;
+    casti.forEach(([c, p, od = 0]) => [...koren.querySelectorAll('.' + (c === 'vrtula' ? '' : 'dv-') + c)].forEach((n, i) => { const P = DED_ZIVE[p] || DED_POHYBY[p]; uz.set(n, [P, od + i * (P.r || 0)]); }));
+    // za kresbou domčeka ide ešte tráva v päte, chodník a schody
+    const za = n => { const v = []; while (n = n.nextElementSibling) v.push(n); return v; };
+    [...koren.children, ...za(koren), ...za(koren.parentNode).filter(x => x !== el && el.contains(x))].forEach(c => { const moje = [...uz.keys()].filter(n => c === n || c.contains(n));
+      if (moje.length) { kus = null; moje.forEach(n => { const [P, od] = uz.get(n), o = this.okraj(n), a = Math.max(...P.k.map(x => Math.hypot(x[1] || 0, x[2] || 0))) * K.s, u = P.o === 0 ? 1 : Math.max(...P.k.map(x => Math.abs(x[3] || 0) / 57 + Math.max(0, (x[4] || 1) - 1, (x[5] || 1) - 1))); Z.push(this.okraj(n, 3 * K.s + a + Math.max(o.w, o.h) * Math.min(1, u))); kroky.push([n, P, od]); }); }
+      else if (Z.length) { const o = this.okraj(c, 1.6 * K.s); if (Z.some(z => this.cez(z, o))) { Z.push(o); if (!kus) kroky.push([kus = []]); kus.push(c); } } });
+    kroky.forEach(([n, P, od]) => {
+      if (Array.isArray(n)) { const e = this.plocha(this.spolu(n.map(x => this.okraj(x, 1.6 * K.s))), ''), g = e.querySelector('g'); n.forEach(x => g.appendChild(this.kopia(x, el.parentNode))); m.v.appendChild(e); beh.vrstvy.push(e); beh.skryte.push(...n); return; }
+      const b = this.ramec(n), M = this.matica(n), e = this.plocha(b, ''), t = { duration: P.d, delay: od, easing: P.e || 'ease-in-out' }; e.querySelector('g').appendChild(this.kopia(n, el.parentNode)); m.v.appendChild(e); beh.vrstvy.push(e); beh.skryte.push(n);
+      const [ox, oy] = P.o === 0 ? [(M.e - e._b.x) / e._b.w, (M.f - e._b.y) / e._b.h] : [(b.x + b.w * (M.a < 0 ? 1 - (P.o || [.5])[0] : (P.o || [.5])[0]) - e._b.x) / e._b.w, (b.y + b.h * (P.o ? P.o[1] : 1) - e._b.y) / e._b.h];
+      e.style.transformOrigin = `${(ox * 100).toFixed(2)}% ${(oy * 100).toFixed(2)}%`; this.hyb(e, P.k, q, t);
+      if (P.l) { const w = document.createElement('div'), s = this.kopia(n, el.parentNode); w.className = 'ds-z-kr'; w.innerHTML = this.svg(e._b, ''); s.querySelectorAll('path').forEach(x => { x.setAttribute('fill', '#FFFCE8'); x.setAttribute('stroke', 'none'); }); w.querySelector('g').appendChild(s); e.appendChild(w); this.hyb(w, [[0, 0, 0, 0, .9, .9, 0], [.3, 0, 0, 0, .9, .9, .62], [.65, 0, 0, 0, .9, .9, .62], [1, 0, 0, 0, .9, .9, 0]], 1, t); }
+      beh.ms = Math.max(beh.ms, P.d + od); });
+    beh.skryte.forEach(n => { n.style.opacity = 0; }); if (Z.length) { beh.zona = this.spolu(Z); this.zakry(beh, el, beh.zona); }
+  },
+  domy() { const m = this.m; return m.domy = m.domy || [...m.ve.querySelectorAll('.ds-hra.ds-ok, [data-ded="dom"], [data-ziv]')].map(el => { const d = el.querySelector('.dv'), typ = d && [...d.classList].map(x => x.slice(3)).find(x => DED_POKOJ[x]); return typ ? { el, typ, b: this.okraj(d) } : null; }).filter(Boolean); },
+  // na rade je ten v zábere, ktorý sa nehýbal najdlhšie; naraz najviac tretina videných, spolu tri
+  pokoj() {
+    if (!this.moze() || this._stoji || document.body.classList.contains('dz-tah') || (typeof DzSova !== 'undefined' && DzSova.leti) || (typeof Prechod !== 'undefined' && Prechod.bezi) || this.behy.some(b => b.druh === 'tuk') || !this.mapa()) return;
+    const [l, p] = this.zaber(), noc = this.noc(), V = this.domy().filter(d => d.b.x + d.b.w * .5 > l + 6 && d.b.x + d.b.w * .5 < p - 6), bezi = this.behy.filter(b => b.druh === 'pokoj').length; this._kedy = this._kedy || {};
+    if (bezi >= Math.min(noc ? 2 : 3, Math.max(1, Math.ceil(V.length / 3)))) return;
+    const kl = d => d.typ + '|' + Math.round(d.b.x), d = V.filter(x => !this.obsadene({ x: x.b.x - 6, y: x.b.y - 6, w: x.b.w + 12, h: x.b.h + 12 }) && !this.behy.some(b => b.el === x.el)).sort((a, b) => (this._kedy[kl(a)] || 0) - (this._kedy[kl(b)] || 0) || Math.random() - .5)[0]; if (!d) return;
+    this.ozi(d, noc); this._kedy[kl(d)] = Date.now();
+  },
+  ozi(d, noc) {
+    const R = DED_POKOJ[d.typ], b = this.novyBeh(d.el, 'pokoj'), K = this.kotva(d.el);
+    try { if (R.c && !(noc && R.noc)) this.zivi(b, d.el, R.c); const e = noc && (R.noc || R.okna) ? ['okna', 260] : R.e; if (e && K) this.efekty[e[0]].call(this, b, K, d.el, ...e.slice(1)); } catch (x) { this.koniec(b); console.error('DedZivot:', x); return null; }
+    if (!b.vrstvy.length) { this.koniec(b); return null; }
+    b.zona = b.zona || d.b; this.spustiBeh(b); return b;
+  },
   zakry(beh, el, zona) { const pred = this.predtym(el, zona); if (!pred.length) return; const e = this.plocha(zona, ''), g = e.querySelector('g'); e.classList.add('ds-z-pred'); pred.forEach(n => g.appendChild(this.cista(n.cloneNode(true)))); this.m.v.appendChild(e); beh.vrstvy.push(e); },
   novyBeh(el, druh) { const b = { el, druh, vrstvy: [], skryte: [], ms: 0 }; this.behy.push(b); return b; },
   spustiBeh(b) { b.t = setTimeout(() => this.koniec(b), b.ms + 30); },
@@ -205,7 +277,7 @@ const DedZivot = {
     const x = hra || el.dataset.zivX, kl = el.dataset.ziv, d = Dedinka.ziskaj(), typ = x || (kl && d && d.miesta[kl] && d.miesta[kl][0]), R = DED_REAKCIE[typ]; if (!typ || (!R && !x)) return false;
     try { Zvuk.play(R ? R.z : 'pop'); if (DED_VEC[typ] && DED_VEC[typ].sk === 'domcek') setTimeout(() => Zvuk.play('tap'), 170); } catch (e) { /* bez zvuku */ }
     if (!this.mapa()) return true;
-    this.behy.filter(b => b.el === el).forEach(b => this.koniec(b)); const uz = this.behy.filter(b => b.druh === 'tuk'); if (uz.length > 2) this.koniec(uz[0]); // rýchle ťukanie: naraz najviac tri reakcie
+    { const o = this.okraj(el); this.behy.filter(b => b.el === el || b.druh === 'pokoj' && this.cez(b.zona, o)).forEach(b => this.koniec(b)); } const uz = this.behy.filter(b => b.druh === 'tuk'); if (uz.length > 2) this.koniec(uz[0]); // rýchle ťukanie: naraz najviac tri reakcie
     const b = this.novyBeh(el, 'tuk');
     try {
       if (x === 'jazero') { if (!this.ticho()) this.skokRyby(b, DS_JAZERO[0] + 4, DS_JAZERO[1], 1); }
@@ -241,7 +313,7 @@ const DedZivot = {
     else if (volne > 1) { const [x, y, f] = [...DED_LUKY].sort((a, b) => Math.abs(a[0] - str) - Math.abs(b[0] - str))[0]; if (x > l && x < p) chcem.set(`mot|${x}`, b => this.letun(b, x, y, .92, dedMotyl(DED_MOTYLE[f]), [[0], [.08, 0, -1], [.2, 22, -20, 10], [.32, 48, -8, -6], [.4, 60, 4], [.52, 60, 5], [.66, 34, -26, -10], [.8, -8, -30, 6], [.92, -14, -6, -4], [1]], { duration: 15000, iterations: Infinity, easing: 'ease-in-out' }, 'mot')); }
     this.stale = this.stale.filter(b => { if (chcem.has(b.kl) && b.vrstvy.every(e => e.isConnected)) { chcem.delete(b.kl); return true; } this.koniec(b); return false; });
     chcem.forEach((f, kl) => { const b = { kl, vrstvy: [], skryte: [], ms: 0 }; f(b); this.stale.push(b); });
-    this._noc = noc; if (!this._hod) this._hod = setInterval(() => this.host(), 3400);
+    this._noc = noc; if (!this._hod) this._hod = setInterval(() => { this._tk = (this._tk || 0) + 1; if (this._tk % 3 === 0) this.host(); if (this._hod) this.pokoj(); }, 1130);
   },
   // hosť: raz za chvíľu jedna drobnosť navyše; naraz len jedna a nikdy počas letu Múdrej, posúvania alebo reakcie na ťuk
   hostia: {
@@ -260,13 +332,13 @@ const DedZivot = {
       this.castica(b, x, y, 1, 11, '<path d="M0 9L0 -1" stroke-width="1.500"/><path d="M0 -1L-6 -6M0 -1L-2.500 -8M0 -1L2.500 -8M0 -1L6 -6" stroke="#fff" stroke-width="1.700" fill="none"/><path d="M-6 -6h.1M-2.500 -8h.1M2.500 -8h.1M6 -6h.1" stroke="#fff" stroke-width="3.400"/><path d="M0 8v2.500" stroke="var(--dv-drevo-d)" stroke-width="2.200"/>', [[0, 0, 0, 10, 1, 1, 0], [.1, w * .08, -8, 14], [.35, w * .36, -34, 24], [.6, w * .6, -18, 8], [.85, w * .88, -44, 22], [1, w, -52, 26, 1, 1, 0]], { duration: 7000, easing: 'linear' }); return true; },
   },
   // náhodný prvok daného druhu, ktorý je celý v zábere a nemá práve reakciu
-  vyber(sel) { const [l, p] = this.zaber(), v = [...this.m.ve.querySelectorAll(sel)].filter(n => { const r = this.ramec(n); return r.w && r.x > l && r.x + r.w < p; }); return v.length ? v[Math.floor(Math.random() * v.length)] : null; },
+  vyber(sel) { const [l, p] = this.zaber(), v = [...this.m.ve.querySelectorAll(sel)].filter(n => { const r = this.ramec(n); return r.w && r.x > l && r.x + r.w < p && !this.obsadene(r); }); return v.length ? v[Math.floor(Math.random() * v.length)] : null; },
   host() {
     try {
       if (st.view !== 'dedinka') { clearInterval(this._hod); this._hod = 0; this.zrus(true); return; }
       if (!this.moze()) { if (this.stale.length || this.behy.length) this.zrus(true); return; }
       if (this._noc !== this.noc()) { this.okolie(); return; }
-      if (this.behy.length || document.body.classList.contains('dz-tah') || (typeof DzSova !== 'undefined' && DzSova.leti) || !this.mapa()) return;
+      if (this.behy.some(b => b.druh !== 'pokoj') || document.body.classList.contains('dz-tah') || (typeof DzSova !== 'undefined' && DzSova.leti) || !this.mapa()) return;
       if (this.stale.some(b => b.vrstvy.some(e => !e.isConnected))) this.okolie();
       const n = Object.keys(this.hostia).filter(x => x !== this._posl).sort(() => Math.random() - .5);
       for (const x of n) if (this.hostia[x].call(this)) { this._posl = x; if (this._hb) this.spustiBeh(this._hb); this._hb = null; return; }
