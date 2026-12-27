@@ -91,6 +91,7 @@ const NAZVY = {
   'rodiny/*/deti': 'profily detí', 'rodiny/*/deti/*/hra': 'dedinka a hra detí', 'rodiny/*/rodic': 'nastavenia rodiča', 'pokrok': 'pokrok',
   'profily': 'verejné profily pre priateľov', 'profily/*/ziadosti': 'žiadosti o priateľstvo', 'profily/*/priatelia': 'priatelia', 'kody': 'kódy priateľov',
   'rozhovory/*/spravy': 'správy', 'rozhovory/*/citane': 'prečítané správy', 'blokovani': 'zablokované účty', 'statistiky': 'súhrny o používaní',
+  'svetomx': 'rodiny so Svetom X', 'xkody': 'kódy na Svetom X (odtlačky)', 'xobsah': 'bonusové témy',
 };
 const cesta = meno => meno.split('/').slice(5);   // projects/P/databases/D/documents/…
 const druh = meno => cesta(meno).slice(0, -1).map((c, i) => i % 2 ? '*' : c).join('/');

@@ -151,8 +151,8 @@ service cloud.firestore {
         && d.meno is string && d.meno.matches('^[a-z0-9]{0,14}$')
         && d.skin is map && d.skin.keys().hasOnly(['oblek', 'hlava', 'ruka', 'pozadie']) && xIdcka(d.skin.values(), 80)
         && d.mam is list && d.mam.size() <= 200 && xIdcka(d.mam, 5000)
-        && d.ded is map && d.ded.keys().hasOnly(['miesta', 'batoh', 'izba'])
-        && xMiesta(d.ded.miesta, 120) && xMiesta(d.ded.izba, 40) && d.ded.batoh is map && d.ded.batoh.size() <= 60 && xCisla(d.ded.batoh, 1500)
+        && d.ded is map && d.ded.keys().hasOnly(['miesta', 'izba'])
+        && xMiesta(d.ded.miesta, 120) && xMiesta(d.ded.izba, 40)
         && d.pro is map && d.pro.size() <= 36 && xCisla(d.pro, 400)
         && d.majak is map && d.majak.keys().hasOnly(['kolo', 'kde', 's'])
         && d.majak.kolo is int && d.majak.kolo >= 0 && d.majak.kolo <= 99

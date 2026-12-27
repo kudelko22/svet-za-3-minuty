@@ -10,7 +10,7 @@ import {
   initializeFirestore, getFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
   runTransaction,
   terminate, clearIndexedDbPersistence, waitForPendingWrites,
-  collection, doc, onSnapshot, getDoc, getDocFromServer, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
+  collection, doc, onSnapshot, getDoc, getDocFromServer, getDocFromCache, getDocs, setDoc, deleteDoc, serverTimestamp, query, orderBy, limit, writeBatch, addDoc, updateDoc, deleteField, getDocsFromServer,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const lokalne = ['localhost', '127.0.0.1'].includes(location.hostname); // skúšanie na emulátore, nie ostré dáta
@@ -220,7 +220,7 @@ const Cloud = {
         if (ulozene) {
           // iný účet v tomto zariadení ešte čaká na odoslanie: jeho postup je len tu, kópia databázy preto ostane, kým sa neodošle
           const caka = kluceZariadenia().filter(k => k.startsWith('neulozene-')), ich = caka.flatMap(k => [].concat(S.get(k, [])));
-          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-)/.test(k) && !ich.some(id => k.includes('-' + id)));
+          zabudni(k => /^(aktivne$|dedinka-|pokrok-caka-|soc-caka-|x-)/.test(k) && !ich.some(id => k.includes('-' + id)));
           if (!caka.length) try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
           location.reload(); // nová, prázdna databáza pre ďalšie prihlásenie
           return;
@@ -276,7 +276,7 @@ const Cloud = {
     delete caka.pokrok[id]; delete caka.dedinka[id]; delete caka.postup[id]; zabudni(k => k.includes('-' + id) && !k.startsWith('soc-caka-')); // čo si zariadenie pamätá o tomto dieťati (soc-caka- potrebuje ešte socZmaz)
     S.set('pokrok-hotovo-' + this.pouzivatel.uid, true);
     this.deti = this.deti.filter(x => x.id !== id);
-    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(doc(kde, 'hra', 'postup')); zm.delete(kde); // naraz, aby po dieťati nič neostalo
+    const zm = writeBatch(db), kde = doc(db, 'rodiny', this.pouzivatel.uid, 'deti', id); zm.delete(doc(kde, 'hra', 'dedinka')); zm.delete(doc(kde, 'hra', 'postup')); for (const x of X_DOKUMENTY) zm.delete(doc(kde, 'hra', x.dok)); zm.delete(kde); // naraz, aby po dieťati nič neostalo
     zm.commit().catch(e => toast('Nepodarilo sa odstrániť: ' + chybaText(e)));
     socZmaz(id);
     // súhrn pre prevádzkovateľa sa prepočíta bez zmazaného dieťaťa; bez súhlasu alebo bez detí sa zmaže

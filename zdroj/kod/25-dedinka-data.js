@@ -37,7 +37,7 @@ const hviezdText = n => n + (n === 1 ? ' hviezda' : n >= 2 && n <= 4 ? ' hviezdy
 const ostaneText = n => (n >= 2 && n <= 4 ? 'ostanú ti ' : 'ostane ti ') + hviezdText(n);
 const doBatohuText = id => `Do batohu: ${DED_VEC[id].n}.`;
 const chybaHviezd = n => (n >= 2 && n <= 4 ? 'Ešte ti chýbajú ' : 'Ešte ti chýba ') + hviezdText(n) + '. Získaš ich za tému dňa.';
-const DED_VEC = Object.fromEntries(DED_VECI.map(v => [v.id, v]));
+const DED_VEC = Object.fromEntries([...DED_VECI, ...DED_VECI_X].map(v => [v.id, v])); // aj prémiové veci Svetom X (24x-dedinka-data.js)
 const DED_RADY = 5, DED_STLPCE = 8, DED_IZBA = 8, DED_ZEM_START = 2, DED_MAX_MIEST = 120, DED_MAX_BATOH = 200;
 // voľby vecí (strecha, steny, dvere, materiál, farba, variant...) nesie položená vec ako krátky reťazec [0-9a-z]: jeden znak = jedna voľba, poradie určuje kresba; zmena je zadarmo
 const DED_VOLBY = 16;
@@ -105,7 +105,7 @@ const Dedinka = {
     if (this.id !== id) { this.id = id; this.d = null; }
     if (this.d) return this.d;
     const raw = S.get(this.kluc(id), null);
-    if (raw) this.d = this.cisti(raw);
+    if (raw) this.d = DedX.spoj(id, this.cisti(raw));
     else if (!(window.Cloud && window.Cloud.pouzivatel)) { this.d = this.zalozNovy(); this.uloz(true); }
     if (this.d) this.obnov(true);
     return this.d;
@@ -115,27 +115,27 @@ const Dedinka = {
     if (id !== st.dietaId) return null;
     this.id = id; this.d = this.cisti(S.get(this.kluc(id), null)); // lokálna kópia, ak už bola, ostáva
     if (!S.get(this.kluc(id), null)) this.d = this.zalozNovy();
-    this.obnov(true); this.uloz();
+    DedX.spoj(id, this.d); this.obnov(true); this.uloz();
     return this.d;
   },
   // zmena z cloudu (iný telefón alebo prvé načítanie)
   prevezmi(id, data) {
     if (id !== st.dietaId) return;
-    this.id = id; this.d = this.cisti(data); this.obnov(true);
+    this.id = id; this.d = DedX.spoj(id, this.cisti(data)); this.obnov(true);
     try { localStorage.setItem('svet3:' + this.kluc(id), JSON.stringify(this.d)); } catch (e) {}
   },
   uloz(len_lokalne) {
     if (!this.d || !this.id) return;
-    S.set(this.kluc(this.id), this.d);
+    S.set(this.kluc(this.id), this.d); DedX.uloz(this.id, this.d);
     if (!len_lokalne && window.Cloud && window.Cloud.naplanujDedinku) window.Cloud.naplanujDedinku(this.id, this.d);
   },
   // telo na zápis do cloudu (len povolené kľúče)
-  telo() { const o = {}; for (const k of DED_UPRAVENE_POLE) o[k] = this.d[k]; return o; },
+  telo() { const o = {}; for (const k of DED_UPRAVENE_POLE) o[k] = ['miesta', 'izba', 'batoh', 'dary'].includes(k) ? DedX.bez(this.d[k], k) : this.d[k]; return o; },
   // ---------- mešec ----------
   mesiac: (dt = new Date()) => key(dt).slice(0, 7),
   mesec() { const d = this.ziskaj(); return d ? Math.max(0, Math.round(st.body - d.start + d.dar - d.minute)) : 0; },
   vlastni(id) { const d = this.ziskaj(); if (!d) return 0; return (d.batoh[id] || 0) + Object.values(d.miesta).filter(v => v[0] === id).length + Object.values(d.izba).filter(v => v[0] === id).length; },
-  predajne(id) { const d = this.ziskaj(); return d ? Math.max(0, this.vlastni(id) - (d.dary[id] || 0)) : 0; }, // koľko kusov je kúpených (darované sa len uschovávajú)
+  predajne(id) { const d = this.ziskaj(); return d && !DedX.je(id) ? Math.max(0, this.vlastni(id) - (d.dary[id] || 0)) : 0; }, // koľko kusov je kúpených (darované sa len uschovávajú)
   // ---------- kúpa a predaj ----------
   kup(id) {
     const d = this.ziskaj(), v = DED_VEC[id];
@@ -144,13 +144,14 @@ const Dedinka = {
     if (!v.viac && this.vlastni(id)) return { ok: false, chyba: 'uz-mam' };
     if (Object.values(d.batoh).reduce((a, n) => a + n, 0) >= DED_MAX_BATOH) return { ok: false, chyba: 'plny-batoh' };
     if (this.mesec() < v.cena) return { ok: false, chyba: 'malo-hviezd', chyba_hviezd: v.cena - this.mesec() };
+    if (v.x && !XVeci.vezmi(DedX.vec(id))) return { ok: false, chyba: 'svetom-x' };
     d.minute += v.cena; d.batoh[id] = (d.batoh[id] || 0) + 1; this.uloz();
     return { ok: true, cena: v.cena, mesec: this.mesec() };
   },
   // predá kus z batohu, alebo (s miestom: 'r2c5' alebo 's3') položený kus; vráti polovicu ceny; darované veci sa predať nedajú
   predaj(id, miesto) {
     const d = this.ziskaj(), v = DED_VEC[id];
-    if (!d || !v || v.nekupne) return { ok: false, chyba: 'nepredajne' };
+    if (!d || !v || v.nekupne || v.x) return { ok: false, chyba: 'nepredajne' };
     if (!this.predajne(id)) return { ok: false, chyba: 'darovane' };
     if (miesto) { if (d.miesta[miesto] && d.miesta[miesto][0] === id) delete d.miesta[miesto]; else if (d.izba[miesto] && d.izba[miesto][0] === id) delete d.izba[miesto]; else return { ok: false, chyba: 'tam-nie-je' }; }
     else if (d.batoh[id]) { if (!--d.batoh[id]) delete d.batoh[id]; }
@@ -204,7 +205,7 @@ const Dedinka = {
   farby(kluc, f) { const v = this.vec(kluc); if (!v) return false; v[2] = String(f || '').replace(/[^0-9a-z]/g, '').slice(0, DED_VOLBY); this.uloz(); return true; },
   // Späť pri stavaní: nákup do 10 s sa vráti celý (vec zmizne, hviezdy sú späť); predaj sa vráti (vec na miesto alebo do batohu, hviezdy späť)
   vratKupu(id, kluc) {
-    const d = this.ziskaj(), v = DED_VEC[id]; if (!d || !v) return { ok: false, chyba: 'nezname' };
+    const d = this.ziskaj(), v = DED_VEC[id]; if (!d || !v || v.x) return { ok: false, chyba: 'nezname' }; // prémiová vec ostáva, tá sa nevracia
     if (kluc) { const x = this.vec(kluc); if (!x || x[0] !== id) return { ok: false, chyba: 'tam-nie-je' }; delete (DED_SLOT.test(kluc) ? d.izba : d.miesta)[kluc]; }
     else if (d.batoh[id]) { if (!--d.batoh[id]) delete d.batoh[id]; } else return { ok: false, chyba: 'nie-je-v-batohu' };
     d.minute = Math.max(0, d.minute - v.cena); this.uloz(); return { ok: true, vrat: v.cena };

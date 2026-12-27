@@ -1,0 +1,9 @@
+/* Svetom X: načítacia obrazovka rodiny s X (vnútro zdroj/uvod-x.html). Vidno ju len pri html[data-svetomx], ktoré nastaví krátky skript v hlave
+   stránky z pamäte zariadenia ešte pred vykreslením (zdroj/zostav.js). Čas načítania nemení: rovnaký prvok, rovnaké trvanie (Uvod.skontroluj). */
+.uvod-x { display: none; }
+[data-svetomx] .uvod .uvod-x { display: block; left: 98px; top: -40px; width: 74px; height: 74px; }
+.uvod-x .x-znak { display: block; width: 100%; height: 100%; animation: uvodX .6s .1s var(--spring) both; }
+@keyframes uvodX { from { opacity: 0; transform: scale(.3) rotate(-40deg); } }
+[data-svetomx] .uvod .uvod-logo { left: -34px; }
+[data-svetomx] .uvod { background: linear-gradient(#150F42, #2F2580); --text: #F4EFFF; --muted: #C9C1F0; --sun-l: #4A3BA8; --dz-obr: #FFD766; }
+@media (prefers-reduced-motion: reduce) { .uvod-x .x-znak { animation: none; } }

@@ -108,10 +108,10 @@ function socSleduj(pid, f) {
 function socData(kod, zapnute = true) {
   const p = Soc.profil, tk = tyzKluc(), body = Math.max(0, Math.round(st.body || 0));
   return {
-    meno: (st.meno || 'Dieťa').slice(0, 20), avatar: { ...st.avatar }, body, seria: Math.min(5000, seria()), temy: Math.min(1000, st.done.filter(byId).length),
+    meno: (st.meno || 'Dieťa').slice(0, 20), avatar: { ...st.avatar }, body, seria: Math.min(5000, seria()), temy: Math.min(1000, st.done.filter(id => { const t = byId(id); return t && !t.x; }).length),
     odznaky: Math.min(500, st.odznaky.length), posledne: st.odznaky.slice(-5), tyzKey: tk,
     tyzStart: p && p.tyzKey === tk ? Math.min(p.tyzStart, body) : p ? Math.min(p.body, body) : body,
-    kod, rodina: Cloud.pouzivatel.uid, zapnute,
+    kod, rodina: Cloud.pouzivatel.uid, zapnute, ...xProfil(p),
   };
 }
 function socUlozProfil() {
@@ -119,7 +119,7 @@ function socUlozProfil() {
   const p = Soc.profil, d = socData(p.kod), o = JSON.stringify(d);
   if (o === socOtlacok) return;
   socOtlacok = o;
-  const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar);
+  const rovnake = ['meno', 'body', 'seria', 'temy', 'odznaky', 'tyzKey', 'tyzStart'].every(k => p[k] === d[k]) && JSON.stringify(p.posledne) === JSON.stringify(d.posledne) && zoradene(p.avatar) === zoradene(d.avatar) && zoradene(p.x) === zoradene(d.x || p.x);
   if (rovnake) return; // bez zmeny nič nezapisujeme
   // len pokrok: zapnutie, kód a voľné písanie mení iba rodič, zariadenie so starším stavom ich nesmie vrátiť späť
   const { kod, rodina, zapnute, ...pokrok } = d;

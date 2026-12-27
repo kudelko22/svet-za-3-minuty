@@ -85,7 +85,7 @@ module.exports = async ({ env, t, prof }) => {
   await T('rodina s X celú kolekciu nevypíše', getDocs(collection(f1, 'xobsah')), false);
 
   // ---- veci dieťaťa ----
-  const hx = (z = {}) => ({ v: 1, sova: { perie: 'snezna' }, meno: 'zlate', skin: { oblek: 'x-pilot' }, mam: ['k-2026-12', 'hrad'], ded: { miesta: { 'r3c3': 'hrad_0_' }, batoh: { hrad: 1 }, izba: {} }, pro: { '2026-12': 7 }, majak: { kolo: 1, kde: 'ostrov-2', s: { 'o1-h1': 1 } }, upravene: cas(), ...z });
+  const hx = (z = {}) => ({ v: 1, sova: { perie: 'snezna' }, meno: 'zlate', skin: { oblek: 'x-pilot' }, mam: ['k-2026-12', 'hrad'], ded: { miesta: { 'r3c3': 'hrad_0_' }, izba: {} }, pro: { '2026-12': 7 }, majak: { kolo: 1, kde: 'ostrov-2', s: { 'o1-h1': 1 } }, upravene: cas(), ...z });
   const ux = (f, u, d, z, dok = 'x') => setDoc(doc(f, 'rodiny', u, 'deti', d, 'hra', dok), z);
   await T('dieťa s X si uloží veci', ux(f1, 'ux1', D1, hx()), true);
   await T('dieťa bez X si veci neuloží', ux(f3, 'ux3', D3, hx()), false);
@@ -94,10 +94,10 @@ module.exports = async ({ env, t, prof }) => {
   const n = k => Object.fromEntries(Array.from({ length: k }, (_, i) => ['k' + i, 1])), zz = k => Array.from({ length: k }, (_, i) => 'v' + i);
   for (const [co, z] of Object.entries({ 'neznáme pole': { text: 'x' }, 'neznáma časť sovy': { sova: { chvost: 'a' } }, 'voľný text v perí': { sova: { perie: 'Ahoj svet' } }, 'HTML v perí': { sova: { perie: '<img>' } }, 'dlhá hodnota': { sova: { perie: 'a'.repeat(121) } },
     'farba mena s medzerou': { meno: 'zla te' }, 'dlhá farba mena': { meno: 'a'.repeat(15) }, 'voľný text v skine': { skin: { oblek: 'Môj text' } }, 'neznámy skin': { skin: { topanky: 'a' } }, 'priveľa vecí': { mam: zz(201) }, 'voľný text vo veciach': { mam: ['Pošli mi správu'] },
-    'text v Dedinke': { ded: { miesta: { a: 'Ahoj, ako' }, batoh: {}, izba: {} } }, 'text v kľúči Dedinky': { ded: { miesta: { 'Ahoj ty': 'hrad_0_' }, batoh: {}, izba: {} } }, 'priveľa v batohu': { ded: { miesta: {}, batoh: n(61), izba: {} } }, 'priveľa miest': { ded: { miesta: n(121), batoh: {}, izba: {} } },
+    'text v Dedinke': { ded: { miesta: { a: 'Ahoj, ako' }, izba: {} } }, 'text v kľúči Dedinky': { ded: { miesta: { 'Ahoj ty': 'hrad_0_' }, izba: {} } }, 'batoh navyše': { ded: { miesta: {}, batoh: {}, izba: {} } }, 'priveľa miest': { ded: { miesta: n(121), izba: {} } },
     'text v Pro ceste': { pro: { '2026-12': 'abc' } }, 'priveľa mesiacov': { pro: n(37) }, 'záporné kolo': { majak: { kolo: -1, kde: '', s: {} } }, 'text v majáku': { majak: { kolo: 0, kde: '', s: { a: 'text' } } }, 'priveľa v majáku': { majak: { kolo: 0, kde: '', s: n(201) } }, 'iná verzia': { v: 2 }, 'čas z telefónu': { upravene: 5 } }))
     await T('veci: ' + co + ' neprejde', ux(f1, 'ux1', D1, hx(z)), false);
-  const plne = hx({ mam: Array.from({ length: 200 }, (_, i) => 'vec-s-dlhsim-menom-' + i), ded: { miesta: Object.fromEntries(Array.from({ length: 120 }, (_, i) => ['r' + i + 'c10', 'domcek-na-strome_1_-3_2'])), batoh: n(60), izba: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['m' + i, 'luster_0_'])) },
+  const plne = hx({ mam: Array.from({ length: 200 }, (_, i) => 'vec-s-dlhsim-menom-' + i), ded: { miesta: Object.fromEntries(Array.from({ length: 120 }, (_, i) => ['r' + i + 'c10', 'domcek-na-strome_1_-3_2'])), izba: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['m' + i, 'luster_0_'])) },
     pro: Object.fromEntries(Array.from({ length: 36 }, (_, i) => ['20' + (26 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), 32767])), majak: { kolo: 9, kde: 'ostrov-6', s: Object.fromEntries(Array.from({ length: 200 }, (_, i) => ['o1-hadanka' + i, 3])) } });
   await T('veci: plný dokument prejde', ux(f1, 'ux1', D1, plne), true);
   await T('veci: späť na bežné', ux(f1, 'ux1', D1, hx()), true);

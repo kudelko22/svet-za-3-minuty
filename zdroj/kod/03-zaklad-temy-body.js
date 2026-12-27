@@ -160,7 +160,7 @@ const st = {
   faza: 'nacitava', upravuje: null, view: 'domov', kat: '', skupina: '', q: '', flow: null, priatel: null, socTab: 'spravy', socTemy: false,
 };
 const main = document.getElementById('main');
-const byId = id => T.find(t => t.id === id);
+const byId = id => T.find(t => t.id === id) || (typeof XObsah === 'undefined' ? undefined : XObsah.najdi(id)); // aj bonusové témy Svetom X (03w-x-obsah.js)
 const teaser = t => (t.m.match(/^[^]*?[.?!](?=\s|$)/) || [t.m])[0]; // prvá veta; bez lookbehind, ten starší Safari (pred iOS 16.4) nepozná a celý skript by spadol
 const bez = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -227,4 +227,4 @@ function row(t, neskor) {
 }
 
 // odomknutý panel rodiča sa po vypršaní zámku sám zakryje (bez ťuknutia)
-setInterval(() => { if (Rodic.odomknute && Date.now() > Rodic.do && /^rodic(Dieta|Nastavenia)?$/.test(st.faza)) render(); }, 15000);
+setInterval(() => { if (Rodic.odomknute && Date.now() > Rodic.do && /^rodic(Dieta|Nastavenia|X)?$/.test(st.faza)) render(); }, 15000);

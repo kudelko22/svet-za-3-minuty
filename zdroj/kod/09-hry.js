@@ -982,6 +982,7 @@ function hryZoznam() {
     <div class="hra-top"><button class="btn kruh dve" data-go="dedinka" aria-label="Späť do dedinky">${ikn('zavriet')}</button><h1 class="n0 hry-titul hra-nazov">Všetky hry</h1></div>
     ${hnStupen() ? `<p class="odkaz hn-info">${ikn('mesiac')}<span>${HN_TEXT[hnStupen()].n}. Kým nepreberieš tému, ${bodyUbudlo()} ${slovoHviezdy(bodyUbudlo())} ${[2, 3, 4].includes(bodyUbudlo()) ? 'spia' : 'spí'}. ${HN_TEXT[hnStupen()].p}</span></p>` : ''}
     ${hlavneHry(vsetky, mam)}
+    ${SvetomX.html('hry')}
     ${hore ? `<button class="naposledy hra-karta" data-hra="${hore.id}" style="--c:${hore.c}" aria-label="Hrať ${esc(hore.n)}">
       <span class="zal" style="--c:var(--card)">${hore.id === st.hraPosledna ? 'Hrané naposledy' : r0 != null ? 'Tvoja hra' : 'Najnovšia hra'}</span>
       <span class="hr-obr">${OBR_HRY[hore.id]}</span>

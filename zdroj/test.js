@@ -1554,7 +1554,7 @@ if (/data-soc-pisanie|socPisanie/.test(src)) { console.log('CHYBY 5.17 písanie:
   const zap = [], zle = [], ok = (c, t) => { if (!c) zle.push(t); }, mem = {}, chyba = { teraz: null, server: {} };
   const Cloud = { pouzivatel: { uid: 'u' } }, st = { dietaId: 'd1', meno: 'Anka', avatar: { oci: 'a' }, body: 9, done: [], odznaky: [] }, batch = () => ({ set: (r, d, o) => zap.push(['set', r, d, o]), update: (r, d) => zap.push(['update', r, d]), delete: r => zap.push(['delete', r]), commit: async () => {} });
   let cislo = 0; const sn = d => ({ exists: () => !!d, data: () => d });
-  const f = { S: { get: (k, z) => k in mem ? mem[k] : z, set: (k, v) => { mem[k] = v; } }, db: {}, Cloud, st, navigator: { onLine: true }, tyzKluc: () => '2026-12-21', seria: () => 1, byId: () => 1, zoradene: o => JSON.stringify(o), socZmena: () => {}, toast: () => {}, zmazNeskor: () => {},
+  const f = { S: { get: (k, z) => k in mem ? mem[k] : z, set: (k, v) => { mem[k] = v; } }, db: {}, Cloud, st, navigator: { onLine: true }, tyzKluc: () => '2026-12-21', seria: () => 1, byId: () => 1, xProfil: () => ({}), zoradene: o => JSON.stringify(o), socZmena: () => {}, toast: () => {}, zmazNeskor: () => {},
     socTextNeodisiel: (x, vyp) => vyp ? 'VYPNUTE' : 'INE', doc: (...a) => typeof a[0] === 'string' ? { id: a[0] + ++cislo } : Object.assign(new String(a.filter(x => typeof x === 'string').join('/')), { id: String(a[a.length - 1]) }), collection: () => 'sprava', serverTimestamp: () => 'CAS', deleteField: () => 'NIC',
     getDoc: async () => sn(null), getDocFromServer: async r => sn(chyba.server[r]), setDoc: async (r, d) => { zap.push(['setDoc', r, d]); if (chyba.teraz) throw chyba.teraz; }, updateDoc: async (r, d) => { zap.push(['updateDoc', r, d]); }, deleteDoc: async () => {}, writeBatch: batch, waitForPendingWrites: async () => {},
     runTransaction: async (db, fn) => { if (chyba.teraz) throw chyba.teraz; await fn({ get: async () => sn({}), update: (r, d) => { zap.push(['tx', r, d]); f.Soc.profil.pisanie = d.pisanie; } }); }, onSnapshot: () => () => {}, query: () => {}, orderBy: () => {}, limit: () => {}, addDoc: null };
@@ -1621,5 +1621,6 @@ if (/data-soc-pisanie|socPisanie/.test(src)) { console.log('CHYBY 5.17 písanie:
   if (zle.length) { console.log('CHYBY 5.18 zvuky', zle); process.exit(1); }
   console.log('ZVUKY OK: ' + volane.size + ' volaných mien, ' + new Set(hry).size + ' hier, ' + Object.keys(D.R).length + ' receptov');
 }
+require('./test-x.js')(); // Svetom X
 // appka má stály časovač (zámok rodiča každých 15 s), test by inak nikdy neskončil: po 20 s (dobehnú odložené časovače hier) koniec
 setTimeout(() => { console.log('TESTY HOTOVE'); process.exit(0); }, 20000).unref();

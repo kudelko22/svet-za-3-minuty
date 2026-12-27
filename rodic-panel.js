@@ -30,7 +30,7 @@ const RodicPanel = (() => {
     return Object.entries(d.kedy || {}).filter(([id, k]) => k >= od && byId(id)).length;
   };
   const slovoTem = n => n === 1 ? 'téma' : n >= 2 && n <= 4 ? 'témy' : 'tém';
-  const avatar = d => `<span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(d.avatar)}</span>`;
+  const avatar = d => `<span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(xAv(d.avatar, d.id))}</span>`;
   const sip = () => ikn('sipka', 'rd-sip');
   // prepínač: vyzerá ako prepínač, správa sa ako tlačidlo (atribút data-* nesie akciu)
   const prep = (zap, attr, popis) => `<button type="button" class="rd-prep" aria-pressed="${zap}" aria-label="${popis}" ${attr}><i></i></button>`;
@@ -59,6 +59,7 @@ const RodicPanel = (() => {
             <span class="rd-tyzd"><span>Týždeň</span>${tyzdenBodky(d)}</span></button>`;
         }).join('')}
         ${C.deti.length ? '' : '<p class="rd-p">Zatiaľ tu nie je žiadne dieťa. Pridajte ho v Nastaveniach.</p>'}
+        ${XRodic.riadok()}
         <div class="rd-blok">
           <button class="rd-riadok" data-rp-nastavenia>${ikn('nastav')}<span class="rd-t"><b>Nastavenia</b><small>PIN, pridať, upraviť a odstrániť dieťa, hlas</small></span>${sip()}</button>
           <button class="rd-riadok" data-rp-vyber>${ikn('priatelia')}<span class="rd-t"><b>Späť na výber dieťaťa</b><small>Panel sa pritom zamkne</small></span>${sip()}</button>
@@ -75,6 +76,7 @@ const RodicPanel = (() => {
         <div class="rd-dieta-h rd-vel">${avatar(d)}<span class="rd-t"><b>${esc(d.meno)}</b><small><span class="cis">${d.body || 0}</span> ${slovoHviezdy(d.body || 0)} · <span class="cis">${s}</span> ${dni(s)} po sebe · ${vekText(d.vek)}</small></span></div>
         ${prehladRodica(d)}</div></div>`;
     },
+    rodicX() { return brana() ? '' : XRodic.html(); }, // Svetom X: 48-x-rodic.js
     rodicNastavenia() {
       if (brana()) return '';
       const C = cloud(), rp = stav();
@@ -124,6 +126,7 @@ const RodicPanel = (() => {
     if (d.rpDieta) { Zvuk.play('pop'); rp.potvrd = null; if (C.rodicDietaOtvor) C.rodicDietaOtvor(d.rpDieta); Rodic.chod('rodicDieta', d.rpDieta); }
     else if (d.rpPanel !== undefined) { zavri(); chod('rodic'); }
     else if (d.rpNastavenia !== undefined) chod('rodicNastavenia');
+    else if (d.rpX !== undefined) { if (d.rpX === '') chod('rodicX'); else XRodic.klik(d.rpX, b, d); }
     else if (d.rpZamknut !== undefined) { zavri(); Rodic.zamkni(); chod('rodicPin'); }
     else if (d.rpVyber !== undefined) { zavri(); Rodic.zamkni(); chod('vyber'); Rodic.volny = true; }
     else if (d.rpHnitie) {

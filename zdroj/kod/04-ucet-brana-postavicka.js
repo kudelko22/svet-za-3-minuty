@@ -114,8 +114,8 @@ const brany = {
     const C = window.Cloud, deti = C ? C.deti : [];
     return `<div class="brana vstup vs-vyber">${vstupHlava(-1, 0, '')}<div class="vs-telo">
       ${vstupNadpis('', 'Kto sa dnes učí?', 'Ťukni na svoju postavičku.', 'radost')}
-      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(d.avatar)}</span>
-          <b>${esc(d.meno)}</b><small>${vekText(d.vek)}</small><span class="st cis">${ikn('hviezda')}${d.body || 0}</span></button>`).join('')}
+      <div class="deti">${deti.map(d => `<button class="dieta" data-dieta="${d.id}"><span class="kruh-av" style="--bg:${esc(d.avatar.pozadie)}">${postavicka(xAv(d.avatar, d.id))}</span>
+          <b>${xMeno(d.meno, d.id)}</b><small>${vekText(d.vek)}</small><span class="st cis">${ikn('hviezda')}${d.body || 0}</span></button>`).join('')}
         ${deti.length < 4 ? `<button class="dieta nove" data-nove-dieta><span class="dieta-plus">${ikn('plus')}</span><b>Pridať dieťa</b><small>najviac 4 deti</small></button>` : ''}</div>
       <!--rodic-->
       <div class="vs-ucet"><p class="tx vs-muted">Účet rodiča: <b>${esc(C && C.pouzivatel ? C.pouzivatel.email || '' : '')}</b></p>
@@ -160,6 +160,7 @@ function satnik(uprava, vlozka = '') {
     ${vlozka}
     <div class="up-taby" id="av-tabs">${avTaby()}</div>
     <div class="veci" id="av-moznosti">${avMoznosti()}</div>
+    ${uprava ? SvetomX.html('satnik', u) : ''}
     ${uprava ? `<div id="up-najblizsia">${najblizsiaVec()}</div>` : ''}`;
 }
 function najblizsiaVec() {

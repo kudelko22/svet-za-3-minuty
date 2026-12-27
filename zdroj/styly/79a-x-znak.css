@@ -1,0 +1,39 @@
+/* Svetom X: znak, logo, štítok, zamknutá vec, okno „Patrí do Svetom X“, farby mena. Spoločné pre všetky časti X (kód 07x-znak.js).
+   Farby X: nočná obloha --x-noc, more --x-more, zlatá --x-zlato, svetlý text --noc-text. Plochy X sú vždy nočné, cez deň aj v noci. */
+.x-znak, .x-st, .x-zam, .x-okno, .x-logo, .xr { --x-noc: #221A5E; --x-noc-d: #150F42; --x-more: #1D4E89; --x-more-d: #163A6B; --x-zlato: #FFC533; }
+.x-znak { display: inline-block; flex: none; width: 1.4em; height: 1.4em; vertical-align: -.35em; overflow: visible; }
+:root[data-rezim="mesacny"] .x-znak { --xo: #0F0B33; }
+.x-logo { display: inline-flex; align-items: center; gap: .12em; font-size: var(--ls, 2rem); }
+.x-logo .logo { --ls: 1em; }
+.x-logo .x-znak { width: 1.12em; height: 1.12em; margin-top: -.12em; }
+.x-st { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px 0 6px; border: var(--obrys-m); border-radius: 9px 14px 14px 9px; background: var(--x-zlato); font: 800 .84rem/1 var(--fd); color: var(--dk); white-space: nowrap; }
+.x-st .x-znak { width: 21px; height: 21px; --xo: #2A2356; }
+/* zamknutá vec: pokojná, nie sivá; prerušovaný obrys a znak vpravo */
+.x-zam { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 2.5px dashed var(--muted); border-radius: var(--r-karta); background: var(--card); color: var(--text); text-align: left; font: inherit; }
+.x-zam-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.x-zam-t b { font: 800 1.06rem/1.15 var(--fd); }
+.x-zam-t small { font: 500 .84rem/1.25 var(--fb); color: var(--muted); }
+.x-zam > .x-znak { width: 34px; height: 34px; }
+.x-zam:active { background: var(--sand); }
+/* okno */
+.x-okno { z-index: 92; }
+.x-okno-k { width: min(100%, 360px); overflow: hidden; border: var(--obrys); border-radius: 26px 28px 26px 30px; background: var(--card); color: var(--text); animation: xOknoIn .3s var(--spring) both; }
+.x-okno-sc { position: relative; height: 150px; overflow: hidden; background: #221A5E; border-bottom: var(--obrys); }
+.x-okno-sc .x-nebo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.x-okno-m { position: absolute; left: 14%; bottom: -14px; width: 106px; }
+.x-okno-m svg { display: block; width: 100%; height: auto; }
+.x-okno-z { position: absolute; right: 14%; top: 30px; width: 92px; height: 92px; --xo: #120F33; }
+:root[data-rezim="mesacny"] .x-okno-z { --xo: #120F33; }
+.x-okno-t { display: grid; gap: 8px; padding: 16px 18px 20px; text-align: center; }
+.x-okno-t .btn { margin-top: 8px; }
+.x-nebo { display: block; }
+/* farby mena: text ostáva čitateľný cez deň aj v noci. Ďalšie farby pridáva 79e-x-sova.css ako .x-m-<id>. */
+.x-meno { --xm1: #8A5700; --xm2: #C07A00; }
+:root[data-rezim="mesacny"] .x-meno { --xm1: #FFC533; --xm2: #FFEEB5; }
+.x-m-zlate { color: transparent; background: linear-gradient(100deg, var(--xm1), var(--xm2) 45%, var(--xm1) 90%); -webkit-background-clip: text; background-clip: text; }
+.x-m-duhove { color: transparent; background: linear-gradient(90deg, #C2321C, #A65300 22%, #1F7A35 44%, #0B6E96 62%, #5536CC 80%, #A82A7E); -webkit-background-clip: text; background-clip: text; }
+:root[data-rezim="mesacny"] .x-m-duhove { background-image: linear-gradient(90deg, #FF9C88, #FFC533 22%, #7FE08C 44%, #7CCBFF 62%, #C0AEFF 80%, #FF9FD2); }
+.x-m-vlastne { color: color-mix(in srgb, var(--xm) 62%, #1B1540); }
+:root[data-rezim="mesacny"] .x-m-vlastne { color: color-mix(in srgb, var(--xm) 55%, #fff); }
+#pozdrav:is(.x-m-zlate, .x-m-duhove) span { color: inherit; }
+@keyframes xOknoIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }

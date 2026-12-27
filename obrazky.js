@@ -720,7 +720,7 @@ const stihle = s => s.replace(/ d="([^"]+)"/g, (m, d) => ` d="${d.replace(/\d*\.
 const kresba = t => { KRE.id = t.id; try { return stihle(ART[t.id]()); } finally { KRE.id = ''; } };
 // kresba témy je vždy rovnaká, preto sa poskladá len raz (zoznamy a prechody ju pýtajú opakovane)
 const SVG_PAMAT = {};
-const svg = t => SVG_PAMAT[t.id] || (SVG_PAMAT[t.id] = `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(kresba(t))}</g></svg>`);
+const svg = t => t.x ? XObsah.obrazok(t) : SVG_PAMAT[t.id] || (SVG_PAMAT[t.id] = `<svg viewBox="2 2 316 176" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Obrázok: ${t.t}"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${emoObr(kresba(t))}</g></svg>`);
 const scene = (t, cls = '') => `<div class="scene ${cls}">${svg(t)}</div>`;
 
 /* Maskot: sovička Múdra (hi = máva, happy = teší sa, cheer = oslavuje, oops = ľutuje) */
@@ -1026,15 +1026,16 @@ function postavicka(a, kruh = false) {
     aura: iskra(20, 26, .2) + iskra(100, 26, .9),
     srdcia: [[16, 34, 0, '#FF5A5F'], [104, 26, .5, '#FF9EC7'], [14, 92, 1, '#FF9EC7'], [106, 84, .3, '#FF5A5F'], [60, 9, .8, '#FF6FA8']].map(([x, y, d, c]) => `<g transform="translate(${x} ${y})"><g class="twinkle" style="animation-delay:${d}s"><path d="M0 6 C-8 1 -8 -6 -3.5 -6 C-1.5 -6 0 -4.5 0 -3 C0 -4.5 1.5 -6 3.5 -6 C8 -6 8 1 0 6Z" fill="${c}" stroke-width="1.5"/></g></g>`).join(''),
   }[a.kuzlo] || '';
+  const xv = kde => a.x && a.x[kde] && typeof xSkinVrstva === 'function' ? xSkinVrstva(kde, a.x[kde], a) : ''; // Svetom X: oblečenie nakreslené v 43-x-sova.js
   return `<svg class="postavicka" viewBox="0 0 120 130" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     ${kruh ? `<circle cx="60" cy="64" r="58" fill="${poz}" stroke="none"/>` : ''}
-    ${kuzloZ}${vzadu}
-    <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${vzor}
+    ${xv('pozadie')}${kuzloZ}${vzadu}
+    <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${vzor}${xv('oblek')}
     <path d="M50 86 V100 Q60 106 70 100 V86Z" fill="${k}"/><path d="M47 97 Q60 108 73 97" fill="none" stroke-width="3"/>${krk}
     <circle cx="31" cy="66" r="7" fill="${k}"/><circle cx="89" cy="66" r="7" fill="${k}"/>
     <circle cx="60" cy="62" r="30" fill="${k}"/>
     <circle cx="42" cy="74" r="4.5" fill="#FF8FB1" opacity=".75" stroke="none"/><circle cx="78" cy="74" r="4.5" fill="#FF8FB1" opacity=".75" stroke="none"/>
-    ${oci}${usta}${vpredu}${okuliare}${doplnok}
+    ${oci}${usta}${vpredu}${okuliare}${a.x && a.x.hlava ? xv('hlava') : doplnok}${xv('ruka')}
     ${zvieratko ? `<g transform="translate(91 104) scale(1.2)" stroke-width="2.4"><g class="bob">${zvieratko}</g></g>` : ''}${kuzloP}</g></svg>`;
 }
 

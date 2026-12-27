@@ -117,16 +117,16 @@ Object.assign(Cloud, {
     clearTimeout(casovac); casovac = null;
     if (odber) { odber(); odber = null; }
     if (odberRodic) { odberRodic(); odberRodic = null; }
-    socZastav(); dedinkaStop(); st.dietaId = null; Dedinka.id = null; Dedinka.d = null;
+    socZastav(); dedinkaStop(); xStop(); st.dietaId = null; Dedinka.id = null; Dedinka.d = null;
     await sLimitom((async () => {
       await zmazDokonci(); // čo ostalo po skôr odstránených deťoch
       for (const d of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
         await zmazPriatelov(d.id);
         await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'dedinka'));
-        await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', 'postup'));
+        for (const dok of ['postup', ...X_DOKUMENTY.map(y => y.dok)]) await deleteDoc(doc(db, 'rodiny', uid, 'deti', d.id, 'hra', dok));
         await deleteDoc(d.ref);
       }
-      for (const c of [['rodiny', uid, 'rodic', 'profil'], ['rodiny', uid, 'rodic', 'suhlas'], ['pokrok', uid], ['statistiky', uid]]) await deleteDoc(doc(db, ...c));
+      for (const c of [['rodiny', uid, 'rodic', 'profil'], ['rodiny', uid, 'rodic', 'suhlas'], ['pokrok', uid], ['statistiky', uid], ['svetomx', uid]]) await deleteDoc(doc(db, ...c)); // použitý kód ostane označený ako použitý, bez väzby na rodinu
     })(), 90000);
     await deleteUser(u);
     await zmazZariadenie(uid);
@@ -143,7 +143,7 @@ Object.assign(Cloud, {
       const rodic = await jeden('rodiny', uid, 'rodic', 'profil'); if (rodic) delete rodic.pin;
       const deti = [];
       for (const x of (await getDocsFromServer(collection(db, 'rodiny', uid, 'deti'))).docs) {
-        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), misieAnglictinaHry: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'postup'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
+        const d = { id: x.id, ...x.data(), dedinka: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'dedinka'), misieAnglictinaHry: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'postup'), svetomX: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'x'), cestaMesiaca: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'cesta'), profilPrePriatelov: await jeden('profily', x.id), odoslaneZiadosti: await jeden('rodiny', uid, 'deti', x.id, 'hra', 'ziadosti') };
         if (d.profilPrePriatelov) {
           d.ziadostiOPriatelstvo = await zoznam('profily', x.id, 'ziadosti');
           d.priatelia = [];
@@ -159,7 +159,7 @@ Object.assign(Cloud, {
       return {
         vytvorene: new Date().toISOString(),
         ucet: { email: u.email, id: uid, prihlasenie: u.providerData.map(x => ({ sposob: x.providerId, meno: x.displayName, email: x.email, fotka: x.photoURL })), vytvoreny: u.metadata.creationTime, naposledyPrihlaseny: u.metadata.lastSignInTime },
-        rodic, suhlas: await jeden('rodiny', uid, 'rodic', 'suhlas'), deti, starsiPokrok: await jeden('pokrok', uid),
+        rodic, suhlas: await jeden('rodiny', uid, 'rodic', 'suhlas'), svetomX: await jeden('svetomx', uid), deti, starsiPokrok: await jeden('pokrok', uid),
         // statistiky číta len prevádzkovateľ (pravidlá), preto sa tu len popíšu
         prehladPrePrevadzkovatela: statPovolene() ? 'Súhrn o používaní je zapnutý: prevádzkovateľ má e-mail, počty detí podľa veku, prebraté a obľúbené témy, hry, dni používania, počet priateľov a verziu appky. Kópiu pošle na požiadanie.' : 'Súhrn o používaní je vypnutý, nič sa neposiela.',
         vZariadeni,

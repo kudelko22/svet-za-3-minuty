@@ -1,0 +1,4 @@
+/* Svetom X: štýly časti temy. Triedy začínajú .xt (zmluva.md). */
+.xt { display: grid; gap: 10px; margin: 14px 0 18px; }
+.xt-n { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#hladaj + .x-zam { margin: 14px 0; }

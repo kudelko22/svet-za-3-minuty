@@ -15,9 +15,9 @@ function dokonci(f) {
   const c = Object.values(f.odp).filter(o => o.ok).length, dnes = key(new Date()), bodyPred = st.body;
   const qn = f.kroky.filter(x => x.t === 'q').length;
   if (f.typ === 'tema') {
-    const prvy = !st.done.includes(f.id), dnesUz = !prvy && st.kedy[f.id] === dnes;
+    const bonus = !!(byId(f.id) || {}).x, prvy = !st.done.includes(f.id), dnesUz = !prvy && st.kedy[f.id] === dnes;
     // zopakovaná téma: desatina bodov, za tú istú tému najviac raz za deň
-    f.zisk = prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
+    f.zisk = bonus ? (X_TEMA_HVIEZDY && !dnesUz ? c + 1 : 0) : prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
     f.ina = f.id !== temaDna().id;
     if (f.ina) f.zisk = Math.min(10, f.zisk); // najviac bodov je za tému dňa
     Object.assign(f, { opakovanie: !prvy, dnesUz });
@@ -38,6 +38,7 @@ function dokonci(f) {
   f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : 'bezchyby') : '', { uci: true });
   f.noveOdmeny = noveOdmeny(bodyPred, st.body);
   f.noveHry = noveHry(bodyPred, st.body);
+  SvetomX.udalost('tema', f);
 }
 
 function fitPozdrav() {
@@ -89,11 +90,12 @@ function paintHead() {
   el.hidden = !naDomove; // meno dieťaťa je v hlavičke len na Domove, na ostatných obrazovkách ostane avatar, hviezdy a ovládanie
   const z = document.getElementById('snd'), zk = Zvuk.on ? 'on' : 'off';
   if (z.dataset.k !== zk) { z.dataset.k = zk; z.innerHTML = Zvuk.on ? ikn('zvuk') : ikn('zvuk').replace('</g>', '<path d="M3.5 4.5l17 15" stroke-width="2.6"/></g>'); } z.setAttribute('aria-pressed', Zvuk.on); z.hidden = st.view === 'domov' && st.faza === 'appka'; // na Domove tlačidlo zvuku nezavadzia
-  const av = document.getElementById('av'), k = JSON.stringify(st.avatar);
+  const av = document.getElementById('av'), k = JSON.stringify(st.avatar && xAv(st.avatar));
   if (av.dataset.k !== k) {
-    av.dataset.k = k; av.innerHTML = st.avatar ? postavicka(st.avatar) : owl('hi');
+    av.dataset.k = k; av.innerHTML = st.avatar ? postavicka(xAv(st.avatar)) : owl('hi');
     av.classList.toggle('kruh-av', !!st.avatar); av.style.setProperty('--bg', st.avatar ? st.avatar.pozadie : 'transparent');
   }
+  xMenoTrieda(el);
   document.getElementById('nav-ja').classList.toggle('novinka', nevybrate() > 0);
   TyzStrom.maluj();
   fitPozdrav(); // až po stromčeku a tlačidle zvuku: ich šírka (ukázanie, skrytie) rozhoduje, koľko miesta ostane menu
@@ -183,6 +185,7 @@ function render(tichy) {
   const navEl = document.getElementById('nav'), navV = navEl && navEl.offsetHeight; if (navV && render.navV !== navV) { render.navV = navV; document.documentElement.style.setProperty('--nav-v', navV + 'px'); }
   if (st.view === 'domov' && !document.querySelector('.oslava')) Novinky.skontroluj();
   if (st.view === 'domov' && !document.querySelector('.oslava')) RodicVyzva.skontroluj();
+  SvetomX.udalost('obrazovka', st.view); // prechod na X a ukážky (46, 47) si samy overia, či je pokoj
   if (st.view === 'priatel') { const ch = document.getElementById('chat'); if (ch && chatDole) ch.scrollTop = ch.scrollHeight; const So = socC(); if (So && So.precitaj) So.precitaj(st.priatel); }
   if (st.view === 'temy') {
     const inp = document.getElementById('hladaj');

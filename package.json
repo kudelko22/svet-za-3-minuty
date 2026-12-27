@@ -7,6 +7,7 @@
     "test:zaloha": "node zdroj/zaloha-test.js",
     "build": "node zdroj/zostav.js",
     "test:rules": "firebase emulators:exec --only firestore --project demo-svet-za-3-minuty \"node zdroj/pravidla-test.js\"",
+    "ukazka": "node zdroj/ukazka.js",
     "emulator": "firebase emulators:start --only auth,firestore,hosting --project demo-svet-za-3-minuty",
     "deploy": "firebase deploy --only hosting,firestore:rules,auth"
   },

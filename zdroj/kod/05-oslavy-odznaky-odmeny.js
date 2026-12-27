@@ -99,7 +99,7 @@ function najdlhsiaSeria(dniList) {
 // odznaky, ktoré dieťa práve získalo; hneď sa mu zapíšu (a cez Cloud uložia)
 function noveOdznaky(udalost = '', navyse = {}) {
   if (!st.dietaId) return [];
-  const teraz = new Date(), prebrate = st.done.filter(id => { const t = byId(id); return t && t.k !== 'anglictina' && preVek(t); });
+  const teraz = new Date(), prebrate = st.done.filter(id => { const t = byId(id); return t && !t.x && t.k !== 'anglictina' && preVek(t); });
   const x = { temy: prebrate.length, seria: najdlhsiaSeria(st.dni), dni: st.dni.length, body: st.body, fav: st.fav.length, done: st.done, udalost,
     kat: new Set(prebrate.map(id => byId(id).k)).size, hodina: teraz.getHours(), vikend: [0, 6].includes(teraz.getDay()), avatar: st.avatar || {},
     hier: S.get('hry-pocet-' + st.dietaId, 0), mis: Misie.sucet(), ang: Ang.sucet(), hrane: HRY_VID().filter(h => S.get(rekordKluc(h.id), null) != null).length, ...navyse };

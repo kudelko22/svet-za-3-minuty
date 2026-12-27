@@ -1,6 +1,7 @@
 /* Téma a kvíz krok za krokom */
 function startTema(id, precvic = false) {
-  const t = byId(id);
+  const t = byId(id); if (!t) return;
+  if (t.x && !XObsah.smie(id)) { SvetomX.patri(t.t); return; } // bonusová téma bez platného X
   const qs = t.z.filter(pre).map(naVek).map(q => ({ t: 'q', q, poradie: mix(q.a.length), tid: id }));
   st.flow = { typ: 'tema', id, i: 0, odp: {}, precvic: !!precvic, from: st.view, kroky: [{ t: 'uvod' }, { t: 'priklad' }, { t: 'rozhovor' }, ...qs, { t: 'koniec' }] };
   Zvuk.play('start'); render(); window.scrollTo(0, 0);
