@@ -5,6 +5,8 @@
      XObsah.smie(id)     smie ju dieťa otvoriť? S platným X každú, potom už len tie, ktoré prebralo.
    Bonusová téma dáva hviezdy ako zopakovaná téma (X_TEMA_HVIEZDY) a neráta sa do odznakov ani do počtu tém, aby X nebolo výhodou. */
 const X_TEMA_HVIEZDY = true; // false = bonusové témy bez hviezd (rozhodne vlastník)
+// hviezdy za bonusovú tému: c správnych odpovedí, najviac 4, za tú istú tému raz za deň. Volá ju kvíz (dokonci, odhadZisku) aj Režim do auta.
+const xTemaZisk = (c, dnesUz) => X_TEMA_HVIEZDY && !dnesUz ? Math.min(4, c + 1) : 0;
 /*@kontrola začiatok: ten istý blok je v admin-x.js, zhodu stráži zdroj/test.js*/
 const xKontrola = (() => {
   // kresba témy: len tvary a prechody farieb, žiadne skripty, udalosti, obrázky ani odkazy von

@@ -71,7 +71,7 @@ function potichu(fn) { const p = DedCesta.ulohaHotova; DedCesta.ulohaHotova = x 
 function dokonciAuto(t, vypocuta = false) {
   if (Precvic.je(st.auto)) return Precvic.prazdne();
   const qn = t.z.filter(pre).length, bodyPred = st.body, dnes = key(new Date()), prvy = !st.done.includes(t.id);
-  const zisk = Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
+  const zisk = t.x ? xTemaZisk(qn, st.kedy[t.id] === dnes) : Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
   if (prvy) { st.done.push(t.id); S.set('done', st.done); }
   zapisPrebrate(t.id);
   pripisBody(zisk);

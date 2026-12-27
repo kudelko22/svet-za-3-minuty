@@ -17,7 +17,7 @@ function dokonci(f) {
   if (f.typ === 'tema') {
     const bonus = !!(byId(f.id) || {}).x, prvy = !st.done.includes(f.id), dnesUz = !prvy && st.kedy[f.id] === dnes;
     // zopakovaná téma: desatina bodov, za tú istú tému najviac raz za deň
-    f.zisk = bonus ? (X_TEMA_HVIEZDY && !dnesUz ? c + 1 : 0) : prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
+    f.zisk = bonus ? xTemaZisk(c, st.kedy[f.id] === dnes) : prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
     f.ina = f.id !== temaDna().id;
     if (f.ina) f.zisk = Math.min(10, f.zisk); // najviac bodov je za tému dňa
     Object.assign(f, { opakovanie: !prvy, dnesUz });
@@ -35,7 +35,7 @@ function dokonci(f) {
   if (f.typ === 'tema' && !f.ina && (f.zisk > 0 || c)) Dedinka.temaDna(); // truhlička za každé 3 témy dňa, raz za deň; aj keď hviezdy za dnes už dal Režim do auta
   // deň (a strom múdrosti) len s aspoň jednou správnou odpoveďou
   if (c && !st.dni.includes(dnes)) { hnPredDnes = hnStupen(); st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); Dedinka.denPribudol(); Dedinka.obnov(); }
-  f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : 'bezchyby') : '', { uci: true });
+  f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : (byId(f.id) || {}).x ? '' : 'bezchyby') : '', { uci: true });
   f.noveOdmeny = noveOdmeny(bodyPred, st.body);
   f.noveHry = noveHry(bodyPred, st.body);
   SvetomX.udalost('tema', f);

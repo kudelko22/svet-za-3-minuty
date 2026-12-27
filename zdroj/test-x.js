@@ -4,7 +4,7 @@ module.exports = () => {
   const zle = [], ok = (n, c, x) => { pocet++; if (!c) zle.push(n + (x === undefined ? '' : ' ' + JSON.stringify(x))); }; let pocet = 0;
   const cit = f => fs.readFileSync(path.join(R, f), 'utf8').replace(/\r\n/g, '\n'), html = require('./zloz.js').zloz(), skript = html.match(/^<script>\n([\s\S]*?)^<\/script>$/m)[1];
   const src = ['temy.js', 'obrazky.js', 'misie.js', 'kvizy.js', 'tyzden.js', 'anglictina.js', 'rodic-brana.js', 'rodic-panel.js'].map(cit).join('\n') + '\n' + skript;
-  const A = new Function(src + '\nreturn { S, st, T, KAT, byId, views, brany, SvetomX, XVeci, XCesta, XObsah, xKontrola, XRodic, XKresby, xMenoHtml, xMenoP, xAv, xAvP, xProfil, postavicka, Dedinka, DedX, DED_VECI, DED_VECI_X, DED_VEC, X_SKINY, row, svg, hryZoznam, Rodic, odznakyTest: typeof ODZNAKY };')();
+  const A = new Function(src + '\nreturn { dokonci, odhadZisku, dokonciAuto, xTemaZisk, S, st, T, KAT, byId, views, brany, SvetomX, XVeci, XCesta, XObsah, xKontrola, XRodic, XKresby, xMenoHtml, xMenoP, xAv, xAvP, xProfil, postavicka, Dedinka, DedX, DED_VECI, DED_VECI_X, DED_VEC, X_SKINY, row, svg, hryZoznam, Rodic, odznakyTest: typeof ODZNAKY };')();
   const { S, st, SvetomX: X, XVeci: V, XCesta: C, XObsah: O } = A, den = 864e5, teraz = Date.now(), stav = o => ({ od: teraz - den, dni: 365, vypnute: false, kod: 'a', ...o });
 
   // --- platnosť, štart, odhlásenie, iný účet ---
@@ -32,6 +32,12 @@ module.exports = () => {
   O.prijmi('b1', JSON.stringify([tema(), { id: 'zla' }])); O.prijmi('b2', 'toto nie je json'); X.prijmi('u1', stav()); st.vek = 'mladsi'; st.done = [];
   ok('stiahnutá téma: dáta', O.temy().length === 1 && O.smie('x-skusobna'), [O.temy().length, X.ma()]);
   ok('stiahnutá téma je dostupná', O.temy().length === 1 && A.byId('x-skusobna').x && O.smie('x-skusobna') && A.svg(A.byId('x-skusobna')).includes('<circle') && A.row(A.byId('x-skusobna')).includes('data-start="x-skusobna"'));
+  // hviezdy: počas kvízu, na konci aj v Režime do auta rovnako, najviac 4 a raz za deň; žiadny odznak ani truhlička navyše
+  { const bt = A.byId('x-skusobna'), den = { ...st }; const priprav = () => { Object.assign(st, { dietaId: 'd1', done: [], kedy: {}, body: 0, odznaky: [], dni: [], chyby: [] }); };
+    if (window.Cloud) for (const m of ['naplanuj', 'naplanujDedinku']) window.Cloud[m] = window.Cloud[m] || (() => {});
+    const kolo = () => { const f = { typ: 'tema', id: bt.id, kroky: bt.z.map(q => ({ t: 'q', q })), odp: { 0: { ok: true }, 1: { ok: true }, 2: { ok: true } } }; const odhad = A.odhadZisku(f, 3); A.dokonci(f); return [odhad, f.zisk, f]; };
+    priprav(); st.fav = [bt.id]; let [o, z, f] = kolo(); ok('bonusová téma: odhad = pripísané = 4', o === 4 && z === 4 && st.body === 4, [o, z, st.body]); ok('bonusová téma bez odznaku Bez chyby', !st.odznaky.includes('bezchyby') && !st.odznaky.includes('prva') && !st.odznaky.includes('fav1'), st.odznaky);
+    [o, z] = kolo(); ok('druhýkrát v ten deň bez hviezd', o === 0 && z === 0 && st.body === 4, [o, z]); priprav(); ok('v Režime do auta rovnako', A.dokonciAuto(bt).zisk <= 4 && st.body <= 4, st.body); ok('dlhá téma najviac 4', A.xTemaZisk(12, false) === 4); Object.assign(st, den); st.done = []; }
   ok('bonusová téma nie je medzi bežnými', !A.T.some(t => /^x-/.test(t.id))); X.prijmi('u1', stav({ vypnute: true })); ok('po skončení zamknutá', !O.smie('x-skusobna')); st.done = ['x-skusobna']; ok('prebratá ostáva otvorená', O.smie('x-skusobna')); st.done = []; ok('prototyp nie je téma', O.najdi('constructor') === undefined);
   const b = AX.balikuj([tema(), tema({ id: 'x-druha' })], kat); ok('balík', b.baliky && b.baliky.length === 1 && JSON.parse(b.baliky[0]).length === 2); ok('dvakrát to isté id', !!AX.balikuj([tema(), tema()], kat).chyba);
   const velke = Array.from({ length: 30 }, (_, i) => tema({ id: 'x-t' + i, kr: '<path d="' + 'M1 1'.repeat(12000) + '"/>' })), bv = AX.balikuj(velke, kat); ok('veľké témy sa rozdelia a zmestia', bv.baliky && bv.baliky.length > 1 && bv.baliky.every(x => Buffer.byteLength(x) < 950000) && bv.baliky.flatMap(x => JSON.parse(x)).length === 30, bv.chyba);

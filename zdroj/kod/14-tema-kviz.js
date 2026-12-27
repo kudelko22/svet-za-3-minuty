@@ -150,6 +150,7 @@ function odhadZisku(f, c) {
   if (f.precvic || c < 0) return 0;
   const dnes = key(new Date());
   if (f.typ === 'tema') {
+    if ((byId(f.id) || {}).x) return xTemaZisk(c, st.kedy[f.id] === dnes);
     const prvy = !st.done.includes(f.id); if (!prvy && st.kedy[f.id] === dnes) return 0;
     const z = prvy ? c * 10 + 10 : c + 1; return f.id !== temaDna().id ? Math.min(10, z) : z;
   }

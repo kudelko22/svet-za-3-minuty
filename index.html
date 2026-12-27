@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FdxZVfV/xw2dka1pNNFjxQZZuEMsmeXvHB0jbxjqqXo=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Ytt22wNbJvYrq2F2fF5os39EgrP2smvc70+A3z8Jc5c=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-iBLL2RF8D5BCIWsQT0F2Br3dtvdRWBxIfsQH5hrYxD0=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FdxZVfV/xw2dka1pNNFjxQZZuEMsmeXvHB0jbxjqqXo=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-98ea9fJ+oYF8gIUytgLMryVACDQRltx83CjHpAhGaRw=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-iBLL2RF8D5BCIWsQT0F2Br3dtvdRWBxIfsQH5hrYxD0=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -7080,6 +7080,8 @@ setInterval(() => { if (Rodic.odomknute && Date.now() > Rodic.do && /^rodic(Diet
      XObsah.smie(id)     smie ju dieťa otvoriť? S platným X každú, potom už len tie, ktoré prebralo.
    Bonusová téma dáva hviezdy ako zopakovaná téma (X_TEMA_HVIEZDY) a neráta sa do odznakov ani do počtu tém, aby X nebolo výhodou. */
 const X_TEMA_HVIEZDY = true; // false = bonusové témy bez hviezd (rozhodne vlastník)
+// hviezdy za bonusovú tému: c správnych odpovedí, najviac 4, za tú istú tému raz za deň. Volá ju kvíz (dokonci, odhadZisku) aj Režim do auta.
+const xTemaZisk = (c, dnesUz) => X_TEMA_HVIEZDY && !dnesUz ? Math.min(4, c + 1) : 0;
 /*@kontrola začiatok: ten istý blok je v admin-x.js, zhodu stráži zdroj/test.js*/
 const xKontrola = (() => {
   // kresba témy: len tvary a prechody farieb, žiadne skripty, udalosti, obrázky ani odkazy von
@@ -7691,7 +7693,7 @@ function najdlhsiaSeria(dniList) {
 function noveOdznaky(udalost = '', navyse = {}) {
   if (!st.dietaId) return [];
   const teraz = new Date(), prebrate = st.done.filter(id => { const t = byId(id); return t && !t.x && t.k !== 'anglictina' && preVek(t); });
-  const x = { temy: prebrate.length, seria: najdlhsiaSeria(st.dni), dni: st.dni.length, body: st.body, fav: st.fav.length, done: st.done, udalost,
+  const x = { temy: prebrate.length, seria: najdlhsiaSeria(st.dni), dni: st.dni.length, body: st.body, fav: st.fav.filter(id => !/^x-/.test(id)).length, done: st.done, udalost,
     kat: new Set(prebrate.map(id => byId(id).k)).size, hodina: teraz.getHours(), vikend: [0, 6].includes(teraz.getDay()), avatar: st.avatar || {},
     hier: S.get('hry-pocet-' + st.dietaId, 0), mis: Misie.sucet(), ang: Ang.sucet(), hrane: HRY_VID().filter(h => S.get(rekordKluc(h.id), null) != null).length, ...navyse };
   const nove = ODZNAKY.filter(o => (!o.vek || o.vek === st.vek) && !st.odznaky.includes(o.id) && o.ok(x));
@@ -8013,7 +8015,7 @@ function potichu(fn) { const p = DedCesta.ulohaHotova; DedCesta.ulohaHotova = x 
 function dokonciAuto(t, vypocuta = false) {
   if (Precvic.je(st.auto)) return Precvic.prazdne();
   const qn = t.z.filter(pre).length, bodyPred = st.body, dnes = key(new Date()), prvy = !st.done.includes(t.id);
-  const zisk = Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
+  const zisk = t.x ? xTemaZisk(qn, st.kedy[t.id] === dnes) : Math.min(t.id === temaDna().id ? Infinity : 10, prvy ? qn * 10 + 10 : st.kedy[t.id] === dnes ? 0 : qn + 1); // zopakovaná téma: desatina, raz za deň
   if (prvy) { st.done.push(t.id); S.set('done', st.done); }
   zapisPrebrate(t.id);
   pripisBody(zisk);
@@ -12345,6 +12347,7 @@ function odhadZisku(f, c) {
   if (f.precvic || c < 0) return 0;
   const dnes = key(new Date());
   if (f.typ === 'tema') {
+    if ((byId(f.id) || {}).x) return xTemaZisk(c, st.kedy[f.id] === dnes);
     const prvy = !st.done.includes(f.id); if (!prvy && st.kedy[f.id] === dnes) return 0;
     const z = prvy ? c * 10 + 10 : c + 1; return f.id !== temaDna().id ? Math.min(10, z) : z;
   }
@@ -14997,7 +15000,7 @@ function dokonci(f) {
   if (f.typ === 'tema') {
     const bonus = !!(byId(f.id) || {}).x, prvy = !st.done.includes(f.id), dnesUz = !prvy && st.kedy[f.id] === dnes;
     // zopakovaná téma: desatina bodov, za tú istú tému najviac raz za deň
-    f.zisk = bonus ? (X_TEMA_HVIEZDY && !dnesUz ? c + 1 : 0) : prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
+    f.zisk = bonus ? xTemaZisk(c, st.kedy[f.id] === dnes) : prvy ? c * 10 + 10 : dnesUz ? 0 : c + 1;
     f.ina = f.id !== temaDna().id;
     if (f.ina) f.zisk = Math.min(10, f.zisk); // najviac bodov je za tému dňa
     Object.assign(f, { opakovanie: !prvy, dnesUz });
@@ -15015,7 +15018,7 @@ function dokonci(f) {
   if (f.typ === 'tema' && !f.ina && (f.zisk > 0 || c)) Dedinka.temaDna(); // truhlička za každé 3 témy dňa, raz za deň; aj keď hviezdy za dnes už dal Režim do auta
   // deň (a strom múdrosti) len s aspoň jednou správnou odpoveďou
   if (c && !st.dni.includes(dnes)) { hnPredDnes = hnStupen(); st.dni.push(dnes); S.set('dni', st.dni.slice(-400)); Dedinka.denPribudol(); Dedinka.obnov(); }
-  f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : 'bezchyby') : '', { uci: true });
+  f.noveOdznaky = noveOdznaky(qn && c === qn ? (f.typ === 'kviz' ? (f.vyzva ? 'vyzva' : f.tazky ? 'tazky' : 'blesk') : (byId(f.id) || {}).x ? '' : 'bezchyby') : '', { uci: true });
   f.noveOdmeny = noveOdmeny(bodyPred, st.body);
   f.noveHry = noveHry(bodyPred, st.body);
   SvetomX.udalost('tema', f);
