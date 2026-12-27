@@ -308,7 +308,7 @@ const XS_ZONY = [['klobuk', 'hlava'], ['okuliare', 'oci'], ['satka', 'krk'], ['p
 Object.assign(XSova, {
   sk: 'klobuk',
   teraz() { return XVeci.daj().sova; },
-  tabNahlad(sk) { return sk === 'bidlo' ? xsKus(sk, 'ceruzka').replace(/viewBox="[^"]*"/, 'viewBox="30 34 74 40"') : sk === 'perie' ? xsSovicka({ perie: 'duhove' }, '8 6 184 132') : xsKus(sk, { klobuk: 'cylinder', okuliare: 'srdieckove', satka: 'motylik', bidlo: 'breza', kostym: 'k-2027-01' }[sk]); },
+  tabNahlad(sk) { return sk === 'bidlo' ? xsKus(sk, 'ceruzka').replace(/viewBox="[^"]*"/, 'class="orez" viewBox="30 34 74 40"') : sk === 'perie' ? xsSovicka({ perie: 'duhove' }, '8 6 184 132') : xsKus(sk, { klobuk: 'cylinder', okuliare: 'srdieckove', satka: 'motylik', bidlo: 'breza', kostym: 'k-2027-01' }[sk]); },
   taby() { return xsTaby('sova', Object.entries(XS_SKUPINY).map(([id, x]) => [id, x.n, this.tabNahlad(id)]), this.sk); },
   polica() {
     const sk = this.sk, t = this.teraz()[sk], m = XS_SKUPINY[sk].m, zaklad = ['perie', 'bidlo'].includes(sk); // perie a bidlo má Múdra vždy, prvé v rade je jej vlastné
@@ -385,7 +385,7 @@ const XSkin = {
   sada: id => ['oblek', 'hlava', 'ruka'].map(s => ['skin', s, id, `o-${s}-${id}`]),
   jeSada(id, t = this.teraz()) { return ['oblek', 'hlava', 'ruka'].every(s => t[s] === id); },
   nahlad(x) { return `<span class="kruh-av" style="--bg:${esc(st.avatar.pozadie)}">${postavicka({ ...st.avatar, x })}</span>`; },
-  taby() { const p = (x, ram, a = {}) => postavicka({ ...AV_ZAKLAD, ...a, x }).replace(/viewBox="[^"]*"/, `viewBox="${ram}"`), kus = (s, id, ram) => `<svg${s === 'pozadie' ? ' class="orez"' : ''} viewBox="${ram}" aria-hidden="true"><g stroke="#2A2356" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${X_SKINY[s][id]({ koza: '#F6C9A0' })}</g></svg>`;
+  taby() { const p = (x, ram, a = {}) => postavicka({ ...AV_ZAKLAD, vlasy: 'kratke', farbaVlasov: '#6B4226', koza: '#F6C9A0', oci: 'bodky', usta: 'usmev', tricko: '#4C7DFF', ...a, x }).replace(/viewBox="[^"]*"/, `viewBox="${ram}"`), kus = (s, id, ram) => `<svg${s === 'pozadie' ? ' class="orez"' : ''} viewBox="${ram}" aria-hidden="true"><g stroke="#2A2356" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${X_SKINY[s][id]({ koza: '#F6C9A0' })}</g></svg>`;
     return xsTaby('skin', [['sada', XS_SLOTY.sada, p({ oblek: 'rytier', hlava: 'rytier' }, '4 -2 112 134')], ['hlava', XS_SLOTY.hlava, kus('hlava', 'kapitan', '18 6 84 56')], ['ruka', XS_SLOTY.ruka, kus('ruka', 'carodej', '-6 64 48 66')], ['oblek', XS_SLOTY.oblek, kus('oblek', 'hrdina', '10 92 100 42')], ['pozadie', XS_SLOTY.pozadie, kus('pozadie', 'duha', '-4 8 128 124')]], this.sk); },
   polica() {
     const t = this.teraz(), sk = this.sk; if (sk === 'sada') return Object.entries(XS_OBLEKY).map(([id, n]) => xsPolozka({ akcia: 'skin:daj', id, n, vec: 'o-oblek-' + id, na: this.jeSada(id, t), h: this.nahlad({ oblek: id, hlava: id, ruka: id }), tr: 'v-skin' })).join('');

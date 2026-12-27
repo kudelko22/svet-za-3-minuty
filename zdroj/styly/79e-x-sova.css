@@ -82,7 +82,7 @@
 .x-sova-zosat { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 14px 8px 10px; border: var(--obrys); border-color: var(--xs-obr); border-radius: 20px 22px 18px 24px; background: var(--xs-drevo); color: #2A2356; text-align: left; }
 .x-sova-zosat b { flex: 1; font: 800 1.1rem/1.15 var(--fd); } .x-sova-zosat-o { display: flex; } .x-sova-zosat .kruh-av { width: 50px; height: 50px; border-width: 2.5px; border-color: #2A2356; } .x-sova-zosat .kruh-av + .kruh-av { margin-left: -14px; } .x-sova-zosat > .x-znak { width: 30px; height: 30px; }
 /* ---------- farby mena: --xa a --xb sú konce prechodu, --xg celý prechod; dvojica pre deň a pre noc, obe overené na všetkých podkladoch (test-x-sova.js) ---------- */
-.x-meno { --xa: #7A4D00; --xb: #A05F00; }
+.x-meno { --xa: #7A4D00; --xb: #925500; }
 .x-m-ohnive { --xa: #B3261E; --xb: #A14400; } .x-m-morske { --xa: #0A6480; --xb: #1D4E9E; } .x-m-lesne { --xa: #1F6E30; --xb: #5A6200; } .x-m-jahodove { --xa: #B01E5A; --xb: #BA2F1A; } .x-m-levandul { --xa: #6D3BC9; --xb: #A0308A; } .x-m-polarne { --xa: #00695C; --xb: #5B3FC4; }
 :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-meno { --xa: #FFC533; --xb: #FFEEB5; }
 :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-ohnive { --xa: #FFB08A; --xb: #FFD45C; }
@@ -92,13 +92,13 @@
 :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-levandul { --xa: #CDB8FF; --xb: #FFB3E6; }
 :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-polarne { --xa: #7FF0D2; --xb: #CFC0FF; }
 /* denná polovica tabuľky je denná aj v noci */
-.x-sova-den.x-sova-den.x-sova-den .x-meno { --xa: #7A4D00; --xb: #A05F00; } .x-sova-den.x-sova-den.x-sova-den .x-m-ohnive { --xa: #B3261E; --xb: #A14400; } .x-sova-den.x-sova-den.x-sova-den .x-m-morske { --xa: #0A6480; --xb: #1D4E9E; } .x-sova-den.x-sova-den.x-sova-den .x-m-lesne { --xa: #1F6E30; --xb: #5A6200; } .x-sova-den.x-sova-den.x-sova-den .x-m-jahodove { --xa: #B01E5A; --xb: #BA2F1A; } .x-sova-den.x-sova-den.x-sova-den .x-m-levandul { --xa: #6D3BC9; --xb: #A0308A; } .x-sova-den.x-sova-den.x-sova-den .x-m-polarne { --xa: #00695C; --xb: #5B3FC4; }
+.x-sova-den.x-sova-den.x-sova-den .x-meno { --xa: #7A4D00; --xb: #925500; } .x-sova-den.x-sova-den.x-sova-den .x-m-ohnive { --xa: #B3261E; --xb: #A14400; } .x-sova-den.x-sova-den.x-sova-den .x-m-morske { --xa: #0A6480; --xb: #1D4E9E; } .x-sova-den.x-sova-den.x-sova-den .x-m-lesne { --xa: #1F6E30; --xb: #5A6200; } .x-sova-den.x-sova-den.x-sova-den .x-m-jahodove { --xa: #B01E5A; --xb: #BA2F1A; } .x-sova-den.x-sova-den.x-sova-den .x-m-levandul { --xa: #6D3BC9; --xb: #A0308A; } .x-sova-den.x-sova-den.x-sova-den .x-m-polarne { --xa: #00695C; --xb: #5B3FC4; }
 .x-meno { --xg: linear-gradient(100deg, var(--xa), var(--xb) 50%, var(--xa)); }
 .x-m-duhove, .x-sova-den.x-sova-den.x-sova-den .x-m-duhove { --xg: linear-gradient(90deg, #B82D18, #974B00 22%, #1C6F30 44%, #0A6284 62%, #5536CC 80%, #A02777); }
 :is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-duhove { --xg: linear-gradient(90deg, #FFA896, #FFC533 22%, #7FE08C 44%, #8CD1FF 62%, #C9BAFF 80%, #FFACD8); }
 /* vlastná farba: odtieň ostane, svetlosť sa sama posunie tak, aby bolo meno čitateľné */
 .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 30%, #1B1540); }
-:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 28%, #fff); }
+:is(:root[data-rezim="mesacny"], .x-sova-noc.x-sova-noc) .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 26%, #fff); }
 .x-sova-den.x-sova-den.x-sova-den .x-m-vlastne { --xv: color-mix(in srgb, var(--xm) 30%, #1B1540); }
 @supports (color: oklch(from red l c h)) {
   .x-m-vlastne { --xv: oklch(from var(--xm) min(l, .46) min(c, .17) h); }
@@ -106,17 +106,19 @@
   .x-sova-den.x-sova-den.x-sova-den .x-m-vlastne { --xv: oklch(from var(--xm) min(l, .46) min(c, .17) h); }
 }
 .x-m-vlastne.x-m-vlastne.x-m-vlastne { --xa: var(--xv); --xb: var(--xv); }
-:is(.x-meno):not(#pozdrav) { color: transparent; background: var(--xg); -webkit-background-clip: text; background-clip: text; }
-:root[data-rezim] .x-meno:not(#pozdrav), .x-m-vlastne:not(#pozdrav) { color: transparent; }
+:is(.x-meno):not([id]) { color: transparent; background: var(--xg); -webkit-background-clip: text; background-clip: text; }
+:root[data-rezim] .x-meno:not([id]), .x-m-vlastne:not([id]) { color: transparent; }
 /* lesk raz pri zmene farby */
-.x-meno.x-sova-lesk:not(#pozdrav) { background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .9) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, var(--xg); -webkit-background-clip: text; background-clip: text; animation: xSovaLesk .85s ease-in-out 1 both; }
+.x-meno.x-sova-lesk:not([id]) { background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .9) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, var(--xg); -webkit-background-clip: text; background-clip: text; animation: xSovaLesk .85s ease-in-out 1 both; }
+@keyframes xSovaBlik { 40% { filter: brightness(1.35); } }
 @keyframes xSovaLesk { to { background-position: -40% 0, 0 0; } }
 /* hlavička Domova: každé písmeno je zvlášť, farby sa striedajú */
 #pozdrav.x-meno { color: var(--xa); background: none; }
 #pozdrav.x-meno:not(.x-m-duhove) .pz-s span { color: var(--xa); } #pozdrav.x-meno:not(.x-m-duhove) .pz-s span:nth-child(even) { color: color-mix(in srgb, var(--xa), var(--xb)); } #pozdrav.x-meno:not(.x-m-duhove) .pz-s span:nth-child(3n) { color: var(--xb); }
 /* veľké zlaté meno vo dne: žlté písmená s tmavým obrysom (malé ostáva tmavozlaté, aby sa dalo čítať) */
-:is(:root:not([data-rezim="mesacny"]) h1, .x-sova-den.x-sova-den.x-sova-den) .x-m-zlate:not(.x-sova-lesk) { color: #FFC533; background: none; -webkit-text-stroke: .13em #2A2356; paint-order: stroke fill; }
+:is(:root:not([data-rezim="mesacny"]) h1, .x-sova-den.x-sova-den.x-sova-den) .x-m-zlate.x-meno:not([id]) { color: #FFC533; background: none; -webkit-text-stroke: .13em #2A2356; paint-order: stroke fill; }
 :root:not([data-rezim="mesacny"]) #pozdrav.x-m-zlate .pz-meno .pz-s span { color: #FFC533; -webkit-text-stroke: .13em #2A2356; paint-order: stroke fill; }
+.x-sova-den.x-sova-den.x-sova-den .x-m-zlate.x-sova-lesk:not([id]) { animation-name: xSovaBlik; }
 /* široká obrazovka a telefón naležato: javisko vľavo, skriňa vpravo */
 @media (min-width: 700px) and (orientation: landscape) {
   .x-sova-ob { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .x-sova-ob > .hra-top { grid-column: 1 / -1; }

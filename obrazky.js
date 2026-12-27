@@ -1036,7 +1036,7 @@ function postavicka(a, kruh = false) {
   }[a.kuzlo] || '';
   return `<svg class="postavicka${xPoz ? ' x-sova-poz' : ''}" viewBox="0 0 120 130" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     ${kruh ? `<circle cx="60" cy="64" r="58" fill="${poz}" stroke="none"/>` : ''}
-    ${xPoz}${kuzloZ}${xOblek ? xs('zad', a.x.oblek) : ''}${xKlobuk === '2' ? `<g transform="translate(60 60) scale(.84) translate(-60 -60)">${vzadu}</g>` : vzadu}
+    ${xPoz}${kuzloZ}${xOblek ? xs('zad', a.x.oblek) : ''}${xKlobuk === '2' ? `<g transform="translate(60 58) scale(.7) translate(-60 -58)">${vzadu}</g>` : vzadu}
     <path d="M14 131 Q16 100 42 96 L78 96 Q104 100 106 131Z" fill="${tr}"/>${xOblek || vzor}
     <path d="M50 86 V100 Q60 106 70 100 V86Z" fill="${k}"/><path d="M47 97 Q60 108 73 97" fill="none" stroke-width="3"/>${xOblek ? xs('golier', a.x.oblek) : krk}
     <circle cx="31" cy="66" r="7" fill="${k}"/><circle cx="89" cy="66" r="7" fill="${k}"/>
