@@ -16,6 +16,10 @@
 .x-sova-mudra .mz-pazury { display: inline; }
 .x-sova-bidlo { position: absolute; left: -20.900%; top: 70.500%; width: 135%; }
 .x-sova-bidlo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.x-sova-pod { position: absolute; left: -20.900%; bottom: 0; z-index: 1; width: 135%; pointer-events: none; translate: 0 48%; }
+.x-sova-pod svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* bidlo stojí na hrane karty, tá by ho inak zakryla (rovnaká vrstva, neskôr v poradí) */
+body.domov-v .dom-hore:has(.x-sova-pod) { z-index: 2; }
 .x-sova-kmen { position: absolute; left: 113%; top: -60%; width: 46%; height: 260%; border: var(--obrys); border-color: var(--xs-obr); background: repeating-linear-gradient(92deg, var(--xs-drevo-d) 0 11px, var(--xs-drevo-s) 11px 15px); }
 .x-sova-z { position: absolute; padding: 0; border: 0; background: none; border-radius: 30px; }
 .x-sova-z-hlava { left: 4%; right: 4%; top: -12%; height: 36%; } .x-sova-z-oci { left: 8%; right: 8%; top: 28%; height: 27%; } .x-sova-z-krk { left: 18%; right: 18%; top: 58%; height: 20%; } .x-sova-z-brusko { left: 4%; right: 4%; top: 78%; height: 16%; } .x-sova-z-nohy { left: -18%; right: -18%; top: 95%; height: 24%; }

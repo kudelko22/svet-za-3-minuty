@@ -418,8 +418,16 @@ const XSkin = {
     else if (akcia === 'tab' && XS_SLOTY[d.id]) { Zvuk.play('tap'); this.sk = d.id; xsPrekresli('taby', this.taby()); xsEl('polica').dataset.sk = d.id; xsPrekresli('polica', this.polica()); xsCedula(XS_SLOTY[d.id]); }
   },
 };
+// vybrané bidlo pod Múdrou na Domove a na preukaze: vloží sa do jej miesta, veľkosť ani poloha miesta sa nemení
+function xsPodMudrou() {
+  if (typeof document === 'undefined' || !document.querySelectorAll) return; const id = st.dietaId ? XVeci.daj().sova.bidlo : '';
+  document.querySelectorAll('main .dz-miesto[data-miesto="domov"], main .dz-miesto[data-miesto="ja"]').forEach(m => {
+    const b = m.querySelector('.x-sova-pod'); if ((b ? b.dataset.id : '') === (xsMa(XS_BIDLO, id) ? id : '')) return; if (b) b.remove(); if (!xsMa(XS_BIDLO, id)) return;
+    const e = document.createElement('span'); e.className = 'x-sova-pod'; e.dataset.id = id; e.setAttribute('aria-hidden', 'true'); e.innerHTML = XSova.bidlo(); m.appendChild(e);
+  });
+}
 // čo sa zmenilo inde (cloud, iné zariadenie, začiatok alebo koniec Svetom X), sa ukáže hneď
-const xsVsade = () => { XSova.pamat = null; if (XSova.otvorena()) XSova.ukaz(false); else XSova.obnov(); if (XMeno.otvorena()) XMeno.ukaz(false); if (XSkin.otvorena()) XSkin.ukaz(false); };
+const xsVsade = () => { XSova.pamat = null; if (XSova.otvorena()) XSova.ukaz(false); else XSova.obnov(); if (XMeno.otvorena()) XMeno.ukaz(false); if (XSkin.otvorena()) XSkin.ukaz(false); xsPodMudrou(); };
 SvetomX.cast('sova', {
   prehlad: { por: 3, n: 'Moja sova', p: 'Farba peria, klobúky, okuliare a šatky pre Múdru.', kresba: 'sova' },
   XSova, XMeno, XSkin, XS_SKUPINY, XS_MENA, XS_NAZVY, XS_OBLEKY, XS_PRO, XS_PASTELKY, xsVec, xsBidloKresba, xSovaZloz, mudra,
@@ -430,7 +438,7 @@ SvetomX.cast('sova', {
     satnik(u) { return u && !u.novy && u.id === st.dietaId ? `<button type="button" class="x-sova-zosat" data-x="skin:satnik"><span class="x-sova-zosat-o">${['astronaut', 'drak', 'rytier'].map(i => `<span class="kruh-av" style="--bg:${esc(u.avatar.pozadie)}">${postavicka({ ...u.avatar, x: { oblek: i, hlava: i } })}</span>`).join('')}</span><b>Celé oblečenia</b>${SvetomX.znak()}</button>` : ''; },
   },
   obrazovka: () => XSova.obrazovka(), spat: 'ja', klik: (a, b, d) => XSova.klik(a, b, d),
-  na: { obrazovka() { XSova.obnov(); }, veci() { xsVsade(); }, zapnute() { xsVsade(); }, vypnute() { xsVsade(); } },
+  na: { obrazovka() { XSova.obnov(); xsPodMudrou(); }, veci() { xsVsade(); }, zapnute() { xsVsade(); }, vypnute() { xsVsade(); } },
 });
 SvetomX.cast('meno', { prehlad: { por: 4, n: 'Meno a oblečenie', p: 'Zlaté, dúhové alebo vlastné farebné meno, nové oblečenie.', kresba: 'meno' }, obrazovka: () => XMeno.obrazovka(), spat: 'ja', klik: (a, b, d) => XMeno.klik(a, b, d) });
 SvetomX.cast('skin', { obrazovka: () => XSkin.obrazovka(), spat: 'ja', klik: (a, b, d) => XSkin.klik(a, b, d) });
