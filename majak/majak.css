@@ -1,5 +1,5 @@
 /* Stratený maják (Svetom X): štýly hry, načítajú sa až s hrou (40-x-majak.js). Triedy začínajú .x-majak. Žiadny stály pohyb. */
-.x-majak { --mj-o: #2A2356; --mj-n1: #6FB7EE; --mj-n2: #A9DBF5; --mj-n3: #FFE7C9; --mj-ob: #FFFFFF; --mj-obt: #C9DDF5; --mj-obl: #fff; --mj-ob2: #D7E9FA; --mj-obt2: #B4CFEC; --mj-ob3: #E9D9F2; --mj-obt3: #CDB9E2; }
+.x-majak { --mj-o: #2A2356; --mj-n1: #6FB7EE; --mj-n2: #A9DBF5; --mj-n3: #EDE6FA; --mj-ob: #FFFFFF; --mj-obt: #C9DDF5; --mj-obl: #fff; --mj-ob2: #D7E9FA; --mj-obt2: #B4CFEC; --mj-ob3: #E9D9F2; --mj-obt3: #CDB9E2; }
 html[data-rezim="mesacny"] .x-majak { --mj-o: #120F33; --mj-n1: #17123F; --mj-n2: #2B2468; --mj-n3: #5A4391; --mj-ob: #6A62AE; --mj-obt: #4A4289; --mj-obl: #938BD6; --mj-ob2: #3B3479; --mj-obt2: #2E2866; --mj-ob3: #4A3C85; --mj-obt3: #382E6E; }
 body.x-majak-v { overflow: hidden; }
 #x-majak { position: fixed; inset: 0; z-index: 58; overflow: hidden; color: var(--mj-t); background: linear-gradient(var(--mj-n1), var(--mj-n2) 52%, var(--mj-n3)); --mj-t: #2A2356; --mj-pap: #FFFDF8; --mj-tlmene: #5E5686; font-family: var(--fb); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -128,7 +128,6 @@ html[data-rezim="mesacny"] .x-majak-pozadie { filter: brightness(.45) saturate(.
 .x-majak-kuso { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; height: 62%; aspect-ratio: 480 / 520; max-width: 96%; } .x-majak-kuso svg { width: 100%; height: 100%; }
 .x-majak-kusl { position: absolute; left: 50%; top: 32%; width: min(44vmin, 260px); aspect-ratio: 1; transform: translate(-50%, -50%); } .x-majak-kusl svg { width: 100%; height: 100%; }
 .x-majak-kusp { position: absolute; left: 0; right: 0; bottom: 20px; display: grid; gap: 8px; justify-items: center; text-align: center; } .x-majak-kusp p { font: 800 1.2rem/1 var(--fd); }
-.x-majak-kusz { position: absolute; left: 4%; bottom: 150px; width: min(34vmin, 220px); }
 
 /* maják */
 .x-majak-velky { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
@@ -149,7 +148,7 @@ html[data-rezim="mesacny"] .x-majak-pok.m0 svg > :not(circle) { filter: brightne
   .x-majak-ostrov { margin: 0 min(36vw, 460px) 6px 6px; }
   #x-majak[data-scr="ostrov"] .x-majak-bub { left: auto; right: 14px; translate: 0 0; width: min(34vw, 440px); bottom: auto; top: 50%; transform: translateY(-50%); }
   #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 104px; }
-  .x-majak-kusz { bottom: 12%; }
+ 
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .x-majak-hore { padding: 5px 10px; }
@@ -159,9 +158,9 @@ html[data-rezim="mesacny"] .x-majak-pok.m0 svg > :not(circle) { filter: brightne
   #x-majak[data-scr="hadanka"] .x-majak-hore { grid-area: h; padding-right: 0; } #x-majak[data-scr="hadanka"] .x-majak-hore h1 { display: none; }
   .x-majak-uloha { grid-area: u; font-size: 1rem; padding-block: 5px 6px; } .x-majak-pole { grid-area: p; margin: 2px 6px 6px; }
   .x-majak-dole { grid-area: d; flex-direction: column; justify-content: center; align-items: stretch; padding: 8px 10px 8px 0; }
-  .x-majak-kusz { bottom: 6%; } .x-majak-kusp { left: auto; right: 4%; bottom: 14%; }
+  .x-majak-kusp { left: auto; right: 4%; bottom: 14%; }
   .x-majak-hot { place-items: center end; }
   #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 8px; } .x-majak-zaver { left: auto; bottom: 8px; right: 0; left: 0; }
 }
-@media (max-width: 400px) { .x-majak-dole .x-majak-tl { padding: 0 9px; gap: 4px; font-size: .95rem; } .x-majak-dole { gap: 7px; } }
+@media (max-width: 480px) { .x-majak-dole .x-majak-tl:not(.x-majak-pomoc) { width: 56px; padding: 0; } .x-majak-dole .x-majak-tl:not(.x-majak-pomoc) > span { display: none; } }
 @media (prefers-reduced-motion: reduce) { #x-majak *, #x-majak *::before { transition: none !important; animation: none !important; } }

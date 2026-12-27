@@ -29,7 +29,7 @@ const XMajak = {
   html() {
     if (!SvetomX.ma()) return `<section class="x-majak-vstup zam">${SvetomX.zamok('Stratený maják', `<span class="x-majak-mini">${this.kresba()}</span>`)}</section>`;
     this.vopred(); const m = XVeci.daj().majak, n = [1, 2, 3, 4, 5, 6].filter(o => m.s[`o${o}-f`]).length, zac = Object.keys(m.s).length > 0;
-    return `<section class="x-majak-vstup"><button type="button" data-x-otvor="majak" aria-label="Stratený maják, ${m.s.maj ? 'maják svieti' : `${n} zo 6 svetiel`}"><span class="x-majak-obr">${this.kresba()}</span><span class="x-majak-inf"><b>Stratený maják</b><span>${m.s.maj ? 'Maják svieti' : zac ? `${n} zo 6 svetiel` : 'Nájdi svetlo na šiestich ostrovoch'}</span></span><span class="hraj-v">${ikn('hraj')}</span></button></section>`;
+    return `<section class="x-majak-vstup"><button type="button" data-x-otvor="majak" aria-label="Stratený maják, ${m.s.maj ? 'maják svieti' : `${n} zo 6 svetiel`}"><span class="x-majak-obr">${this.kresba()}</span><span class="x-majak-inf"><b>Stratený maják</b><span>${m.s.maj ? 'Maják svieti' : zac ? `${n} zo 6 svetiel` : 'Nájdi stratené svetlo'}</span></span><span class="hraj-v">${ikn('hraj')}</span></button></section>`;
   },
 };
 SvetomX.cast('majak', {

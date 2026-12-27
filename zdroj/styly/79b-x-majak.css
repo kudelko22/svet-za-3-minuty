@@ -2,7 +2,7 @@
 .x-majak-vstup { margin: 14px 0; }
 .x-majak-vstup > button[data-x-otvor] { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 3px solid var(--ink); border-radius: 28px 24px 30px 22px; background: #3A2E8C; box-shadow: 0 4px 0 var(--ink); text-align: left; cursor: pointer; font: inherit; }
 .x-majak-vstup > button[data-x-otvor]:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
-.x-majak-obr svg { display: block; width: 100%; height: clamp(170px, 26vw, 250px); }
+.x-majak-obr svg { display: block; width: 100%; height: clamp(210px, 27vw, 260px); }
 .x-majak-inf { position: absolute; left: 12px; bottom: 11px; display: grid; gap: 1px; max-width: calc(100% - 92px); padding: 7px 14px 9px; border: 2.5px solid #1B1548; border-radius: 16px 19px 15px 20px; background: #FFFDF8; color: #2A2356; }
 .x-majak-inf b { font: 800 1.22rem/1.1 var(--fd); }
 .x-majak-inf span { font: 600 .95rem/1.25 var(--fb); }
