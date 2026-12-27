@@ -1,1 +1,79 @@
-/* Svetom X: štýly časti cesta. Triedy začínajú .x-cesta- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke. */
+/* Svetom X: štýly časti cesta (Cesta mesiaca 5.25: dnešné úlohy, Pro chodník, príbeh, Múdra na ceste). Triedy začínajú .x-cesta- (zmluva.md).
+   Scéna je vždy nočná, preto pevné farby: svetlý text na tmavom alebo tmavý na svetlom štítku. Žiadny stály pohyb. */
+/* ---------- dnešné úlohy: štítok hore vpravo, po ťuknutí panel; na širokom okne je panel stále otvorený vľavo ---------- */
+.x-cesta-pip { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; gap: 5px; min-height: 48px; padding: 6px 10px 9px 14px; border: 2.5px solid #120F33; border-radius: 999px; cursor: pointer;
+  color: #FFF4CF; background: linear-gradient(#3D3496, #28206E); box-shadow: inset 0 -4px 0 #1C1656, 0 4px 0 #120F33; font: 800 .98rem/1 var(--fb); -webkit-tap-highlight-color: transparent; }
+.x-cesta-pip span { margin-right: 3px; }
+.x-cesta-pip i { display: grid; place-items: center; width: 27px; height: 27px; border: 2px solid #120F33; border-radius: 50%; background: #E6E0FF; }
+.x-cesta-pip i.z { background: #7ED684; }
+.x-cesta-pip .ikn { width: 17px; height: 17px; --iko: #1B1640; color: #1B1640; }
+.x-cesta-pip:focus-visible, .x-cesta-ul:focus-visible, .x-cesta-tyz:focus-visible, .x-cesta-med:focus-visible, .x-cesta-kn:focus-visible, .x-cesta-znacka:focus-visible { outline: 3px solid #FFE38A; outline-offset: 3px; }
+.x-cesta-dnes { position: absolute; top: 60px; right: 0; display: none; gap: 8px; width: min(100%, 350px); padding: 14px 12px 12px; border: 2.5px solid #0E0B2C; border-radius: 24px 22px 26px 22px; color: #F6F2FF; background: linear-gradient(#352C82, #211B5C); box-shadow: 0 5px 0 #0E0B2C, inset 0 2px 0 rgb(255 255 255 / .14); }
+.x-cesta-dnes.otv { display: grid; }
+.x-cesta-dnes .ct-h2 { margin: 0 4px 2px; }
+.x-cesta-ul { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 52px; padding: 7px 8px; border: 0; border-radius: 16px; cursor: pointer; text-align: left; color: #F6F2FF; background: rgb(255 255 255 / .09); font: 700 1rem/1.25 var(--fb); -webkit-tap-highlight-color: transparent; }
+.x-cesta-ul:active { background: rgb(255 255 255 / .18); }
+.x-cesta-zet { display: grid; place-items: center; width: 38px; height: 38px; border: 2.5px solid #120F33; border-radius: 50%; background: #E6E0FF; }
+.x-cesta-zet .ikn { width: 23px; height: 23px; --iko: #1B1640; color: #1B1640; }
+.x-cesta-ul.hotovo .x-cesta-zet { background: #7ED684; }
+.x-cesta-ul.hotovo .ct-ul-n { opacity: .75; }
+.x-cesta-ul .ct-ul-n, .x-cesta-ul .ct-ul-k { grid-area: auto; }
+.x-cesta-ul .ct-ul-k { grid-column: 3; grid-row: 1; }
+.x-cesta-ul .ct-ul-p { grid-area: 2 / 2 / 3 / 4; }
+.ct-ul-p i.dlhy { flex: 1; max-width: none; padding: 0; overflow: hidden; } .ct-ul-p i.dlhy em { display: block; height: 100%; background: #FFD95E; }
+.ct-ulohy .ct-ul { display: block; }
+.x-cesta-tyz { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 10px; border: 0; border-radius: 14px; cursor: pointer; color: #FFE9A6; background: none; font: 800 .98rem/1 var(--fb); }
+.x-cesta-tyz b { margin-left: auto; } .x-cesta-tyz .ikn { width: 20px; height: 20px; --iko: #FFE9A6; }
+.ct-ulohy .ct-pozn { margin-top: 10px; }
+@media (min-width: 1100px) {
+  .x-cesta-pip { display: none; }
+  .x-cesta-dnes, .x-cesta-dnes.otv { display: grid; position: fixed; top: 150px; right: auto; left: max(20px, calc(50vw / var(--tz, 1) - 610px)); width: 292px; }
+}
+
+/* ---------- zastávky ---------- */
+.x-cesta-dve .ct-tu { top: -31px; left: 50%; right: auto; translate: -50% 0; }
+.x-cesta-dve .ct-stop.vpravo .ct-tu { left: 50%; right: auto; }
+.x-cesta-dve .ct-nazov { max-width: 124px; }
+.x-cesta-stop { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 4px; width: 112px; transform: translate(-50%, -31px) scale(var(--m, 1)); transform-origin: 50% 31px; pointer-events: none; }
+.x-cesta-stop > * { pointer-events: auto; }
+/* Pro medailón: nočná modrá so zlatým lemom, iný tvar ako kruhy hlavnej cesty */
+.x-cesta-med { position: relative; display: grid; place-items: center; width: 62px; height: 62px; padding: 0; border: 3px solid #120F33; border-radius: 22px 26px 22px 26px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 28%, #6E8FE0, #3A55AC 60%, #2A3E8C); box-shadow: inset 0 0 0 3px #E9B93A, inset 0 6px 0 rgb(255 255 255 / .2), 0 4px 0 #120F33; transition: transform .2s var(--spring, ease); }
+.x-cesta-med:active { transform: scale(.94); }
+.x-cesta-stop .ct-ik { display: grid; place-items: center; width: 44px; height: 44px; }
+.x-cesta-stop .ct-ik svg { display: block; width: 100%; height: 100%; }
+.x-cesta-stop.velka .x-cesta-med { width: 78px; height: 78px; margin: -8px 0; } .x-cesta-stop.velka .ct-ik { width: 60px; height: 60px; }
+.x-cesta-kostym { display: block; width: 50px; }
+.x-cesta-stop.dost .x-cesta-med { background: radial-gradient(circle at 50% 28%, #FFFBE0, #FFD95E 65%, #F2B52C); box-shadow: inset 0 0 0 3px #FFF6CC, 0 4px 0 #120F33, 0 0 0 5px rgb(255 216 115 / .45), 0 0 26px 8px rgb(255 216 115 / .45); }
+.x-cesta-stop.vzate .x-cesta-med { background: radial-gradient(circle at 50% 28%, #FFFBE8, #FFE9A6 60%, #F2C75A); } .x-cesta-stop.vzate .ct-ik { opacity: .6; }
+.x-cesta-stop.caka .ct-ik { opacity: .85; }
+.x-cesta-stop.zamk .x-cesta-med { background: radial-gradient(circle at 50% 28%, #5C6CA8, #35437E 60%, #293468); box-shadow: inset 0 0 0 2.5px #B59A56, 0 4px 0 #120F33; } .x-cesta-stop.zamk .ct-ik { opacity: .72; }
+.x-cesta-zam { position: absolute; right: -7px; bottom: -5px; display: grid; place-items: center; width: 24px; height: 24px; border: 2.5px solid #120F33; border-radius: 50%; background: #E6D49A; }
+.x-cesta-zam .ikn { width: 14px; height: 14px; --iko: #1B1640; color: #1B1640; }
+.x-cesta-znacka { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 13px 7px 8px; translate: -50% -50%; border: 2.5px solid #120F33; border-radius: 16px 20px 16px 20px; cursor: pointer; white-space: nowrap; color: #FFF4CF; background: #22357E; box-shadow: inset 0 0 0 2px #E9B93A, 0 4px 0 #120F33; font: 800 .92rem/1 var(--fb); }
+.x-cesta-znacka svg { width: 28px; height: 28px; flex: none; }
+
+/* ---------- príbeh ---------- */
+.x-cesta-kn { position: absolute; z-index: 2; display: grid; place-items: center; width: 52px; height: 48px; padding: 0; translate: -50% -50%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.x-cesta-kn svg { width: 46px; height: auto; filter: drop-shadow(0 3px 0 #120F33); }
+.x-cesta-kn b { position: absolute; right: 0; top: -5px; display: grid; place-items: center; min-width: 21px; height: 21px; border: 2px solid #120F33; border-radius: 999px; background: #FFF4D2; color: #1B1640; font: 800 .74rem/1 var(--fb); }
+.x-cesta-kn.nova::before { content: ''; position: absolute; inset: -14px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 140 / .8), rgb(255 216 115 / .25) 60%, transparent); }
+.x-cesta-kn.nova b { background: #FFD95E; }
+.x-cesta-kn.zamk { --kn-o: #5E5890; --kn-p: #A9A2D0; } .x-cesta-kn.zamk b { background: #C9C2EC; }
+.x-cesta-kniha { width: min(100%, 420px); max-height: calc(100dvh - 24px); overflow: auto; border: 3px solid #120F33; border-radius: 26px 30px 28px 24px; color: #2A2145; background: #FFF9E8; box-shadow: 0 0 0 6px #B8503E, 0 0 0 9px #120F33, 0 14px 0 6px rgb(14 11 44 / .45); animation: xOknoIn .3s var(--spring) both; }
+.x-cesta-obr { position: relative; overflow: hidden; border-bottom: 3px solid #120F33; border-radius: 23px 27px 0 0; }
+.x-cesta-obr > svg { display: block; width: 100%; height: auto; }
+.x-cesta-obr-m { position: absolute; width: 21%; bottom: 4%; left: 14%; } .x-cesta-obr-m svg { display: block; width: 100%; height: auto; }
+.x-cesta-obr-m.m0 { left: 74%; bottom: 3%; } .x-cesta-obr-m.m1 { left: 18%; } .x-cesta-obr-m.m2 { left: 24%; bottom: 0; width: 18%; } .x-cesta-obr-m.m3 { left: 32%; } .x-cesta-obr-m.m4 { left: 14%; bottom: 0; }
+.x-cesta-str { padding: 14px 20px 20px; text-align: center; background: linear-gradient(90deg, rgb(140 100 60 / .14), transparent 8%, transparent 92%, rgb(140 100 60 / .14)); }
+.x-cesta-kap { margin: 0; font: 800 .86rem/1.2 var(--fb); color: #8A4A3C; }
+.x-cesta-str h2 { margin: 2px 0 8px; font: 800 1.4rem/1.1 var(--fd); color: #2A2145; text-wrap: balance; }
+.x-cesta-text { margin: 0; min-height: 5.6em; font: 600 1.12rem/1.42 var(--fb); text-wrap: pretty; }
+.x-cesta-list { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; } .x-cesta-list .btn:not(.kruh) { flex: 1; }
+.x-cesta-list .btn.kruh { width: 50px; height: 50px; } .x-cesta-list .btn[disabled] { visibility: hidden; }
+@media (max-height: 520px) and (min-width: 600px) { .x-cesta-kniha { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 720px); } .x-cesta-obr { border-bottom: 0; border-right: 3px solid #120F33; border-radius: 23px 0 0 21px; } .x-cesta-obr > svg { height: 100%; } .x-cesta-text { min-height: 0; } }
+
+/* Múdra pri zastávke, kde dieťa je */
+.x-cesta-mudra { position: absolute; width: 54px; translate: -50% -56%; }
+.x-cesta-os .ct-os-vec { background: radial-gradient(circle at 50% 28%, #A9C0FF, #5C78CC 60%, #3A55AC); box-shadow: inset 0 0 0 5px #E9B93A, 0 4px 0 var(--ink); }
+.x-cesta-os .ct-os-vec > svg { display: block; } .x-cesta-os .x-cesta-kostym { width: 62%; height: auto; }

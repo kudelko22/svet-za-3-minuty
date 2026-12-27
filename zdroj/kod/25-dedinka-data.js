@@ -52,8 +52,27 @@ const DED_CESTY = {
   // kľúč = zastávka, hodnota = id veci; zastávky 5, 10, … sú strieborné truhličky, 30. zlatá; chýbajúce dopočíta cestaOdmena
   '2026-12': { n: 'Zimná cesta', odmeny: { 1: 'smrek', 2: 'lucerny', 3: 'lavicka', 4: 'vlajocky', 6: 'smrek', 7: 'lampa', 8: 'kamene', 9: 'kamen_cesta', 11: 'seno', 12: 'snehuliak', 13: 'ker',
     14: 'sud', 16: 'plot', 17: 'zajac', 18: 'smrek', 19: 'strasiak', 21: 'zivyplot', 22: 'ovca', 23: 'smrek', 24: 'iglu', 26: 'hojdacka', 27: 'smrek', 28: 'ker', 29: 'studna' } },
-  '2027-01': { n: 'Ľadové kráľovstvo', odmeny: {} }, '2027-02': { n: 'Karneval', odmeny: {} },
 };
+// od januára 2027 má každý mesiac roka svoje meno a odmeny (číslo mesiaca: názov, 24 vecí na zastávky mimo truhličiek); mesiace do decembra 2026 sa nemenia. Krajiny: 27b-dedinka-cesta-noc.js
+const DED_CESTA_MES = {
+  1: ['Ľadové kráľovstvo', 'smrek kamene lampas kamen_cesta polienka smrek lucerny jesen vtacibudka ker lampa kamen_cesta snehuliak smrek zivyplot lavicka plot seno iglu smrek breza vlajocky sud socha'],
+  2: ['Karneval', 'vlajocky kvety lucerny tulipany vetrnik ker lampa gulaty lavicka huby zivyplot vetrnik hojdacka kvety lampas palma sud tulipany ovca plot kamen_cesta macka gulaty fontana'],
+  3: ['Jarná lúka', 'tulipany vtacibudka kvety breza schranka tulipany zivyplot sliepka ker kvety kamen_cesta lavicka zajac breza plot tulipany vetrnik ceresna mostik kvety gulaty zahradka ker studna'],
+  4: ['Dúhový dážď', 'ker sud huby tulipany kamene breza lavicka kacka kvety zivyplot kamen_cesta huby jazierko gulaty tulipany plot ker vtacibudka jez breza kvety mostik huby rybnik'],
+  5: ['Rozkvitnutý sad', 'kvety ceresna tulipany zivyplot vtacibudka ker jablon kvety ul ceresna plot tulipany zahradka kamen_cesta jablon lavicka kvety zivyplot ovca ceresna ker hojdacka gulaty obluk'],
+  6: ['Svetluškový les', 'huby lampas ker gulaty polienka kvety lucerny jez smrek huby kamene lampa breza kvety jazierko zivyplot kamen_cesta ker vtacibudka smrek gulaty huby macka fontana'],
+  7: ['Hviezdna pláž', 'piesok kamene palma sud kamen_cesta vlajocky ker kacka palma kvety lampas mostik plot palma lavicka vetrnik zivyplot kamen_cesta rybnik palma kvety hojdacka slnecnica fontana'],
+  8: ['Balónová výprava', 'slnecnica seno vetrnik plot polienka slnecnica zahradka gulaty strasiak slnecnica kvety vozik ker jablon vlajocky sliepka slnecnica zivyplot krava seno vetrnik lavicka gulaty studna'],
+  9: ['Knižkový les', 'jesen lavicka huby vtacibudka jablon ker lampas jesen polienka jez breza kamen_cesta zahradka schranka jesen huby zivyplot jablon pes kvety lampa vozik jesen socha'],
+  10: ['Tekvicové kráľovstvo', 'jesen lucerny vozik huby plot jesen seno strasiak ker zahradka polienka jesen lampas gulaty kamene lampa huby jesen macka zivyplot sud vetrnik smrek obluk'],
+  11: ['Hmlisté jazero', 'jesen kamene lampas mostik ker smrek polienka kacka huby breza lucerny kamen_cesta jazierko jesen lavicka plot sud smrek jez zivyplot kamene lampa breza rybnik'],
+};
+const cestaMesNazov = m => (DED_CESTY[m] || {}).n || (DED_CESTA_MES[+String(m).slice(5, 7)] || ['Zimná cesta'])[0];
+const cestaVeci = m => { // { zastávka: id veci }
+  if (DED_CESTY[m] || m < '2027-01') return (DED_CESTY[m] || {}).odmeny || {}; const c = DED_CESTA_MES[+m.slice(5, 7)]; if (!c) return DED_CESTY['2026-12'].odmeny;
+  const o = {}; let k = 0; const v = c[1].split(' '); for (let i = 1; i <= DED_ZASTAVOK; i++) if (i % 5) o[i] = v[k++]; return o;
+};
+// staré úlohy týždňa (do 5.19): dokončia sa len v týždni, v ktorom ich dieťa už začalo. Nové denné a týždenné úlohy sú v 41-x-cesta.js.
 const DED_ULOHY = [
   { id: 'temy3', n: 'Prečítaj 3 témy dňa', ciel: 3, kroky: 15 }, { id: 'hry2', n: 'Zahraj 2 rôzne hry', ciel: 2, kroky: 10 }, { id: 'strom4', n: 'Polej strom 4 dni', ciel: 4, kroky: 15 },
 ];
@@ -84,6 +103,8 @@ const Dedinka = {
     d.cesta = { mes: /^\d{4}-\d\d$/.test(c.mes) ? c.mes : '', kroky: ci(c.kroky, 0, 1e5, 0), vzate: (Array.isArray(c.vzate) ? c.vzate : []).map(Number).filter(x => x >= 1 && x <= DED_ZASTAVOK).slice(0, DED_ZASTAVOK) };
     if (c.min && typeof c.min === 'object') d.cesta.min = mapa(c.min, (k, v) => /^\d{4}-\d\d$/.test(k) && v && Number.isFinite(+v.s)); // staršie mesiace s nevyzdvihnutými zastávkami: { 'rrrr-mm': { s: kroky, v: [vzaté] } }
     if (c.ul && typeof c.ul === 'object') d.cesta.ul = { t: String(c.ul.t || '').slice(0, 10), p: mapa(c.ul.p, (k, v) => DED_ULOHY.some(u => u.id === k) && Number.isFinite(+v)), h: (c.ul.h || []).filter(x => DED_ULOHY.some(u => u.id === x)), hry: (c.ul.hry || []).filter(x => typeof x === 'string').slice(0, 20) };
+    // zaplatené úlohy v tom istom dokumente ako kroky: { 'rrrr-mm-dd-uloha': 'rrrr-mm_kroky' } (mesiac, do ktorého kroky pribudli), najviac 40 posledných
+    if (c.ud && typeof c.ud === 'object') { const u = Object.entries(c.ud).filter(([k, v]) => /^\d{4}-\d\d-\d\d-[a-z0-9-]{1,18}$/.test(k) && /^\d{4}-\d\d_\d{1,2}$/.test(v)).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-40); if (u.length) d.cesta.ud = Object.fromEntries(u); }
     const t = r.truhly && typeof r.truhly === 'object' ? r.truhly : {};
     d.truhly = { temy: ci(t.temy, 0, 1e5, 0), cakaju: (Array.isArray(t.cakaju) ? t.cakaju : []).filter(x => DED_TRUHLY[x]).slice(0, 50), otv: ci(t.otv, 0, 1e5, 0), stupen: ci(t.stupen, 0, 9, 0) };
     if (typeof t.den === 'string') d.truhly.den = t.den.slice(0, 10);
@@ -248,7 +269,7 @@ const Dedinka = {
   },
   // ---------- Cesta mesiaca ----------
   cestaOdmena(mes, i) { // odmena zastávky i (1..30): { typ: 'vec', id } | { typ: 'truhla', t }
-    const c = DED_CESTY[mes], v = c && c.odmeny && c.odmeny[i];
+    const v = cestaVeci(mes)[i];
     if (v) return { typ: 'vec', id: v };
     if (i === DED_ZASTAVOK) return { typ: 'truhla', t: 'zlato' };
     if (i % 5 === 0) return { typ: 'truhla', t: 'striebro' };
@@ -259,7 +280,7 @@ const Dedinka = {
     const d = this.ziskaj(); if (!d) return null;
     const m = mes || d.cesta.mes, tento = m === d.cesta.mes, o = tento ? d.cesta : (d.cesta.min || {})[m]; if (!o) return null;
     const kroky = tento ? o.kroky : o.s, vz = tento ? o.vzate : o.v, dost = Math.min(DED_ZASTAVOK, Math.floor(kroky / DED_KROKOV));
-    return { mes: m, n: (DED_CESTY[m] || {}).n || 'Cesta mesiaca', kroky, dostupne: dost - vz.length,
+    return { mes: m, n: cestaMesNazov(m), kroky, dostupne: Math.max(0, dost - vz.length),
       zastavky: Array.from({ length: DED_ZASTAVOK }, (_, k) => ({ i: k + 1, odmena: this.cestaOdmena(m, k + 1), dost: k + 1 <= dost, vzate: vz.includes(k + 1) })), dalsia: dost >= DED_ZASTAVOK ? 0 : DED_KROKOV - kroky % DED_KROKOV };
   },
   krok(n) { // každá získaná hviezda je krok (aj keď ju dieťa minie)
@@ -282,11 +303,12 @@ const Dedinka = {
   },
   // úlohy týždňa (3, ľahké): postup sa počíta od pondelka
   tyzden(dt = new Date()) { const x = new Date(dt); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return key(x); },
-  ulohy() { const d = this.ziskaj(); if (!d) return []; const u = this.ulohaStav(d); return DED_ULOHY.map(x => ({ ...x, postup: Math.min(x.ciel, u.p[x.id] || 0), hotovo: u.h.includes(x.id) })); },
+  staryTyzden() { const d = this.ziskaj(), u = d && d.cesta.ul; return !!u && u.t === this.tyzden() && (u.h.length > 0 || Object.values(u.p).some(n => n > 0)); }, // tento týždeň dobieha ešte stará trojica
+  ulohy() { const d = this.ziskaj(); if (!d) return []; if (!this.staryTyzden()) return CestaUlohy.tyzdenne(); const u = this.ulohaStav(d); return DED_ULOHY.map(x => ({ ...x, postup: Math.min(x.ciel, u.p[x.id] || 0), hotovo: u.h.includes(x.id) })); },
   ulohaStav(d) { const t = this.tyzden(); if (!d.cesta.ul || d.cesta.ul.t !== t) d.cesta.ul = { t, p: {}, h: [], hry: [] }; return d.cesta.ul; },
   ulohaPostup(id, n = 1) {
     const d = this.ziskaj(), x = DED_ULOHY.find(u => u.id === id); if (!d || !x) return false;
-    const u = this.ulohaStav(d); if (u.h.includes(id)) return false;
+    this.obnov(true); const u = this.ulohaStav(d); if (u.h.includes(id)) return false;
     u.p[id] = (u.p[id] || 0) + n;
     if (u.p[id] >= x.ciel) { u.h.push(id); d.cesta.kroky = Math.min(1e5, d.cesta.kroky + x.kroky); this.uloz(); if (typeof DedCesta !== 'undefined') DedCesta.ulohaHotova(x); return true; }
     this.uloz(); return false;
@@ -295,9 +317,9 @@ const Dedinka = {
   cakajuTruhly() { const d = this.ziskaj(); return d ? [...d.truhly.cakaju] : []; },
   temaDna() { // téma dňa hotová (raz za deň): každé 3 = drevená truhlička
     const d = this.ziskaj(), dnes = key(new Date()); if (!d || d.truhly.den === dnes) return false;
-    d.truhly.den = dnes; d.truhly.temy++; if (d.truhly.temy % 3 === 0) d.truhly.cakaju.push('drevo'); this.ulohaPostup('temy3'); this.uloz(); return true;
+    d.truhly.den = dnes; d.truhly.temy++; if (d.truhly.temy % 3 === 0) d.truhly.cakaju.push('drevo'); if (this.staryTyzden()) this.ulohaPostup('temy3'); this.uloz(); return true;
   },
-  denPribudol() { this.ulohaPostup('strom4'); }, // nový deň učenia = polievanie stromu
+  denPribudol() { if (this.staryTyzden()) this.ulohaPostup('strom4'); }, // nový deň učenia = polievanie stromu
   // 3 veci na výber bez náhody: z toho, čo dieťa ešte nemá; z cenového pásma truhličky, ak je málo, z vyššieho a nakoniec z kupovateľných viackrát
   truhlaNabidka(t) {
     const d = this.ziskaj(); if (!d || !DED_TRUHLY[t]) return [];
@@ -331,6 +353,7 @@ const Dedinka = {
   },
   // volá sa po dohratí hry: pripíše hviezdy so stropom 20 za deň (cez pripisBody, Precvic platí) a posunie úlohu týždňa
   hraKoniec(id, hodnota, o = {}) {
+    if (!Precvic.teraz()) CestaUlohy.hra(id);
     const d = this.ziskaj();
     if (!d) { // dedinka sa ešte nenačítala z cloudu (bez internetu): hviezdy dieťa dostane, denný strop sa ráta v pamäti zariadenia
       const dnes = key(new Date()), s = S.get('hryHv-bez', null), uz = s && s.d === dnes ? s.n : 0;
@@ -338,10 +361,27 @@ const Dedinka = {
       S.set('hryHv-bez', { d: dnes, n: uz + z }); return z;
     }
     const dnes = key(new Date()); if (d.hryDen !== dnes) { d.hryDen = dnes; d.hryHv = 0; }
-    const u = this.ulohaStav(d); if (!u.hry.includes(id)) { u.hry.push(id); this.ulohaPostup('hry2'); }
+    const u = this.ulohaStav(d); if (!u.hry.includes(id)) { u.hry.push(id); if (this.staryTyzden()) this.ulohaPostup('hry2'); }
     const dalej = Math.min(this.hviezdyZaHru(id, hodnota, o), Math.max(0, DED_HRY_DEN - d.hryHv));
     const dostal = dalej > 0 ? pripisBody(dalej) : 0; // Precvic: 0
     d.hryHv += dostal; this.uloz();
     return dostal;
   },
 };
+
+// Dve zariadenia: tá istá úloha splnená na oboch bez internetu. Zluc.dedinka kroky sčíta, preto sa úloha, ktorú od spoločného základu zaplatili obe, raz odpočíta.
+{ const spoj = Zluc.dedinka, spolu = Zluc.spolocne, ud = d => Dedinka.cisti(d).cesta.ud || {}, cis = h => +h.split('_')[1] || 0;
+  Zluc.dedinka = function (z, m, s) {
+    const v = spoj.call(this, z, m, s), B = ud(z), L = ud(m), R = ud(s), c = v.cesta;
+    for (const k of Object.keys(L)) if (R[k] && !B[k]) {
+      const a = [L[k], R[k]].sort()[1], mes = a.slice(0, 7), n = Math.min(cis(L[k]), cis(R[k]));
+      if (c.mes === mes) c.kroky = Math.max(0, c.kroky - n);
+      else if (c.min && c.min[mes]) { c.min[mes] = { ...c.min[mes], s: Math.max(0, c.min[mes].s - n) }; if (Math.floor(c.min[mes].s / DED_KROKOV) <= (c.min[mes].v || []).length) delete c.min[mes]; if (!Object.keys(c.min).length) delete c.min; }
+    }
+    const vs = Object.entries({ ...B, ...L, ...R }).sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-40); if (vs.length) c.ud = Object.fromEntries(vs);
+    return v;
+  };
+  Zluc.spolocne = function (m, s) { const v = spolu.call(this, m, s), L = ud(m), R = ud(s), o = Object.entries(R).filter(([k]) => L[k]); if (o.length) v.cesta.ud = Object.fromEntries(o); return v; };
+}
+// stavanie pre úlohy Cesty: položená alebo presunutá vec (vonku aj v izbe)
+for (const m of ['poloz', 'presun', 'polozIzba', 'presunIzba']) { const f = Dedinka[m]; Dedinka[m] = function (...a) { const r = f.apply(this, a); if (r && r.ok && a[0] !== a[1]) try { CestaUlohy.stavanie(); } catch (e) { SvetomX.chyba('cesta', e); } return r; }; }

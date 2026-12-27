@@ -1,9 +1,9 @@
 /* 5.3 Cesta mesiaca v noci (27b-dedinka-cesta-noc.js): tmavá obloha, cesta zdola k mesiacu, prechod nahor do noci, nočné tlačidlo v dedinke.
    Scéna je vždy nočná (aj cez deň). Text len svetlý na tmavom alebo tmavý na svetlom štítku. Pohyb len transform a opacity, pri obmedzení pohybu stojí. */
-:root:has(body.ct-noc-on) { background: #1B1650; }
+:root:has(body.ct-noc-on) { background: var(--ctm1, #1B1650); }
 body.ct-noc-on { background: transparent; overflow-x: clip; }
 body.ct-noc-on::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(120% 55% at 50% 0%, #3B2D88, transparent 70%), linear-gradient(#1A1448, #221D5C 50%, #262566); }
+  background: radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--ctm3, #3B2D88) 70%, #8C7CFF 12%), transparent 70%), linear-gradient(var(--ctm1, #1A1448), var(--ctm2, #221D5C) 50%, var(--ctm3, #262566)); } /* farby mesiaca nastaví DedCestaNoc.farby */
 
 .ct-noc { gap: 0; padding-bottom: 0; color: #F6F2FF; }
 .ct-noc .ct-prazdno { margin-top: 80px; color: #F6F2FF; }
@@ -48,13 +48,13 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-noc .ct-ok { border-color: #120F33; }
 .ct-noc .ct-stop.dost .ct-med { background: radial-gradient(circle at 50% 30%, #FFFBE0, #FFD95E 65%, #F2B52C); box-shadow: inset 0 3px 0 #FFFFFF, 0 4px 0 #120F33, 0 0 0 6px rgba(255, 216, 115, .45), 0 0 34px 10px rgba(255, 216, 115, .5); }
 .ct-noc .ct-stop.nasl .ct-med { border-style: solid; outline: 3px dashed #FFE9A6; outline-offset: 4px; }
-.ct-noc .ct-stop.caka .ct-med { background: radial-gradient(circle at 50% 30%, #C9C2F2, #A39CDD 60%, #857DC6); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 4px 0 #120F33; }
-.ct-noc .ct-stop.caka .ct-ik { opacity: .6; filter: saturate(.55); }
+.ct-noc .ct-stop.caka .ct-med { background: radial-gradient(circle at 50% 30%, #E4DFFB, #C6BFEE 60%, #A29AD8); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 4px 0 #120F33; }
+.ct-noc .ct-stop.caka .ct-ik { opacity: .88; filter: saturate(.8); }
 .ct-noc.ct-stary .ct-hlava { filter: none; }
 
 /* dole pod dedinkou: úlohy týždňa a Späť */
 /* zem pokračuje pod scénou až na koniec stránky */
-.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: -2px calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--dv-zem); }
+.ct-dole { position: relative; z-index: 2; display: grid; gap: 12px; margin: -2px calc(50% - 50vw) -140px; padding: 6px max(16px, calc(50vw - 220px)) 150px; background: var(--ctm-zem, var(--dv-zem)); }
 .ct-noc .ct-ulohy { background: linear-gradient(rgba(44, 36, 108, .94), rgba(28, 23, 74, .94)); border: 2.5px solid #0E0B2C; box-shadow: 0 3px 0 #0E0B2C, inset 0 2px 0 rgba(255, 255, 255, .12); }
 .ct-noc .ct-h2, .ct-noc .ct-ul { color: #F6F2FF; }
 .ct-noc .ct-ul.hotovo .ct-ul-n { opacity: .75; }
@@ -89,7 +89,7 @@ body:not(.ded-v):not(.hra-rezim) .ct-scena-svg { zoom: calc(1 / var(--tz, 1)); }
 .ct-prechod { position: fixed; inset: 0; z-index: 300; pointer-events: all; overflow: hidden; }
 .ctp-hv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ctp-noc { position: absolute; left: 0; right: 0; top: 0; height: 140%; transform: translateY(-100%); transition: transform .82s cubic-bezier(.62, 0, .3, 1), opacity .6s ease;
-  background: linear-gradient(#1A1448, #221D5C 45%, #2A3074 66%, rgba(51, 64, 138, .85) 80%, rgba(51, 64, 138, 0)); }
+  background: linear-gradient(var(--ctm1, #1A1448), var(--ctm2, #221D5C) 45%, var(--ctm3, #2A3074) 66%, color-mix(in srgb, var(--ctm3, #33408A) 85%, transparent) 80%, transparent); }
 .ctp-mes { position: absolute; left: 50%; top: 18vh; width: min(58vw, 260px); translate: -50% 0; transform: translateY(14vh) scale(.85); opacity: 0; transition: transform .9s cubic-bezier(.3, .9, .4, 1) .3s, opacity .6s ease .3s; }
 .ctp-mes svg { display: block; width: 100%; height: auto; }
 .ctp-n { position: absolute; left: 0; right: 0; top: calc(18vh + min(58vw, 260px) + 8px); text-align: center; font: 800 1.7rem/1.1 var(--fd); color: #FFF4CF; text-shadow: 0 2px 0 #0E0B2C; opacity: 0; transition: opacity .4s ease .5s; }
