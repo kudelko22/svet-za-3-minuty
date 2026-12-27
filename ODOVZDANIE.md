@@ -3379,7 +3379,7 @@ Základ 5.17 (`02e3d3f`) + Zvieromix (`924bc59`) + zvuky (`cfed10c`). `VERZIA_AP
 - **Živý web po nasadení:** 5.18, `svet3-v68`, všetkých 504 súborov rovnakých ako vo vetve, štart bez chýb v konzole (bez prihlásenia).
 - **Neoverené:** skutočný telefón, tablet, iPhone, Safari a to, ako zvuky naozaj znejú (posúdi vlastník).
 
-## 5.19: Zvieromix, spoje hláv, tiene a maštaľ v Dedinke (vetva `claude/v518-zvieromix-ba1b71`, základ `dedd3e6`, NENASADENÉ, nepushnuté)
+## 5.19: Zvieromix, spoje hláv, tiene a maštaľ v Dedinke (vetva `claude/v518-zvieromix-ba1b71`, základ `dedd3e6`, nasadené v 5.19, pozri nižšie)
 
 `VERZIA_APPKY` 105, `VERZIA_NAZOV` 5.19, cache `svet3-v69`, dve novinky. `firestore.rules` bez zmeny, zvuky bez zmeny.
 
@@ -3415,7 +3415,7 @@ Mení sa len `09d-hra-zvieromix.js`; štýly, kresby, zvuky, pravidlá a ukladan
 - **Overené:** test, build, 14 prekážok výhra aj prehra s dvoma sadami mixov, prerušenia, obe verzie na telefóne, tablete a širokej obrazovke, vypnuté pohyby. Pri 4× spomalenom procesore 55,7 snímok/s, predtým 55,8.
 - **Neoverené:** skutočný telefón, iPhone a Safari, zvuky počúvaním. Postup spojenia s rozložením a kresbami je v `519-zm-animacie/poznamky.md` v poznámkach hlavnej session.
 
-## 5.19: zlúčenie Zvieromixu (vetva `claude/v519-zlucenie-8646c6`, základ `bfb8493`, NENASADENÉ, nepushnuté)
+## 5.19: zlúčenie Zvieromixu (vetva `claude/v519-zlucenie-8646c6`, základ `bfb8493`, NASADENÉ 27. 12. 2026)
 Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a animácie (`c6063be`). Verzia 5.19 (`VERZIA_APPKY` 105, cache `svet3-v69`), živá je 5.18 (104, `svet3-v68`). Novinky sú štyri: hlavné hry, živá Dedinka, maštaľ a krajší Zvieromix.
 - **Krížik chyby** je v `.zm-zb` (nie v `#zm-zv`), aby sa pri návrate otáčal a pružil so zvieraťom. Vkladá ho `chybaS(h)`, volá sa aj z `postekli()`.
 - **Kamera pri vysokom skoku** (`zdvih`, `mier`, polia `nad`, `zd`, `salto`, `zdvihDo`): na nízkom javisku (telefón naležato, notebook) by zviera hlavou vyletelo nad okraj, preto sa `#zm-mierka` hladko zdvihne s ním a vráti. Volá sa sama z `trasa()` a z krokov na `.zm-zb`. `#zm-mierka` má teda tri veci naraz: mierku, tras a zdvih; ďalšia animácia na nej musí ísť cez `mier()`.
@@ -3434,3 +3434,4 @@ Spojené tri vetvy z `932a3a7`: rozloženie (`bfb8493`), kresby (`12965ee`) a an
 - Miesta hier v Dedinke sú bez zmeny, aby sa nepohli uložené dedinky.
 - **Overené:** v čase 0 je pohyb zhodný s kľudnou kresbou (všetky hry, môj domček aj všetky kúpené domčeky), deň aj noc; hosť s vlajkou a domček sa neprekryjú (`beh.zona`); ťuk počas pohybu, stavanie, odchod a návrat, obmedzený pohyb; zoznam hier na 320, 390, 768, 844×390, 1024 a 1440, zamknuté, vädnutie. Dedinka pri 4× spomalenom procesore 52 snímok/s (predtým 51), hlavné vlákno 21 % (15 %). `test`, `test:cesty` v poriadku.
 - **Neoverené:** skutočný telefón, tablet, iPhone a Safari.
+- **Živý web po nasadení (27. 12. 2026, commit `422ca50`):** 5.19, `svet3-v69`, všetkých 504 súborov rovnakých ako vo vetve, štart bez chýb v konzole (bez prihlásenia). Pred nasadením prešla aj skúška so skutočnou CSP na emulátore. `main` = táto vetva, `firestore.rules` bez zmeny.
