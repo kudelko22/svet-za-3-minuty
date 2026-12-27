@@ -92,7 +92,7 @@ const DedCesta = {
     const uloha = u => `<button class="x-cesta-ul${u.hotovo ? ' hotovo' : ''}" data-x="cesta:kam" data-kam="${u.kam || { temy3: 'temy', hry2: 'hry' }[u.id] || 'domov'}"><span class="x-cesta-zet" aria-hidden="true">${ikn(u.hotovo ? 'check' : u.ik || 'hviezda')}</span><span class="ct-ul-n">${esc(u.n)}</span>${u.ciel > 1 ? body(u) : ''}<span class="cena ct-ul-k">+${u.kroky}</span></button>`;
     const hot = dnes.filter(u => u.hotovo).length, pip = dnes.length ? `<button class="x-cesta-pip${this.dnesOtv ? ' otv' : ''}" data-x="cesta:dnes" aria-expanded="${!!this.dnesOtv}" aria-controls="x-cesta-dnes" aria-label="Úlohy na dnes: ${hot} z ${dnes.length}"><span>Dnes</span>${dnes.map(u => `<i class="${u.hotovo ? 'z' : ''}">${ikn(u.hotovo ? 'check' : u.ik)}</i>`).join('')}</button>
       <section class="x-cesta-dnes${this.dnesOtv ? ' otv' : ''}" id="x-cesta-dnes" aria-label="Úlohy na dnes"><h2 class="ct-h2">Úlohy na dnes</h2>${dnes.map(uloha).join('')}${ul.length ? `<button class="x-cesta-tyz" data-x="cesta:tyzden">Úlohy týždňa<b>${ul.filter(u => u.hotovo).length}/${ul.length}</b>${ikn('dole')}</button>` : ''}</section>` : '';
-    return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}${cil ? ' ct-cil' : ''}${pro ? ' x-cesta-dve' : ''}" aria-label="Cesta mesiaca">${spat(pip)}<button class="btn ct-viest" data-cesta-viest aria-label="Prejsť po ceste k mesiacu"><svg class="ct-viest-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>K mesiacu</span></button>
+    return `<section class="ct ct-noc dv-nocny${tento ? '' : ' ct-stary'}${cil ? ' ct-cil' : ''}${pro ? ' x-cesta-dve' : ''}${this.prisiel && !tiche ? ' x-cesta-pride' : ''}" aria-label="Cesta mesiaca">${spat(pip)}<button class="btn ct-viest" data-cesta-viest aria-label="Prejsť po ceste k mesiacu"><svg class="ct-viest-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>K mesiacu</span></button>
       <header class="ct-hlava"><h1 class="ct-nadpis">${esc(s.n)}</h1><p class="ct-mes">${this.nazovMesiaca(s.mes)}</p>
         <div class="ct-pas"><span class="ct-pas-v" style="width:${Math.round(proc * 100)}%"></span></div>
         <p class="ct-tx">${s.dalsia ? `Zastávka ${dosl} z ${DED_ZASTAVOK}. Ešte ${krokyText(s.dalsia)} do ďalšej.` : 'Si pri mesiaci! Cesta je prejdená.'}</p>
@@ -174,7 +174,18 @@ const DedCesta = {
       if (tiche) { window.scrollTo(0, ciel()); return; }
       const sc = document.querySelector('.ct-scena'); window.scrollTo(0, Math.max(ciel(), sc ? sc.getBoundingClientRect().bottom + window.pageYOffset - innerHeight : 0)); // začne dole pri dedinke
       setTimeout(() => { try { window.scrollTo({ top: ciel(), behavior: 'smooth' }); } catch (x) { /* nič */ } }, 650);
+      this.dosadni();
     } catch (x) { /* test bez prehliadača */ }
+  },
+  // Múdra priletí a hviezdy sa rozžiaria, až keď posun dobehne: naraz by príchod na telefóne sekal (merané pri 4× spomalení)
+  dosadni() {
+    const e = document.querySelector('.x-cesta-pride'); if (!e) return; let y = -1, stoji = 0, n = 0;
+    const pozri = () => {
+      if (!e.isConnected) return; stoji = Math.abs(pageYOffset - y) < 1 ? stoji + 1 : 0; y = pageYOffset;
+      if (stoji < 2 && ++n < 30) { setTimeout(pozri, 100); return; }
+      e.classList.remove('x-cesta-pride'); DzSova.naplanuj();
+    };
+    setTimeout(pozri, 850);
   },
   // tlačidlo „K mesiacu“: pomaly prevedie po ceste hore k mesiacu; keď je mesiac na očiach, vráti ťa na tvoju zastávku
   viestStav() {
