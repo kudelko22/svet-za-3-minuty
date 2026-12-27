@@ -11,6 +11,7 @@ module.exports = (A0, ok) => {
   ok('témy: bez X je zamknutá aj obrazovka', /data-x-zamok/.test(obr()) && !/data-start="x-/.test(obr())); zap(); ok('témy: X bez stiahnutých tém nič nesľubuje', vstup() === '' && /sťahujú/.test(obr()));
   O.prijmi('b1', JSON.stringify([tema('x-skus-a', 'veda', 'Skúška alfa', 'Slovo žltohnedý mamut.'), tema('x-skus-b', 'priroda', 'Skúška beta'), tema('x-skus-c', 'historia', 'Skúška gama')]));
   ok('témy: vstup otvára obrazovku a ukazuje počet', /data-x-otvor="temy"/.test(vstup()) && /3 témy/.test(vstup()) && (vstup().match(/data-obr="x-/g) || []).length === 3);
+  { const f = { id: 'x-skus-a', ina: true }, g = { id: A.TV()[0].id, ina: true }; X.udalost('tema', f); X.udalost('tema', g); ok('témy: veta „najviac 10 hviezd“ je len pri bežnej téme', f.ina === false && g.ina === true); }
   const o = obr(); ok('témy: na obrazovke sú všetky, v oblastiach, s čítaním a Režimom do auta', ['a', 'b', 'c'].every(x => o.includes(`data-start="x-skus-${x}"`)) && (o.match(/skup-h/g) || []).length === 3 && /data-auto-start="x-skus-/.test(o) && /data-x-spat/.test(o));
   XT.sk = 'veda'; ok('témy: výber oblasti', /data-start="x-skus-a"/.test(obr().split('xt-chips')[1]) && !/data-start="x-skus-c"/.test(obr().split('xt-chips')[1])); XT.sk = 'nezmysel'; obr(); ok('témy: neznáma oblasť = všetky', XT.sk === '');
   st.q = 'ZLTOHNEDY'; ok('témy: hľadanie bez diakritiky aj v texte', XT.najdene().map(t => t.id).join() === 'x-skus-a'); st.q = '  '; ok('témy: prázdne hľadanie nič nepridá', XT.najdene().length === 0);

@@ -38,12 +38,13 @@
 .xb-pas .xb-sip { position: relative; width: 24px; height: 24px; }
 /* hry so vzhľadom */
 .xb .nebo, .xb .luka, .xb .bub-pole, :root[data-rezim="mesacny"] .xb .luka, :root[data-rezim="mesacny"] .xb .bub-pole { background-image: var(--xb); background-size: 100% 100%; background-position: 50% 100%; }
-.xb .nebo { background-size: cover; background-color: #120E3C; } .xb .luka { background-color: #C9C3EC; } .xb .bub-pole { background-color: #5CC4E6; }
+.xb .nebo { background-size: cover; background-color: #120E3C; } .xb .luka { background-color: #C9C3EC; background-repeat: no-repeat; } .xb-krtko-mesiac .luka, :root[data-rezim="mesacny"] .xb-krtko-mesiac .luka { background-size: 14% auto, 100% 100%; background-position: 93% 3.5%, 50% 100%; } .xb .bub-pole { background-color: #5CC4E6; }
 .xb-krtko-mesiac .diera-v { background: #4A4182; } .xb-krtko-mesiac .diera-p { background: #9087C6; }
 .xb-pexeso-vesmir .pex-rub { background-color: #2C2478; background-image: radial-gradient(rgb(255 255 255 / .5) 1px, transparent 1.6px), radial-gradient(rgb(255 226 138 / .55) 1.4px, transparent 2px); background-size: 19px 19px, 31px 31px; background-position: 0 0, 9px 13px; }
 .xb-pexeso-vesmir .pex-rub svg { width: min(66%, 84px); }
 .xb-opakuj-kapela .pad svg { width: 70%; height: 70%; }
 /* kostým: hlavička zvieraťa, ktoré je pod ním */
 .xb-pod { position: absolute; right: 2px; top: 2px; width: 30px; height: 30px; padding: 2px; border: 2.5px solid var(--dk); border-radius: 50%; background: #FFFDF8; overflow: hidden; pointer-events: none; } .xb-pod .zm-obr { width: 100%; height: 100%; }
-@media (orientation: landscape) and (max-height: 500px) { .xb-k { width: min(100%, 760px); } .hra-top .xb-tl { width: 42px; height: 42px; } }
+@media (orientation: landscape) and (max-height: 500px) { .xb .nebo { background-position: 50% 68%; } .xb-krtko-mesiac .luka, :root[data-rezim="mesacny"] .xb-krtko-mesiac .luka { background-size: auto 13%, 100% 100%; } .xb-k { width: min(100%, 760px); } .hra-top .xb-tl { width: 42px; height: 42px; } }
 @media (min-width: 700px) { .xb-pas { grid-template-columns: 190px minmax(0, 1fr) 30px; padding: 16px 20px; } .xb-ob { height: 92px; } .xb-ob .xb-nh { width: 116px; height: 74px; } .xb-pt b { font-size: 1.4rem; } .xb-mr { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+.xb-sh .btn, .xb-okno .btn:not(.dve) { --iko: var(--cta-t); } .xb-pt b { text-wrap: balance; }

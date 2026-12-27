@@ -31,7 +31,7 @@ module.exports = (A0, ok) => {
   for (const K of Object.values(A.ZM_KOSTYMY)) ok('zvieromix: kostým patrí dnešnému zvieraťu ' + K.meno[1], A.ZM_ZV.includes(K.na) && XB.HRY.zvieromix.some(x => x[2].includes(A.ZM_MENO[K.na][1])));
   // náhľady a pozadia: platné kresby bez emoji, žiadna adresa zvonka
   const emoji = /\p{Extended_Pictographic}/u; for (const [h, v] of Object.entries(XB.HRY)) for (const id of ['', ...v.map(x => x[0])]) { const s = h === 'sova' ? XB.nahlad(h, id) : A.xbNahlad(h, id); ok(`náhľad ${h} ${id}`, s.length > 40 && !/undefined|NaN/.test(s) && !emoji.test(s)); }
-  for (const [k, f] of Object.entries(A.XB_POZADIE)) { const s = f(), u = A.xbUrl(s); ok('pozadie ' + k, /^<svg /.test(s) && /<\/svg>$/.test(s) && !/undefined|NaN|<image|<text/.test(s) && !/["'()\s]/.test(u) && u.length < 40000, u.length); }
+  for (const [k, v] of Object.entries(A.XB_POZADIE)) for (const f of v) { const s = f(), u = A.xbUrl(s); ok('pozadie ' + k, /^<svg /.test(s) && /<\/svg>$/.test(s) && !/undefined|NaN|<image|<text/.test(s) && !/["'()\s]/.test(u) && u.length < 40000, u.length); }
   const kod = cit('zdroj/kod/45-x-bonusy.js'); ok('vzhľad: nič nepripisuje hviezdy ani rekordy', !/pripisBody|rekordKluc|st\.body|h\.skore|noveOdznaky/.test(kod)); ok('vzhľad: v kresbách a textoch nie sú emoji', !emoji.test(kod.replace(/[©®™]/g, '')));
   X.ucet(null); Object.assign(st, stare);
 };
