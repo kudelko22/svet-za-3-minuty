@@ -22,7 +22,7 @@ async function udaje() {
   }
   const kody = []; for (const dni of [365, 0]) { const k = [...crypto.randomBytes(24)].map(b => '0123456789ABCDEFGHJKMNPQRSTVWXYZ'[b & 31]).join(''); kody.push(k.match(/.{4}/g).join('-') + (dni ? '  (rok)' : '  (bez konca)')); await pis('xkody/' + sha(sha(k)), { dni, kon: k.slice(-4), pouzity: false, vytvoreny: dnes }); }
   await pis('xobsah/b1', { text: JSON.stringify(TEMY) }); await pis('xobsah/zoznam', { baliky: { b1: 1 }, tem: TEMY.length });
-  console.log('Účty: ukazka@example.sk (bez X), ukazka-x@example.sk (s X), heslo Ukazka123, PIN 1234\nKódy na skúšanie (platia len tu): ' + kody.join('   '));
+  console.log('Účty: ukazka@example.sk (bez X), ukazka-x@example.sk (s X), heslo Ukazka123, PIN 1234; vlastník v /admin.html: vlastnik@example.sk (Google v emulátore)\nKódy na skúšanie (platia len tu): ' + kody.join('   '));
 }
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const porty = s => s.replace(/127\.0\.0\.1:9199/g, '127.0.0.1:' + AU).replace(/127\.0\.0\.1:8180/g, '127.0.0.1:' + FI).replace(/(['"]127\.0\.0\.1['"],\s*)8180/g, (m, a) => a + FI);
@@ -33,7 +33,10 @@ const server = http.createServer((q, r) => {
   if (u === '/sw.js' || !f.startsWith(R) || /[\\/](\.|zdroj[\\/]|node_modules)/.test(f.slice(R.length)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); if (/\.html$/.test(f)) return r.end(strana(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(r);
 });
-const konf = path.join(R, `.ukazka-${P}.json`); fs.writeFileSync(konf, JSON.stringify({ firestore: { rules: 'firestore.rules' }, emulators: { auth: { port: AU, host: '127.0.0.1' }, firestore: { port: FI, host: '127.0.0.1' }, ui: { enabled: false }, singleProjectMode: true } }));
+// pravidlá sú tie isté ako ostré, len vlastník je tu vymyslený (vlastnik@example.sk), aby sa pri skúšaní nepoužívala skutočná adresa. Po zmene pravidiel ukážku spusti znova.
+const doc = path.join(R, 'node_modules', '.ukazka'), konf = path.join(doc, P + '.json'), prav = path.join(doc, P + '.rules'); fs.mkdirSync(doc, { recursive: true });
+fs.writeFileSync(prav, fs.readFileSync(path.join(R, 'firestore.rules'), 'utf8').replace(/(auth\.token\.email == )'[^']*'/g, "$1'vlastnik@example.sk'"));
+fs.writeFileSync(konf, JSON.stringify({ firestore: { rules: P + '.rules' }, emulators: { auth: { port: AU, host: '127.0.0.1' }, firestore: { port: FI, host: '127.0.0.1' }, ui: { enabled: false }, singleProjectMode: true } }));
 const em = spawn(process.execPath, [path.join(R, 'node_modules/firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--only', 'auth,firestore', '--project', PROJ, '--config', konf], { cwd: R, stdio: ['ignore', 'pipe', 'inherit'] });
-let bezi = false; em.stdout.on('data', async d => { if (bezi || !/All emulators ready/.test(d)) return; bezi = true; fs.rmSync(konf, { force: true }); try { if (!process.argv.includes('--bez-udajov')) await udaje(); server.listen(P, '127.0.0.1', () => console.log('UKAZKA http://127.0.0.1:' + P)); } catch (e) { console.log('CHYBA', e); em.kill(); process.exit(1); } });
-em.on('exit', c => { fs.rmSync(konf, { force: true }); console.log('Emulátor skončil', c); process.exit(c || 0); }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => em.kill('SIGINT'));
+let bezi = false; em.stdout.on('data', async d => { if (bezi || !/All emulators ready/.test(d)) return; bezi = true; try { if (!process.argv.includes('--bez-udajov')) await udaje(); server.listen(P, '127.0.0.1', () => console.log('UKAZKA http://127.0.0.1:' + P)); } catch (e) { console.log('CHYBA', e); em.kill(); process.exit(1); } });
+em.on('exit', c => { for (const f of [konf, prav]) fs.rmSync(f, { force: true }); console.log('Emulátor skončil', c); process.exit(c || 0); }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => em.kill('SIGINT'));

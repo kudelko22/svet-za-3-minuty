@@ -52,10 +52,10 @@ const XKresby = {
     const I = this.I, dom = (x, y, s, st, str, ok = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-15 0V-19H15V0Z" fill="${st}"/><path d="M-20 -17L0 -35L20 -17Z" fill="${str}"/><path d="M9 -28V-36H14V-23" fill="${str}"/><rect x="-9" y="-13" width="7" height="7" rx="1.5" fill="${ok ? '#FFD766' : '#3C3380'}"/><path d="M3 0V-10a3.500 3.500 0 0 1 7 0V0Z" fill="#6B4A3A"/></g>`;
     const strom = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V-12" stroke-width="4"/><path d="M0 -8C-13 -8 -14 -21 -7 -25C-6 -34 7 -34 8 -25C15 -21 13 -8 0 -8Z" fill="${f}"/></g>`;
     return `<svg class="xr-obloha" viewBox="0 0 400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g stroke="none">${(() => { let n = 77, v = ''; const r = () => (n = (n * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) v += `<circle cx="${(r() * 400).toFixed(1)}" cy="${(r() * 165).toFixed(1)}" r="${(.7 + r() * 1.2).toFixed(1)}" fill="#fff" opacity="${(.4 + r() * .55).toFixed(2)}"/>`; return v; })()}
-      ${mStar4(58, 60, 6, '#FFE9A0')}${mStar4(338, 122, 5, '#FFE9A0')}${mStar4(128, 28, 4, '#fff')}${mStar4(262, 44, 5, '#fff')}</g>
+      <g stroke="none">${(() => { let n = 77, v = ''; const r = () => (n = (n * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 80; i++) { const x = r() * 400, y = r() * 165; if (x > 55 && x < 345 && y > 14 && y < 104) continue; v += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.7 + r() * 1.2).toFixed(1)}" fill="#fff" opacity="${(.4 + r() * .55).toFixed(2)}"/>`; } return v; })()}
+      ${mStar4(34, 62, 6, '#FFE9A0')}${mStar4(372, 44, 5, '#FFE9A0')}${mStar4(262, 134, 5, '#fff')}</g>
       <g stroke="${I}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-        <circle cx="336" cy="54" r="27" fill="#FFF0BE"/><g fill="#EDCB78" stroke="none"><circle cx="327" cy="46" r="5"/><circle cx="345" cy="62" r="6.500"/><circle cx="343" cy="41" r="3"/></g>
+        <circle cx="342" cy="134" r="24" fill="#FFF0BE"/><g fill="#EDCB78" stroke="none"><circle cx="334" cy="127" r="4.500"/><circle cx="350" cy="141" r="6"/><circle cx="348" cy="122" r="2.800"/></g>
         <path d="M-10 214C50 176 92 190 140 200C200 176 262 168 410 206V260H-10Z" fill="#33297F"/>
         ${strom(18, 206, .9, '#2C6B5E')}${strom(364, 200, 1, '#2C6B5E')}${dom(64, 206, .95, '#C9B6F5', '#7A5AF8')}${dom(322, 200, .9, '#F7C9BC', '#D5432B')}${dom(284, 199, .68, '#BFE6E0', '#0B877B', 0)}
         <path d="M-10 238C70 196 150 214 206 222C270 204 330 206 410 232V260H-10Z" fill="#241C63"/>
@@ -66,7 +66,7 @@ const XKresby = {
   },
   ostrov(co) {
     const I = this.I, vec = this[co] ? this[co]() : '';
-    return `<svg viewBox="0 0 160 130" aria-hidden="true"><ellipse cx="80" cy="112" rx="74" ry="15" fill="#2C6BB0" opacity=".55"/><ellipse cx="80" cy="110" rx="64" ry="12" fill="#6FB4EA" opacity=".45"/>
+    return `<svg viewBox="0 0 160 130" aria-hidden="true"><ellipse cx="80" cy="112" rx="74" ry="15" fill="#2C6BB0" opacity=".55"/><ellipse cx="80" cy="110" rx="64" ry="12" fill="#6FB4EA" opacity=".45"/><path d="M-6 120q5-5 10 0t10 0M138 126q5-5 10 0t10 0M58 129q4-4 8 0t8 0" fill="none" stroke="#9CCBF2" stroke-width="2.400" stroke-linecap="round" opacity=".7"/>
       <g stroke="${I}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 108C22 95 44 90 80 90S138 95 140 108C130 117 104 119 80 119S30 117 20 108Z" fill="#F0D08A"/><path d="M27 102C32 90 52 85 82 85S130 91 134 102C120 108 102 107 90 105C74 110 40 109 27 102Z" fill="#4FAE68"/>
       <path d="M40 97l3-4 3 4M112 98l3-4 3 4M62 101l2.500-3.500 2.500 3.500" fill="none" stroke="#2C7A46" stroke-width="2"/>${vec}</g></svg>`;
   },

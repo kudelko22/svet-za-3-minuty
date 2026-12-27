@@ -35,5 +35,20 @@
 :root[data-rezim="mesacny"] .x-m-duhove { background-image: linear-gradient(90deg, #FF9C88, #FFC533 22%, #7FE08C 44%, #7CCBFF 62%, #C0AEFF 80%, #FF9FD2); }
 .x-m-vlastne { color: color-mix(in srgb, var(--xm) 62%, #1B1540); }
 :root[data-rezim="mesacny"] .x-m-vlastne { color: color-mix(in srgb, var(--xm) 55%, #fff); }
-#pozdrav:is(.x-m-zlate, .x-m-duhove) span { color: inherit; }
+/* v hlavičke Domova je každé písmeno zvlášť, preto má vlastnú farbu */
+#pozdrav:is(.x-m-zlate, .x-m-duhove) { background: none; color: var(--xm1); }
+#pozdrav:is(.x-m-zlate, .x-m-duhove, .x-m-vlastne) span { color: inherit; }
+#pozdrav.x-m-duhove span span:nth-child(5n + 1) { color: #C2321C; }
+#pozdrav.x-m-duhove span span:nth-child(5n + 2) { color: #A65300; }
+#pozdrav.x-m-duhove span span:nth-child(5n + 3) { color: #1F7A35; }
+#pozdrav.x-m-duhove span span:nth-child(5n + 4) { color: #0B6E96; }
+#pozdrav.x-m-duhove span span:nth-child(5n + 5) { color: #5536CC; }
+:root[data-rezim="mesacny"] #pozdrav.x-m-duhove span span:nth-child(5n + 1) { color: #FF9C88; }
+:root[data-rezim="mesacny"] #pozdrav.x-m-duhove span span:nth-child(5n + 2) { color: #FFC533; }
+:root[data-rezim="mesacny"] #pozdrav.x-m-duhove span span:nth-child(5n + 3) { color: #7FE08C; }
+:root[data-rezim="mesacny"] #pozdrav.x-m-duhove span span:nth-child(5n + 4) { color: #7CCBFF; }
+:root[data-rezim="mesacny"] #pozdrav.x-m-duhove span span:nth-child(5n + 5) { color: #C0AEFF; }
+/* malý znak bez drobných čiar v pierkach */
+:is(.x-st, .ja-preukaz-hl) .x-det { display: none; }
 @keyframes xOknoIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.ja-preukaz-hl .x-logo { --ls: 1.05rem; --xo: #120F33; }
