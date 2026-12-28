@@ -255,9 +255,11 @@ const XPrechod = {
     if (this.el !== el) return; if (!this.o || !this.o.isk || !this.o.sovy) { this.zavri(); return; } // bez kresieb sa nič neukazuje
     SvetomX.prechodVidel(); // videla ho, aj keby ho preskočila alebo zavrela appku
     if (this.koniec) { this.kresli(this.KON); return; } // Preskočiť už počas prípravy
-    // kresby sa vopred raz ukážu grafike (plátno je takmer priehľadné) a hodiny sa spustia, až keď idú snímky pokojne, najneskôr po 1,5 s
+    // kresby sa vopred raz ukážu grafike (plátno je takmer priehľadné) a hodiny sa spustia, až keď idú snímky pokojne, najneskôr po 1,8 s
     const sn = () => new Promise(r => { let h = 0; const f = () => { if (!h) { h = 1; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 400); }), od = performance.now(), stale = () => this.el === el && !this.koniec;
-    for (const t of [1500, 4300, 6900, 8700, 10100, 11700]) { if (stale()) this.kresli(t); await sn(); } if (stale()) { this.snim = null; this.kresli(0); el.classList.add('x-prechod-ide'); if (this.pohyb() && el.animate) { this.dom(); this.anim.forEach(a => a.pause()); } } for (let p = await sn(), n = 0; stale() && n < 4 && p - od < 1500;) { const x = await sn(); n = x - p < 40 ? n + 1 : 0; p = x; }
+    for (const t of [1500, 4300, 6900, 8700, 10100, 11700]) { if (stale()) this.kresli(t); await sn(); } if (stale()) { this.snim = null; this.kresli(0); el.classList.add('x-prechod-ide'); if (this.pohyb() && el.animate) { el.classList.add('x-prechod-hrej'); this.dom(); this.anim.forEach(a => { a.pause(); a.currentTime = this.KON * 1.2; }); } } /* aj písmo záveru sa nahreje vopred */
+    for (let p = await sn(), n = 0; stale() && n < 6 && p - od < 1800;) { const x = await sn(); n = x - p < 40 ? n + 1 : 0; p = x; }
+    if (stale()) { this.anim.forEach(a => { a.currentTime = 0; }); el.classList.remove('x-prechod-hrej'); await sn(); await sn(); }
     if (this.el !== el || this.koniec) { if (this.el === el) this.kresli(this.KON); return; }
     el.classList.add('x-prechod-hra'); if (!this.pohyb()) return this.pokojna(); if (!el.animate) return this.naKoniec(); this.t0 = performance.now(); this.anim.forEach(a => a.play()); XHudba.hraj(this.t0); this.pom = []; this.tik(this.t0);
   },
@@ -286,7 +288,7 @@ const XPrechod = {
   dohrane() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); this.zaver(); this.hotove(); },
   zaver() { if (this.niz) { this.niz = 0; this.rozmer(); } this.kresli(this.KON); }, // posledný obraz ostáva stáť, preto vždy v plnej ostrosti
   naKoniec() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.35); this.anim.forEach(a => { try { a.finish(); } catch (e) { /* nič */ } }); this.zaver(); this.hotove(); },
-  hotove() { this.el.classList.add('x-prechod-ide', 'x-prechod-hra', 'x-prechod-hot'); try { this.cv.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nič */ } const b = this.el.querySelector('[data-xp-ok]'); if (b) b.focus({ preventScroll: true }); },
+  hotove() { this.el.classList.remove('x-prechod-hrej'); this.el.classList.add('x-prechod-ide', 'x-prechod-hra', 'x-prechod-hot'); try { this.cv.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nič */ } const b = this.el.querySelector('[data-xp-ok]'); if (b) b.focus({ preventScroll: true }); },
   stoj(ms) { cancelAnimationFrame(this.raf); this.koniec = true; if (!this.anim.length) this.dom(); this.anim.forEach(a => { a.pause(); a.currentTime = ms; }); this.kresli(ms); }, // len na skúšku a pás snímok
   zavri() {
     const el = this.el; if (!el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.6); document.removeEventListener('keydown', this.kl, true); removeEventListener('resize', this.vel); document.removeEventListener('visibilitychange', this.skr); document.documentElement.classList.remove('x-prechod-bezi'); el.classList.add('pryc');

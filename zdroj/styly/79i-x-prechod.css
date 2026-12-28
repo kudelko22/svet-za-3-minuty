@@ -16,6 +16,7 @@
 /* záver: logo prejde z obyčajného nápisu na titán, mená sa napíšu zlatom */
 .x-prechod-kon { visibility: hidden; }
 .x-prechod-ide .x-prechod-kon { visibility: visible; }
+.x-prechod-hrej .x-prechod-k { opacity: .01; }
 .x-prechod-pokoj:not(.x-prechod-hot) .x-prechod-kon { visibility: hidden; }
 .x-prechod-k { position: absolute; left: 0; right: 0; top: 11%; display: grid; justify-items: center; gap: 1.6vh; padding: 0 20px; pointer-events: none; --lg: clamp(52px, min(17vw, 11vh), 128px); }
 .x-prechod-logo { position: relative; display: flex; align-items: center; gap: .1em; font: 800 var(--lg)/1.15 var(--fd); }
