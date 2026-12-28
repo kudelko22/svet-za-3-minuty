@@ -290,7 +290,7 @@ const XPrechod = {
   stoj(ms) { cancelAnimationFrame(this.raf); this.koniec = true; if (!this.anim.length) this.dom(); this.anim.forEach(a => { a.pause(); a.currentTime = ms; }); this.kresli(ms); }, // len na skúšku a pás snímok
   zavri() {
     const el = this.el; if (!el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.6); document.removeEventListener('keydown', this.kl, true); removeEventListener('resize', this.vel); document.removeEventListener('visibilitychange', this.skr); document.documentElement.classList.remove('x-prechod-bezi'); el.classList.add('pryc');
-    setTimeout(() => { el.remove(); this.bezi = false; }, 420); this.el = null; this.anim = []; this.o = this.snim = this.g = this.cv = null; const f = this.vratFokus; if (f && f.isConnected && f !== document.body && f.focus) f.focus({ preventScroll: true });
+    setTimeout(() => { el.remove(); this.bezi = false; XZvuk.vopred(); }, 420); this.el = null; this.anim = []; this.o = this.snim = this.g = this.cv = null; const f = this.vratFokus; if (f && f.isConnected && f !== document.body && f.focus) f.focus({ preventScroll: true });
   },
   // prvé ukázanie na Domove: len v úplnom pokoji (žiadna hra, čítanie, okno, novinky ani úvod)
   pokoj: () => st.faza === 'appka' && st.view === 'domov' && !st.flow && !st.hra && !st.auto && !st.ang && !st.misia && !document.hidden && !Novinky.caka && !Sprievodca.el && !(typeof Hlas !== 'undefined' && Hlas.hovori) && !document.querySelector('#uvod, .oslava, .okruh-okno, .akt, .pm, .spr, .novinky, .ud, [aria-modal="true"]'),
@@ -361,7 +361,7 @@ const XZvuk = {
   zahraj(n) { this.povodne(this.M[n] || n); },
   zapoj() { const p = this.povodne = Zvuk.hraj; Zvuk.hraj = Zvuk.play = (n, krok) => { if (XPrechod.bezi) return; return p(this.meno(n), krok); }; }, // počas premeny hrá len jej hudba
   // zvuky sa nakreslia vopred po jednom vo voľných chvíľach
-  vopred() { if (this.hot || !Zvuk.on || typeof AudioBuffer !== 'function') return; this.hot = 1; const R = ZvukDielna.R, rad = Object.keys(R).filter(n => /^x-/.test(n)).flatMap(n => Array.from({ length: R[n].v }, (_, k) => [n, k])), pokoj = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 60), dalej = () => { const x = rad.shift(); if (!x) return; try { const z = R[x[0]]; if (!z.bufy[x[1]]) { const d = ZvukDielna.kresli(...x), b = new AudioBuffer({ length: d.length, sampleRate: ZvukDielna.SR, numberOfChannels: 1 }); b.getChannelData(0).set(d); z.bufy[x[1]] = b; } } catch (e) { return; } pokoj(dalej); }; pokoj(dalej); },
+  vopred() { if (this.hot || !Zvuk.on || typeof AudioBuffer !== 'function') return; this.hot = 1; const R = ZvukDielna.R, rad = Object.keys(R).filter(n => /^x-/.test(n)).flatMap(n => Array.from({ length: R[n].v }, (_, k) => [n, k])), pokoj = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 60), dalej = () => { if (XPrechod.bezi) { setTimeout(dalej, 1500); return; } const x = rad.shift(); if (!x) return; try { const z = R[x[0]]; if (!z.bufy[x[1]]) { const d = ZvukDielna.kresli(...x), b = new AudioBuffer({ length: d.length, sampleRate: ZvukDielna.SR, numberOfChannels: 1 }); b.getChannelData(0).set(d); z.bufy[x[1]] = b; } } catch (e) { return; } pokoj(dalej); }; pokoj(dalej); },
   // úvodný zvuk: až keď načítacia obrazovka odchádza (štart nezdrží); keď ho prehliadač nepustí, zaznie pri prvom ťuknutí
   uvod() {
     const u = document.getElementById('uvod'); if (!u || !document.documentElement.dataset.svetomx || !Zvuk.on || typeof MutationObserver !== 'function') return;
@@ -391,8 +391,9 @@ const XZvuk = {
 SvetomX.cast('prechod', {
   hraj() { return XPrechod.hraj(); }, // „Pozrieť premenu na Svetom X“ na stránke Svetom X v paneli rodiča
   na: {
-    zapnute() { XZvuk.vopred(); if (st.faza === 'rodicX') { clearTimeout(XPrechod.cak); XPrechod.hraj(); } else if (st.faza === 'appka' && st.view === 'domov') XPrechod.cakaj(); },
-    obrazovka(view) { if (SvetomX.ma() && !XZvuk.hot) setTimeout(() => XZvuk.vopred(), 2500); if (view === 'domov' && SvetomX.prechodCaka()) XPrechod.cakaj(); },
+    zapnute() { if (st.faza === 'rodicX') { clearTimeout(XPrechod.cak); XPrechod.hraj(); } else if (st.faza === 'appka' && st.view === 'domov') XPrechod.cakaj(); },
+    obrazovka(view) { if (SvetomX.ma() && !XZvuk.hot) setTimeout(() => XZvuk.vopred(), 2500); // počas premeny čakajú, nech ju nič nebrzdí
+      if (view === 'domov' && SvetomX.prechodCaka()) XPrechod.cakaj(); },
   },
   klik(akcia) { if (akcia === 'hraj') XPrechod.hraj(); },
 });
