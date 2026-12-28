@@ -127,7 +127,7 @@ const MajakLogika = (() => {
   D.vody = {
     // caps = koľko sa zmestí do každej nádoby; posledná môže byť úzka (len na odkladanie, hotová farba patrí do veľkej)
     nova(r, mala, u) {
-      const f = mala ? stlp(u, 3, 4) : stlp(u, 5, 6, 6, 7), cap = mala ? stlp(u, 3, 3, 4) : 4, uzka = mala ? stlp(u, 0, 0, 1) : stlp(u, 1, 2), chcem = mala ? stlp(u, 6, 9, 12) : stlp(u, 14, 17, 18, 20); let naj = null, ok = 0;
+      const f = mala ? stlp(u, 3, 4) : stlp(u, 5, 6, 6, 7), cap = mala ? stlp(u, 3, 3, 4) : 4, uzka = mala ? 0 : 1, chcem = mala ? stlp(u, 6, 9, 12) : stlp(u, 14, 17, 18, 20); let naj = null, ok = 0;
       for (let p = 0; p < 90 && ok < (f > 5 ? 2 : 4); p++) { const v = r.mix(rad(f * cap).map(i => 1 + Math.floor(i / cap))), n = rad(f).map(i => v.slice(i * cap, i * cap + cap)); if (n.some(x => x.every(c => c === x[0]))) continue; n.push([]); if (uzka) n.push([]);
         const z = { cap, f, n, caps: n.map((_, i) => uzka && i === n.length - 1 ? uzka : cap) }, q = this.plan(z, n); if (!q[0] || q[0].spat) continue; ok++; const sk = Math.max(0, chcem - q.length, (q.length - 24) / 2) + 10 * nahodou('vody', z, r, 3 * q.length + 15, 10); if (!naj || sk < naj[0]) naj = [sk, z]; }
       return naj ? naj[1] : this.nova(r, mala, u);
@@ -380,6 +380,6 @@ const MajakLogika = (() => {
     const [ab, u] = ZAST[h], druh = OSTROVY[o][h === 'v' && (kolo + o) % 2 ? 1 : ab], uu = Math.min(4, u + Math.min(2, kolo)), r = nahoda([dieta, kolo, o, h, mala ? 'm' : 'v'].join('/')), z = D[druh].nova(r, mala, mala ? Math.min(3, uu) : uu);
     return { druh, z, s: D[druh].start(z) };
   }
-  return { VERZIA: 2, nahodnyTah, nahodou, D, OSTROVY, ZAST, hadanka, nahoda, SMER: [DX, DY] };
+  return { VERZIA: 3, nahodnyTah, nahodou, D, OSTROVY, ZAST, hadanka, nahoda, SMER: [DX, DY] };
 })();
 if (typeof module === 'object' && module.exports) module.exports = MajakLogika;

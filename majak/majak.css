@@ -194,7 +194,7 @@ html[data-rezim="mesacny"] .x-majak-pok.m0 svg > :not(circle) { filter: brightne
   #x-majak[data-scr="hadanka"] .x-majak-hore { grid-area: h; padding-right: 0; } #x-majak[data-scr="hadanka"] .x-majak-hore h1 { display: none; }
   .x-majak-uloha { grid-area: u; font-size: 1rem; padding-block: 5px 6px; } .x-majak-pole { grid-area: p; margin: 2px 6px 6px; }
   .x-majak-dole { grid-area: d; flex-direction: column; justify-content: center; align-items: stretch; padding: 8px 10px 8px 0; }
-  .x-majak-kusp { left: 56%; right: 2%; bottom: 14%; } .x-majak-kuso, .x-majak-kusl { left: 34%; } .x-majak-kuso { bottom: 3%; height: 82%; }
+  .x-majak-kusp { left: 56%; right: 2%; bottom: 14%; } .x-majak-kuso, .x-majak-kusl, .x-majak-kusr { left: 34%; } .x-majak-pan ~ .x-majak-zaver h1 { padding: 4px 18px 6px; border: 3px solid var(--mj-o); border-radius: 18px; background: var(--mj-pap); } .x-majak-kuso { bottom: 3%; height: 82%; }
   .x-majak-hot { place-items: center end; }
   #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 8px; } .x-majak-zaver { left: auto; bottom: 8px; right: 0; left: 0; }
 }
