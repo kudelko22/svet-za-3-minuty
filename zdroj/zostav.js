@@ -1,5 +1,5 @@
 // Zo zdroja (kostra zdroj/appka.html + zdroj/styly/*.css + zdroj/kod/*.js, skladá zloz.js) urobí index.html v koreni repozitára (hlava, manifest, offline).
-// Spustenie: node zdroj/zostav.js        S --ukazka-ocel pridá do skúšobnej ukážky druhú oceľ (?ocel=b, späť ?ocel=a). Vydanie sa zostavuje vždy bez neho.
+// Spustenie: node zdroj/zostav.js
 const fs = require('fs'), path = require('path');
 const ciel = path.join(__dirname, '..', 'index.html');
 let s = require('./zloz.js').zloz();
@@ -23,8 +23,6 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 img { max-width: 100%; }
 `);
-const OCEL_B = process.argv.includes('--ukazka-ocel');
-const ocelB = OCEL_B ? `\n<style>\n${fs.readFileSync(path.join(__dirname, 'ukazka-ocel-b.css'), 'utf8')}</style>\n<script>(function(){try{var m=/[?&]ocel=(a|b)/.exec(location.search);if(m)sessionStorage.setItem('ukazka-ocel',m[1]);if(sessionStorage.getItem('ukazka-ocel')==='b')document.documentElement.dataset.ocel='b';}catch(e){}})()</script>` : '';
 const registracia = `<script>
 // Offline: appka sa pri prvom otvorení uloží do telefónu.
 // Keď príde nová verzia, stránka sa raz sama obnoví, aby ju bolo hneď vidieť.
@@ -66,7 +64,7 @@ let html = `<!doctype html>
 <meta name="apple-mobile-web-app-title" content="Svetom">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 ${starty}
-${hlava}${ocelB}
+${hlava}
 </head>
 <body>
 ${telo}
@@ -94,4 +92,4 @@ const CSP = [
 const hotove = html.replace('<meta charset="utf-8">\n', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n`);
 if (hotove === html) throw new Error('CSP sa nevložila');
 fs.writeFileSync(ciel, hotove);
-console.log('index.html', hotove.length, 'znakov,', odtlacky.length, 'odtlačkov skriptov v CSP' + (OCEL_B ? ', SKÚŠOBNÁ UKÁŽKA s oceľou B (nevydávať)' : ''));
+console.log('index.html', hotove.length, 'znakov,', odtlacky.length, 'odtlačkov skriptov v CSP');

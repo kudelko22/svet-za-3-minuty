@@ -11,13 +11,11 @@ module.exports = (A, ok) => {
   ok('oceľ: bez animácií, rozmazania a filtrov', !/animation|@keyframes|backdrop-filter|filter:|transition/.test(bez));
   ok('oceľ: tesne pred 80-pokoj-bez-pohybu', /79z-x-ocel\.css\*\/\n\/\*@vloz styly\/80-pokoj-bez-pohybu\.css/.test(kostra));
   ok('oceľ: jeden vypínač a trieda už v hlave stránky', /^const X_VZHLAD = 'x-ocel';/m.test(x) && /classList\.add\('\$\{xVzhlad\}'\)/.test(hlava));
-  const cssB = fs.readFileSync(path.join(__dirname, 'ukazka-ocel-b.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  ok('oceľ B je len v ukážke, nie vo vydaní', !/data-ocel|ukazka-ocel/.test(require('./zloz.js').zloz()) && /const OCEL_B = process\.argv\.includes\('--ukazka-ocel'\)/.test(hlava) && !/ukazka-ocel/.test(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8')) && [...cssB.matchAll(/([^{};]+)\{/g)].every(m => m[1].trim().startsWith('.x-ocel[data-ocel="b"]')));
   // kontrast textu na každej ploche, vo dne aj v noci (hodnoty z prvých dvoch blokov)
-  const blok = (z, c = css) => { const i = c.indexOf(z), b = c.slice(i, c.indexOf('}', i)); return Object.fromEntries([...b.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(m => [m[1], m[2]])); };
+  const blok = z => { const i = css.indexOf(z), b = css.slice(i, css.indexOf('}', i)); return Object.fromEntries([...b.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(m => [m[1], m[2]])); };
   const L = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, k = (a, b) => { const [m, n] = [L(a), L(b)].sort((p, q) => q - p); return (m + .05) / (n + .05); };
-  for (const [n, z, zb] of [['deň', '.x-ocel {'], ['noc', '.x-ocel[data-rezim="mesacny"] {'], ['B deň', '.x-ocel {', '.x-ocel[data-ocel="b"] {'], ['B noc', '.x-ocel[data-rezim="mesacny"] {', '.x-ocel[data-ocel="b"][data-rezim="mesacny"] {']]) {
-    const f = { ...blok(z), ...(zb ? blok(zb, cssB) : {}) }, plochy = ['xk-vesmir', 'xk-vesmir-h', 'card', 'sand', 'sun-l', 'violet-l', 'coral-l', 'teal-l', 'sky-l', 'leaf-l', 'jav', 'ihr'], slabe = [];
+  for (const [n, z] of [['deň', '.x-ocel {'], ['noc', '.x-ocel[data-rezim="mesacny"] {']]) {
+    const f = blok(z), plochy = ['xk-vesmir', 'xk-vesmir-h', 'card', 'sand', 'sun-l', 'violet-l', 'coral-l', 'teal-l', 'sky-l', 'leaf-l', 'jav', 'ihr'], slabe = [];
     for (const p of plochy) for (const t of ['text', 'muted']) if (!f[p] || k(f[t], f[p]) < 4.5) slabe.push(`${t}/${p} ${f[p] ? k(f[t], f[p]).toFixed(2) : 'chýba'}`);
     for (const t of ['link', 'ok-t', 'zle-t', 'sun-t']) for (const p of ['xk-vesmir', 'card']) if (k(f[t], f[p]) < 4.5) slabe.push(`${t}/${p}`);
     if (k(f['cta-t'], f.cta) < 4.5) slabe.push('tlačidlo'); if (k(f['jav-ine-t'], f['jav-ine']) < 4.5) slabe.push('odpoveď');
