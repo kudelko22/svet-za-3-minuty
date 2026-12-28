@@ -7,11 +7,11 @@
 .x-ukazky-okno { display: block; width: min(100%, 132px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: linear-gradient(150deg, #858EA1, #454C5B 42%, #343A48 70%, #6A7385); box-shadow: 0 0 0 1.5px #0A0C16, 0 5px 0 #0A0C16, inset 0 1.5px 0 #B4BDCE; }
 .x-ukazky-okno > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 110%, #5B45C9, #221A5E 62%, #150F42); box-shadow: 0 0 0 1.5px #0A0C16; }
 .x-ukazky-okno svg { display: block; width: 100%; height: auto; }
-.x-ukazky-rodic li:first-child .x-ukazky-okno > span > svg { width: 190%; max-width: none; }
 .x-ukazky-rodic button:active .x-ukazky-okno { transform: translateY(3px); box-shadow: 0 0 0 1.5px #0A0C16, 0 2px 0 #0A0C16, inset 0 1.5px 0 #B4BDCE; }
 .x-ukazky-info { max-width: 520px; margin: 18px auto 0; font: 400 .94rem/1.45 var(--fb); text-align: center; color: #D0D7E4; }
 .x-ukazky-vyp { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 24px auto 0; padding-top: 18px; border-top: 1.5px solid #596275; }
 .x-ukazky-vyp p { flex: 1; margin: 0; display: grid; gap: 4px; }
+.x-ukazky-vyp .rd-prep::after { content: ''; position: absolute; inset: -12px -6px; }
 .x-ukazky-vyp b { font: 800 1.06rem/1.2 var(--fd); }
 .x-ukazky-vyp small { font: 400 .9rem/1.45 var(--fb); color: #D0D7E4; }
 .x-ukazky-vyp + .x-ukazky-info, .x-ukazky-rodic + .xr-mapa { margin-top: 0; }

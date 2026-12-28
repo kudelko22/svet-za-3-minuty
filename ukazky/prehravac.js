@@ -24,7 +24,7 @@ const XFilm = (() => {
 
   /* ---------- scéna ---------- */
   class Scena {
-    constructor(hra, el, W, H2) { this.h = hra; this.el = el; this.W = W; this.H = H2; this.u = Math.min(W / 390, H2 / 620); this.sir = W / H2 > 1.15; }
+    constructor(hra, el, W, H2) { this.h = hra; this.el = el; this.W = W; this.H = H2; this.u = Math.min(W / 390, H2 / (W > H2 * 1.8 ? 545 : 620)); this.sir = W / H2 > 1.15; }
     X(p) { return this.W / 2 + p * this.u; } Y(q) { return this.H / 2 + q * this.u; } // stred scény a jednotky návrhu 390 × 620
     // pohyb na spoločnej osi: [[ms, { x, y (px od miesta), s, sx, sy, r, o, rx, ry }, spomalenie]]
     pohyb(el, K, bod) {
@@ -56,7 +56,9 @@ const XFilm = (() => {
       for (let i = 0; i < n; i++) { const x = r() * W, y = r() * Hh * (o.po || 1), k = r(); v += k > .86 ? mStar4(+x.toFixed(1), +y.toFixed(1), (3 + r() * 3.5) * m, '#FFE9A0') : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((.7 + k * 1.1) * m).toFixed(1)}" fill="${k > .5 ? '#fff' : '#CFC8FF'}" opacity="${(.35 + k * .6).toFixed(2)}"/>`; }
       return this.daj({ r: [0, 0, Math.round(W), Math.round(Hh)], v }, { ax: 0, ay: 0, x: 0, y: o.y || 0, w: W, h: Hh, ...o, h2: 0 });
     }
-    // sova letiaca: pätica obrázkov s krídlami, prepína sa priehľadnosťou
+    // mraky pri spodnom okraji cez celú šírku; na šírku ich je viac, nie sú väčšie
+    popredie(defy, o = {}) { const W = this.W, u = this.u, kus = 250 * u, n = Math.max(2, Math.ceil(W / kus)); for (let i = 0; i <= n; i++) { const w = (300 + (i * 67) % 90) * u, x = W * i / n, d = (i % 2 ? 1 : -1) * 34 * u; this.daj(defy[i % defy.length], { x, y: this.H + ((i * 37) % 30 + 14) * u, w, ay: 1, k: o.k ? o.k(d, w) : [[0, { x: d }], [15000, { x: -d }, 'l']] }); } }
+    // sova letiaca: štvorica obrázkov s krídlami, prepína sa priehľadnosťou
     letsova(vyraz, vzhlad, o) {
       const el = this.daj(null, { ...o, w: o.w, h: o.w * 262 / 304 }), t = o.tempo || 640; const uhly = [[118, 4], [84, 16], [42, 6], [70, -26]];
       uhly.forEach((a, i) => { const im = new Image(), d = sova(vyraz, vzhlad, { krid: a }); im.alt = ''; im.src = url(d, o.w); im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; this.h.defy.add(d); this.h.obr.push(im); el.appendChild(im);
@@ -98,7 +100,7 @@ const XFilm = (() => {
   function plan(h) { // zvuky, krížik a koniec
     h.casy.forEach(clearTimeout); h.casy = []; const t = cas(h), po = (x, f) => { if (x >= t) h.casy.push(setTimeout(f, x - t)); };
     if (!h.tl.isConnected) { if (t >= KRIZIK) krizik(h); else po(KRIZIK, () => krizik(h)); }
-    for (const [x, z] of h.film.zvuky || []) po(x, () => Zvuk.play(z));
+    const kol = {}; for (const [x, z] of h.film.zvuky || []) { const k = kol[z] = (kol[z] === undefined ? -1 : kol[z]) + 1, r = ZvukDielna.R[z]; po(x, () => Zvuk.play(z, r && r.stup ? k % r.v : undefined)); }
     if (h.tiche) for (const x of h.film.pozy) po(x[0], () => poza(h, x[1])); po(T, () => zavri(h, true));
     h.casy.push(setInterval(() => { if (!h.este()) zavri(h); }, 400));
   }
@@ -131,11 +133,17 @@ const XFilm = (() => {
     h.odhlas = () => { document.removeEventListener('keydown', kl, true); document.removeEventListener('visibilitychange', vid); removeEventListener('resize', vel); };
     const skladaj = async () => { await postav(h); h.textA = h.A.slice(-h.texty.length); };
     el.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-xu-zavri]')) zavri(h); }); el.addEventListener('touchmove', stop, { passive: false }); el.addEventListener('wheel', stop, { passive: false });
-    el.style.visibility = 'hidden'; document.body.appendChild(el);
+    el.style.visibility = 'hidden'; el.classList.add('pryc'); document.body.appendChild(el); // .pryc: kým sa pripravuje, nie je to otvorené okno (Spat.okno, XUkazky.pokoj)
     try { await skladaj(); } catch (e) { H = null; el.remove(); throw e; }
+    // príprava pod priehľadnou vrstvou: telefón si nakreslí hlavné obrazy a zvuky filmu, aby sa potom nič netrhalo
+    el.style.opacity = '.01'; el.style.pointerEvents = 'none'; el.style.visibility = ''; const snimok = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    const zv = Zvuk.on ? [...new Set(film.zvuky.map(z => z[1]))] : []; for (const z of zv) { ZVUK_SADY[z] = z.slice(0, -2); Zvuk.sada(z); }
+    for (const p of film.pozy) for (const t of [p[1] - 700, p[1]]) { nastav(h, t); await snimok(); await snimok(); } nastav(h, 0); await snimok();
+    for (let i = 0; i < 80 && zv.some(z => !ZvukDielna.R[z].bufy[0] || ZvukDielna.R[z].bufy.length < ZvukDielna.R[z].v); i++) await new Promise(r => setTimeout(r, 50));
+    let pr = performance.now(); for (let i = 0, d = 0; i < 40 && d < 3; i++) { await snimok(); const n = performance.now(); d = n - pr < 45 ? d + 1 : 0; pr = n; }
     if (o.smie && !o.smie()) { h.koniec = true; H = null; el.remove(); h.defy.forEach(zmaz); return 'nesmie'; } // medzitým dieťa niečo začalo
     document.addEventListener('keydown', kl, true); document.addEventListener('visibilitychange', vid); addEventListener('resize', vel);
-    Zvuk.sada && Zvuk.sada('x-ukazky'); el.style.visibility = ''; nastav(h, 0); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); el.focus({ preventScroll: true }); if (o.zaciatok) o.zaciatok();
+    el.style.opacity = ''; el.style.pointerEvents = ''; el.classList.remove('pryc'); nastav(h, 0); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); el.focus({ preventScroll: true }); if (o.zaciatok) o.zaciatok();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bez(h);
     return slub;
   }
@@ -147,7 +155,7 @@ const XFilm = (() => {
 
 /* ---------- zvuky: tiché, mäkké, v tej istej stupnici ako appka; hrajú, len keď je zvuk v appke zapnutý ---------- */
 (() => {
-  if (ZvukDielna.R['xu-zaciatok']) return; const { N, pridaj: P } = ZvukDielna, { G4, A4, C5, D5, E5, G5, A5, C6, D6, E6, G6 } = N; ZVUK_SADY['x-ukazky'] = 'xu';
+  if (ZvukDielna.R['xu-zaciatok-z']) return; const { N } = ZvukDielna, P = (n, ...a) => ZvukDielna.pridaj(n + '-z', ...a), { G4, A4, C5, D5, E5, G5, A5, C6, D6, E6, G6 } = N;
   const dych = (p, t, d, f, v = .16) => { p.ton(t, d, f, v, [1, .3, .12, .05], d * .35, d * .5); p.ton(t, d, f * 1.004, v * .6, [1, .2], d * .4, d * .5); };
   P('xu-zaciatok', 2.4, 'tuk', { zaklad: 'whoosh' }, p => { dych(p, 0, 2.3, C5 / 2, .22); dych(p, .2, 2.1, G4, .14); p.hraj('sklo', [[.5, G5], [.8, C6, .7]], .35, .3); });
   P('xu-ticho', 2.2, 'tuk', { zaklad: 'whoosh' }, p => { dych(p, 0, 2.1, A4 / 2, .22); dych(p, .1, 2, E5 / 2, .14); p.kal(.1, A4, .5, .5); p.kal(.55, E5 / 2, .4, .5); });

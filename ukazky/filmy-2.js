@@ -3,15 +3,16 @@
 /* ---------- 4. Pro cesta mesiaca: stúpanie nočnou oblohou popri dvoch cestách cez tri mesiace až k mesiacu ---------- */
 XFILMY.cesta = {
   nebo: '#101A55',
-  titulky: [[300, 'K mesiacu vedú dve cesty.'], [2500, 'V januári cez ľad.'], [5200, 'Vo februári cez karneval.'], [7900, 'V marci medzi kvetmi.'], [10500, 'A hore čaká mesiac.'], [12900, 'Pro cesta mesiaca']],
-  zvuky: [[100, 'xu-zaciatok'], [2500, 'xu-iskra'], [3500, 'xu-iskra'], [4600, 'xu-melodia'], [5600, 'xu-iskra'], [6600, 'xu-iskra'], [7600, 'xu-melodia'], [8400, 'xu-iskra'], [9400, 'xu-iskra'], [10600, 'xu-svetlo'], ...XU_ZNAK],
-  pozy: [[0, 1200], [2500, 4000], [5200, 6900], [7900, 9500], [10500, 12200], [12900, 15000]],
+  titulky: [[300, 'K mesiacu vedú dve cesty.'], [2200, 'V januári cez ľad.'], [4200, 'Vo februári cez karneval.'], [6600, 'V marci medzi kvetmi.'], [9000, 'A hore čaká mesiac.'], [12900, 'Pro cesta mesiaca']],
+  zvuky: [[100, 'xu-zaciatok-z'], [2500, 'xu-iskra-z'], [3500, 'xu-iskra-z'], [4600, 'xu-melodia-z'], [5600, 'xu-iskra-z'], [6600, 'xu-iskra-z'], [7600, 'xu-melodia-z'], [8400, 'xu-iskra-z'], [9400, 'xu-iskra-z'], [10600, 'xu-svetlo-z'], ...XU_ZNAK],
+  pozy: [[0, 1700], [2200, 2900], [4200, 5700], [6600, 7600], [9000, 12200], [12900, 15000]],
   scena(s) {
     const { u, W, H } = s, X = p => s.X(p), Z = 560 * u, VYS = 3 * Z + H + 40 * u, S = VYS - H, w2 = W / u / 2; // svet je vysoký tri mesiace a obloha s mesiacom
     const K = [[0, { y: 0 }], [900, { y: 0 }], [1800, { y: S * .05 }, 'i'], [10300, { y: S * .95 }, 'l'], [11400, { y: S }, 'v']], cas = p => p < .05 ? 900 + p / .05 * 900 : 1800 + (p - .05) / .9 * 8500;
-    const yy = q => H - q * u, M = CT_MESIAC, vys = p => `${(100 * (1 - p)).toFixed(1)}%`; // q = výška nad spodkom sveta
+    const yy = q => H - q * u, M = CT_MESIAC; // q = výška nad spodkom sveta
     const svet = s.skupina({ css: 'will-change:transform', k: K }), daleko = s.skupina({ do: s.el, k: K.map(([t, v, e]) => [t, { y: v.y * .45 }, e]) }); s.el.insertBefore(daleko, svet);
-    const neb = s.plocha(`linear-gradient(0deg, ${M[1].nebo[2]}, ${M[1].nebo[1]} 16%, ${M[2].nebo[2]} 32%, ${M[2].nebo[1]} 46%, ${M[3].nebo[2]} 62%, ${M[3].nebo[0]} 78%, #120F33)`, { do: s.el, css: `;top:auto;bottom:0;height:${(H + S * .3).toFixed(0)}px`, k: K.map(([t, v, e]) => [t, { y: v.y * .3 }, e]) }); s.el.insertBefore(neb, daleko); void vys;
+    const neb = s.skupina(); s.el.insertBefore(neb, daleko); s.plocha(`linear-gradient(${M[1].nebo[0]}, ${M[1].nebo[1]} 45%, ${M[1].nebo[2]})`, { do: neb });
+    for (const [m, t] of [[2, 3400], [3, 6000]]) s.plocha(`linear-gradient(${M[m].nebo[0]}, ${M[m].nebo[1]} 45%, ${M[m].nebo[2]})`, { do: neb, k: [[t, { o: 0 }], [t + 1300, { o: 1 }, 's']] }); s.plocha('linear-gradient(#0C0E2C, #1D1A52 55%, #3B2F7E)', { do: neb, k: [[8000, { o: 0 }], [9800, { o: 1 }, 's']] });
     const hvz = s.hviezdy(90, 33, { do: daleko, h: 1.9, y: -H * .9 }); void hvz;
     // vzdialené oblaky a polárna žiara
     [[-.3, 260, 1], [.36, 420, 1], [-.42, 640, 2], [.3, 820, 2], [-.2, 1000, 3], [.4, 1160, 3]].forEach(([x, q, m]) => { const o = M[m].oblak; s.daj(xOblak(o[1], o[1], o[0]), { do: daleko, x: W / 2 + x * W, y: yy(q), w: 150 * u }); });
@@ -20,29 +21,29 @@ XFILMY.cesta = {
     const cx = q => 62 * Math.sin(q / 560 * Math.PI * 2), N = 3, d = (dx) => { let v = ''; for (let q = -20; q <= 580; q += 20) v += `${v ? 'L' : 'M'}${(cx(q) + dx).toFixed(1)} ${(560 - q).toFixed(1)}`; return v; };
     const pas = (dx, a, b, c, bod) => XG([-130, 0, 260, 560], `<g fill="none"><path d="${d(dx)}" stroke-width="27" stroke-linecap="butt"/><path d="${d(dx)}" stroke="${a}" stroke-width="22" stroke-linecap="butt"/><path d="${d(dx)}" stroke="${b}" stroke-width="13" stroke-linecap="butt"/><path d="${d(dx)}" stroke="${c}" stroke-width="2.6" stroke-dasharray="9 13" stroke-linecap="round"/></g>${[70, 210, 350, 490].map(q => `<ellipse cx="${cx(q) + dx}" cy="${562 - q}" rx="21" ry="15" fill="${a}"/><ellipse cx="${cx(q) + dx}" cy="${558 - q}" rx="21" ry="15" fill="${b}"/>${bod(cx(q) + dx, 558 - q)}`).join('')}`);
     const fial = pas(-24, '#4F3FA8', '#8C78E8', '#D9CCFF', (x, y) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="8" fill="#B9A8FF" stroke-width="1.8"/>`), tma = pas(24, '#4A4260', '#6B6286', '#938AAE', (x, y) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="8" fill="#837A9E" stroke-width="1.8"/>`), zlat = pas(24, '#D98F12', '#FFC94A', '#FFF6D2', (x, y) => mStar5(x, y, 8, '#FFF6D2', 1.8));
-    for (let i = 0; i < N; i++) for (const p of [fial, tma]) s.daj(p, { do: svet, x: X(0), y: yy(560 * i), w: 260 * u, ay: 1 });
+    const Hz = (560 * N + 330) * u, dlaz = (kam, def) => { for (let i = 0; i <= N; i++) s.daj(def, { do: kam, x: 130 * u, y: Hz - 560 * i * u, w: 260 * u, ay: 1 }); }, pod = s.daj(null, { do: svet, x: X(0), y: yy(560 * N + 330), w: 260 * u, h: Hz, ay: 0, css: 'overflow:hidden' }); dlaz(pod, fial); dlaz(pod, tma);
     // krajina mesiacov: stavby a stromy na obláčikoch po stranách
     const gr = '<radialGradient id="ctn-lamp"><stop offset="0" stop-color="#FFE7A0" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD873" stop-opacity=".28"/><stop offset="1" stop-color="#FFD873" stop-opacity="0"/></radialGradient>';
     const ost = (m, veci, sir = 190) => { const o = M[m].kopce; return XG([-sir / 2 - 8, -178, sir + 16, 236], `<defs>${gr}${xLG('e', [o[2], o[0]])}</defs><path d="M${-sir / 2} 4C${-sir / 2 + 6} 26 ${-sir / 4} 28 ${-sir / 5} 40C-20 58 14 56 24 42C36 30 ${sir / 2 - 14} 30 ${sir / 2} 4Z" fill="url(#e)"/><path d="M${-sir / 2} 4C${-sir / 3} -10 ${sir / 3} -10 ${sir / 2} 4C${sir / 3} 18 ${-sir / 3} 18 ${-sir / 2} 4Z" fill="${o[3]}"/><path d="M${-sir / 2 + 14} 2C${-sir / 3} -6 ${sir / 5} -8 ${sir / 3} -4" fill="none" stroke="${M[m].hrany[3]}" stroke-width="3" opacity=".8"/>${veci.map(([k, x, y, z]) => `<g transform="translate(${x} ${y}) scale(${z})">${M[m][k]()}</g>`).join('')}`); };
     const OST = [[1, 200, 1, [['stavba', 6, 4, .86], ['strom', -66, 8, .62], ['kam', 66, 10, .6]], 1], [1, 420, -1, [['a', -34, 6, .8], ['strom', 34, 6, .84], ['kam', -2, 10, .72]], .84], [2, 740, 1, [['stavba', 4, 4, .84], ['b', -70, 6, .6], ['kam', 66, 10, .58]], 1], [2, 980, -1, [['a', 24, 6, .86], ['strom', -42, 6, .82]], .84], [3, 1290, 1, [['stavba', 0, 4, .92], ['kam', -56, 10, .6], ['a', 62, 8, .7]], 1], [3, 1540, -1, [['b', -36, 6, .74], ['strom', 34, 6, .84]], .84]];
     for (const [m, q, z, v, r] of OST) { const def = ost(m, v), w = 206 * r * u; s.daj(def, { do: svet, x: X(z * Math.max(136, Math.min(w2 - 88, 190))), y: yy(q), w, ay: .76, vlna: { y: 2.4, d: 3300, f: q / 700 } }); if (w2 > 330) { s.daj(def, { do: svet, x: X(-z * Math.min(w2 - 110, 400)), y: yy(q + 90), w: w * .8, ay: .76 }); } }
-    for (const [m, q, x] of [[1, 330, 70], [1, 560, -100], [2, 860, 112], [2, 1130, -92], [3, 1420, 118], [3, 1660, -80]]) s.daj(XG([-36, -54, 72, 86], `<defs>${gr}</defs>${M[m].lampa()}`), { do: svet, x: X(x * Math.min(1.7, Math.max(1, w2 / 210))), y: yy(q), w: 62 * u, vlna: { r: 3, d: 1900, f: q / 500 }, vx: .5, vy: .1 });
+    for (const [m, q, x] of [[1, 640, 130], [1, 580, -112], [2, 1190, 124], [2, 1130, -112], [3, 1740, 122], [3, 1690, -112]]) s.daj(XG([-36, -54, 72, 86], `<defs>${gr}</defs>${M[m].lampa()}`), { do: svet, x: X(x * Math.min(1.7, Math.max(1, w2 / 210))), y: yy(q), w: 62 * u, vlna: { r: 3, d: 1900, f: q / 500 }, vx: .5, vy: .1 });
     // zlatá cesta za Múdrou: okno sa odkrýva zdola, obraz v ňom stojí
-    const Hz = 560 * N * u, mq = 175, zk = K.map(([t, v, e]) => [t, { y: Math.max(0, Hz - (v.y + (mq + 40) * u)) }, e]), okn = s.daj(null, { do: svet, x: X(0), y: yy(560 * N), w: 260 * u, h: Hz, ay: 0, css: 'overflow:hidden', k: zk }), vn = s.daj(null, { do: okn, x: 0, y: 0, ax: 0, ay: 0, w: 260 * u, h: Hz, k: zk.map(([t, v, e]) => [t, { y: -v.y }, e]) });
-    for (let i = 0; i < N; i++) s.daj(zlat, { do: vn, x: 130 * u, y: Hz - 560 * i * u, w: 260 * u, ay: 1 });
+    const mq = 175, zk = K.map(([t, v, e]) => [t, { y: Math.max(0, Hz - (v.y + (mq + 90) * u)) }, e]), okn = s.daj(null, { do: svet, x: X(0), y: yy(560 * N + 330), w: 260 * u, h: Hz, ay: 0, css: 'overflow:hidden', k: zk }), vn = s.daj(null, { do: okn, x: 0, y: 0, ax: 0, ay: 0, w: 260 * u, h: Hz, k: zk.map(([t, v, e]) => [t, { y: -v.y }, e]) });
+    dlaz(vn, zlat);
     // odmeny Pro cesty vyskočia pri zlatých zastávkach
-    [['sane', 350, .62], ['ladovy-palac', 490, .72], ['ladova-sova', 210, .78], ['balonovy-obluk', 770, .74], ['strom-masiek', 910, .82], ['sapito', 1050, .68], ['kvetinovy-voz', 1330, .72], ['strom-s-hniezdom', 1470, .82], ['vodny-mlyncek', 1610, .68]].forEach(([id, q, m]) => {
-      const def = XFilm.vec(id, true), r = def.r, t = Math.min(11000, cas(Math.max(0, (q - mq) * u / S))), x = X(cx(q % 560) + 24 + 46); s.daj(XFilm.ziara('#FFD98A', .7), { do: svet, x, y: yy(q + 24), w: 130 * u, k: [[t, { s: .2, o: 0 }], [t + 500, { s: 1, o: 1 }, 'v']] });
+    [['sane', 350, 1.1], ['ladovy-palac', 490, .92], ['strom-masiek', 910, 1.2], ['balonovy-obluk', 1050, 1.12], ['kvetinovy-voz', 1470, .98], ['strom-s-hniezdom', 1610, 1.2]].forEach(([id, q, m]) => {
+      const def = XFilm.vec(id, true), r = def.r, t = Math.min(11000, cas(Math.max(0, (q - mq - 200) * u / S))), x = X(cx(q % 560) + 24 + 78); s.daj(XFilm.ziara('#FFD98A', .7), { do: svet, x, y: yy(q + 24), w: 190 * u, k: [[t, { s: .2, o: 0 }], [t + 500, { s: 1, o: 1 }, 'v']] });
       s.daj(def, { do: svet, x, y: yy(q - 4), w: r[2] * m * u, ax: -r[0] / r[2], ay: -r[1] / r[3], k: [[t, { s: 0, y: 14 * u }], [t + 560, { s: 1, y: 0 }, 'p']] });
     });
     // mesiac na vrchole
     const my = yy(560 * 3 + 330), mw = Math.min(250 * u, W * .7);
     s.daj(XFilm.ziara('#FFF0C0', .95), { do: svet, x: X(0), y: my, w: mw * 2.7, k: [[9600, { s: .7, o: .5 }], [11600, { s: 1, o: 1 }, 'v']] });
     s.daj({ r: [-112, -112, 224, 224], v: `<defs><radialGradient id="ctn-mes" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#FFFEF4"/><stop offset=".55" stop-color="#FFF2C6"/><stop offset="1" stop-color="#F3D27E"/></radialGradient></defs>${DedCestaNoc.mesiac([0, 0])}` }, { do: svet, x: X(0), y: my, w: mw });
-    for (const [x, y, w] of [[-150, 60, 210], [150, 84, 230], [0, 118, 260]]) s.daj(xOblak('#6A62AE', '#4A4289', '#B7AFF0'), { do: svet, x: X(x), y: my + y * u, w: w * u, vlna: { x: 5, d: 4200, f: w / 400 } });
+    for (const [x, y, w] of [[-150, 60, 210], [150, 84, 230], [0, 118, 260], [-120, 190, 260], [130, 214, 280], [0, 268, 330], ...(w2 > 330 ? [[-390, 110, 280], [400, 130, 300], [-420, 236, 330], [430, 250, 320], [-660, 170, 330], [680, 190, 330], [-900, 230, 340], [920, 220, 340]] : [])]) s.daj(xOblak('#6A62AE', '#4A4289', '#B7AFF0'), { do: svet, x: X(x), y: my + y * u, w: w * u, vlna: { x: 5, d: 4200, f: w / 400 } });
     // Múdra letí po ceste, v každom mesiaci v inom kostýme
     const my0 = H - mq * u - 66 * u, dr = Array.from({ length: 32 }, (_, i) => { const t = 900 + i * 320, p = this.vpred(K, t); return [t, { x: (t > 10300 ? cx(560) : cx(p / u + mq + 40)) * u * (t > 10300 ? Math.max(0, 1 - (t - 10300) / 900) : 1), r: 5 * Math.cos((p / u + mq + 40) / 560 * Math.PI * 2), o: undefined }, 'l']; }).map(([t, v, e]) => [t, { x: v.x, r: v.r, y: t > 10300 ? -Math.min(1, (t - 10300) / 1300) * 26 * u : 0 }, e]);
-    const nos = s.daj(null, { x: X(0), y: my0, w: 190 * u, h: 190 * u * 262 / 304, k: [[0, { x: -W / 2 - 100 * u, y: 40 * u, r: -8 }], ...dr] }), ko = [2300, 5000, 7700];
+    const nos = s.daj(null, { x: X(0), y: my0, w: 190 * u, h: 190 * u * 262 / 304, k: [[0, { x: -W / 2 - 100 * u, y: 40 * u, r: -8 }], ...dr] }), ko = [1900, 3900, 6400];
     [{}, { kostym: 'k-2027-01' }, { kostym: 'k-2027-02' }, { kostym: 'k-2027-03' }].forEach((z, i) => s.letsova('radost', z, { do: nos, x: 0, y: 0, ax: 0, ay: 0, w: 190 * u, tempo: 620, k: [...(i ? [[ko[i - 1], { o: 0 }], [ko[i - 1] + 300, { o: 1 }]] : [[0, { o: 1 }]]), ...(i < 3 ? [[ko[i] + 200, { o: 1 }], [ko[i] + 500, { o: 0 }]] : [])] }));
     ko.forEach(t => s.daj(XFilm.ziara('#FFF3C0', .9), { do: nos, x: 95 * u, y: 84 * u, w: 250 * u, k: [[t - 200, { o: 0, s: .5 }], [t + 250, { o: 1, s: 1 }, 's'], [t + 900, { o: 0, s: 1.2 }, 's']] }));
     s.znak();
@@ -68,7 +69,7 @@ const XU_KN = {
 XFILMY.temy = {
   nebo: 'radial-gradient(90% 60% at 50% 62%, #4A3C8C, #221A5E 48%, #0F1230)',
   titulky: [[300, 'V tejto knihe niečo svieti.'], [3300, 'Šumí v nej more.'], [6100, 'Dýcha v nej sopka.'], [8900, 'Letí ňou raketa.'], [11100, 'Je tu tridsať nových tém.'], [12900, 'Nové témy']],
-  zvuky: [[100, 'xu-zaciatok'], [2100, 'xu-strana'], [2700, 'xu-svetlo'], [3300, 'xu-vietor'], [5600, 'xu-strana'], [6200, 'xu-melodia'], [8400, 'xu-strana'], [9300, 'xu-motor'], ...XU_ZNAK],
+  zvuky: [[100, 'xu-zaciatok-z'], [2100, 'xu-strana-z'], [2700, 'xu-svetlo-z'], [3300, 'xu-vietor-z'], [5600, 'xu-strana-z'], [6200, 'xu-melodia-z'], [8400, 'xu-strana-z'], [9300, 'xu-motor-z'], ...XU_ZNAK],
   pozy: [[0, 1500], [3300, 4800], [6100, 7700], [8900, 10300], [12900, 15000]],
   scena(s) {
     const { u, W, H } = s, X = p => s.X(p), Y = q => s.Y(q), B = 148, T1 = [3000, 5500], T2 = [5900, 8300], T3 = [8700, 12600];
@@ -78,7 +79,7 @@ XFILMY.temy = {
     // žiara z knihy
     s.daj(XFilm.ziara('#FFE9A6', .9), { do: kam, x: X(0), y: Y(60), w: 620 * u, k: [[0, { s: .5, o: .35 }], [2100, { s: .75, o: .8 }, 's'], [3000, { s: 1.1, o: 1 }, 's'], [3900, { s: 1, o: .5 }, 's']] });
     // Múdra vykúka spoza knihy
-    s.daj(XFilm.sova('zvedava', { okuliare: 'okruhle' }), { do: kam, x: X(0), y: Y(-62), w: 300 * u, k: [[600, { y: 120 * u, o: 0 }], [700, { y: 120 * u, o: 1 }], [1500, { y: -12 * u }, 'v'], [1750, { y: 0 }, 's'], [2500, { y: 0, x: 0 }], [3200, { x: -Math.min(150 * u, W / 2 - 62 * u), y: 132 * u, s: .56, r: -5 }, 's']], ay: .4 });
+    s.daj(XFilm.sova('zvedava', { okuliare: 'okruhle' }), { do: kam, x: X(0), y: Y(-62), w: 300 * u, k: [[600, { y: 120 * u, o: 0 }], [700, { y: 120 * u, o: 1 }], [1500, { y: -12 * u }, 'v'], [1750, { y: 0 }, 's'], [2500, { y: 0, x: 0 }], [3300, { y: -34 * u, s: .84 }, 's'], [5500, { y: -30 * u }], [5800, { y: 40 * u }, 's'], [6500, { y: -34 * u }, 'v'], [8300, { y: -30 * u }], [8600, { y: 40 * u }, 's'], [9300, { y: -34 * u }, 'v']], ay: .4 });
     // otvorená kniha
     const otv = s.skupina({ do: kam, k: [[2500, { o: 0 }], [2950, { o: 1 }, 's']] });
     const kniha = XG([-196, -70, 392, 172], `<defs>${xLG('a', ['#FFFDF6', '#F3E4C4'])}</defs><path d="M0 -44C-50 -62 -130 -62 -164 -52L-190 74C-130 60 -50 66 0 92C50 66 130 60 190 74L164 -52C130 -62 50 -62 0 -44Z" fill="#5536CC"/><path d="M0 -44C-50 -62 -130 -62 -164 -52L-188 82C-130 70 -50 74 0 98C50 74 130 70 188 82L164 -52" fill="none" stroke="#A48BFF" stroke-width="2" opacity=".0"/><path d="M0 -46C-50 -64 -122 -64 -156 -54L-178 62C-126 48 -50 54 0 80C50 54 126 48 178 62L156 -54C122 -64 50 -64 0 -46Z" fill="#E4D0A6"/><path d="M0 -48C-50 -68 -120 -68 -153 -58L-174 52C-124 38 -50 44 0 70C50 44 124 38 174 52L153 -58C120 -68 50 -68 0 -48Z" fill="url(#a)"/><path d="M0 -48V70" stroke-width="2"/><path d="M0 -48C10 -20 10 40 0 70C-10 40 -10 -20 0 -48Z" fill="#120F33" opacity=".12" stroke="none"/><g fill="none" stroke="#C9B48A" stroke-width="3">${[0, 1, 2, 3].map(i => `<path d="M${-150 - i * 4} ${-8 + i * 13}Q-90 ${-22 + i * 13} -26 ${2 + i * 14}M${150 + i * 4} ${-8 + i * 13}Q90 ${-22 + i * 13} 26 ${2 + i * 14}"/>`).join('')}</g><path d="M-10 66L-14 98L0 88L14 98L10 66Z" fill="#FF6A4D"/>`);
@@ -91,16 +92,16 @@ XFILMY.temy = {
     kup(XU_KN.kupola(['#0B0F2E', '#2A1F6B', '#5B45B8'], `<g transform="translate(-170 -170)">${xHvezdy(46, 17, 340, 150)}</g><circle cx="-104" cy="-62" r="13" fill="#8FE3D2"/>`), T3);
     // more
     const plav = (def, T, x, y, w, f, d, o = {}) => { const e = s.daj(null, { do: otv, x: X(x), y: Y(y), w: w * u, h: w * u * def.r[3] / def.r[2], k: [[T[0] + 350, { s: 0, x: f * -40 * u }], [T[0] + 900, { s: 1, x: f * -20 * u }, 'p'], [T[1], { x: f * 26 * u, s: 1 }, 'l'], [T[1] + 260, { s: 0 }, 'i']] }); return s.daj(def, { do: e, x: 0, y: 0, ax: 0, ay: 0, w: w * u, vlna: { y: 4, r: 2, d }, ...o }); };
-    plav(XU_KN.velryba(), T1, 14, 18, 176, -1, 1700); plav(XU_KN.ryba('#FF8F5A', '#FFE27A'), T1, -96, 52, 46, -1, 900); plav(XU_KN.ryba('#A48BFF', '#FFFDF8'), T1, 112, 50, 40, -1, 1100); plav(XU_KN.ryba('#FFC533', '#FF6A4D'), T1, 78, -64, 38, -1, 1000);
+    plav(XU_KN.velryba(), T1, 14, 18, 176, -1, 1700); plav(XU_KN.ryba('#FF8F5A', '#FFE27A'), T1, -96, 52, 46, -1, 900); plav(XU_KN.ryba('#A48BFF', '#FFFDF8'), T1, 112, 50, 40, -1, 1100); plav(XU_KN.ryba('#FFC533', '#FF6A4D'), T1, -52, -8, 36, -1, 1000);
     vst(XU_KN.koraly(), T1, 0, B, 356, 260);
     // sopka a dinosaury
     vst(XU_KN.sopka(), T2, -8, B - 14, 250, 120);
-    for (let i = 0; i < 3; i++) { const t = T2[0] + 700 + i * 560; s.daj(xOblak('#F7E6EE', '#D9B8CC'), { do: otv, x: X(-8), y: Y(B - 156), w: 86 * u, k: [[t, { s: .2, o: 0, y: 0 }], [t + 380, { s: .7, o: 1, y: -26 * u, x: 6 * u }, 'v'], [Math.min(T2[1], t + 1500), { s: 1.1, y: -70 * u, x: 26 * u, o: 0 }, 'l']] }); }
+    for (let i = 0; i < 4; i++) { const t = T2[0] + 500 + i * 420; s.daj(xOblak('#F7E6EE', '#D9B8CC'), { do: otv, x: X(-8), y: Y(B - 160), w: 110 * u, k: [[t, { s: .2, o: 0, y: 0 }], [t + 380, { s: .7, o: 1, y: -26 * u, x: 6 * u }, 'v'], [Math.min(T2[1], t + 1500), { s: 1.1, y: -70 * u, x: 26 * u, o: 0 }, 'l']] }); }
     vst(XU_KN.dino(), T2, -92, B - 2, 142, 300, { vlna: { r: 1.6, d: 1200 } }); vst(XU_KN.dinko(), T2, 96, B, 96, 420, { vlna: { r: 2.2, d: 760 } }); vst(XU_KN.prales(), T2, 0, B + 14, 356, 520);
     // vesmír
     const pla = s.daj(null, { do: otv, x: X(88), y: Y(4), w: 122 * u, h: 96 * u, k: [[T3[0] + 300, { s: 0 }], [T3[0] + 850, { s: 1 }, 'p']] }); s.daj(XU_KN.planeta(), { do: pla, x: 0, y: 0, ax: 0, ay: 0, w: 122 * u, vlna: { r: 3, y: 2, d: 2600 } });
     vst(XU_KN.mesto(), T3, 0, B, 356, 260);
-    const rak = s.skupina({ do: otv, bod: [X(-40), Y(60)], k: [[T3[0] + 380, { s: 0, y: 60 * u, o: 1 }], [T3[0] + 900, { s: 1, y: 36 * u }, 'p'], [T3[0] + 1300, { y: 40 * u }, 's'], [T3[1] - 700, { y: -210 * u, x: 46 * u, r: 11, s: .86 }, 's']] });
+    const rak = s.skupina({ do: otv, bod: [X(-40), Y(60)], k: [[T3[0] + 380, { s: 0, y: 60 * u, o: 1 }], [T3[0] + 900, { s: 1, y: 36 * u }, 'p'], [T3[0] + 1300, { y: 40 * u }, 's'], [T3[1] - 1500, { y: -120 * u, x: -66 * u, r: -12 }, 's'], [T3[1] - 300, { y: -300 * u, x: -40 * u, r: 9, s: .86 }, 's']] });
     s.daj(XU_KN.plamen(), { do: rak, x: X(-40), y: Y(76), w: 34 * u, ay: 0, vy: 0, vlna: { s: .14, d: 170 }, k: [[T3[0] + 1000, { s: 0 }], [T3[0] + 1400, { s: 1 }, 'v']] }); s.daj(XU_KN.raketa(), { do: rak, x: X(-40), y: Y(44), w: 80 * u });
     // listy sa otáčajú cez chrbát knihy
     const list = XG([0, -72, 182, 130], '<path d="M0 -48C50 -68 120 -68 153 -58L174 52C124 38 50 44 0 70Z" transform="translate(0 -12)" fill="#FFF8E6"/><path d="M150 -20Q90 -34 26 -10M156 6Q90 -8 26 16M160 20Q90 6 26 30" fill="none" stroke="#C9B48A" stroke-width="3"/>');
@@ -123,7 +124,7 @@ const xOknoOsoby = ([vlasy, farbaVlasov, koza, okuliare, tricko, vzor, kto], kos
 XFILMY.rodina = {
   nebo: 'linear-gradient(#0A0D2A, #1D1A55 42%, #4A3C8C 78%, #9A6BB0)',
   titulky: [[300, 'V domčeku sa svieti.'], [2900, 'Býva v ňom celá rodina.'], [5300, 'A dnes je každý niekto iný.'], [8500, 'Pripravení?'], [9900, 'Letíme spolu!'], [12900, 'Celá rodina']],
-  zvuky: [[100, 'xu-zaciatok'], [900, 'xu-okno'], [1400, 'xu-okno'], [1900, 'xu-okno'], [2400, 'xu-okno'], [2900, 'xu-okno'], [3400, 'xu-melodia'], [5400, 'xu-iskra'], [5900, 'xu-iskra'], [6400, 'xu-iskra'], [6900, 'xu-iskra'], [7400, 'xu-iskra'], [8700, 'xu-motor'], [10600, 'xu-vietor'], ...XU_ZNAK],
+  zvuky: [[100, 'xu-zaciatok-z'], [900, 'xu-okno-z'], [1400, 'xu-okno-z'], [1900, 'xu-okno-z'], [2400, 'xu-okno-z'], [2900, 'xu-okno-z'], [3400, 'xu-melodia-z'], [5400, 'xu-iskra-z'], [5900, 'xu-iskra-z'], [6400, 'xu-iskra-z'], [6900, 'xu-iskra-z'], [7400, 'xu-iskra-z'], [8700, 'xu-motor-z'], [10600, 'xu-vietor-z'], ...XU_ZNAK],
   pozy: [[0, 1600], [2900, 4600], [5300, 8000], [9900, 11200], [12900, 15000]],
   scena(s) {
     const { u, W, H } = s, X = p => s.X(p), Y = q => s.Y(q), ST = 9300, hx = X(0), hy = Y(6), osy = [900, 1400, 1900, 2400, 2900], prem = [5400, 5900, 6400, 6900, 7400];
@@ -132,8 +133,8 @@ XFILMY.rodina = {
     for (const [x, y, w, d] of [[.36, -190, 140, 30], [-.42, -90, 130, -34], [.46, -30, 150, 40]]) s.daj(xOblak('#4A4289', '#3B3479', '#6A62AE'), { x: W / 2 + x * W, y: Y(y), w: w * u, k: [[0, { x: d * u, y: 0 }], [ST, { x: 0, y: 0 }, 'l'], [12500, { x: -d * u * .4, y: 300 * u }, 's']] });
     // ostrovček, z ktorého dom vzlietne
     const zem = s.skupina({ k: [[ST, { y: 0 }], [12000, { y: H * .75 }, 'i']] });
-    s.daj(XG([-210, -34, 420, 170], `<defs>${xLG('z', ['#7E6AAE', '#3B3479'])}</defs><path d="M-190 6C-170 40 -120 44 -104 70C-84 104 -40 96 -22 122C4 134 24 112 40 92C64 74 96 84 112 58C140 44 176 36 190 6Z" fill="url(#z)"/><path d="M-60 60l10 26M30 66l-6 24M96 46l-8 18" stroke="#A48CD6" stroke-width="3" opacity=".6"/><path d="M-196 4C-130 -28 130 -28 196 4C140 32 -140 32 -196 4Z" fill="#3FA36A"/><path d="M-170 -2C-110 -20 60 -24 130 -12" fill="none" stroke="#9AE6B4" stroke-width="4" opacity=".7"/>${[-150, -70, 84, 160].map(x => `<path d="M${x} 4q-2 -8 -5 -10M${x} 4q2 -9 5 -11" fill="none" stroke="#1F6E50" stroke-width="2.6"/>`).join('')}`), { do: zem, x: hx, y: Y(176), w: 400 * u, ay: .2 });
-    for (const [id, x, y, m, z] of [['x-lampa', 158, 184, .72], ['x-huby', -166, 188, .74], ['x-strom-priani', -138, 172, .78]]) { const d = XFilm.vec(id, true), r = d.r; s.daj(d, { do: zem, x: X(x), y: Y(y), w: r[2] * m * u, ax: -r[0] / r[2], ay: -r[1] / r[3] }); void z; }
+    s.daj(XG([-210, -34, 420, 170], `<defs>${xLG('z', ['#7E6AAE', '#3B3479'])}</defs><path d="M-190 6C-170 40 -120 44 -104 70C-84 104 -40 96 -22 122C4 134 24 112 40 92C64 74 96 84 112 58C140 44 176 36 190 6Z" fill="url(#z)"/><path d="M-60 60l10 26M30 66l-6 24M96 46l-8 18" stroke="#A48CD6" stroke-width="3" opacity=".6"/><path d="M-196 4C-130 -28 130 -28 196 4C140 32 -140 32 -196 4Z" fill="#3FA36A"/><path d="M-170 -2C-110 -20 60 -24 130 -12" fill="none" stroke="#9AE6B4" stroke-width="4" opacity=".7"/>${[-150, -70, 84, 160].map(x => `<path d="M${x} 4q-2 -8 -5 -10M${x} 4q2 -9 5 -11" fill="none" stroke="#1F6E50" stroke-width="2.6"/>`).join('')}`), { do: zem, x: hx, y: Y(156), w: 400 * u, ay: .2 });
+    for (const [id, x, y, m, z] of [['x-strom-priani', -150, 154, .84], ['x-lampa', 158, 162, .8], ['x-huby', -122, 172, .8]]) { const d = XFilm.vec(id, true), r = d.r; s.daj(d, { do: zem, x: X(x), y: Y(y), w: r[2] * m * u, ax: -r[0] / r[2], ay: -r[1] / r[3] }); void z; }
     // dve svetelné stopy za domom
     const dom = s.skupina({ bod: [hx, Y(150)], k: [[0, { y: 0, r: 0 }], [8600, { y: 0 }], [8800, { x: -2 * u, y: 2 * u }], [8950, { x: 2 * u }], [9100, { x: -1.500 * u }], [ST, { x: 0, y: 4 * u }, 's'], [11000, { y: -34 * u, r: -2, s: .94 }, 's'], [12500, { y: -46 * u, r: 1.500, s: .9 }, 's']] });
     for (const [x, f] of [[-74, '#A48BFF'], [74, '#FFC94A']]) s.daj({ r: [-30, 0, 60, 300], v: `<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF0" stop-opacity=".95"/><stop offset=".25" stop-color="${f}" stop-opacity=".85"/><stop offset="1" stop-color="${f}" stop-opacity="0"/></linearGradient></defs><path d="M-13 0H13C20 90 26 190 28 300H-28C-26 190 -20 90 -13 0Z" fill="url(#t)"/>` }, { do: dom, x: X(x), y: Y(134), w: 60 * u, h: 300 * u, ay: 0, k: [[8700, { sy: 0, o: 0 }], [9000, { sy: .16, o: 1 }, 's'], [ST + 700, { sy: 1 }, 's'], [12500, { sy: 1.2 }, 'l']] });
@@ -149,8 +150,8 @@ XFILMY.rodina = {
       s.daj(xOknoOsoby(o, false), { ...z, k: [[osy[i], { s: 1 }], [osy[i] + 220, { s: 1.09 }, 's'], [osy[i] + 480, { s: 1 }, 's']] }); s.daj(XG([-52, -52, 104, 104], '<circle r="38" fill="#141736" stroke="none"/><path d="M-28 -16A32 32 0 0 1 -12 -29" fill="none" stroke="#6A62AE" stroke-width="5" opacity=".8"/>'), { ...z, k: [[osy[i], { o: .94 }], [osy[i] + 360, { o: 0 }, 's']] });
       s.daj(xOknoOsoby(o, true), { ...z, k: [[t, { o: 0, s: .9 }], [t + 200, { o: 1 }, 's'], [t + 380, { s: 1.12 }, 'v'], [t + 700, { s: 1 }, 's']] }); s.daj(XFilm.ziara('#FFE9A6', .9), { ...z, w: w * 1.7, k: [[t - 260, { o: 0, s: .5 }], [t + 120, { o: 1, s: 1 }, 's'], [t + 760, { o: 0, s: 1.15 }, 's']] }); });
     // oblaky, cez ktoré dom prerazí, a popredie
-    for (const [x, w, d] of [[-.34, 1, 0], [.4, 1.1, 200], [.02, 1.25, 420]]) { const w2 = Math.max(W * .8, 340 * u) * w; s.daj(xOblak('#5B52A0', '#4A4289', '#A79FE6'), { x: W / 2 + x * W, y: 0, w: w2, ay: 1, k: [[ST + d, { y: -20 * u }], [ST + 1900 + d, { y: H + w2 * .5 }, 's']] }); }
-    for (const [x, w] of [[-.4, .95], [.42, 1.05]]) { const w2 = Math.max(W * .6, 300 * u) * w; s.daj(xOblak('#6A62AE', '#4A4289', '#B7AFF0'), { x: W / 2 + x * W, y: H + 14 * u, w: w2, ay: 1, k: [[0, { x: -x * 40 * u }], [ST, { x: x * 40 * u }, 'l'], [11000, { y: w2 * .5 }, 'i']] }); }
+    for (const [x, w, d] of [[-.34, 1, 0], [.4, 1.1, 200], [.02, 1.25, 420]]) { const w2 = Math.max(W * .8, 340 * u) * w; s.daj(xChumac('#5B52A0', '#4A4289', '#A79FE6'), { x: W / 2 + x * W, y: 0, w: w2, ay: 1, k: [[ST + d, { y: -20 * u }], [ST + 1900 + d, { y: H + w2 * .5 }, 's']] }); }
+    s.popredie([xOblak('#6A62AE', '#4A4289', '#B7AFF0'), xOblak('#5B52A0', '#433B80', '#A79FE6')], { k: (d, w) => [[0, { x: -d }], [ST, { x: d }, 'l'], [11000, { y: w * .6 }, 'i']] });
     s.znak();
   },
 };

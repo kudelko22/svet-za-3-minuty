@@ -13,7 +13,7 @@ const XUkazky = {
   stav() { const v = S.get(this.kluc(), null); return v && typeof v === 'object' ? v : {}; },
   pokoj() {
     return st.faza === 'appka' && st.view === 'domov' && !!st.dietaId && !st.flow && !st.hra && !st.auto && !st.ang && !st.misia && !Sprievodca.el && !Novinky.caka && !RodicVyzva.caka && !Prechod.bezi && !Hlas.hovori && !(DedStav && DedStav.zap)
-      && !document.hidden && !document.getElementById('uvod') && !Spat.okno() && !document.querySelector('.x-ukazky, .uvod, .spr, .rodic-okno') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+      && !document.hidden && !document.getElementById('uvod') && !Spat.okno() && !document.querySelector('.x-ukazky:not(.pryc), .uvod, .spr, .rodic-okno') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
   },
   smie(teraz = Date.now()) {
     if (SvetomX.ma() || !st.dietaId || this.vypnute()) return false; const s = this.stav(), dnes = key(new Date(teraz));
@@ -51,13 +51,13 @@ const XUkazky = {
     return XFilm.hraj(id, { nazov: this.ZOZNAM.find(x => x[0] === id)[1], smie: () => !dieta || this.smie(), zaciatok: dieta ? zapis : null, este: dieta ? () => !SvetomX.ma() && st.faza === 'appka' && st.view === 'domov' && !st.flow && !st.hra : () => st.faza === 'rodicX' });
   },
   async rodicPusti(id) {
-    if (this.nacitava) return; this.nacitava = id; this.chyba = '';
+    if (this.nacitava) return; Zvuk.play('tap'); this.nacitava = id; this.chyba = '';
     try { await this.nacitaj(id); await this.pusti(id, false); } catch (e) { SvetomX.chyba('ukazky', e); this.chyba = 'Ukážku treba prvý raz načítať s internetom.'; }
     this.nacitava = ''; if (this.chyba && st.faza === 'rodicX') renderTicho();
   },
   // ---------- panel rodiča: šesť okien vesmírnej lode ----------
   okno(id) {
-    const v = id === 'majak' ? XMajak.kresba() : id === 'rodina' ? `<svg viewBox="0 0 160 130" aria-hidden="true">${[['drak', 4, 34, '#F2C14E', 'dlhe'], ['pirat', 52, 24, '#2B2240', 'kratke'], ['astronaut', 100, 34, '#B5713C', 'jezko']].map(([o, x, y, f, vl]) => postavicka({ vlasy: vl, farbaVlasov: f, koza: '#F6C9A0', oci: 'bodky', usta: 'usmev', tricko: '#4C7DFF', x: { oblek: o, hlava: o } }).replace('<svg ', `<svg x="${x}" y="${y}" width="58" height="63" `)).join('')}</svg>` : XKresby.ostrov(id);
+    const v = id === 'rodina' ? `<svg viewBox="0 0 160 130" aria-hidden="true">${[['drak', 4, 34, '#F2C14E', 'dlhe'], ['pirat', 52, 24, '#2B2240', 'kratke'], ['astronaut', 100, 34, '#B5713C', 'jezko']].map(([o, x, y, f, vl]) => postavicka({ vlasy: vl, farbaVlasov: f, koza: '#F6C9A0', oci: 'bodky', usta: 'usmev', tricko: '#4C7DFF', x: { oblek: o, hlava: o } }).replace('<svg ', `<svg x="${x}" y="${y}" width="58" height="63" `)).join('')}</svg>` : XKresby.ostrov(id);
     return `<span class="x-ukazky-okno"><span>${v}</span></span>`;
   },
   html() {
