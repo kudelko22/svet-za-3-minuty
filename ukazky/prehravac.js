@@ -136,21 +136,21 @@ const XFilm = (() => {
     el.style.visibility = 'hidden'; el.classList.add('pryc'); document.body.appendChild(el); // .pryc: kým sa pripravuje, nie je to otvorené okno (Spat.okno, XUkazky.pokoj)
     try { await skladaj(); } catch (e) { H = null; el.remove(); throw e; }
     // príprava pod priehľadnou vrstvou: telefón si nakreslí hlavné obrazy a zvuky filmu, aby sa potom nič netrhalo
-    el.style.opacity = '.01'; el.style.pointerEvents = 'none'; el.style.visibility = ''; const snimok = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    el.style.opacity = '.01'; el.style.pointerEvents = 'none'; el.setAttribute('aria-hidden', 'true'); el.style.visibility = ''; const snimok = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
     const zv = Zvuk.on ? [...new Set(film.zvuky.map(z => z[1]))] : []; for (const z of zv) { ZVUK_SADY[z] = z.slice(0, -2); Zvuk.sada(z); }
     for (const p of film.pozy) for (const t of [p[1] - 700, p[1]]) { nastav(h, t); await snimok(); await snimok(); } nastav(h, 0); await snimok();
     for (let i = 0; i < 80 && zv.some(z => !ZvukDielna.R[z].bufy[0] || ZvukDielna.R[z].bufy.length < ZvukDielna.R[z].v); i++) await new Promise(r => setTimeout(r, 50));
     let pr = performance.now(); for (let i = 0, d = 0; i < 40 && d < 3; i++) { await snimok(); const n = performance.now(); d = n - pr < 45 ? d + 1 : 0; pr = n; }
     if (o.smie && !o.smie()) { h.koniec = true; H = null; el.remove(); h.defy.forEach(zmaz); return 'nesmie'; } // medzitým dieťa niečo začalo
     document.addEventListener('keydown', kl, true); document.addEventListener('visibilitychange', vid); addEventListener('resize', vel);
-    el.style.opacity = ''; el.style.pointerEvents = ''; el.classList.remove('pryc'); nastav(h, 0); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); el.focus({ preventScroll: true }); if (o.zaciatok) o.zaciatok();
+    el.style.opacity = ''; el.style.pointerEvents = ''; el.removeAttribute('aria-hidden'); el.classList.remove('pryc'); nastav(h, 0); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); el.focus({ preventScroll: true }); if (o.zaciatok) o.zaciatok();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bez(h);
     return slub;
   }
   return { hraj, T, KRIZIK, sova, vec, ziara, nah, Scena,
     get bezi() { return H && H.id; }, zavri: () => zavri(H), over() { if (H && !H.este()) zavri(H); },
     // skúšky a snímky: zastaví film v čase t
-    na(t) { if (!H) return false; stoj(H); nastav(H, t); return true; }, cas: () => H ? cas(H) : -1, pocty: () => H && { vrstvy: H.svet.querySelectorAll('.x-ukazky-v').length, pohyby: H.A.length, obr: H.obr.length, zle: H.obr.filter(i => !i.naturalWidth).length } };
+    na(t) { if (!H) return false; stoj(H); nastav(H, t); return true; }, cas: () => H && H.od ? cas(H) : -1, pocty: () => H && { vrstvy: H.svet.querySelectorAll('.x-ukazky-v').length, pohyby: H.A.length, obr: H.obr.length, zle: H.obr.filter(i => !i.naturalWidth).length } };
 })();
 
 /* ---------- zvuky: tiché, mäkké, v tej istej stupnici ako appka; hrajú, len keď je zvuk v appke zapnutý ---------- */

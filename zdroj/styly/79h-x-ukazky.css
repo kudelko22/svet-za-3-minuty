@@ -8,6 +8,7 @@
 .x-ukazky-okno > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 110%, #5B45C9, #221A5E 62%, #150F42); box-shadow: 0 0 0 1.5px #0A0C16; }
 .x-ukazky-okno svg { display: block; width: 100%; height: auto; }
 .x-ukazky-rodic button:active .x-ukazky-okno { transform: translateY(3px); box-shadow: 0 0 0 1.5px #0A0C16, 0 2px 0 #0A0C16, inset 0 1.5px 0 #B4BDCE; }
+.x-ukazky-rodic button[aria-busy="true"] .x-ukazky-okno { background: linear-gradient(150deg, #FFE9A6, #E3B24C 50%, #B9832A); }
 .x-ukazky-info { max-width: 520px; margin: 18px auto 0; font: 400 .94rem/1.45 var(--fb); text-align: center; color: #D0D7E4; }
 .x-ukazky-vyp { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 24px auto 0; padding-top: 18px; border-top: 1.5px solid #596275; }
 .x-ukazky-vyp p { flex: 1; margin: 0; display: grid; gap: 4px; }

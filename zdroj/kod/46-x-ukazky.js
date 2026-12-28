@@ -35,7 +35,7 @@ const XUkazky = {
       if (!this.smie() || Date.now() - this.dotyk < this.POKOJ) return this.cakaj(n + 1);
       const id = this.naRade(); try { await this.nacitaj(id); } catch (e) { return; } // bez internetu sa nič neukáže a deň sa nezapíše
       if (!this.smie() || Date.now() - this.dotyk < this.POKOJ) return this.cakaj(n + 1);
-      this.pusti(id, true);
+      const v = await this.pusti(id, true).catch(e => SvetomX.chyba('ukazky', e)); if (v === 'nesmie') this.cakaj(n + 1); // dieťa medzitým niečo začalo, skúsi sa to neskôr
     }, 1000);
   },
   // ---------- prehratie ----------
@@ -47,11 +47,12 @@ const XUkazky = {
     })().finally(() => { this.sl = null; }));
   },
   async pusti(id, dieta) {
+    const od = Date.now(), tl = dieta ? null : document.querySelector(`[data-x="ukazky:hraj"][data-id="${id}"]`); // kreslenie na pomalom telefóne chvíľu trvá: rodič vidí zlatý okraj, dieťa nič
     const zapis = () => { this.inde = false; const s = this.stav(); S.set(this.kluc(), { ...s, den: key(new Date()), n: (s.n || 0) + 1 }); };
-    return XFilm.hraj(id, { nazov: this.ZOZNAM.find(x => x[0] === id)[1], smie: () => !dieta || this.smie(), zaciatok: dieta ? zapis : null, este: dieta ? () => !SvetomX.ma() && st.faza === 'appka' && st.view === 'domov' && !st.flow && !st.hra : () => st.faza === 'rodicX' });
+    return XFilm.hraj(id, { nazov: this.ZOZNAM.find(x => x[0] === id)[1], smie: () => !dieta || (this.smie() && this.dotyk < od), zaciatok: dieta ? zapis : () => { if (tl) tl.removeAttribute('aria-busy'); }, este: dieta ? () => !SvetomX.ma() && st.faza === 'appka' && st.view === 'domov' && !st.flow && !st.hra : () => st.faza === 'rodicX' });
   },
   async rodicPusti(id) {
-    if (this.nacitava) return; Zvuk.play('tap'); this.nacitava = id; this.chyba = '';
+    if (this.nacitava) return; Zvuk.play('tap'); this.nacitava = id; { const b = document.querySelector(`[data-x="ukazky:hraj"][data-id="${id}"]`); if (b) b.setAttribute('aria-busy', 'true'); } this.chyba = '';
     try { await this.nacitaj(id); await this.pusti(id, false); } catch (e) { SvetomX.chyba('ukazky', e); this.chyba = 'Ukážku treba prvý raz načítať s internetom.'; }
     this.nacitava = ''; if (this.chyba && st.faza === 'rodicX') renderTicho();
   },
