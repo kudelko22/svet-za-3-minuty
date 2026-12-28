@@ -79,7 +79,7 @@ const XPrechod = {
     O.svet = ['s1', 's2', 's3'].map((n, i) => {
       const z = O[n]; if (!z) return null; const c = document.createElement('canvas'), w = c.width = z.width, h = c.height = z.height, g = c.getContext('2d'), cesta = () => { g.beginPath(); TV[i].forEach(([x, y], j) => g[j ? 'lineTo' : 'moveTo'](x * w, y * h)); g.closePath(); };
       g.save(); cesta(); g.clip(); g.drawImage(z, 0, 0); const t = g.createLinearGradient(0, 0, w, h); t.addColorStop(0, 'rgba(255,255,255,.2)'); t.addColorStop(.3, 'rgba(255,255,255,0)'); t.addColorStop(.7, 'rgba(8,9,24,0)'); t.addColorStop(1, 'rgba(8,9,24,.42)'); g.fillStyle = t; g.fillRect(0, 0, w, h); g.restore();
-      g.lineJoin = 'round'; const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#E4E9F4'); k.addColorStop(.35, '#8A93A8'); k.addColorStop(.6, '#525A6E'); k.addColorStop(1, '#AEB6C8');
+      g.lineJoin = 'round'; const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#8790BD'); k.addColorStop(.35, '#59608A'); k.addColorStop(.6, '#353A5E'); k.addColorStop(1, '#59608A');
       cesta(); g.strokeStyle = '#10121F'; g.lineWidth = w * .03; g.stroke(); g.strokeStyle = k; g.lineWidth = w * .019; g.stroke(); return c;
     });
   },
@@ -209,7 +209,7 @@ const XPrechod = {
     const vy = 1 + p1 * .06 + p2 * .05, e = M.pr(M.k((t - a - 260) / 500)); if (e > 0) {
       if (j === 0) { this.sv(O.bi, w * .068, -h * .22, w * (.13 + .02 * Math.sin(t / 90)), .75 * al); this.sp(O.dom, 'x-vzducholod', -w * (.3 + px), h * (.34 - .02 * Math.sin(t / 260)), w / 330 * vy * e, al); }
       if (j === 1) { this.sp(O.dom, 'x-kolotoc', -w * .3, h * .43, w / 380 * vy * e, al); this.sp(O.dom, 'x-hrad', w * (.09 - px), h * .4, w / 215 * vy * e, al); this.sp(O.dom, 'x-strom-dom', w * .39, h * .46, w / 370 * vy * e, al); }
-      if (j === 2) { [[-.27, -.3, -.16, 0], [.05, -.4, .05, 1], [.33, -.24, .17, 2]].forEach(([x, y, r, i]) => { const q = M.pr(M.k((t - a - 380 - i * 90) / 460)), c2 = O['tema' + i], sw = w * .34 * q, sh = sw * .5625; if (!c2 || q <= 0) return; g.save(); g.translate(x * w * q, (y * q + .16 * (1 - q)) * h + Math.sin(t / 300 + i * 2) * h * .008); g.rotate(r); g.fillStyle = '#10121F'; g.fillRect(-sw / 2 - w * .013, -sh / 2 - w * .013, sw + w * .026, sh + w * .026); g.fillStyle = '#C6CDDC'; g.fillRect(-sw / 2 - w * .009, -sh / 2 - w * .009, sw + w * .018, sh + w * .018); g.drawImage(c2, -sw / 2, -sh / 2, sw, sh); g.restore(); }); this.sv(O.zl, 0, h * .1, w * .34, .7 * al); this.sp(O.dom, 'kniha', -80 * w / 175 * vy * e, h * .2 - 62 * w / 175 * vy * e, w / 175 * vy * e, al); }
+      if (j === 2) { [[-.27, -.3, -.16, 0], [.05, -.4, .05, 1], [.33, -.24, .17, 2]].forEach(([x, y, r, i]) => { const q = M.pr(M.k((t - a - 380 - i * 90) / 460)), c2 = O['tema' + i], sw = w * .34 * q, sh = sw * .5625; if (!c2 || q <= 0) return; g.save(); g.translate(x * w * q, (y * q + .16 * (1 - q)) * h + Math.sin(t / 300 + i * 2) * h * .008); g.rotate(r); g.fillStyle = '#10121F'; g.fillRect(-sw / 2 - w * .013, -sh / 2 - w * .013, sw + w * .026, sh + w * .026); g.fillStyle = '#8790BD'; g.fillRect(-sw / 2 - w * .009, -sh / 2 - w * .009, sw + w * .018, sh + w * .018); g.drawImage(c2, -sw / 2, -sh / 2, sw, sh); g.restore(); }); this.sv(O.zl, 0, h * .1, w * .34, .7 * al); this.sp(O.dom, 'kniha', -80 * w / 175 * vy * e, h * .2 - 62 * w / 175 * vy * e, w / 175 * vy * e, al); }
     } g.restore(); g.globalAlpha = 1;
   },
 

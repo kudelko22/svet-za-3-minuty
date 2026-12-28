@@ -78,3 +78,5 @@
 .x-cesta-pride .x-cesta-mudra, .x-cesta-pride .ct-iskra { display: none; } .x-cesta-pride .ct-dych { animation: none; }
 .x-cesta-os .ct-os-vec { background: radial-gradient(circle at 50% 28%, #A9C0FF, #5C78CC 60%, #3A55AC); box-shadow: inset 0 0 0 5px #E9B93A, 0 4px 0 var(--ink); }
 .x-cesta-os .ct-os-vec > svg { display: block; } .x-cesta-os .x-cesta-kostym { width: 62%; height: auto; }
+/* izba: dole je uvítanie a Stavať, hláška o splnenej úlohe (Navštív izbičku) by ich zakryla, preto je hore */
+body:has(.ds-izba):not(.ded-stav) .toast { bottom: auto; top: calc(84px + env(safe-area-inset-top, 0px)); }

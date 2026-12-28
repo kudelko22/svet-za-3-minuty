@@ -2,7 +2,7 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r2QiAxbgXbJjjqTCcbyHGZbxK3WQqRB9h5/s06WL0t8=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-Yxh3wf/xsafIQMFPWq437DHLGTRbavFJBJSq9iAY3NM=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-Ut1qwX65MF8BtHEUgs3Es42b8Qel1Mhi0cJ/qeblQqg=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r2QiAxbgXbJjjqTCcbyHGZbxK3WQqRB9h5/s06WL0t8=' 'sha256-PUevhAWL1BhK6OGcgEjTL4WxfNx/Oei9h32XhADvAX4=' 'sha256-b+F9c7dIdDz6OkScBCA+JUSbYOFy/TfgM97vitIVQ8U=' 'sha256-/7JteENFHwJb9yHo0wAKDjIHR0AvNMKdj4vRNPi/d6E=' 'sha256-Ut1qwX65MF8BtHEUgs3Es42b8Qel1Mhi0cJ/qeblQqg=' 'sha256-8bU5LdJMTgiYqtV5BwbW9AeYFRrKehYZQNm9fh9FTwo=' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://apis.google.com http://127.0.0.1:9199 http://127.0.0.1:8180; frame-src 'self' https://svet-za-3-minuty.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Svetom</title>
 <meta name="description" content="Svetom: každý deň objav niečo nové. Krátke témy o svete pre rodiča a dieťa, aj cestou autom.">
@@ -5888,6 +5888,8 @@ body.hra-rezim main.gut:has(> .hra-zvieromix), body.hra-rezim #main.gut:has(> .h
 .x-cesta-pride .x-cesta-mudra, .x-cesta-pride .ct-iskra { display: none; } .x-cesta-pride .ct-dych { animation: none; }
 .x-cesta-os .ct-os-vec { background: radial-gradient(circle at 50% 28%, #A9C0FF, #5C78CC 60%, #3A55AC); box-shadow: inset 0 0 0 5px #E9B93A, 0 4px 0 var(--ink); }
 .x-cesta-os .ct-os-vec > svg { display: block; } .x-cesta-os .x-cesta-kostym { width: 62%; height: auto; }
+/* izba: dole je uvítanie a Stavať, hláška o splnenej úlohe (Navštív izbičku) by ich zakryla, preto je hore */
+body:has(.ds-izba):not(.ded-stav) .toast { bottom: auto; top: calc(84px + env(safe-area-inset-top, 0px)); }
 /* Svetom X: štýly časti dedinka. Triedy začínajú .x-dedinka- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke.
    Skupina Svetom X v stavaní: zlatý krúžok so znakom, na začiatku nočná tabuľka s logom, karty so zlatým okrajom. Zamknuté karty ostávajú pokojné. */
 .dst-sk .dst-obr.ik.x-dedinka-ik { background: #221A5E; border-color: #FFC533; box-shadow: 0 0 0 2px var(--ink); overflow: visible; }
@@ -6149,10 +6151,13 @@ body.domov-v .dom-hore:has(.x-sova-pod) { z-index: 2; }
 .x-ukazky-rodic ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; max-width: 520px; margin: 14px auto 0; padding: 0; list-style: none; }
 .x-ukazky-rodic li button { display: grid; justify-items: center; align-content: start; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .x-ukazky-rodic li b { font: 800 .97rem/1.15 var(--fd); text-align: center; text-wrap: balance; }
-.x-ukazky-okno { display: block; width: min(100%, 132px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: linear-gradient(150deg, var(--xk-hrana, #59608A), var(--card, #272B49) 42%, var(--sand, #1A1D36) 70%, #41476F); box-shadow: 0 0 0 1.5px #0A0C16, 0 5px 0 #0A0C16, inset 0 1.5px 0 var(--xk-hrana-t, #8790BD); }
+/* bez X sú to pevné farby ocele (premenné --card a --sand tam znamenajú bežný papier), s X idú z 79z-x-ocel.css aj s nocou */
+.x-ukazky-rodic { --xu-h: #59608A; --xu-k: #272B49; --xu-z: #1A1D36; --xu-t: #8790BD; }
+.x-ocel .x-ukazky-rodic { --xu-h: var(--xk-hrana); --xu-k: var(--card); --xu-z: var(--sand); --xu-t: var(--xk-hrana-t); }
+.x-ukazky-okno { display: block; width: min(100%, 132px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: linear-gradient(150deg, var(--xu-h), var(--xu-k) 42%, var(--xu-z) 70%, #41476F); box-shadow: 0 0 0 1.5px #0A0C16, 0 5px 0 #0A0C16, inset 0 1.5px 0 var(--xu-t); }
 .x-ukazky-okno > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 110%, #5B45C9, #221A5E 62%, #150F42); box-shadow: 0 0 0 1.5px #0A0C16; }
 .x-ukazky-okno svg { display: block; width: 100%; height: auto; }
-.x-ukazky-rodic button:active .x-ukazky-okno { transform: translateY(3px); box-shadow: 0 0 0 1.5px #0A0C16, 0 2px 0 #0A0C16, inset 0 1.5px 0 var(--xk-hrana-t, #8790BD); }
+.x-ukazky-rodic button:active .x-ukazky-okno { transform: translateY(3px); box-shadow: 0 0 0 1.5px #0A0C16, 0 2px 0 #0A0C16, inset 0 1.5px 0 var(--xu-t); }
 .x-ukazky-rodic button[aria-busy="true"] .x-ukazky-okno { background: linear-gradient(150deg, #FFE9A6, #E3B24C 50%, #B9832A); }
 .x-ukazky-info { max-width: 520px; margin: 18px auto 0; font: 400 .94rem/1.45 var(--fb); text-align: center; color: #D0D7E4; }
 .x-ukazky-vyp { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 24px auto 0; padding-top: 18px; border-top: 1.5px solid #434970; }
@@ -17038,7 +17043,7 @@ const XPrechod = {
     O.svet = ['s1', 's2', 's3'].map((n, i) => {
       const z = O[n]; if (!z) return null; const c = document.createElement('canvas'), w = c.width = z.width, h = c.height = z.height, g = c.getContext('2d'), cesta = () => { g.beginPath(); TV[i].forEach(([x, y], j) => g[j ? 'lineTo' : 'moveTo'](x * w, y * h)); g.closePath(); };
       g.save(); cesta(); g.clip(); g.drawImage(z, 0, 0); const t = g.createLinearGradient(0, 0, w, h); t.addColorStop(0, 'rgba(255,255,255,.2)'); t.addColorStop(.3, 'rgba(255,255,255,0)'); t.addColorStop(.7, 'rgba(8,9,24,0)'); t.addColorStop(1, 'rgba(8,9,24,.42)'); g.fillStyle = t; g.fillRect(0, 0, w, h); g.restore();
-      g.lineJoin = 'round'; const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#E4E9F4'); k.addColorStop(.35, '#8A93A8'); k.addColorStop(.6, '#525A6E'); k.addColorStop(1, '#AEB6C8');
+      g.lineJoin = 'round'; const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#8790BD'); k.addColorStop(.35, '#59608A'); k.addColorStop(.6, '#353A5E'); k.addColorStop(1, '#59608A');
       cesta(); g.strokeStyle = '#10121F'; g.lineWidth = w * .03; g.stroke(); g.strokeStyle = k; g.lineWidth = w * .019; g.stroke(); return c;
     });
   },
@@ -17168,7 +17173,7 @@ const XPrechod = {
     const vy = 1 + p1 * .06 + p2 * .05, e = M.pr(M.k((t - a - 260) / 500)); if (e > 0) {
       if (j === 0) { this.sv(O.bi, w * .068, -h * .22, w * (.13 + .02 * Math.sin(t / 90)), .75 * al); this.sp(O.dom, 'x-vzducholod', -w * (.3 + px), h * (.34 - .02 * Math.sin(t / 260)), w / 330 * vy * e, al); }
       if (j === 1) { this.sp(O.dom, 'x-kolotoc', -w * .3, h * .43, w / 380 * vy * e, al); this.sp(O.dom, 'x-hrad', w * (.09 - px), h * .4, w / 215 * vy * e, al); this.sp(O.dom, 'x-strom-dom', w * .39, h * .46, w / 370 * vy * e, al); }
-      if (j === 2) { [[-.27, -.3, -.16, 0], [.05, -.4, .05, 1], [.33, -.24, .17, 2]].forEach(([x, y, r, i]) => { const q = M.pr(M.k((t - a - 380 - i * 90) / 460)), c2 = O['tema' + i], sw = w * .34 * q, sh = sw * .5625; if (!c2 || q <= 0) return; g.save(); g.translate(x * w * q, (y * q + .16 * (1 - q)) * h + Math.sin(t / 300 + i * 2) * h * .008); g.rotate(r); g.fillStyle = '#10121F'; g.fillRect(-sw / 2 - w * .013, -sh / 2 - w * .013, sw + w * .026, sh + w * .026); g.fillStyle = '#C6CDDC'; g.fillRect(-sw / 2 - w * .009, -sh / 2 - w * .009, sw + w * .018, sh + w * .018); g.drawImage(c2, -sw / 2, -sh / 2, sw, sh); g.restore(); }); this.sv(O.zl, 0, h * .1, w * .34, .7 * al); this.sp(O.dom, 'kniha', -80 * w / 175 * vy * e, h * .2 - 62 * w / 175 * vy * e, w / 175 * vy * e, al); }
+      if (j === 2) { [[-.27, -.3, -.16, 0], [.05, -.4, .05, 1], [.33, -.24, .17, 2]].forEach(([x, y, r, i]) => { const q = M.pr(M.k((t - a - 380 - i * 90) / 460)), c2 = O['tema' + i], sw = w * .34 * q, sh = sw * .5625; if (!c2 || q <= 0) return; g.save(); g.translate(x * w * q, (y * q + .16 * (1 - q)) * h + Math.sin(t / 300 + i * 2) * h * .008); g.rotate(r); g.fillStyle = '#10121F'; g.fillRect(-sw / 2 - w * .013, -sh / 2 - w * .013, sw + w * .026, sh + w * .026); g.fillStyle = '#8790BD'; g.fillRect(-sw / 2 - w * .009, -sh / 2 - w * .009, sw + w * .018, sh + w * .018); g.drawImage(c2, -sw / 2, -sh / 2, sw, sh); g.restore(); }); this.sv(O.zl, 0, h * .1, w * .34, .7 * al); this.sp(O.dom, 'kniha', -80 * w / 175 * vy * e, h * .2 - 62 * w / 175 * vy * e, w / 175 * vy * e, al); }
     } g.restore(); g.globalAlpha = 1;
   },
 
