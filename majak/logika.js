@@ -128,8 +128,8 @@ const MajakLogika = (() => {
     // caps = koľko sa zmestí do každej nádoby; posledná môže byť úzka (len na odkladanie, hotová farba patrí do veľkej)
     nova(r, mala, u) {
       const f = mala ? stlp(u, 3, 4) : stlp(u, 5, 6, 6, 7), cap = mala ? stlp(u, 3, 3, 4) : 4, uzka = mala ? stlp(u, 0, 0, 1) : stlp(u, 1, 2), chcem = mala ? stlp(u, 6, 9, 12) : stlp(u, 14, 17, 18, 20); let naj = null, ok = 0;
-      for (let p = 0; p < 90 && ok < 4; p++) { const v = r.mix(rad(f * cap).map(i => 1 + Math.floor(i / cap))), n = rad(f).map(i => v.slice(i * cap, i * cap + cap)); if (n.some(x => x.every(c => c === x[0]))) continue; n.push([]); if (uzka) n.push([]);
-        const z = { cap, f, n, caps: n.map((_, i) => uzka && i === n.length - 1 ? uzka : cap) }, q = this.plan(z, n); if (!q[0] || q[0].spat) continue; ok++; const sk = Math.max(0, chcem - q.length) + 10 * nahodou('vody', z, r, 3 * q.length + 15, 10); if (!naj || sk < naj[0]) naj = [sk, z]; }
+      for (let p = 0; p < 90 && ok < (f > 5 ? 2 : 4); p++) { const v = r.mix(rad(f * cap).map(i => 1 + Math.floor(i / cap))), n = rad(f).map(i => v.slice(i * cap, i * cap + cap)); if (n.some(x => x.every(c => c === x[0]))) continue; n.push([]); if (uzka) n.push([]);
+        const z = { cap, f, n, caps: n.map((_, i) => uzka && i === n.length - 1 ? uzka : cap) }, q = this.plan(z, n); if (!q[0] || q[0].spat) continue; ok++; const sk = Math.max(0, chcem - q.length, (q.length - 24) / 2) + 10 * nahodou('vody', z, r, 3 * q.length + 15, 10); if (!naj || sk < naj[0]) naj = [sk, z]; }
       return naj ? naj[1] : this.nova(r, mala, u);
     },
     start: z => z.n.map(x => x.slice()),
@@ -140,7 +140,7 @@ const MajakLogika = (() => {
     plan(z, s0) {
       const kl = s => s.map((x, i) => x.join('') + '/' + z.caps[i]).sort().join('|'), pas = s => { let n = -z.f; for (const x of s) for (let i = 0; i < x.length; i++) if (!i || x[i] !== x[i - 1]) n++; return n; };
       const V = new Map([[kl(s0), 0]]), R = [[]]; R[pas(s0)] = [[s0, null, null, 0]]; let kr = 0;
-      for (let f = 0; f < R.length; f++) { const Q = R[f]; if (!Q) continue; while (Q.length) { const uz = Q.pop(), [s, , , g] = uz; if (this.hotovo(z, s)) { const p = []; for (let x = uz; x[1]; x = x[1]) p.unshift(x[2]); return p; } if (V.get(kl(s)) < g) continue; if (++kr > (z.f > 4 ? 5000 : 1500)) return this.hlbka(z, s0);
+      for (let f = 0; f < R.length; f++) { const Q = R[f]; if (!Q) continue; while (Q.length) { const uz = Q.pop(), [s, , , g] = uz; if (this.hotovo(z, s)) { const p = []; for (let x = uz; x[1]; x = x[1]) p.unshift(x[2]); return p; } if (V.get(kl(s)) < g) continue; if (++kr > (z.f > 4 ? 2200 : 1500)) return this.hlbka(z, s0);
         for (let a = 0; a < s.length; a++) { const cela = s[a].every(c => c === s[a][0]); if (!s[a].length || cela && s[a].length === z.cap) continue; let pr = 0; for (let b = 0; b < s.length; b++) { if (!this.kolko(z, s, a, b)) continue; if (!s[b].length) { const t = 1 << z.caps[b]; if (pr & t || cela && z.caps[a] === z.caps[b]) continue; pr |= t; } const n = this.tah(z, s, { a, b }), k = kl(n); if (V.has(k) && V.get(k) <= g + 1) continue; V.set(k, g + 1); const F = Math.max(f, g + 1 + pas(n)); (R[F] || (R[F] = [])).push([n, uz, { a, b }, g + 1]); } } } }
       return [{ spat: 1 }];
     },

@@ -10,7 +10,7 @@ html[data-rezim="mesacny"] #x-majak { --mj-t: #F4EFFF; --mj-pap: #352C6E; --mj-t
 #x-majak button { font-family: var(--fd); color: var(--mj-t); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #x-majak .btn { color: var(--cta-t); font-size: clamp(1rem, 2.6vmin + .3rem, 1.3rem); }
 #x-majak button:focus-visible { outline: 3px solid #7A5AF8; outline-offset: 3px; }
-.x-majak-pl { position: absolute; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.x-majak-pl { will-change: transform; position: absolute; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .x-majak-nebo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .x-majak-hv { display: none; }
 html[data-rezim="mesacny"] .x-majak-hv { display: block; }
@@ -56,14 +56,21 @@ html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturat
 .x-majak-odznak { position: absolute; right: 0; top: 6%; width: 27%; aspect-ratio: 1; }
 .x-majak-kusky { display: flex; gap: 6px; }
 .x-majak-kusky u { width: 17px; height: 17px; }
-.x-majak-lod { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; aspect-ratio: 250 / 220; }
+.x-majak-lod { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; aspect-ratio: 250 / 220; will-change: transform; }
+.x-majak-ost.otvoreny, .x-majak-ost.hotovy, .x-majak-divak, .x-majak-opona svg { will-change: transform; }
 .x-majak-lod svg { width: 100%; height: 100%; }
-.x-majak-lucs { position: absolute; width: 260vmax; height: 260vmax; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); mix-blend-mode: soft-light; }
+.x-majak-lucs { position: absolute; width: 240vmax; height: 40vmax; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); opacity: .8; }
+#x-majak[data-scr="panorama"] .x-majak-maj { z-index: 3; } #x-majak[data-scr="panorama"] .x-majak-maj > svg { transform-origin: 50% 88%; }
+.x-majak-maj > svg:first-child { transform-origin: 50% 88%; }
+.x-majak-nocs { position: absolute; inset: 0; background: #1B1548; opacity: 0; pointer-events: none; }
+.x-majak-tma { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; background: #120F33; }
+.x-majak-zab > .x-majak-letsv { width: 52px; height: 52px; margin: -26px; border-radius: 0; }
 .x-majak-lucs svg { width: 100%; height: 100%; }
 .x-majak-lod2 { position: absolute; z-index: 4; right: 6%; top: 3%; width: min(24vw, 21vh); pointer-events: none; }
 #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 128px; }
 .x-majak-zaver { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; justify-items: center; padding: 0 10px; text-align: center; }
 .x-majak-zaver h1, .x-majak-kusp h1 { font: 800 clamp(1.5rem, 5vmin + .4rem, 2.6rem)/1.1 var(--fd); color: var(--mj-t); }
+@media (orientation: portrait) { .x-majak-lod2 { right: auto; left: 3%; top: 26%; width: min(21vw, 15vh); } }
 
 /* let */
 .x-majak-letobl { position: absolute; inset: 0; }
@@ -88,6 +95,7 @@ html[data-rezim="mesacny"] .x-majak-letobl::after, html[data-rezim="mesacny"] .x
 html[data-rezim="mesacny"] .x-majak-krajina { filter: saturate(calc(.6 + var(--sv) * .1)) brightness(calc(.7 + var(--sv) * .065)); }
 .x-majak-spot { position: absolute; width: max(48px, var(--d)); aspect-ratio: 1; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: none; }
 .x-majak-k { transform-box: view-box; }
+.x-majak-vrch [data-k="o"], .x-majak-vrch [data-k="b"] { transform-box: fill-box; transform-origin: 50% 100%; }
 .x-majak-vyk, .x-majak-zn { transform-box: fill-box; transform-origin: 50% 50%; }
 
 /* hádanka */
@@ -149,6 +157,12 @@ html[data-rezim="mesacny"] .x-majak-krajina { filter: saturate(calc(.6 + var(--s
 .x-majak-kus { position: relative; z-index: 1; flex: 1; min-height: 0; }
 .x-majak-kuso { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; height: 62%; aspect-ratio: 480 / 520; max-width: 96%; } .x-majak-kuso svg { width: 100%; height: 100%; }
 .x-majak-kusl { position: absolute; left: 50%; top: 32%; width: min(44vmin, 260px); aspect-ratio: 1; transform: translate(-50%, -50%); } .x-majak-kusl svg { width: 100%; height: 100%; }
+/* tma, stĺp svetla z domu, loď */
+.x-majak-kust { position: absolute; inset: -30vmax; background: #120F33; opacity: 0; pointer-events: none; }
+.x-majak-kusr { position: absolute; left: 50%; bottom: 46%; width: min(30vmin, 200px); height: 90%; margin-left: calc(min(30vmin, 200px) / -2); transform-origin: 50% 100%; opacity: 0; background: linear-gradient(90deg, transparent, rgb(255 236 160 / .85) 30%, #FFFDF0 50%, rgb(255 236 160 / .85) 70%, transparent); pointer-events: none; }
+.x-majak-kusl > div:first-child { position: absolute; inset: -46%; opacity: .75; } .x-majak-kusl > div:last-child { position: relative; }
+.x-majak-kusd { position: absolute; right: 4%; top: 1%; width: min(27vw, 24vh); pointer-events: none; } .x-majak-kusd svg { width: 100%; height: auto; }
+.x-majak-zem { transform-origin: 50% 100%; }
 .x-majak-kusp { position: absolute; left: 0; right: 0; bottom: 20px; display: grid; gap: 8px; justify-items: center; text-align: center; } .x-majak-kusp p { font: 800 1.2rem/1 var(--fd); }
 
 /* maják */
