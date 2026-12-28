@@ -4,7 +4,7 @@ const XRodic = {
   text: '', chyba: '', pracuje: false, nove: false,
   riadok() {
     const s = SvetomX, t = s.ma() ? s.platnost() : s.stav ? s.platnost() + ' Získané veci deťom ostali.' : 'Nové svety pre celú rodinu';
-    return `<button class="xr-vstup" data-rp-x=""><span class="xr-vstup-n" aria-hidden="true">${xNebo(420, 84, 3, 22)}</span>${s.znak()}<span class="rd-t"><b>Svetom X</b><small>${esc(t)}</small></span>${ikn('sipka', 'rd-sip')}</button>`;
+    return `<button class="rd-riadok xr-vstup" data-rp-x="">${s.znak()}<span class="rd-t"><b>Svetom X</b><small>${esc(t)}</small></span>${ikn('sipka', 'rd-sip')}</button>`;
   },
   html() {
     const s = SvetomX, ma = s.ma(), C = window.Cloud, zast = Object.values(s.casti).map(c => c.prehlad).filter(Boolean).sort((a, b) => a.por - b.por), pr = s.casti.prechod;
@@ -13,6 +13,7 @@ const XRodic = {
         <p class="${this.chyba ? 'chyba' : 'rd-pozn xr-pozn'}" id="x-kod-info"${this.chyba ? ' role="alert"' : ''}>${esc(this.chyba || 'Kód platí raz a pre všetky deti vášho účtu.')}</p>
         <button type="submit" class="btn wide"${this.pracuje ? ' disabled' : ''}>${this.pracuje ? '<i class="koliesko"></i>Overujem kód' : ma ? 'Predĺžiť' : 'Zapnúť Svetom X'}</button></form>`;
     const bezKonca = ma && s.stav && !s.stav.dni;
+    if (this.novy()) return this.P.strankaX(bezKonca ? '' : form, this.nove);
     return `<div class="brana rd xr">${rodicHlava('data-rp-panel', 'Svetom X', true)}
       <header class="xr-hl">${XKresby.obloha()}<div class="xr-hl-t">${s.logo()}<h1 class="xr-n">${ma ? 'Vaša rodina má Svetom X' : 'Nové svety pre celú rodinu'}</h1></div></header>
       <div class="rd-telo xr-telo">

@@ -1,13 +1,6 @@
 /* Svetom X: stránka v paneli rodiča (kód 48-x-rodic.js). Hore nočná obloha s Dedinkou, dole nočné more s ostrovmi a plavbou medzi nimi; formulár je pokojný ako zvyšok panelu. */
-.xr-vstup { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px 14px; overflow: hidden; border: 2px solid var(--ink); border-radius: 14px; background: #221A5E; color: var(--noc-text); text-align: left; font: inherit; }
-.xr-vstup-n { position: absolute; inset: 0; }
-.xr-vstup-n .x-nebo { width: 100%; height: 100%; opacity: .75; }
-.xr-vstup > :not(.xr-vstup-n) { position: relative; }
-.xr-vstup > .x-znak { width: 46px; height: 46px; --xo: #120F33; }
-.xr-vstup .rd-t b { font: 800 1.19rem/1.2 var(--fd); }
-.xr-vstup .rd-t small { color: var(--noc-muted); font-size: .875rem; }
-.xr-vstup .rd-sip { color: var(--noc-text); }
-.xr-vstup:active { background: #2C2370; }
+/* vstup v paneli rodiny bez X: obyčajný riadok v bloku s Nastaveniami, znak má rovnakú šírku ako ikony pod ním */
+.rd-riadok.xr-vstup > .x-znak { width: 26px; height: 26px; margin: 0 -2px; }
 .xr { --xr-kraj: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
 .xr-hl { position: relative; height: 250px; margin-inline: var(--xr-kraj); overflow: hidden; border-bottom: 2px solid var(--ink); background: linear-gradient(#150F42, #2F2580 78%); }
 .xr-obloha { position: absolute; inset: 0; width: 100%; height: 100%; }
