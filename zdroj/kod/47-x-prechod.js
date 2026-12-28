@@ -283,8 +283,9 @@ const XPrechod = {
     const el = this.el, tu = () => this.el === el && !this.koniec, cak = ms => new Promise(r => setTimeout(r, Math.max(0, ms))), t0 = this.t0 = performance.now(), pr = (o, d) => this.cv.animate({ opacity: o }, { duration: d, fill: 'forwards' }); el.classList.add('x-prechod-pokoj'); XHudba.hraj(t0);
     for (const [od, t] of [[0, 1800], [2950, 4650], [5400, 7000], [7950, 10350], [11000, this.KON]]) { await cak(t0 + od - performance.now()); if (!tu()) return; if (od) { pr([1, 0], 450); await cak(460); if (!tu()) return; } this.kresli(t); pr([0, 1], 600); } await cak(700); if (tu()) this.dohrane();
   },
-  dohrane() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); this.kresli(this.KON); this.hotove(); },
-  naKoniec() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.35); this.anim.forEach(a => { try { a.finish(); } catch (e) { /* nič */ } }); this.kresli(this.KON); this.hotove(); },
+  dohrane() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); this.zaver(); this.hotove(); },
+  zaver() { if (this.niz) { this.niz = 0; this.rozmer(); } this.kresli(this.KON); }, // posledný obraz ostáva stáť, preto vždy v plnej ostrosti
+  naKoniec() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.35); this.anim.forEach(a => { try { a.finish(); } catch (e) { /* nič */ } }); this.zaver(); this.hotove(); },
   hotove() { this.el.classList.add('x-prechod-ide', 'x-prechod-hra', 'x-prechod-hot'); try { this.cv.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nič */ } const b = this.el.querySelector('[data-xp-ok]'); if (b) b.focus({ preventScroll: true }); },
   stoj(ms) { cancelAnimationFrame(this.raf); this.koniec = true; if (!this.anim.length) this.dom(); this.anim.forEach(a => { a.pause(); a.currentTime = ms; }); this.kresli(ms); }, // len na skúšku a pás snímok
   zavri() {
