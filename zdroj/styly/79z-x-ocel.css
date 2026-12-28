@@ -137,3 +137,5 @@
 .x-ocel .x-m-duhove:not(.x-sova-den *) { --xg: linear-gradient(90deg, #FFA896, #FFC533 22%, #7FE08C 44%, #8CD1FF 62%, #C9BAFF 80%, #FFACD8); }
 .x-ocel .x-m-vlastne:not(.x-sova-den *) { --xv: color-mix(in srgb, var(--xm) 26%, #fff); }
 @supports (color: oklch(from red l c h)) { .x-ocel .x-m-vlastne:not(.x-sova-den *) { --xv: oklch(from var(--xm) max(l, .84) min(c, .13) h); } }
+/* obrázky odpovedí v kvíze majú tmavý obrys, na tmavom štvorčeku by sa reťaz, kôň či štetec stratili */
+.x-ocel .od .pis.obr { background: #DCEBFA; }
