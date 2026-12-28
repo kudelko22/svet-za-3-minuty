@@ -23,10 +23,11 @@ module.exports = (_, ok) => {
   // --- kedy smie ---
   const teraz = Date.now(), dnes = key(new Date(teraz)), vcera = key(new Date(teraz - 864e5)); X.ma = () => false; U.pokoj = () => true; st.dietaId = 'd1'; st.faza = 'appka'; st.view = 'domov'; U.start = teraz - 120000; U.inde = true; const nast = v => S.set(U.kluc(), v);
   nast(null); ok('ukážky: neznáme dieťa nič', !U.smie(teraz)); nast({ od: dnes }); ok('ukážky: prvý deň nič', !U.smie(teraz)); nast({ od: vcera }); ok('ukážky: ďalší deň po návrate áno', U.smie(teraz));
-  nast({ od: vcera, den: dnes, n: 1 }); ok('ukážky: druhý raz v ten istý deň nie', !U.smie(teraz)); ok('ukážky: na druhý deň zase', U.smie(teraz + 864e5)); nast({ od: vcera });
+  const po = (kolko, min) => nast({ od: vcera, den: dnes, kolko, cas: teraz - min * 60000, n: kolko }); po(1, 4); ok('ukážky: do piatich minút druhý nie', !U.smie(teraz)); po(1, 5); ok('ukážky: po piatich minútach druhý áno', U.smie(teraz)); po(2, 6); ok('ukážky: tretí áno', U.smie(teraz)); po(3, 600);
+  ok('ukážky: štvrtý v ten istý deň nie', !U.smie(teraz)); ok('ukážky: na druhý deň zase', U.smie(teraz + 864e5)); nast({ od: vcera });
   U.inde = false; ok('ukážky: bez návratu z inej obrazovky nie', !U.smie(teraz)); U.inde = true; U.start = teraz - 20000; ok('ukážky: hneď po štarte nie', !U.smie(teraz)); U.start = teraz - 120000;
   S.set('x-ukazky-vyp', true); ok('ukážky: vypnuté rodičom', !U.smie(teraz)); S.set('x-ukazky-vyp', false); X.ma = () => true; ok('ukážky: s X nikdy', !U.smie(teraz)); ok('ukážky: panel s X nemá vypínač', !U.html().includes('ukazky:deti')); X.ma = () => false;
   U.pokoj = () => false; ok('ukážky: keď appka niečo robí, nie', !U.smie(teraz)); U.pokoj = () => true;
   const rad = d => { st.dietaId = d; return [0, 1, 2, 3, 4, 5, 6].map(n => { nast({ od: vcera, n }); return U.naRade(); }); }; for (const d of ['d1', 'ukazkaemka01', 'q9']) { const r = rad(d); ok('ukážky: dokola všetkých šesť, ' + d, new Set(r.slice(0, 6)).size === 6 && r[6] === r[0], r); }
-  const h = U.html(); ok('ukážky: rodič má šesť okien a vypínač', (h.match(/data-x="ukazky:hraj"/g) || []).length === 6 && h.includes('data-x="ukazky:deti"') && !/\p{Extended_Pictographic}/u.test(h));
+  const h = U.html(); ok('ukážky: rodič má šesť okien a vypínač', h.includes('Najviac tri krátke filmy denne') && U.NA_DEN === 3 && (h.match(/data-x="ukazky:hraj"/g) || []).length === 6 && h.includes('data-x="ukazky:deti"') && !/\p{Extended_Pictographic}/u.test(h));
 };
