@@ -137,7 +137,9 @@ const XPanel = {
   // plynulé otvorenie stránky X: znak z lišty narastie do číselníka (kde to prehliadač nevie, stránka sa len otvorí)
   plynule(f) {
     let ok = false; try { ok = this.pohyb() && !!document.startViewTransition && document.visibilityState === 'visible' && !!document.querySelector('.rx-uvod .rx-znak-k'); } catch (e) { /* bez prechodu */ }
-    if (!ok) return f(); document.documentElement.classList.add('rx-prechod'); const v = document.startViewTransition(f), kon = () => document.documentElement.classList.remove('rx-prechod'); v.finished.then(kon, kon); v.ready.catch(() => {});
+    if (!ok) return f(); document.documentElement.classList.add('rx-prechod'); // na zaťaženom zariadení prehliadač s prechodom mešká: stránka sa otvorí najneskôr o 150 ms a nikdy neprebije iný krok rodiča
+    const od = st.faza; let hotove = false; const raz = () => { if (!hotove && st.faza === od) { hotove = true; f(); } hotove = true; }; setTimeout(raz, 150);
+    const v = document.startViewTransition(raz), kon = () => document.documentElement.classList.remove('rx-prechod'); v.finished.then(kon, kon); v.ready.catch(() => {});
   },
   pohyb: () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
