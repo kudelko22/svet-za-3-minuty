@@ -223,7 +223,7 @@ const XPrechod = {
     // pristátie: priletí zhora, mäkko dosadne, po oceli sa rozbehne kruh svetla
     const my = zy - m * .47, d = P(10900, 11560), dos = P(11560, 11800), st = Math.sin(dos * Math.PI) * .13 * (1 - dos * .4); const kr = P(11560, 12200); if (kr > 0 && kr < 1) { g.globalAlpha = (1 - kr) * .9; g.strokeStyle = '#FFE3A0'; g.lineWidth = u * .012 * (1 - kr) + 1; g.beginPath(); g.ellipse(S, zy + u * .015, u * .7 * M.o(kr), u * .09 * M.o(kr), 0, 0, 6.3); g.stroke(); g.globalAlpha = 1; }
     this.sv(O.fi, S, my, m * .95, .5 * al);
-    if (d < 1) { const e = M.o(d), x = S + (1 - e) * u * .5, y = my - (1 - e) * H * .75; this.stopa(this.b5, t, 14, 10900); this.mu(O.sovy, 'n' + this.let(t, 1 - d * .25), x, y, m * M.l(1.25, 1, e), 1, -.25 * (1 - e)); }
+    if (d <= 0) { /* ešte je nad obrazom */ } else if (d < 1) { const e = M.o(d), x = S + (1 - e) * u * .5, y = my - (1 - e) * H * 1.05; this.stopa(this.b5, t, 14, 10900); this.mu(O.sovy, 'n' + this.let(t, 1 - d * .25), x, y, m * M.l(1.25, 1, e), 1, -.25 * (1 - e)); }
     else { const n = t < 12250 ? 'nova' : 'oslava', q = Math.max(0, 1 - Math.abs(t - 12250) / 100) * .06, sk = t > 12250 ? Math.sin(P(12250, 12600) * Math.PI) * m * .1 : 0; this.mu(O.sovy, n, S, my - sk + (n === 'oslava' ? m * .035 : 0) + st * m * .5, m, 1, 0, 1 + st * .6 + q, 1 - st - q); }
     { const r = M.nah(66), p = P(11560, 12500); if (p > 0 && p < 1) { for (let i = 0; i < 16; i++) { const a = -Math.PI * r(), v = u * (.2 + r() * .5) * M.o(p), Rr = u * .022 * (1 - p) * (.5 + r()); g.globalAlpha = 1 - p; g.drawImage(O.isk, S + Math.cos(a) * v - Rr, zy + Math.sin(a) * v * .7 - Rr, 2 * Rr, 2 * Rr); } g.globalAlpha = 1; } }
   },
@@ -263,7 +263,7 @@ const XPrechod = {
   },
   // miesto pristátia: S stred, zy vrch zemegule, m výška Múdrej, u mierka stavieb okolo
   pris() { const { W, H, naS } = this, u = naS ? Math.min(W * .46, H * .9) : Math.min(W, H * .62); return { u, S: naS ? W * .73 : W / 2, zy: H * (naS ? .78 : .73), m: u * (naS ? .56 : .58) }; },
-  drahy() { this.b2 = this.let2(); const { W, H } = this, u = Math.min(W, H * .62), { S, m, zy } = this.pris(); this.b4 = [[7900, W / 2, H * .42, u * .05], [8400, W * .56, H * .7, u * .3], [9200, W * .66, H * .8, u * .33], [10000, W * .33, H * .8, u * .33], [10380, W * .46, H * .74, u * .31], [10780, W * .66, -H * .3, u * .36], [11100, W * .7, -H, u * .36]]; this.b5 = [0, .25, .5, .75, 1].map(d => { const e = xpM.o(d); return [10900 + d * 660, S + (1 - e) * u * .5, zy - m * .47 - (1 - e) * H * .75, m]; }); },
+  drahy() { this.b2 = this.let2(); const { W, H } = this, u = Math.min(W, H * .62), { S, m, zy } = this.pris(); this.b4 = [[7900, W / 2, H * .42, u * .05], [8400, W * .56, H * .7, u * .3], [9200, W * .66, H * .8, u * .33], [10000, W * .33, H * .8, u * .33], [10380, W * .46, H * .74, u * .31], [10780, W * .66, -H * .3, u * .36], [11100, W * .7, -H, u * .36]]; this.b5 = [0, .25, .5, .75, 1].map(d => { const e = xpM.o(d); return [10900 + d * 660, S + (1 - e) * u * .5, zy - m * .47 - (1 - e) * H * 1.05, m]; }); },
   tik(ted) {
     if (!this.el || this.koniec) return; const t = Math.max(0, performance.now() - this.t0); if (t >= this.KON) { this.dohrane(); return; } this.kresli(t);
     // pomalé zariadenie: keď je väčšina snímok dlhšia ako 24 ms, plátno sa zjemní raz alebo dvakrát
