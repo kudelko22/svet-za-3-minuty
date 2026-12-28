@@ -1296,7 +1296,7 @@ console.log('OK', T.length, 'tem,', Object.keys(KAT).length, 'kategorii, body', 
 { const zle = [], cit = f => fs.readFileSync(path.join(R, f), 'utf8'), sw = cit('sw.js'), hosting = JSON.parse(cit('firebase.json')).hosting.ignore.join(' ');
   for (const f of ['sukromie.html', 'podmienky.html', 'cookies.html', 'licencie.html']) { const s = cit(f); if (!/<main>[^]+<\/main>/.test(s)) zle.push(f + ' bez main'); if (!sw.includes("'" + f + "'")) zle.push(f + ' nie je v sw.js'); if (hosting.includes(f)) zle.push(f + ' sa nenasadí');
     if (s.includes('[DOPLŇ')) console.log('POZOR:', f, 'má nedoplnené údaje [DOPLŇ …], pred nasadením ich treba doplniť'); }
-  for (const slovo of ['18/2018', '16 rokov', 'Firebase', 'Zmazať účet', 'Stiahnuť moje údaje']) if (!cit('sukromie.html').includes(slovo)) zle.push('v zásadách chýba ' + slovo);
+  for (const slovo of ['18/2018', '16 rokov', 'Firebase', 'Zmazať účet', 'Stiahnuť moje údaje', 'odtlačok použitého kódu']) if (!cit('sukromie.html').includes(slovo)) zle.push('v zásadách chýba ' + slovo);
   for (const slovo of ['452/2021', '§ 109', 'localStorage']) if (!cit('cookies.html').includes(slovo)) zle.push('v cookies chýba ' + slovo);
   for (const slovo of ['OpenMoji', 'CC BY-SA 4.0', 'Grandstander', 'Atkinson', 'Open Font License', 'Apache']) if (!cit('licencie.html').includes(slovo)) zle.push('v licenciách chýba ' + slovo);
   if (!html.includes('if (!statPovolene() || !Cloud.deti.length) return;')) zle.push('súhrn o používaní sa posiela bez súhlasu');
