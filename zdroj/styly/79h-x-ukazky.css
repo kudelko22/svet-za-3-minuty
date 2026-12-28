@@ -1,1 +1,18 @@
-/* Svetom X: štýly časti ukazky. Triedy začínajú .x-ukazky- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke. */
+/* Svetom X: ukážky (kód 46-x-ukazky.js). Tu je len časť v paneli rodiča: šesť oceľových okien, za ktorými sú filmy. Prehrávač má vlastný súbor ukazky/ukazky.css. */
+.x-ukazky-rodic { position: relative; margin-inline: var(--xr-kraj); padding: 26px 18px 28px; border-top: 2px solid var(--ink); color: #F3F6FC;
+  background: radial-gradient(90% 60% at 80% 0, #7A5AF833, #7A5AF800), linear-gradient(#171B30, #0F1222); }
+.x-ukazky-rodic ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; max-width: 520px; margin: 14px auto 0; padding: 0; list-style: none; }
+.x-ukazky-rodic li button { display: grid; justify-items: center; align-content: start; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.x-ukazky-rodic li b { font: 800 .97rem/1.15 var(--fd); text-align: center; text-wrap: balance; }
+.x-ukazky-okno { display: block; width: min(100%, 132px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: linear-gradient(150deg, #858EA1, #454C5B 42%, #343A48 70%, #6A7385); box-shadow: 0 0 0 1.5px #0A0C16, 0 5px 0 #0A0C16, inset 0 1.5px 0 #B4BDCE; }
+.x-ukazky-okno > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 110%, #5B45C9, #221A5E 62%, #150F42); box-shadow: 0 0 0 1.5px #0A0C16; }
+.x-ukazky-okno svg { display: block; width: 100%; height: auto; }
+.x-ukazky-rodic li:first-child .x-ukazky-okno > span > svg { width: 190%; max-width: none; }
+.x-ukazky-rodic button:active .x-ukazky-okno { transform: translateY(3px); box-shadow: 0 0 0 1.5px #0A0C16, 0 2px 0 #0A0C16, inset 0 1.5px 0 #B4BDCE; }
+.x-ukazky-info { max-width: 520px; margin: 18px auto 0; font: 400 .94rem/1.45 var(--fb); text-align: center; color: #D0D7E4; }
+.x-ukazky-vyp { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 24px auto 0; padding-top: 18px; border-top: 1.5px solid #596275; }
+.x-ukazky-vyp p { flex: 1; margin: 0; display: grid; gap: 4px; }
+.x-ukazky-vyp b { font: 800 1.06rem/1.2 var(--fd); }
+.x-ukazky-vyp small { font: 400 .9rem/1.45 var(--fb); color: #D0D7E4; }
+.x-ukazky-vyp + .x-ukazky-info, .x-ukazky-rodic + .xr-mapa { margin-top: 0; }
+@media (min-width: 700px) { .x-ukazky-rodic { border: 2px solid var(--ink); border-radius: 20px; margin-bottom: 18px; } }
