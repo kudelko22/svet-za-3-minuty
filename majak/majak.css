@@ -57,7 +57,6 @@ html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturat
 .x-majak-kusky { display: flex; gap: 6px; }
 .x-majak-kusky u { width: 17px; height: 17px; }
 .x-majak-lod { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; aspect-ratio: 250 / 220; }
-.x-majak-lod.leti { transition: transform .6s cubic-bezier(.4, 0, .3, 1); }
 .x-majak-lod svg { width: 100%; height: 100%; }
 .x-majak-lucs { position: absolute; width: 260vmax; height: 260vmax; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); mix-blend-mode: soft-light; }
 .x-majak-lucs svg { width: 100%; height: 100%; }
@@ -122,8 +121,29 @@ html[data-rezim="mesacny"] .x-majak-krajina { filter: saturate(calc(.6 + var(--s
 .x-majak-sipky { transition: opacity .15s; } .x-majak-sipky.skry { opacity: 0; }
 .x-majak-dielik.tahany { transition: none; } .x-majak-dielik.vybraty { filter: drop-shadow(0 0 5px #FFC533) drop-shadow(0 0 2px #FFC533); }
 .x-majak-hviezda { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .2s; } .x-majak-hviezda.teraz { transform: scale(1.35); }
-.x-majak-vlna { transform-box: fill-box; transform-origin: 50% 50%; animation: x-majak-vlna .9s ease-out forwards; }
-@keyframes x-majak-vlna { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+/* vnútro prvku: stláča sa a kýva okolo svojho stredu, polohu drží vonkajší prvok */
+.x-majak-vn { transform-box: fill-box; transform-origin: 50% 50%; }
+.x-majak-vlna { animation: x-majak-vlna .6s cubic-bezier(.25, .6, .5, 1) backwards; }
+@keyframes x-majak-vlna { from { transform: scale(0); opacity: .4; } }
+.x-majak-usek { animation: x-majak-objav 1ms linear backwards; }
+.x-majak-usek path, .x-majak-nova { stroke-dasharray: 1 1; animation: x-majak-tahaj .2s linear backwards; } .x-majak-nova { animation-duration: .26s; animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
+@keyframes x-majak-tahaj { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes x-majak-objav { from { opacity: 0; } }
+.x-majak-prir { transform-box: fill-box; transform-origin: 50% 100%; }
+.x-majak-diera { transition: opacity .3s; } .x-majak-diera.x-majak-uz { opacity: .6; } .x-majak-diera.x-majak-mozno { opacity: 1; }
+.x-majak-trub { transition: opacity .3s; } .x-majak-trub.prec { opacity: .2; }
+.x-majak-dielik { transition: transform .26s cubic-bezier(.3, 1.3, .5, 1), opacity .5s; } .x-majak-dielik.navyse { opacity: .3; }
+
+/* prechody a dianie okolo hádanky */
+.x-majak-opona { position: absolute; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.x-majak-opona svg { position: absolute; top: -4%; width: 72%; height: 108%; left: 0; transform: translateX(-104%); transition: transform .34s cubic-bezier(.5, 0, .7, .7); }
+.x-majak-opona svg + svg { left: auto; right: 0; transform: translateX(104%) scaleX(-1); }
+.x-majak-opona.zavreta { pointer-events: auto; } .x-majak-opona.zavreta svg { transform: none; transition: transform .3s cubic-bezier(.2, .7, .4, 1); } .x-majak-opona.zavreta svg + svg { transform: scaleX(-1); }
+.x-majak-luce { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; } .x-majak-luce.svieti { opacity: .9; } .x-majak-luce svg { width: min(150%, 120vmax); aspect-ratio: 1; opacity: 0; }
+.x-majak-divak { flex: none; width: 74px; margin: -18px 2px 0 0; pointer-events: none; } .x-majak-divak svg { width: 100%; height: auto; transform-origin: 50% 95%; }
+.x-majak-svit { position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, #FFF1B8, rgb(255 233 150 / .45) 45%, transparent); opacity: 0; pointer-events: none; mix-blend-mode: soft-light; }
+.x-majak-pristan { position: absolute; left: -2%; top: 7%; width: 27%; pointer-events: none; }
+.x-majak-pristan svg { width: 100%; height: auto; }
 
 /* kúsok svetla */
 .x-majak-kus { position: relative; z-index: 1; flex: 1; min-height: 0; }
@@ -147,6 +167,7 @@ html[data-rezim="mesacny"] .x-majak-pok.m0 svg > :not(circle) { filter: brightne
 
 /* naležato: bublina vpravo, ostrov vľavo; na nízkej obrazovke má hádanka ovládanie po stranách */
 @media (orientation: landscape) {
+  .x-majak-hot { place-items: center end; padding-right: max(18px, 4vw); }
   .x-majak-ostrov { margin: 0 min(36vw, 460px) 6px 6px; } #x-majak[data-scr="ostrov"] .x-majak-bub { flex-wrap: wrap; } #x-majak[data-scr="ostrov"] .x-majak-bub > div { flex: 1 1 60%; }
   #x-majak[data-scr="ostrov"] .x-majak-bub { left: auto; right: 14px; width: min(34vw, 440px); bottom: auto; top: 50%; translate: 0 -50%; }
   #x-majak[data-scr="panorama"] .x-majak-mapa { margin-bottom: 104px; }
