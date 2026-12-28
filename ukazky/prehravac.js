@@ -112,10 +112,10 @@ const XFilm = (() => {
     h.svet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).finished.then(() => { n(); h.svet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, fill: 'forwards' }); }).catch(() => {});
   }
   function bez(h) { if (h.koniec || h.bezi || document.hidden) return; h.bezi = true; h.od = performance.now(); (h.tiche ? h.textA : h.A).forEach(a => { a.currentTime = h.t; a.play(); }); plan(h); }
-  function stoj(h) { if (!h.bezi) return; const t = cas(h); h.bezi = false; h.t = t; h.casy.forEach(clearTimeout); h.casy = []; h.A.forEach(a => a.pause()); }
+  function stoj(h) { if (!h.bezi) return; const t = cas(h); h.bezi = false; h.t = t; h.casy.forEach(clearTimeout); h.casy = []; h.A.forEach(a => a.pause()); Zvuk.utis('xu-'); }
   function zavri(h, dohrate) {
     if (!h || h.koniec) return; h.koniec = true; h.casy.forEach(clearTimeout); h.odhlas(); h.el.classList.add('pryc'); if (H === h) H = null;
-    if (!dohrate) Zvuk.play('zavri');
+    if (!dohrate) { Zvuk.utis('xu-', 160); Zvuk.play('zavri'); }
     const hotovo = () => { h.A.forEach(a => a.cancel()); h.el.remove(); h.defy.forEach(zmaz); if (h.kde && h.kde.isConnected && h.kde.focus) h.kde.focus({ preventScroll: true }); h.vysledok(dohrate ? 'dohrate' : 'zavrete'); };
     h.el.style.pointerEvents = dohrate ? 'auto' : 'none'; const a = h.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dohrate ? 650 : 180, fill: 'forwards' }); a.onfinish = hotovo; setTimeout(() => { if (h.el.isConnected) hotovo(); }, 1200);
   }
@@ -136,12 +136,15 @@ const XFilm = (() => {
     el.style.visibility = 'hidden'; el.classList.add('pryc'); document.body.appendChild(el); // .pryc: kým sa pripravuje, nie je to otvorené okno (Spat.okno, XUkazky.pokoj)
     try { await skladaj(); } catch (e) { H = null; el.remove(); throw e; }
     // príprava pod priehľadnou vrstvou: telefón si nakreslí hlavné obrazy a zvuky filmu, aby sa potom nič netrhalo
+    // príprava sa dá kedykoľvek zrušiť: dieťa niečo začalo alebo rodič odišiel zo stránky
+    const dost = () => h.koniec || !h.este() || !!(o.smie && !o.smie()), zrus = () => { h.koniec = true; if (H === h) H = null; h.A.forEach(a => a.cancel()); el.remove(); h.defy.forEach(zmaz); return 'nesmie'; };
+    if (dost()) return zrus();
     el.style.opacity = '.01'; el.style.pointerEvents = 'none'; el.setAttribute('aria-hidden', 'true'); el.style.visibility = ''; const snimok = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
     const zv = Zvuk.on ? [...new Set(film.zvuky.map(z => z[1]))] : []; for (const z of zv) { ZVUK_SADY[z] = z.slice(0, -2); Zvuk.sada(z); }
-    for (const p of film.pozy) for (const t of [p[1] - 700, p[1]]) { nastav(h, t); await snimok(); await snimok(); } nastav(h, 0); await snimok();
-    for (let i = 0; i < 80 && zv.some(z => !ZvukDielna.R[z].bufy[0] || ZvukDielna.R[z].bufy.length < ZvukDielna.R[z].v); i++) await new Promise(r => setTimeout(r, 50));
+    for (const p of film.pozy) for (const t of [p[1] - 700, p[1]]) { if (dost()) return zrus(); nastav(h, t); await snimok(); await snimok(); } nastav(h, 0); await snimok();
+    for (let i = 0; i < 80 && zv.some(z => !ZvukDielna.R[z].bufy[0] || ZvukDielna.R[z].bufy.length < ZvukDielna.R[z].v); i++) { if (dost()) return zrus(); await new Promise(r => setTimeout(r, 50)); }
     let pr = performance.now(); for (let i = 0, d = 0; i < 40 && d < 3; i++) { await snimok(); const n = performance.now(); d = n - pr < 45 ? d + 1 : 0; pr = n; }
-    if (o.smie && !o.smie()) { h.koniec = true; H = null; el.remove(); h.defy.forEach(zmaz); return 'nesmie'; } // medzitým dieťa niečo začalo
+    if (dost()) return zrus();
     document.addEventListener('keydown', kl, true); document.addEventListener('visibilitychange', vid); addEventListener('resize', vel);
     el.style.opacity = ''; el.style.pointerEvents = ''; el.removeAttribute('aria-hidden'); el.classList.remove('pryc'); nastav(h, 0); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); el.focus({ preventScroll: true }); if (o.zaciatok) o.zaciatok();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); bez(h);

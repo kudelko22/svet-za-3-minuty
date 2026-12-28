@@ -42,6 +42,7 @@ const XUkazky = {
   nacitaj(id) {
     return this.sl || (this.sl = (async () => {
       const f = id === 'majak' ? ['majak/logika.js', 'majak/kresby.js'] : []; // skutočné kresby hry; hra ich potom už nenačíta druhý raz
+      if (f.length && XMajak.sl) await XMajak.sl.catch(() => {}); // hra sa práve načítava
       for (const x of f) { const m = XMajak.mam || (XMajak.mam = {}); if (!m[x]) { await XMajak.pridaj(x); m[x] = 1; } }
       for (const x of this.SUBORY) if (!this.mam[x]) { await XMajak.pridaj(x); this.mam[x] = 1; }
     })().finally(() => { this.sl = null; }));
