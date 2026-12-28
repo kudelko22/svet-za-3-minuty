@@ -1,9 +1,9 @@
 /* Ukážky Svetom X: vzhľad prehrávača (prehravac.js). Okno kozmickej lode z matnej ocele, za ním scéna, dole pult s textom.
    Rodina bez X nemá farby ocele (79z-x-ocel.css platí len s X), preto sú tu vlastné. Pohyb robí len element.animate (posun, otočenie, mierka, priehľadnosť). */
-.x-ukazky { --k1: #6A7385; --k2: #454C5B; --k3: #343A48; --k4: #B4BDCE; --kt: #F3F6FC; --km: #171B30; position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column;
+.x-ukazky { --k1: #41476F; --k2: #272B49; --k3: #1A1D36; --k4: #8790BD; --kt: #F3F6FC; --km: #171B30; position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column;
   padding: calc(9px + env(safe-area-inset-top, 0px)) calc(9px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(9px + env(safe-area-inset-left, 0px));
   background: linear-gradient(100deg, var(--k2), var(--k1) 22%, var(--k2) 48%, var(--k3) 78%, var(--k2)); color: var(--kt); overflow: hidden; overscroll-behavior: contain; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: 0; }
-html[data-rezim="mesacny"] .x-ukazky { --k1: #3F4656; --k2: #262B37; --k3: #181C26; --k4: #8993A8; --kt: #EDF1F9; --km: #0A0C16; }
+html[data-rezim="mesacny"] .x-ukazky { --k1: #2A2F52; --k2: #171A2F; --k3: #0E1020; --k4: #6C749F; --kt: #EDF1F9; --km: #0A0C16; }
 .x-ukazky::before { content: ''; position: absolute; inset: 0; opacity: .5; background: repeating-linear-gradient(0deg, #ffffff0d 0 1px, #00000012 1px 2px, transparent 2px 4px); pointer-events: none; }
 .x-ukazky-scena { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 26px 30px 22px 28px; background: var(--km); isolation: isolate; contain: strict; }
 .x-ukazky-ram { position: absolute; inset: 0; z-index: 50; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px #0A0C16, inset 0 0 0 5px var(--k3), inset 0 0 0 6.5px var(--k4), inset 0 0 46px #05070F99; }
@@ -16,7 +16,7 @@ html[data-rezim="mesacny"] .x-ukazky { --k1: #3F4656; --k2: #262B37; --k3: #181C
 .x-ukazky-pult::before { left: 12px; } .x-ukazky-pult::after { right: 12px; }
 .x-ukazky-pult p { grid-area: 1 / 1; margin: 0; font: 800 clamp(1.3rem, 2.4vmin + .85rem, 2.3rem)/1.16 var(--fd); text-align: center; text-wrap: balance; text-shadow: 0 1.5px 0 #0A0C16B3; }
 .x-ukazky-zavri { position: absolute; z-index: 60; top: calc(20px + env(safe-area-inset-top, 0px)); right: calc(20px + env(safe-area-inset-right, 0px)); display: grid; place-items: center; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #FFFFFF;
-  background: linear-gradient(150deg, #858EA1, #535B6C 45%, #343A48); box-shadow: 0 0 0 2px #0A0C16, 0 4px 0 #0A0C16, inset 0 1.5px 0 #D6DCE8; -webkit-tap-highlight-color: transparent; }
+  background: linear-gradient(150deg, #59608A, #353A5E 45%, #1A1D36); box-shadow: 0 0 0 2px #0A0C16, 0 4px 0 #0A0C16, inset 0 1.5px 0 #D6DCE8; -webkit-tap-highlight-color: transparent; }
 .x-ukazky-zavri::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
 .x-ukazky-zavri svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; }
 .x-ukazky-zavri:active { transform: translateY(3px); }

@@ -11,6 +11,9 @@ module.exports = (A, ok) => {
   ok('oceľ: bez animácií, rozmazania a filtrov', !/animation|@keyframes|backdrop-filter|filter:|transition/.test(bez));
   ok('oceľ: tesne pred 80-pokoj-bez-pohybu', /79z-x-ocel\.css\*\/\n\/\*@vloz styly\/80-pokoj-bez-pohybu\.css/.test(kostra));
   ok('oceľ: jeden vypínač a trieda už v hlave stránky', /^const X_VZHLAD = 'x-ocel';/m.test(x) && /classList\.add\('\$\{xVzhlad\}'\)/.test(hlava));
+  // filmy, načítanie a okienka v paneli majú vlastné farby kovu: predošlá svetlejšia sivá oceľ sa tam nesmie vrátiť
+  const stara = /#(454C5B|343A48|535B6C|858EA1|B4BDCE|262B37|181C26|323846|596275|8993A8|6A7385|4A5262|59617B)\b/, vlastne = ['ukazky/ukazky.css', 'ukazky/filmy.js', 'ukazky/filmy-2.js', 'ukazky/prehravac.js', 'zdroj/uvod-x.html', ...fs.readdirSync(path.join(__dirname, 'styly')).filter(f => /^79/.test(f)).map(f => 'zdroj/styly/' + f)];
+  ok('oceľ: nikde neostala predošlá svetlejšia', !vlastne.some(f => stara.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))), vlastne.filter(f => stara.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))));
   // kontrast textu na každej ploche, vo dne aj v noci (hodnoty z prvých dvoch blokov)
   const blok = z => { const i = css.indexOf(z), b = css.slice(i, css.indexOf('}', i)); return Object.fromEntries([...b.matchAll(/--([\w-]+): (#[0-9A-F]{6})/g)].map(m => [m[1], m[2]])); };
   const L = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, k = (a, b) => { const [m, n] = [L(a), L(b)].sort((p, q) => q - p); return (m + .05) / (n + .05); };

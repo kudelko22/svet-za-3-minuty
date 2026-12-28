@@ -1,6 +1,10 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.25: Cesta mesiaca pre všetkých (28. 12.); o Svetom X sa tu deťom nepíše, ten je za PIN-om v paneli rodiča
+  { v: 106, obr: () => ikn('mesiac'), n: 'Nová Cesta mesiaca', p: 'Každý mesiac cestuješ inou krajinou. V januári ťa čaká Ľadové kráľovstvo.' },
+  { v: 106, obr: () => ikn('hviezda'), n: 'Úlohy na dnes', p: 'Každý deň máš tri malé úlohy a každý týždeň tri väčšie. Ťukni na úlohu a si pri nej.' },
+  { v: 106, obr: () => mudra('radost'), n: 'Príbeh mesiaca', p: 'Na ceste sa postupne otvára príbeh s obrázkami. Má päť kapitol.' },
   // 5.19: Zvieromix v Dedinke, nové kresby a pohyby (26. 12.)
   { v: 105, obr: () => ikn('hviezda'), n: 'Hlavné hry', p: 'Lietajúca sova a Zvieromix sú teraz hore na veľkom obraze. Ťukni a hraj!' },
   { v: 105, obr: () => ikn('dedinka'), n: 'Dedinka ožila', p: 'Krtko sa schováva, hodiny sa točia a z kríka niekto kuká. V každom domčeku sa niečo deje.' },

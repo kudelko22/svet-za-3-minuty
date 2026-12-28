@@ -38,7 +38,7 @@
 .ux-n .ux-n-x { background-image: linear-gradient(#FFF3CC 18%, #E3B24C 52%, #A87A26 54%, #F2D084 84%); }
 @keyframes uxN { from { opacity: 0; transform: translateY(16px); } }
 /* svetlo beží po tenkej oceľovej koľajničke, kým sa appka pripravuje */
-.ux-cas { left: 50%; top: calc(var(--xy) + var(--x) * .53 + clamp(44px, calc(var(--x) * .14), 92px) * 1.15 + 14px); width: 132px; height: 3px; margin-left: -66px; border-radius: 2px; background: #3A4055; overflow: hidden; animation: osIn .3s .5s both; }
+.ux-cas { left: 50%; top: calc(var(--xy) + var(--x) * .53 + clamp(44px, calc(var(--x) * .14), 92px) * 1.15 + 14px); width: 132px; height: 3px; margin-left: -66px; border-radius: 2px; background: #353A5E; overflow: hidden; animation: osIn .3s .5s both; }
 .ux-cas i { left: 0; top: 0; width: 56px; height: 3px; background: linear-gradient(90deg, transparent, #FFE3A0, transparent); animation: uxCas 1.3s .5s ease-in-out 48 both; }
 @keyframes uxCas { from { transform: translateX(-56px); } to { transform: translateX(132px); } }
 /* odchod: kamera preletí stredom X do appky (rovnakých 0,5 s ako bez X) */
