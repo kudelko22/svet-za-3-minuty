@@ -22,8 +22,8 @@ const XPrechod = {
     let c = ''; for (const s of document.styleSheets) try { for (const r of s.cssRules) if (r.selectorText && r.selectorText.includes(':root') && !/x-ocel|svetomx/.test(r.selectorText)) c += r.cssText; } catch (e) { /* cudzí štýl */ }
     return `<style><![CDATA[${c}.dv-noc{display:inline}.dv-den{display:none}${tma ? ':root{--dv-okno:#2E2C66!important;--dv-svetlo:#39366F!important}.dv-noc{display:none!important}' : ''}]]></style>`;
   },
-  async obr(vn, box, w, h, st = '') { // vnútro SVG → plátno w × h
-    const g = 'stroke-linejoin="round" stroke-linecap="round" stroke="var(--ink,#2A2356)" stroke-width="2.2"', b = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-rezim="mesacny" viewBox="${box}" width="${w}" height="${h}">`;
+  async obr(vn, box, w, h, st = '', g = 'stroke-linejoin="round" stroke-linecap="round" stroke="var(--ink,#2A2356)" stroke-width="2.2"') { // vnútro SVG → plátno w × h
+    const b = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-rezim="mesacny" viewBox="${box}" width="${w}" height="${h}">`;
     const skus = async t => { const u = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' })), im = new Image(); im.src = u; try { await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); return c; } finally { setTimeout(() => URL.revokeObjectURL(u), 4000); } };
     try { return await skus(b + st + `<g ${g}>${vn}</g></svg>`); }
     catch (e) { const d = document.createElement('div'); d.innerHTML = `<svg>${vn}</svg>`; return skus(b + st + `<g ${g}>${new XMLSerializer().serializeToString(d.firstChild).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`); }
@@ -42,7 +42,7 @@ const XPrechod = {
   ziara(stop) { const c = document.createElement('canvas'), g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); c.width = c.height = 128; stop.forEach(([a, f]) => r.addColorStop(a, f)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; },
   sova(vzhlad, v, o) { XSova.skuska = vzhlad; try { return mudra(v, o).replace(/^<svg[^>]*>|<\/svg>$/g, ''); } finally { XSova.skuska = undefined; } },
   async priprav() {
-    const q = this.q, u = Math.min(this.W, this.H * .62), O = this.o = {}, stN = this.styl(0), stT = this.styl(1), R = dedinkaKresby.RAMCEK, NOVA = { perie: 'hviezdne', klobuk: 'koruna' };
+    const q = this.q, u = Math.min(this.W, this.H * .62), O = this.o = {}, stN = this.styl(0), stT = this.styl(1), R = dedinkaKresby.RAMCEK, NOVA = { perie: 'hviezdne', klobuk: 'koruna' }, BO = 'stroke-linejoin="round" stroke-linecap="round"'; // BO: krajina a obloha majú obrysy vlastné
     const kd = Math.min(3.2, this.kD() * 1.6 * q), dom = {}; for (const [n] of this.DED) if (!dom[n]) { const [x, y, w, h] = R[n]; dom[n] = [dedinkaVec(n, { x: 0, y: 0, s: 1, tien: false }), x - 14, y - 14, w + 28, h + 26, Math.min(kd, 330 / h)]; }
     dom['x-vzducholod'] = [dedinkaVec('x-vzducholod', { x: 0, y: 0, s: 1, tien: false }), ...(([x, y, w, h]) => [x - 6, y - 8, w + 12, h + 16])(R['x-vzducholod']), Math.min(kd, 2)];
     dom.smrek = [`<g stroke="none">${DedScena.smrek(0, 0, 60, dsNah(5))}</g>`, -60, -190, 120, 200, 1.8]; dom.strom = [`<g stroke="none">${DedScena.strom(0, 0, 60, 'dub', dsNah(9))}</g>`, -90, -170, 180, 180, 1.8];
@@ -54,15 +54,15 @@ const XPrechod = {
     const kus = s => { const e = uv.querySelector(s); return e ? e.innerHTML : ''; }, znak = SvetomX.znak(), wz = Math.round(Math.max(this.W * 1.18, this.H * .96) * q), tem = [T[0], T[9], T[23]].map(t => svg(t).replace('<svg ', '<svg width="320" height="180" '));
     const s4 = Math.round(Math.min(900, u * 1.02 * q)), sch = Math.round(s4 * .82);
     // každá úloha zvlášť: keď sa jedna nepodarí, premena beží bez nej
-    const L = [['kraj', () => this.obr(DedScena.krajina([]), '0 150 1400 500', Math.round(1400 * kr), Math.round(500 * kr), stN)],
-      ['nebo', () => this.obr(DedScena.nebo().replace(/^[\s\S]*?<svg[^>]*>|<\/svg><\/div>\s*$/g, ''), '0 90 1000 210', 1400, 294, stN)],
+    const L = [['kraj', () => this.obr(DedScena.krajina([]), '0 150 1400 500', Math.round(1400 * kr), Math.round(500 * kr), stN, BO)],
+      ['nebo', () => this.obr(DedScena.nebo().replace(/^[\s\S]*?<svg[^>]*>|<\/svg><\/div>\s*$/g, ''), '0 90 1000 210', 1400, 294, stN, BO)],
       ['dom', () => this.harok(dom, stN)], ['tma', async () => { const h = await this.harok(dom, stT); this.stmav(h.c, 'rgba(13,14,46,.62)'); return h; }], ['sovy', () => this.harok(sovy, '')],
-      ['p1', () => this.obr(kus('.ux-p1 svg') || xPierko(0, '#A48BFF', '#7A5AF8', '#E6DEFF'), kus('.ux-p1 svg') ? '0 0 120 520' : '0 0 64 64', 300, 1300)], ['p2', () => this.obr(kus('.ux-p2 svg') || xPierko(0, '#FFD766', '#F0A81E', '#FFF6D2'), kus('.ux-p2 svg') ? '0 0 120 520' : '0 0 64 64', 300, 1300)],
-      ['zem', () => this.obr(kus('.ux-zem svg'), '0 0 400 130', Math.min(2200, wz), Math.round(Math.min(2200, wz) * 130 / 400))],
+      ['p1', () => this.obr(kus('.ux-p1 svg') || xPierko(0, '#A48BFF', '#7A5AF8', '#E6DEFF'), kus('.ux-p1 svg') ? '0 0 120 520' : '0 0 64 64', 300, 1300, '', '')], ['p2', () => this.obr(kus('.ux-p2 svg') || xPierko(0, '#FFD766', '#F0A81E', '#FFF6D2'), kus('.ux-p2 svg') ? '0 0 120 520' : '0 0 64 64', 300, 1300, '', '')],
+      ['zem', () => this.obr(kus('.ux-zem svg'), '0 0 400 130', Math.min(2200, wz), Math.round(Math.min(2200, wz) * 130 / 400), '', '')],
       ['pierko', () => this.obr(xPierko(0, '#FFD766', '#F0A81E', '#FFF6D2').replace('<g transform="rotate(0 32 32)">', '<g stroke="#5A3A08">'), '18 -4 28 72', 168, 432)],
-      ['s1', () => this.obr(XMajak.kresba().replace(/^<svg[^>]*>|<\/svg>$/g, ''), '150 0 210 172', s4, sch)],
-      ['s2', () => this.obr(`<rect y="-200" width="1400" height="900" fill="#241F5E" stroke="none"/>${DedScena.krajina([])}`, '560 118 270 221', s4, sch, stN)],
-      ['s3', () => this.obr(`<rect width="320" height="262" fill="#221A5E" stroke="none"/>${xNebo(320, 262, 9, 46)}`, '0 0 320 262', s4, sch)],
+      ['s1', () => this.obr(XMajak.kresba().replace('<svg ', '<svg width="360" height="170" '), '150 0 210 172', s4, sch, '', BO)],
+      ['s2', () => this.obr(`<rect y="-200" width="1400" height="900" fill="#241F5E" stroke="none"/>${DedScena.krajina([])}`, '560 118 270 221', s4, sch, stN, BO)],
+      ['s3', () => this.obr(`<rect width="320" height="262" fill="#221A5E" stroke="none"/>${xNebo(320, 262, 9, 46)}`, '0 0 320 262', s4, sch, '', BO)],
       ...tem.map((t, i) => ['tema' + i, () => this.obr(t, '0 0 320 180', 480, 270, stN)])];
     for (const [n, f] of L) { try { O[n] = await f(); } catch (e) { SvetomX.chyba('prechod, kresba ' + n, e); } if (!this.el) return; await new Promise(r => setTimeout(r)); }
     if (O.sovy) { O.sovyT = { m: O.sovy.m, c: this.stmav(this.kopia(O.sovy.c), 'rgba(9,10,32,.82)') }; }
@@ -224,7 +224,7 @@ const XPrechod = {
     const my = zy - m * .47, d = P(10900, 11560), dos = P(11560, 11800), st = Math.sin(dos * Math.PI) * .13 * (1 - dos * .4); const kr = P(11560, 12200); if (kr > 0 && kr < 1) { g.globalAlpha = (1 - kr) * .9; g.strokeStyle = '#FFE3A0'; g.lineWidth = u * .012 * (1 - kr) + 1; g.beginPath(); g.ellipse(S, zy + u * .015, u * .7 * M.o(kr), u * .09 * M.o(kr), 0, 0, 6.3); g.stroke(); g.globalAlpha = 1; }
     this.sv(O.fi, S, my, m * .95, .5 * al);
     if (d < 1) { const e = M.o(d), x = S + (1 - e) * u * .5, y = my - (1 - e) * H * .75; this.stopa(this.b5, t, 14, 10900); this.mu(O.sovy, 'n' + this.let(t, 1 - d * .25), x, y, m * M.l(1.25, 1, e), 1, -.25 * (1 - e)); }
-    else { const n = t < 12250 ? 'nova' : 'oslava', q = Math.max(0, 1 - Math.abs(t - 12250) / 100) * .06, sk = t > 12250 ? Math.sin(P(12250, 12600) * Math.PI) * m * .1 : 0; this.mu(O.sovy, n, S, my - sk + st * m * .5, m, 1, 0, 1 + st * .6 + q, 1 - st - q); }
+    else { const n = t < 12250 ? 'nova' : 'oslava', q = Math.max(0, 1 - Math.abs(t - 12250) / 100) * .06, sk = t > 12250 ? Math.sin(P(12250, 12600) * Math.PI) * m * .1 : 0; this.mu(O.sovy, n, S, my - sk + (n === 'oslava' ? m * .035 : 0) + st * m * .5, m, 1, 0, 1 + st * .6 + q, 1 - st - q); }
     { const r = M.nah(66), p = P(11560, 12500); if (p > 0 && p < 1) { for (let i = 0; i < 16; i++) { const a = -Math.PI * r(), v = u * (.2 + r() * .5) * M.o(p), Rr = u * .022 * (1 - p) * (.5 + r()); g.globalAlpha = 1 - p; g.drawImage(O.isk, S + Math.cos(a) * v - Rr, zy + Math.sin(a) * v * .7 - Rr, 2 * Rr, 2 * Rr); } g.globalAlpha = 1; } }
   },
   kresli(t) {
@@ -255,9 +255,11 @@ const XPrechod = {
     if (this.el !== el) return; if (!this.o || !this.o.isk || !this.o.sovy) { this.zavri(); return; } // bez kresieb sa nič neukazuje
     SvetomX.prechodVidel(); // videla ho, aj keby ho preskočila alebo zavrela appku
     if (this.koniec) { this.kresli(this.KON); return; } // Preskočiť už počas prípravy
-    for (const t of [1500, 4300, 6900, 8700, 10100, 11700]) this.kresli(t); this.snim = null; this.kresli(0); // kresby sa raz vopred nahrajú do grafiky
-    await new Promise(r => setTimeout(r, 60)); if (this.el !== el || this.koniec) { if (this.el === el) this.kresli(this.KON); return; }
-    el.classList.add('x-prechod-ide'); if (!this.pohyb() || !el.animate) return this.pokojna(); this.dom(); this.t0 = performance.now(); XHudba.hraj(this.t0); this.pom = []; this.tik(this.t0);
+    // kresby sa vopred raz ukážu grafike (plátno je takmer priehľadné) a hodiny sa spustia, až keď idú snímky pokojne, najneskôr po 1,5 s
+    const sn = () => new Promise(r => { let h = 0; const f = () => { if (!h) { h = 1; r(performance.now()); } }; requestAnimationFrame(f); setTimeout(f, 400); }), od = performance.now(), stale = () => this.el === el && !this.koniec;
+    for (const t of [1500, 4300, 6900, 8700, 10100, 11700]) { if (stale()) this.kresli(t); await sn(); } if (stale()) { this.snim = null; this.kresli(0); el.classList.add('x-prechod-ide'); if (this.pohyb() && el.animate) { this.dom(); this.anim.forEach(a => a.pause()); } } for (let p = await sn(), n = 0; stale() && n < 4 && p - od < 1500;) { const x = await sn(); n = x - p < 40 ? n + 1 : 0; p = x; }
+    if (this.el !== el || this.koniec) { if (this.el === el) this.kresli(this.KON); return; }
+    el.classList.add('x-prechod-hra'); if (!this.pohyb()) return this.pokojna(); if (!el.animate) return this.naKoniec(); this.t0 = performance.now(); this.anim.forEach(a => a.play()); XHudba.hraj(this.t0); this.pom = []; this.tik(this.t0);
   },
   // miesto pristátia: S stred, zy vrch zemegule, m výška Múdrej, u mierka stavieb okolo
   pris() { const { W, H, naS } = this, u = naS ? Math.min(W * .46, H * .9) : Math.min(W, H * .62); return { u, S: naS ? W * .73 : W / 2, zy: H * (naS ? .78 : .73), m: u * (naS ? .56 : .58) }; },
@@ -273,16 +275,17 @@ const XPrechod = {
     const q = s => [...this.el.querySelectorAll(s)], A = (e, kf, od, dl, ea = 'cubic-bezier(.2,.8,.3,1)') => { if (e) this.anim.push(e.animate(kf, { delay: od, duration: dl, easing: ea, fill: 'both' })); };
     A(q('.x-prechod-logo')[0], [{ opacity: 0, transform: 'translateY(14px) scale(.94)' }, { opacity: 1, transform: 'none' }], 11150, 420); A(q('.x-prechod-s')[0], [{ clipPath: 'inset(-20% -5% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% 105%)' }], 11620, 520, 'ease-in-out'); A(q('.x-prechod-ti')[0], [{ clipPath: 'inset(-20% 105% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)' }], 11620, 520, 'ease-in-out');
     A(q('.x-prechod-x')[0], [{ opacity: 0, transform: 'scale(2.6) rotate(70deg)' }, { opacity: 1, transform: 'none' }], 11980, 460, 'cubic-bezier(.3,1.35,.5,1)');
-    const n = q('.x-prechod-mena li'), kr = Math.min(260, 620 / Math.max(1, n.length)); n.forEach((li, i) => { const od = 12150 + i * kr, b = li.firstChild; A(b, [{ clipPath: 'inset(-30% 105% -30% -5%)' }, { clipPath: 'inset(-30% -5% -30% -5%)' }], od, 480, 'ease-in-out'); A(li.lastChild, [{ opacity: 0, left: '0%' }, { opacity: 1, left: '10%', offset: .12 }, { opacity: 1, left: '92%', offset: .88 }, { opacity: 0, left: '100%' }], od, 480, 'ease-in-out'); });
+    const n = q('.x-prechod-mena li'), kr = Math.min(240, 520 / Math.max(1, n.length)); n.forEach((li, i) => { const od = 12150 + i * kr, b = li.firstChild; A(b, [{ clipPath: 'inset(-30% 105% -30% -5%)' }, { clipPath: 'inset(-30% -5% -30% -5%)' }], od, 480, 'ease-in-out'); A(li.lastChild, [{ opacity: 0, left: '0%' }, { opacity: 1, left: '10%', offset: .12 }, { opacity: 1, left: '92%', offset: .88 }, { opacity: 0, left: '100%' }], od, 480, 'ease-in-out'); });
     A(q('.x-prechod-ok')[0], [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 12600, 380);
   },
-  // pri obmedzení pohybu: štyri pokojné obrazy, medzi nimi len pomalé prelínanie
+  // pri obmedzení pohybu: päť pokojných obrazov v rytme hudby, medzi nimi len pomalé prelínanie
   async pokojna() {
-    const el = this.el; for (const t of [1800, 4650, 7000, 10600, this.KON]) { if (this.el !== el || this.koniec) return; const c = this.cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t === 1800 ? 1 : 500, fill: 'forwards' }); await c.finished.catch(() => {}); if (this.el !== el || this.koniec) { c.cancel(); return; } this.kresli(t); this.cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, fill: 'forwards' }); c.cancel(); if (t === this.KON) break; await new Promise(r => setTimeout(r, 2300)); } this.dohrane();
+    const el = this.el, tu = () => this.el === el && !this.koniec, cak = ms => new Promise(r => setTimeout(r, Math.max(0, ms))), t0 = this.t0 = performance.now(), pr = (o, d) => this.cv.animate({ opacity: o }, { duration: d, fill: 'forwards' }); el.classList.add('x-prechod-pokoj'); XHudba.hraj(t0);
+    for (const [od, t] of [[0, 1800], [2950, 4650], [5400, 7000], [7950, 10350], [11000, this.KON]]) { await cak(t0 + od - performance.now()); if (!tu()) return; if (od) { pr([1, 0], 450); await cak(460); if (!tu()) return; } this.kresli(t); pr([0, 1], 600); } await cak(700); if (tu()) this.dohrane();
   },
   dohrane() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); this.kresli(this.KON); this.hotove(); },
   naKoniec() { if (this.koniec || !this.el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.35); this.anim.forEach(a => { try { a.finish(); } catch (e) { /* nič */ } }); this.kresli(this.KON); this.hotove(); },
-  hotove() { this.el.classList.add('x-prechod-ide', 'x-prechod-hot'); try { this.cv.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nič */ } const b = this.el.querySelector('[data-xp-ok]'); if (b) b.focus({ preventScroll: true }); },
+  hotove() { this.el.classList.add('x-prechod-ide', 'x-prechod-hra', 'x-prechod-hot'); try { this.cv.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nič */ } const b = this.el.querySelector('[data-xp-ok]'); if (b) b.focus({ preventScroll: true }); },
   stoj(ms) { cancelAnimationFrame(this.raf); this.koniec = true; if (!this.anim.length) this.dom(); this.anim.forEach(a => { a.pause(); a.currentTime = ms; }); this.kresli(ms); }, // len na skúšku a pás snímok
   zavri() {
     const el = this.el; if (!el) return; this.koniec = true; cancelAnimationFrame(this.raf); XHudba.stop(.6); document.removeEventListener('keydown', this.kl, true); removeEventListener('resize', this.vel); document.removeEventListener('visibilitychange', this.skr); document.documentElement.classList.remove('x-prechod-bezi'); el.classList.add('pryc');
@@ -340,10 +343,10 @@ const XHudba = {
   hlas() { return Zvuk.on ? (Rezim.tmavy() ? .55 : .85) : 0; },
   odomkni() { try { if (!Zvuk.on || typeof window === 'undefined') return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!this.c) this.c = new C(); if (this.c.state !== 'running') { const p = this.c.resume(); if (p) p.catch(() => {}); } } catch (e) { this.c = null; } },
   nachystaj() { this.odomkni(); try { if (this.c && !this.vst) { this.von = this.c.createGain(); this.von.gain.value = this.hlas(); this.von.connect(this.c.destination); this.vst = this.retaz(this.c, this.von); } } catch (e) { this.vst = null; } },
-  hraj(t0) { this.t0 = t0; this.noty = this.rozpis(); this.i = 0; clearInterval(this.cas); if (!Zvuk.on) return; this.cas = setInterval(() => this.krok(), 200); this.krok(); },
+  hraj(t0) { this.t0 = t0; this.noty = this.rozpis(); this.i = 0; clearInterval(this.cas); if (!Zvuk.on) return; this.cas = setInterval(() => this.krok(), 90); this.krok(); },
   krok() {
     const t = (performance.now() - this.t0) / 1000; if (t > 14 || !this.noty) { clearInterval(this.cas); return; } if (this.c && !this.vst) this.nachystaj(); const hra = this.vst && this.c.state === 'running';
-    while (this.i < this.noty.length && this.noty[this.i][0] < t + 1.1) { const n = this.noty[this.i]; if (!hra) { if (n[0] > t) return; this.i++; continue; } this.i++; if (n[0] < t - .06) continue; try { this.zahraj(this.c, this.vst, n, this.c.currentTime + Math.max(.01, n[0] - t)); } catch (e) { /* tón sa vynechá */ } }
+    let q = 0; while (q < 6 && this.i < this.noty.length && this.noty[this.i][0] < t + 1.1) { const n = this.noty[this.i]; if (!hra) { if (n[0] > t) return; this.i++; continue; } this.i++; if (n[0] < t - .06) continue; q++; try { this.zahraj(this.c, this.vst, n, this.c.currentTime + Math.max(.01, n[0] - t)); } catch (e) { /* tón sa vynechá */ } }
   },
   stop(s = .4) { clearInterval(this.cas); this.noty = null; const c = this.c, v = this.von; this.c = this.vst = this.von = null; if (!c) return; try { if (v) { v.gain.setValueAtTime(v.gain.value, c.currentTime); v.gain.linearRampToValueAtTime(0, c.currentTime + s); } setTimeout(() => { try { c.close(); } catch (e) { /* zavretý */ } }, s * 1000 + 80); } catch (e) { /* nič */ } },
 };

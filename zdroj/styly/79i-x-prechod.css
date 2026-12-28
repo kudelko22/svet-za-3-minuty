@@ -4,11 +4,11 @@
 .x-prechod { outline: none; position: fixed; inset: 0; z-index: 120; overflow: hidden; background: #05060D; color: #F3F6FC; touch-action: none; user-select: none; -webkit-user-select: none; animation: xPrechodIn .3s ease-out both; }
 @keyframes xPrechodIn { from { opacity: 0; } }
 .x-prechod.pryc { opacity: 0; transition: opacity .4s ease-in; pointer-events: none; }
-.x-prechod-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.x-prechod-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .01; }
 .x-prechod-ide .x-prechod-c { opacity: 1; }
 /* kým sa kresby pripravujú, v tme už tlie svetlo pierka */
 .x-prechod-zar { position: absolute; left: 50%; top: 14%; width: 220px; height: 220px; margin: -110px; background: radial-gradient(closest-side, rgba(255, 214, 120, .5), rgba(226, 150, 60, .14) 50%, transparent); animation: xPrechodZar 1.5s ease-out both; }
-.x-prechod-ide .x-prechod-zar { opacity: 0; animation: none; transition: opacity .3s; }
+.x-prechod-hra .x-prechod-zar { opacity: 0; animation: none; transition: opacity .3s; }
 @keyframes xPrechodZar { from { opacity: 0; transform: translateY(-90px) scale(.4); } }
 .x-prechod-pr { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); min-width: 48px; min-height: 48px; padding: 0 18px; border: 1.5px solid rgba(180, 189, 206, .5); border-radius: 14px; background: rgba(24, 28, 44, .72); font: 700 1rem/1 var(--fd); color: #EDF1F9; }
 .x-prechod-hot .x-prechod-pr { display: none; }
@@ -16,9 +16,10 @@
 /* záver: logo prejde z obyčajného nápisu na titán, mená sa napíšu zlatom */
 .x-prechod-kon { visibility: hidden; }
 .x-prechod-ide .x-prechod-kon { visibility: visible; }
+.x-prechod-pokoj:not(.x-prechod-hot) .x-prechod-kon { visibility: hidden; }
 .x-prechod-k { position: absolute; left: 0; right: 0; top: 11%; display: grid; justify-items: center; gap: 1.6vh; padding: 0 20px; pointer-events: none; --lg: clamp(52px, min(17vw, 11vh), 128px); }
 .x-prechod-logo { position: relative; display: flex; align-items: center; gap: .1em; font: 800 var(--lg)/1.15 var(--fd); }
-.x-prechod-s { color: #FFFDF8; }
+.x-prechod-s { line-height: 1.3; color: #FFFDF8; }
 .x-prechod-ti { position: absolute; left: 0; top: 0; color: transparent; background: linear-gradient(#FFFFFF 18%, #B9C1D3 52%, #7F889E 54%, #D5DBE8 84%); -webkit-background-clip: text; background-clip: text; }
 .x-prechod-x { flex: none; width: 1.3em; height: 1.3em; }
 .x-prechod-x .x-znak { display: block; width: 100%; height: 100%; --xo: #120F33 !important; }
