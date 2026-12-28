@@ -27,7 +27,7 @@
 .ux-p > i { inset: 0; will-change: transform; animation: uxP .62s cubic-bezier(.12, .82, .26, 1) both; }
 .ux-p2 > i { animation-delay: .08s; }
 @keyframes uxP { from { opacity: .25; transform: translateY(-46%) scale(1.25); } 45% { opacity: 1; } }
-.ux-ziara { left: calc(var(--x) * -.62); top: calc(var(--x) * -.62); width: calc(var(--x) * 1.24); height: calc(var(--x) * 1.24); background: radial-gradient(closest-side, rgba(255, 226, 160, .5), rgba(150, 116, 255, .26) 38%, transparent); animation: uxZiara .6s .34s ease-out both, uxDych 3.2s 1s ease-in-out infinite; }
+.ux-ziara { left: calc(var(--x) * -.62); top: calc(var(--x) * -.62); width: calc(var(--x) * 1.24); height: calc(var(--x) * 1.24); background: radial-gradient(closest-side, rgba(255, 226, 160, .5), rgba(150, 116, 255, .26) 38%, transparent); animation: uxZiara .6s .34s ease-out both, uxDych 3.2s 1s ease-in-out 20; }
 @keyframes uxZiara { from { opacity: 0; transform: scale(.3); } }
 @keyframes uxDych { 50% { opacity: .62; } }
 .ux-iskra { left: calc(var(--x) * -.14); top: calc(var(--x) * -.14); width: calc(var(--x) * .28); height: calc(var(--x) * .28); animation: uxIskra .5s .42s cubic-bezier(.2, 1.4, .4, 1) both; }
@@ -39,7 +39,7 @@
 @keyframes uxN { from { opacity: 0; transform: translateY(16px); } }
 /* svetlo beží po tenkej oceľovej koľajničke, kým sa appka pripravuje */
 .ux-cas { left: 50%; top: calc(var(--xy) + var(--x) * .53 + clamp(44px, calc(var(--x) * .14), 92px) * 1.15 + 14px); width: 132px; height: 3px; margin-left: -66px; border-radius: 2px; background: #3A4055; overflow: hidden; animation: osIn .3s .5s both; }
-.ux-cas i { left: 0; top: 0; width: 56px; height: 3px; background: linear-gradient(90deg, transparent, #FFE3A0, transparent); animation: uxCas 1.3s .5s ease-in-out infinite both; }
+.ux-cas i { left: 0; top: 0; width: 56px; height: 3px; background: linear-gradient(90deg, transparent, #FFE3A0, transparent); animation: uxCas 1.3s .5s ease-in-out 48 both; }
 @keyframes uxCas { from { transform: translateX(-56px); } to { transform: translateX(132px); } }
 /* odchod: kamera preletí stredom X do appky (rovnakých 0,5 s ako bez X) */
 [data-svetomx] .uvod.pryc { animation: uxPryc .5s linear forwards; }
