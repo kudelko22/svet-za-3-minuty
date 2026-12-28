@@ -1,1 +1,36 @@
-/* Svetom X: štýly časti prechod. Triedy začínajú .x-prechod- (zmluva.md). Bez :has(…) > *, stály pohyb len Múdra a jemné veci v Dedinke. */
+/* Svetom X: premena zo Svetom na Svetom X (47-x-prechod.js). Obraz je plátno, tu je len jeho okno, tlačidlá a záver s logom a menami. */
+.x-prechod-bezi, .x-prechod-bezi body { overflow: hidden; }
+.x-prechod-bezi :is(#main, #top, #nav, #dz-sova, .blobs) { visibility: hidden !important; }
+.x-prechod { outline: none; position: fixed; inset: 0; z-index: 120; overflow: hidden; background: #05060D; color: #F3F6FC; touch-action: none; user-select: none; -webkit-user-select: none; animation: xPrechodIn .3s ease-out both; }
+@keyframes xPrechodIn { from { opacity: 0; } }
+.x-prechod.pryc { opacity: 0; transition: opacity .4s ease-in; pointer-events: none; }
+.x-prechod-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.x-prechod-ide .x-prechod-c { opacity: 1; }
+/* kým sa kresby pripravujú, v tme už tlie svetlo pierka */
+.x-prechod-zar { position: absolute; left: 50%; top: 14%; width: 220px; height: 220px; margin: -110px; background: radial-gradient(closest-side, rgba(255, 214, 120, .5), rgba(226, 150, 60, .14) 50%, transparent); animation: xPrechodZar 1.5s ease-out both; }
+.x-prechod-ide .x-prechod-zar { opacity: 0; animation: none; transition: opacity .3s; }
+@keyframes xPrechodZar { from { opacity: 0; transform: translateY(-90px) scale(.4); } }
+.x-prechod-pr { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); min-width: 48px; min-height: 48px; padding: 0 18px; border: 1.5px solid rgba(180, 189, 206, .5); border-radius: 14px; background: rgba(24, 28, 44, .72); font: 700 1rem/1 var(--fd); color: #EDF1F9; }
+.x-prechod-hot .x-prechod-pr { display: none; }
+.x-prechod :is(.x-prechod-pr, .x-prechod-ok):focus-visible { outline: 3px solid #C3B5FF; outline-offset: 3px; }
+/* záver: logo prejde z obyčajného nápisu na titán, mená sa napíšu zlatom */
+.x-prechod-kon { visibility: hidden; }
+.x-prechod-ide .x-prechod-kon { visibility: visible; }
+.x-prechod-k { position: absolute; left: 0; right: 0; top: 11%; display: grid; justify-items: center; gap: 1.6vh; padding: 0 20px; pointer-events: none; --lg: clamp(52px, min(17vw, 11vh), 128px); }
+.x-prechod-logo { position: relative; display: flex; align-items: center; gap: .1em; font: 800 var(--lg)/1.15 var(--fd); }
+.x-prechod-s { color: #FFFDF8; }
+.x-prechod-ti { position: absolute; left: 0; top: 0; color: transparent; background: linear-gradient(#FFFFFF 18%, #B9C1D3 52%, #7F889E 54%, #D5DBE8 84%); -webkit-background-clip: text; background-clip: text; }
+.x-prechod-x { flex: none; width: 1.3em; height: 1.3em; }
+.x-prechod-x .x-znak { display: block; width: 100%; height: 100%; --xo: #120F33 !important; }
+.x-prechod-mena { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .7em; max-width: 940px; margin: 0; padding: 0; list-style: none; font: 800 clamp(26px, min(calc(88vw / var(--dl) * 1.45), 11vw, 6.4vh), 64px)/1.25 var(--fd); }
+.x-prechod-mena.vela { font-size: clamp(22px, min(calc(88vw / var(--dl) * 1.2), 7.4vw, 4.2vh), 44px); }
+.x-prechod-mena li { position: relative; max-width: 100%; }
+.x-prechod-mena b { display: block; padding: 0 .08em; font-weight: 800; overflow-wrap: anywhere; color: transparent; background: linear-gradient(100deg, #FFC533, #FFF3C8 40%, #F0B43A 72%, #FFE08A); -webkit-background-clip: text; background-clip: text; }
+.x-prechod-mena i { position: absolute; left: 0; top: 50%; width: 34px; height: 34px; margin: -17px; opacity: 0; background: radial-gradient(closest-side, #fff, rgba(255, 222, 140, .7) 30%, transparent); }
+.x-prechod-ok { position: absolute; left: 50%; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); translate: -50% 0; min-height: 56px; padding: 0 30px; border: 1.5px solid #F2D084; border-radius: 16px; background: linear-gradient(#EBC063, #D3A443); box-shadow: 0 6px 18px rgba(4, 5, 14, .5); font: 800 1.15rem/1 var(--fd); color: #231A08; white-space: nowrap; }
+@media (min-aspect-ratio: 115/100) {
+  .x-prechod-k { right: 46%; top: 50%; translate: 0 -62%; --lg: clamp(44px, min(9.6vw, 24vh), 132px); }
+  .x-prechod-mena { font-size: clamp(22px, min(calc(48vw / var(--dl) * 1.45), 6vw, 12vh), 64px); } .x-prechod-mena.vela { font-size: clamp(18px, min(calc(48vw / var(--dl) * 1.2), 3.6vw, 8vh), 40px); }
+  .x-prechod-ok { left: 27%; bottom: 7vh; min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .x-prechod, .x-prechod-zar { animation: none; } }
