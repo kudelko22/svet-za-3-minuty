@@ -1,13 +1,13 @@
-/* Svetom X: načítacia obrazovka rodiny s X (vnútro zdroj/uvod-x.html). Vidno ju len pri html[data-svetomx], ktoré nastaví krátky skript v hlave
-   stránky z pamäte zariadenia ešte pred vykreslením (zdroj/zostav.js). Bez X je skrytá a dnešné načítanie sa nemení.
+/* Svetom X: načítacia obrazovka rodiny s X (vnútro zdroj/uvod-x.html). Vidno ju len pri html.x-ocel, ktoré nastaví krátky skript v hlave
+   stránky z pamäte zariadenia ešte pred vykreslením (zdroj/zostav.js). Bez X a v pôvodnom vzhľade je skrytá a dnešné načítanie sa nemení.
    Hlboký vesmír, matná oceľová zemeguľa a dve oceľové pierka, ktoré sa skrížia do veľkého X; pri otvorení appky kamera preletí stredom X.
    Čas načítania nemení: rovnaký prvok, rovnaké trvanie (Uvod.skontroluj a Uvod.skry). Kým sa číta kód appky, hlavné vlákno stojí, preto sa hýbe
    len transform a opacity na celých vrstvách. Úvod je hotový do 0,9 s, odchod do 0,5 s. */
 .uvod-x { display: none; }
-[data-svetomx] .uvod { background: #0A0C16; --text: #F3F6FC; --muted: #AEB7C9; --x: min(112vw, 60vh); --xy: 37%; }
-[data-svetomx] .uvod-in { left: 0; top: 0; width: 100%; height: 100%; }
-[data-svetomx] .uvod-in > :not(.uvod-x, .uvod-stav) { display: none; }
-[data-svetomx] .uvod .uvod-x { display: block; inset: 0; overflow: hidden; font-style: normal; background: radial-gradient(90% 60% at 22% 18%, rgba(106, 76, 214, .34), transparent 70%), radial-gradient(80% 50% at 86% 52%, rgba(214, 150, 74, .13), transparent 70%), linear-gradient(#0D1024, #0A0C16 45%, #141832); }
+.x-ocel .uvod { background: #0A0C16; --text: #F3F6FC; --muted: #AEB7C9; --x: min(112vw, 60vh); --xy: 37%; }
+.x-ocel .uvod-in { left: 0; top: 0; width: 100%; height: 100%; }
+.x-ocel .uvod-in > :not(.uvod-x, .uvod-stav) { display: none; }
+.x-ocel .uvod .uvod-x { display: block; inset: 0; overflow: hidden; font-style: normal; background: radial-gradient(90% 60% at 22% 18%, rgba(106, 76, 214, .34), transparent 70%), radial-gradient(80% 50% at 86% 52%, rgba(214, 150, 74, .13), transparent 70%), linear-gradient(#0D1024, #0A0C16 45%, #141832); }
 .uvod-x i { position: absolute; display: block; font-style: normal; }
 .uvod-x svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* hviezdy v dvoch hĺbkach, kamera ide pomaly dopredu */
@@ -42,8 +42,8 @@
 .ux-cas i { left: 0; top: 0; width: 56px; height: 3px; background: linear-gradient(90deg, transparent, #FFE3A0, transparent); animation: uxCas 1.3s .5s ease-in-out 48 both; }
 @keyframes uxCas { from { transform: translateX(-56px); } to { transform: translateX(132px); } }
 /* odchod: kamera preletí stredom X do appky (rovnakých 0,5 s ako bez X) */
-[data-svetomx] .uvod.pryc { animation: uxPryc .5s linear forwards; }
-[data-svetomx] .uvod.pryc .uvod-in { transform: none; transition: none; }
+.x-ocel .uvod.pryc { animation: uxPryc .5s linear forwards; }
+.x-ocel .uvod.pryc .uvod-in { transform: none; transition: none; }
 @keyframes uxPryc { 30% { opacity: 1; } 100% { opacity: 0; } }
 .uvod.pryc .ux-x { animation: uxPrelet .5s cubic-bezier(.6, 0, .9, .5) forwards; }
 @keyframes uxPrelet { to { transform: scale(5.5) rotate(10deg); } }
@@ -54,10 +54,10 @@
 /* rovnaký obraz pri načítaní po prihlásení (Uvod.scena): už bez príletu, so stavom dole; keď pod úvodom čaká on, úvod sa len rozplynie */
 .uvod.v-appke :is(.ux-p > i, .ux-zem, .ux-usvit, .ux-iskra, .ux-n) { animation: none; }
 body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: none; }
-[data-svetomx] .uvod-stav { left: 0; width: 100%; top: calc(var(--xy) + var(--x) * .53 + clamp(44px, calc(var(--x) * .14), 92px) * 1.15 + 30px); color: var(--muted); font-style: normal; }
+.x-ocel .uvod-stav { left: 0; width: 100%; top: calc(var(--xy) + var(--x) * .53 + clamp(44px, calc(var(--x) * .14), 92px) * 1.15 + 30px); color: var(--muted); font-style: normal; }
 /* appka sa nestiahla celá: hláška musí byť čitateľná */
-[data-svetomx] .uvod.nejde :is(.ux-n, .ux-cas) { display: none !important; }
-[data-svetomx] .uvod.nejde { --x: min(60vw, 34vh); --xy: 28%; }
-[data-svetomx] .uvod-chyba { z-index: 1; top: calc(28% + min(60vw, 34vh) * .62 + 12px); }
-@media (max-height: 520px) { [data-svetomx] .uvod { --x: 58vh; --xy: 36%; } .ux-n { top: 69%; } .ux-cas { top: 86.500%; } .ux-zem { height: 12vh; } [data-svetomx] .uvod-stav { top: 90%; } [data-svetomx] .uvod.nejde { --x: 34vh; --xy: 22%; } [data-svetomx] .uvod-chyba { top: 46%; } }
+.x-ocel .uvod.nejde :is(.ux-n, .ux-cas) { display: none !important; }
+.x-ocel .uvod.nejde { --x: min(60vw, 34vh); --xy: 28%; }
+.x-ocel .uvod-chyba { z-index: 1; top: calc(28% + min(60vw, 34vh) * .62 + 12px); }
+@media (max-height: 520px) { .x-ocel .uvod { --x: 58vh; --xy: 36%; } .ux-n { top: 69%; } .ux-cas { top: 86.500%; } .ux-zem { height: 12vh; } .x-ocel .uvod-stav { top: 90%; } .x-ocel .uvod.nejde { --x: 34vh; --xy: 22%; } .x-ocel .uvod-chyba { top: 46%; } }
 @media (prefers-reduced-motion: reduce) { .uvod-x i, .uvod.pryc .uvod-x i { animation: none !important; } }

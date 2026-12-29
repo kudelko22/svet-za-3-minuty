@@ -366,7 +366,7 @@ const XZvuk = {
   vopred() { if (this.hot || !Zvuk.on || typeof AudioBuffer !== 'function') return; this.hot = 1; const R = ZvukDielna.R, rad = Object.keys(R).filter(n => /^x-/.test(n)).flatMap(n => Array.from({ length: R[n].v }, (_, k) => [n, k])), pokoj = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 60), dalej = () => { if (XPrechod.bezi) { setTimeout(dalej, 1500); return; } const x = rad.shift(); if (!x) return; try { const z = R[x[0]]; if (!z.bufy[x[1]]) { const d = ZvukDielna.kresli(...x), b = new AudioBuffer({ length: d.length, sampleRate: ZvukDielna.SR, numberOfChannels: 1 }); b.getChannelData(0).set(d); z.bufy[x[1]] = b; } } catch (e) { return; } pokoj(dalej); }; pokoj(dalej); },
   // úvodný zvuk: až keď načítacia obrazovka odchádza (štart nezdrží); keď ho prehliadač nepustí, zaznie pri prvom ťuknutí
   uvod() {
-    const u = document.getElementById('uvod'); if (!u || !document.documentElement.dataset.svetomx || !Zvuk.on || typeof MutationObserver !== 'function') return;
+    const u = document.getElementById('uvod'); if (!u || !document.documentElement.classList.contains('x-ocel') || !Zvuk.on || typeof MutationObserver !== 'function') return;
     const mo = new MutationObserver(() => { if (!u.classList.contains('pryc')) return; mo.disconnect(); setTimeout(() => this.uvodHraj(), 40); }); mo.observe(u, { attributes: true, attributeFilter: ['class'] });
   },
   async uvodHraj() {

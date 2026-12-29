@@ -1,9 +1,9 @@
-/* Svetom X (5.25): panel rodiča pre rodinu s X, „riadiaca kabína“ z matnej ocele. Štýly: 79l-x-panel.css (len s triedou .x-ocel).
-   Kreslí sa len vtedy, keď rodina má platné X a zapnutý vzhľad (XRodic.novy()); inak ostáva panel z rodic-panel.js a stránka z 48-x-rodic.js.
+/* Svetom X (5.25): panel rodiča pre rodinu s X, „riadiaca kabína“ z matnej ocele. Štýly: 79l-x-panel.css (len s html[data-svetomx], v oceli aj v pôvodnom vzhľade).
+   Kreslí sa len vtedy, keď rodina má platné X (XRodic.novy()); inak ostáva panel z rodic-panel.js a stránka z 48-x-rodic.js.
    Klikania (data-rp-*, data-pr-*), PIN, texty zákona, priatelia a strom sú spoločné, tu je len nové rozloženie.
    Reč tvarov: doska = jeden kus ocele so švami, displej = zapustený údaj, kláves = vystúpené tlačidlo. Nič sa nehýbe samo.
    Údaje sú len tie, ktoré appka má: dni učenia (dni), deň posledného prebratia témy (kedy), prebraté témy (done), chyby, hviezdy spolu, veci X (XVeci). */
-XRodic.novy = () => !!X_VZHLAD && SvetomX.ma();
+XRodic.novy = () => SvetomX.ma();
 const XPanel = {
   deti: () => (window.Cloud && window.Cloud.deti) || [],
   // ---------- údaje ----------
@@ -102,7 +102,7 @@ const XPanel = {
       <section class="rd-blok"><h2 class="rd-h">Deti</h2>${deti.map(d => `<div class="rx-clovek">${n.dieta(d)}${rp.potvrd === d.id ? '' : `${n.hnitie(d, true)}<button type="button" class="rd-riadok" data-rp-dieta="${esc(d.id)}"><span class="rd-t">Priatelia a správy</span>${ikn('sipka', 'rd-sip')}</button>`}</div>`).join('') || '<p class="rd-pozn">Zatiaľ žiadne dieťa.</p>'}
         ${n.pridaj}<p class="rd-pozn">Najviac 4 deti. ${n.poznHnitie} ${n.poznPriatelia}</p></section>
       <section class="rd-blok"><h2 class="rd-h">Svetom X</h2><button type="button" class="rd-riadok" data-rp-x="">${SvetomX.znak('ikn')}<span class="rd-t"><b>${esc(this.platnost())}</b><small>Čo je vo vnútri, ukážky a kód</small></span>${ikn('sipka', 'rd-sip')}</button></section>
-      ${n.ucet}${n.zariadenie}${Pravne.panel()}${n.zmaz}</div>${n.verzia}</div></div>`;
+      ${n.ucet}<section class="rd-blok rx-vzhlad">${XVzhlad.karta()}<p class="rd-pozn">Platí pre toto zariadenie. To isté si dieťa prepne na obrazovke Ja.</p></section>${n.zariadenie}${Pravne.panel()}${n.zmaz}</div>${n.verzia}</div></div>`;
   },
   // ---------- stránka Svetom X ----------
   // číselník platnosti: 60 dielikov, svietia tie, ktoré ešte ostávajú

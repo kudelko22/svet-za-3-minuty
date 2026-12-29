@@ -82,7 +82,7 @@ const views = {
       <div class="ja-st"><div class="ja-dlazdice"><button class="ja-dl auto-mala" data-auto-start="${tD().id}" style="--c:var(--sky-l)"><span class="ja-dl-ik">${ikn('auto')}</span><b>Do auta</b></button>
         <button class="ja-dl spr-karta" data-sprievodca style="--c:var(--violet-l)"><span class="ja-dl-ik">${ikn('kompas')}</span><b>Sprievodca</b></button></div>
       <div class="ja-zoznam">${jaSkup('ulozene', 'srdce', 'Uložené témy', f.length || '', f.length ? `<div class="list">${f.map(row).join('')}</div>` : `<p class="ja-nic">V téme ťukni na ${ikn('srdce')} a nájdeš ju tu.</p>`)}
-      ${Rezim.karta()}${Pozadie.karta()}
+      ${Rezim.karta()}${XVzhlad.karta()}${Pozadie.karta()}
       ${Zvuk.ios ? jaSkup('zvuky', 'zvuk', 'Zvuky', '', `<div class="tests"><button class="btn mud" data-test-zvuk="web">${ikn('zvuk')}Test 1</button><button class="btn" data-test-zvuk="subor">${ikn('zvuk')}Test 2</button></div>
         <p class="muted">Ťuknite na oba testy a vyberte ten, ktorý počujete:</p>
         <div class="seg2"><button data-sposob="web" aria-pressed="${Zvuk.sposob === 'web'}">Počujem Test 1</button><button data-sposob="subor" aria-pressed="${Zvuk.sposob === 'subor'}">Počujem Test 2</button></div>

@@ -1,0 +1,36 @@
+/* Svetom X: voľba vzhľadu (XVzhlad v kod/03x-svetom-x.js) a farby panela rodiča v pôvodnom vzhľade.
+   Prepínač vidí len rodina s X. Celá appka v pôvodnom vzhľade berie bežné štýly, lebo trieda .x-ocel vtedy na <html> nie je. */
+.xv-karta { padding: 12px 14px 14px; }
+.xv-karta .n2 { margin: 0 0 10px; font: 800 1.15rem/1.15 var(--fd); }
+.xv-dva { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
+.xv-volba { display: grid; gap: 8px; align-content: start; min-width: 0; min-height: 48px; padding: 6px 6px 9px; border: 2px solid var(--muted); border-radius: 16px 18px 15px 17px; background: none; color: var(--text); font: 700 .97rem/1.15 var(--fd); text-align: center; }
+.xv-volba svg:first-child { display: block; width: 100%; height: auto; border-radius: 10px; }
+.xv-volba[aria-checked="true"] { padding: 5px 5px 8px; border: 3px solid var(--xv-na, var(--violet)); background: color-mix(in srgb, var(--xv-na, var(--violet)) 14%, transparent); }
+.xv-volba:active { translate: 0 2px; }
+.xv-n { display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; }
+.xv-n i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 50%; }
+[aria-checked="true"] > .xv-n i { border-color: var(--xv-na, var(--violet)); background: var(--xv-na, var(--violet)); --iko: #fff; color: #fff; }
+.xv-n .ikn { width: 15px; height: 15px; }
+.rd .xv-karta { padding: 0; } .rd .xv-karta .n2 { font-family: var(--fb); font-size: 1.16rem; } .rd .xv-volba { font-family: var(--fb); }
+.rx-vzhlad .rd-pozn { margin-top: 8px; }
+[data-rezim="mesacny"] .xv-karta { --xv-na: #A894FF; } [data-rezim="mesacny"] [aria-checked="true"] > .xv-n i { --iko: #1B1540; color: #1B1540; }
+
+/* ----- pôvodný vzhľad: premenné, z ktorých sa kreslí panel rodiča (79l-x-panel.css). Deň = papier a atrament, noc = nočná obloha appky. ----- */
+[data-svetomx]:not(.x-ocel) {
+  --xk-hore: #FFFFFF; --xk-hrana: #D9CBA6; --xk-hrana-t: #857CA6; --xk-lesk: rgb(255 255 255 / .8); --xk-tien: rgb(84 60 20 / .16);
+  --xk-vesmir: #2F2580; --xk-vesmir-d: #150F42; --xk-kov: linear-gradient(transparent, transparent);
+}
+[data-svetomx][data-rezim="mesacny"]:not(.x-ocel) {
+  --xk-hore: #352E7A; --xk-hrana: #4E4691; --xk-hrana-t: #8F85CE; --xk-lesk: rgb(200 190 255 / .14); --xk-tien: rgb(6 4 24 / .4);
+  --xk-vesmir: #1C1A44; --xk-vesmir-d: #0E0B2E;
+}
+[data-svetomx]:not(.x-ocel) .brana.rd { --rx-sev: 1px solid var(--xk-hrana); --rx-dno: #F6EACB; --rx-sv: var(--violet); --rx-svt: var(--link); }
+[data-svetomx][data-rezim="mesacny"]:not(.x-ocel) .brana.rd { --rx-dno: #17143C; --rx-sv: var(--sun); --rx-svt: var(--sun-t); }
+[data-svetomx] .rx-okno { --text: #F7F9FF; --muted: #D9DFF5; } /* za oknom je vždy noc */
+[data-svetomx]:not(.x-ocel) .rx-znak-k { --rx-dno: #221A5E; } /* znak X je kreslený na tmavú oblohu */
+[data-svetomx]:not(.x-ocel) .rx-cisel { --rx-dno: #150F42; --rx-sv: #FFC533; --rx-praz: #8F85CE; background: #2F2580; }
+[data-svetomx]:not(.x-ocel) .rx-c-k { background: #221A5E; }
+[data-svetomx]:not(.x-ocel) .brana.rd .rd-prep { background: #fff; } [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep i { background: var(--xk-hrana-t); }
+[data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] { border-color: var(--leaf-d); background: var(--leaf-d); } [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] i { background: #fff; }
+[data-svetomx][data-rezim="mesacny"]:not(.x-ocel) .brana.rd .rd-prep:not([aria-pressed="true"]) { background: var(--rx-dno); }
+[data-svetomx]:not([data-rezim="mesacny"], .x-ocel) .brana.rd .input { background: #fff; }

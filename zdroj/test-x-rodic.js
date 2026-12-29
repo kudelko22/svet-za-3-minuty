@@ -3,8 +3,8 @@ const fs = require('fs'), path = require('path');
 module.exports = (A, ok) => {
   const cit = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), css = cit('styly/79l-x-panel.css').replace(/\/\*[\s\S]*?\*\//g, ''), kod = cit('kod/48b-x-panel.js'), panel = cit('../rodic-panel.js'), kostra = cit('appka.html');
   const bez = css.replace(/url\([^)]*\)/g, 'url()').replace(/@font-face \{[^}]*\}/g, ''), casti = v => { const o = []; let h = 0, z = ''; for (const c of v) { if (c === '(') h++; if (c === ')') h--; if (c === ',' && !h) { o.push(z.trim()); z = ''; } else z += c; } return o.concat(z.trim()); };
-  const vyb = [...bez.matchAll(/([^{};]+)\{/g)].map(m => m[1].trim()).filter(v => v && !v.startsWith('@')).flatMap(casti), zle = vyb.filter(v => !/^\.x-ocel(?![\w-])/.test(v));
-  ok('panel X: štýly platia len s triedou x-ocel', vyb.length > 60 && !zle.length, zle.slice(0, 3));
+  const vyb = [...bez.matchAll(/([^{};]+)\{/g)].map(m => m[1].trim()).filter(v => v && !v.startsWith('@')).flatMap(casti), zle = vyb.filter(v => !/^\[data-svetomx\]/.test(v));
+  ok('panel X: štýly platia len rodine s X', vyb.length > 60 && !zle.length, zle.slice(0, 3));
   ok('panel X: nič sa samo nehýbe', !/@keyframes|infinite|backdrop-filter|filter:/.test(bez) && !/<animate|setInterval|requestAnimationFrame/.test(kod));
   ok('panel X: farby len zo spoločných premenných', !(bez.match(/#[0-9A-Fa-f]{3,8}\b/g) || []).filter(f => !/^#(000|fff)$/i.test(f)).length, bez.match(/#[0-9A-Fa-f]{3,8}\b/g));
   ok('panel X: súbory sú pred oceľou a pred pokojom', kostra.indexOf('79l-x-panel.css') > 0 && kostra.indexOf('79l-x-panel.css') < kostra.indexOf('79z-x-ocel.css'));

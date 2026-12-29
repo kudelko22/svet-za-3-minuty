@@ -44,7 +44,7 @@ const Rezim = {
     if (!d || !d.dataset) return noc;
     if (noc) d.dataset.rezim = 'mesacny'; else delete d.dataset.rezim;
     try {
-      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', d.classList && d.classList.contains('x-ocel') ? (noc ? '#0A0C16' : '#171B30') : noc ? '#1C1A44' : '#FBF6EE');
+      const m = document.querySelector('meta[name="theme-color"]'); if (m && m.setAttribute) m.setAttribute('content', d.classList && d.classList.contains('x-ocel') ? (noc ? '#232760' : '#4A50A6') : noc ? '#1C1A44' : '#FBF6EE');
       const b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b && b.setAttribute) b.setAttribute('content', noc || (d.classList && d.classList.contains('x-ocel')) ? 'black-translucent' : 'default');
     } catch (e) {}
     return noc;
@@ -58,6 +58,8 @@ const Rezim = {
       <button class="rez-sw" role="switch" aria-checked="${on}" aria-label="Mesačný režim" data-rezim="${on ? 'svetly' : 'mesacny'}"><i></i></button></section>`;
   },
 };
+// deň a noc (aj vzhľad Svetom X) sa jemne prelínajú: farba starého pozadia sa rozplynie (prepne sa hneď, mení sa len priehľadnosť jednej plochy)
+const prelinFarbu = () => { if (tiche || !document.body) return; const z = document.createElement('div'); z.className = 'rez-prelin'; z.setAttribute('aria-hidden', 'true'); z.style.background = getComputedStyle(document.body).backgroundColor; document.body.appendChild(z); setTimeout(() => z.remove(), 600); };
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Rezim.vyber() === 'auto') { Rezim.pouzi(); Pozadie.pouzi(); } }); } catch (e) {}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
