@@ -3457,3 +3457,13 @@ Spojené rodič `4db37e5`, filmy `7108c6a`, premena `388d5f3` a druhé kolo Stra
 - **Pred nasadením:** nasadiť z tejto vetvy, nie z hlavného priečinka (je na 5.1 a má necommitnuté súbory). Pravidlá najprv, potom appka, potom bonusové témy cez `admin.html`. Text o súkromí k Svetom X vlastník schválil 28. 12. a je v `sukromie.html` (časť 3); `SUHLAS_VERZIA` ostala 1, takže appka si nový súhlas nepýta. Miesta [DOPLŇ …] ostávajú na vlastníkovi.
 - **Neoverené:** skutočný telefón a tablet, iPhone a Safari, zvuky počúvaním, živé údaje.
 - **Filmy pre deti bez X** (pokyn vlastníka 28. 12.): najviac 3 denne na dieťa s odstupom 5 minút (`NA_DEN`, `ODSTUP` v `46-x-ukazky.js`), predtým 1 denne. Ostatné pravidlá sú bez zmeny (prvý deň nič, len po návrate na Domov, nikdy s X). Limit aj vypínač platia len v danom zariadení.
+
+## Svetom X, 5.25: farby ocele a prepínač vzhľadu (29. 12. 2026, vetva `claude/v525-farby-9cfc47`, základ `18e2ac0`, NENASADENÉ)
+
+- **Oceľ:** nová paleta v prvých dvoch blokoch `79z-x-ocel.css`. Deň je živá modrofialová, noc hlboká, ale nikde čierna. Hnedasté a vínové plochy sú čisté, zlaté tlačidlo nie je zakalené. Hranu ovládačov (polia, prepínače, pásiky) drží nová premenná `--xk-okraj`, panely majú ďalej jemnú `--xk-hrana`.
+- **Čitateľnosť:** prázdne dieliky v grafoch rodiča sú obrysy, zamknuté odznaky a misie vidno, ikony na žltom majú tmavú čiaru, zhasnuté ostrovy majáka sú v noci svetlejšie (`majak/majak.css`), kvíz a chat stoja na oblohe.
+- **Prepínač:** „Vesmírna oceľ“ a „Pôvodný vzhľad“ na obrazovke Ja a v nastaveniach rodiča, len s X. Kód `XVzhlad` v `03x-svetom-x.js`, voľba `svet3:x-vzhlad` v zariadení (ako mesačný režim, bez zmeny pravidiel). Trieda `x-ocel` = X platí a voľba nie je pôvodná; `data-svetomx` = X platí v oboch vzhľadoch.
+- **Panel rodiča X** (`79l`) závisí už len od `[data-svetomx]`; farby pre pôvodný vzhľad sú v `79m-x-vzhlad.css`. Načítanie Svetom X (`79k`) je len v oceli, v pôvodnom vzhľade je bežné.
+- **Overené (emulátor):** `test` (888 skúšok Svetom X), `build`. 50 obrazoviek × 360, 390, ležiaci, 800, 1440 × deň, noc × oba vzhľady = 1000 snímok bez pretekania a bez chyby appky. Prepínanie, štart bez bliknutia, koniec a návrat X, odhlásenie 14/14. Rodina bez X: 23 788 prvkov na telefóne aj na počítači (deň aj noc) rovnakých ako `18e2ac0`. Posúvanie rovnaké (asi 20 ms na snímku pri 4× spomalení).
+- **Neoverené:** skutočný telefón a tablet, iPhone a Safari. `test:rules` sa nespúšťal, pravidlá sa nemenili.
+- **Nedotknuté:** slabý kontrast, ktorý má pôvodný vzhľad už v 5.19 (napríklad „séria 3 dni“ na žltom v noci na profile kamaráta), týka sa aj rodín bez X.

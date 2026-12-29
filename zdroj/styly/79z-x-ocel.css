@@ -1,7 +1,7 @@
-/* ===== Svetom X: matná oceľ (5.25) =====
+/* ===== Svetom X: vesmírna oceľ (5.25) =====
    Vzhľad celej appky aj panela rodiča pre rodinu s X. Platí len s triedou .x-ocel na koreni (<html>). Triedu dáva skript v hlave ešte pred
    prvým vykreslením (zostav.js) a potom SvetomX.znacka(). VYPNUTIE NA JEDNOM MIESTE: X_VZHLAD = '' v kod/03x-svetom-x.js.
-   DOLADENIE NA JEDNOM MIESTE: premenné v prvých dvoch blokoch (deň = tmavá modrofialová oceľ, noc = tá istá, ešte hlbšia). Odtieň kovu je odtieň vesmíru za ním. Zvyšok súboru len hovorí, ktoré plochy sú z kovu.
+   DOLADENIE NA JEDNOM MIESTE: premenné v prvých dvoch blokoch (deň = živá modrofialová oceľ, noc = tá istá, hlboká, ale nie čierna). Odtieň kovu je odtieň vesmíru za ním. Zvyšok súboru len hovorí, ktoré plochy sú z kovu.
    Pravidlá: matný jemne brúsený kov, tenké svetlé hrany, hlboký vesmír vzadu, zlatá len na hlavnom tlačidle a vybranom, fialová na odkazoch a dotyku.
    Žiadny chróm, neón ani rozmazanie pozadia; nič sa tu nehýbe. Kresby tém, Dedinka, hry a Múdra majú ďalej svoje farby.
    Každý výber musí začínať .x-ocel (stráži test-x-ocel.js), inak by sa zmenila appka rodín bez X. */
