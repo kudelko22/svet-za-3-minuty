@@ -135,6 +135,7 @@
 /* Moja sova, meno a oblečenie: drevená skriňa je z ocele, sova a veci ostávajú farebné */
 .x-ocel :is(.x-sova-ob, .x-sova-vstup, .x-sova-zosat), .x-ocel[data-rezim="mesacny"] :is(.x-sova-ob, .x-sova-vstup, .x-sova-zosat) { --xs-obr: #0C0E1C; --xs-drevo: var(--xk-hore); --xs-drevo-s: color-mix(in srgb, var(--xk-hore) 60%, var(--card)); --xs-drevo-d: var(--sand); --xs-stena: color-mix(in srgb, var(--card) 72%, var(--xk-hrana-t)); --xs-spara: var(--sand); --xs-podium: color-mix(in srgb, var(--xk-hore) 86%, #fff); --xs-skrina: color-mix(in srgb, var(--card) 70%, var(--sand)); }
 .x-ocel :is(.x-sova-jav, .x-sova-skrina, .x-sova-vstup) { border-color: var(--xk-hrana); }
+.x-ocel .x-sova-vec.na .x-sova-kus > :is(svg, .kruh-av) { opacity: .62; } /* nasadený kus je na tmavej polici stále vidno */
 .x-ocel :is(.x-sova-vst b, .x-sova-zosat, .x-sova-zosat b) { color: var(--text); }
 /* farebné mená: na kove platia svetlé nočné odtiene aj cez deň; ukážka „deň“ na obrazovke Moje meno ostáva denná */
 .x-ocel .x-meno { --xm1: #FFC533; --xm2: #FFEEB5; }
