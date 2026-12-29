@@ -6313,7 +6313,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
    Výbery majú aspoň štyri triedy, aby platili aj pred 79z (ten je v poradí neskôr). */
 @font-face { font-family: "Svetom Kabina"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(pisma/atkinson-next-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
 @font-face { font-family: "Svetom Kabina"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(pisma/atkinson-next-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
-[data-svetomx] .brana.rd { --rx-hr: var(--xk-hrana-t); --rx-praz: var(--xk-hrana-t); --rx-svt: var(--rx-sv); --rx-p: "Svetom Kabina", "Svetom Text", system-ui, sans-serif; --rx-sv: var(--sun-t); --rx-kraj: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); --rx-krajp: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+[data-svetomx] .brana.rd { --rx-hr: var(--xk-okraj, var(--xk-hrana-t)); --rx-praz: var(--xk-hrana-t); --rx-svt: var(--rx-sv); --rx-p: "Svetom Kabina", "Svetom Text", system-ui, sans-serif; --rx-sv: var(--sun-t); --rx-kraj: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); --rx-krajp: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   --rx-sev: 1px solid color-mix(in srgb, var(--sand) 82%, #000); --rx-ryha: inset 0 1px 0 var(--xk-lesk); --rx-dno: color-mix(in srgb, var(--sand) 62%, var(--xk-vesmir-d)); --fb: var(--rx-p); --fd: var(--rx-p); container: rodic / inline-size; font-family: var(--rx-p); font-variant-numeric: tabular-nums; }
 [data-svetomx] .brana.rd .logo { font-family: "Svetom Ruka", "Grandstander", var(--rx-p); }
 
@@ -6363,7 +6363,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 [data-svetomx] .rx-okienko { position: relative; flex: none; display: grid; place-items: center; width: 82px; height: 82px; border-radius: 50%; background: var(--xk-hore); box-shadow: inset 0 1px 0 var(--xk-lesk), 0 0 0 1px var(--xk-hrana), 0 3px 8px var(--xk-tien); }
 [data-svetomx] .rx-okienko > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 [data-svetomx] .rx-okienko > svg circle { fill: none; stroke-width: 6; }
-[data-svetomx] .rx-ok-dr { stroke: color-mix(in srgb, var(--rx-praz) 62%, var(--rx-dno)); }
+[data-svetomx] .rx-ok-dr { stroke: var(--rx-praz); }
 [data-svetomx] .rx-ok-sv { stroke: var(--rx-sv); }
 [data-svetomx] .rx .rx-okienko .kruh-av { width: 74%; aspect-ratio: 1; border: 1px solid var(--rx-dno); }
 [data-svetomx] .rx-displej { display: block; padding: 12px 10px 10px; border: 1px solid var(--rx-dno); border-radius: 13px; background: var(--rx-dno); box-shadow: inset 0 3px 7px var(--xk-tien), 0 1px 0 var(--xk-lesk); }
@@ -6626,21 +6626,21 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
   color-scheme: dark;
   --ink: #1B1F48; /* obrys drobných prvkov a spodná hrana */
   /* vesmír: hore svetlejší, dole fialový, nikde nie čierny */
-  --xk-vesmir: #343A82; --xk-vesmir-h: #4A50A6; --xk-vesmir-d: #3A327F; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .1); --xk-obzor: rgb(150 128 255 / .34);
+  --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .1); --xk-obzor: rgb(150 128 255 / .34);
   /* kov: plocha, zapustená plocha, vystúpená plocha, hrana, svetlá hrana hore */
-  --card: #444B90; --sand: #2A2F66; --xk-hore: #535BA6; --xk-hrana: #6F78BE; --xk-hrana-t: #A6B0EE; --xk-lesk: rgb(214 220 255 / .24); --xk-tien: rgb(12 12 48 / .4);
-  --text: #F7F9FF; --muted: #DCE2F8; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFDE8F;
+  --card: #3F468C; --sand: #262B60; --xk-hore: #4B539C; --xk-hrana: #6E77C0; --xk-hrana-t: #A6B0EE; --xk-okraj: #B9C2F8; --xk-lesk: rgb(214 220 255 / .24); --xk-tien: rgb(12 12 48 / .4);
+  --text: #F7F9FF; --muted: #E7ECFD; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFDE8F;
   /* zlaté hlavné tlačidlo: čistá matná zlatá, tmavý text */
   --cta: #FFCB4D; --cta-d: #C28A16; --cta-t: #2A1D04;
   /* farby oblastí: sýte a čisté. Žltá plocha je na tmavom vždy hnedá, preto je „zlatá“ plocha svetlejší kov a zlatá je len jej hrana a ikona. */
-  --sun-l: #59549C; --violet-l: #5B48BA; --coral-l: #97365E; --teal-l: #16667A; --sky-l: #285FAE; --leaf-l: #1E6B5C;
+  --sun-l: #524E96; --violet-l: #5B48BA; --coral-l: #97365E; --teal-l: #16667A; --sky-l: #285FAE; --leaf-l: #1E6B5C;
   --jav: #363C86; --jav-d: #2A2F66; --jav-ine: #4A5198; --jav-ine-t: #E6EBFB; --jav-ine-p: #2A2F66; --ihr: #343A7C; --ihr-b: rgb(255 212 92 / .1);
   --glass: rgb(62 69 134 / .96); --off: #6069AE; --off2: #7F88CC;
 }
 .x-ocel[data-rezim="mesacny"] {
   --ink: #0C0E24;
   --xk-vesmir: #14173A; --xk-vesmir-h: #232760; --xk-vesmir-d: #1A1540; --xk-fial: rgb(132 98 255 / .26); --xk-zlat: rgb(255 190 90 / .06); --xk-obzor: rgb(132 108 255 / .24);
-  --card: #252A56; --sand: #171A3C; --xk-hore: #343A72; --xk-hrana: #505A98; --xk-hrana-t: #8E99D8; --xk-lesk: rgb(200 208 255 / .17); --xk-tien: rgb(3 4 20 / .5);
+  --card: #252A56; --sand: #171A3C; --xk-hore: #343A72; --xk-hrana: #505A98; --xk-hrana-t: #8E99D8; --xk-okraj: #98A3E2; --xk-lesk: rgb(200 208 255 / .17); --xk-tien: rgb(3 4 20 / .5);
   --text: #F0F3FF; --muted: #C3CBE6; --iko: #F0F3FF; --link: #CDC1FF; --ok-t: #93E6A0; --zle-t: #FFB4A4; --sun-t: #FFD882;
   --cta: #F5C04A; --cta-d: #A8781A; --cta-t: #241902;
   --sun-l: #3B3872; --violet-l: #40358F; --coral-l: #6E2850; --teal-l: #124C60; --sky-l: #1E4484; --leaf-l: #165045;
@@ -6689,11 +6689,22 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 /* ===== Tlačidlá: hlavné z matnej mosadze, ostatné z ocele ===== */
 .x-ocel .btn { background-image: var(--xk-mosadz); border: 1.5px solid color-mix(in srgb, var(--cta) 62%, #fff); }
 .x-ocel .btn.dve, .x-ocel .btn.google { --cta: var(--xk-hore); --cta-d: var(--sand); --cta-t: var(--text); background-image: var(--xk-kov); border-color: var(--xk-hrana-t); }
+.x-ocel .btn.mud { background-image: var(--xk-kov); }
 .x-ocel .btn:disabled { background-image: none; }
 
 /* ===== Drobnosti: zapustené plochy, vybrané položky, texty ===== */
-.x-ocel :is(.input, .rd .input, .vs-form .input, .zk-volba) { background: var(--sand); border-color: var(--xk-hrana); box-shadow: inset 0 2px 4px var(--xk-tien); }
-.x-ocel :is(.pruh, .skupina .pruh) { background: var(--sand); border-color: var(--xk-hrana); }
+.x-ocel :is(.input, .rd .input, .vs-form .input, .zk-volba) { background: var(--sand); border-color: var(--xk-okraj); box-shadow: inset 0 2px 4px var(--xk-tien); }
+.x-ocel :is(.pruh, .skupina .pruh) { background: var(--sand); border-color: var(--xk-okraj); }
+/* čo sa dá ovládať alebo vypĺňať, má jasnejšiu hranu (aspoň 3:1), panely ostávajú jemné */
+.x-ocel :is(.search, .dm-text .search, .rez-sw, .rd-prep, .xr-kod) { border-color: var(--xk-okraj); }
+.x-ocel :is(.rez-sw, .rd-prep) { background: var(--sand); } .x-ocel .rez-sw[aria-checked="true"], .x-ocel .rd-prep[aria-pressed="true"] { background: #6D55D8; }
+/* kresby na žltom a tyrkysovom štítku: tmavá čiara ako v pôvodnom vzhľade */
+.x-ocel :is(.cena.plus2, .soc-intro .zal, .pr-strom .zal, .sticker, .pr-ja .st, .row-ok) { --iko: var(--dk); }
+.x-ocel .row-ok { background: var(--teal); color: #06302B; }
+.x-ocel .pr-ja .st .ikn { color: #B5311B; }
+/* zamknuté a ešte nezískané: vyzerá tlmene, ale vidno, čo to je */
+.x-ocel .pas-pol.nie .pec-svg { opacity: .85; } .x-ocel .misia-typ-bunka:not(.ma) { opacity: 1; background-color: transparent; border-style: dashed; box-shadow: none; color: var(--muted); --iko: var(--muted); }
+.x-ocel .misia-dnes { background-color: var(--card); }
 .x-ocel ::placeholder { color: var(--muted); opacity: 1; }
 .x-ocel :focus-visible { outline-color: #B7A6FF; }
 .x-ocel .btn.cta::after { opacity: .35; }
@@ -6703,19 +6714,20 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 .x-ocel :is(.ang-otazka .ang-slovo, .ang-karta .ang-slovo) { color: #FFB3D2; }
 .x-ocel :is(.sticker, .misia-typ-bunka.ma i) { color: var(--dk); }
 .x-ocel .dm-vety .chip, .x-ocel .chips .chip:not([aria-pressed="true"]).tmavy { color: var(--text); }
-.x-ocel .pi-leaf { --pi: var(--leaf); } .x-ocel .pi-sky { --pi: var(--sky); } .x-ocel .pi-coral { --pi: var(--coral); }
-.x-ocel .pi-violet { --pi: #A894FF; } .x-ocel .pi-teal { --pi: var(--teal); } .x-ocel .pi-sun { --pi: var(--sun); }
+.x-ocel .pi-leaf { --pi: #7EDC8C; } .x-ocel .pi-sky { --pi: #82CBFF; } .x-ocel .pi-coral { --pi: #FFBBAD; }
+.x-ocel .pi-violet { --pi: #C6B8FF; } .x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel .pi-sun { --pi: var(--sun); }
 .x-ocel body.tinted .blobs { --xk-hviezdy: none; } /* pod textom témy len pokojná obloha bez hviezd */
 .x-ocel .pr-vrch { background: none; box-shadow: none; clip-path: none; } .x-ocel:root:root body:has(.pr-vrch)::before { background: transparent; }
 .x-ocel .btn:not(.dve, .google, .mud, .ds-menu-tl) { --iko: var(--cta-t); }
 .x-ocel .ds-cesta-vstup { background: var(--xk-kov), #2C2A5C; border-color: #C9A557; color: #FFF1C9; box-shadow: var(--dz-t1); }
 .x-ocel .ds-cv-n { background: #B53A22; }
-.x-ocel .pec { border-color: var(--pc, #FFB3A3); color: var(--pc, #FFB3A3); }
+.x-ocel .pec { border-color: var(--pc, #FFCFC4); color: var(--pc, #FFCFC4); }
 .x-ocel :is(.rd-prep, .rez-sw) i { background: #EEF2FA; border-color: #EEF2FA; }
 .x-ocel .dm-hlava { background: var(--xk-lista), var(--card); }
 .x-ocel .pr-ja .st { color: var(--dk); }
 .x-ocel .auto { --au-hrana: var(--xk-hrana); --au-ciara: var(--xk-hrana-t); }
-.x-ocel .ds-menu-tl { --iko: var(--text); color: var(--text); }
+.x-ocel .ds-menu-tl { --iko: var(--text); color: var(--text); } .x-ocel .ds-menu-tl[aria-expanded="true"], .x-ocel .pr-taby button[aria-pressed="true"] { --iko: var(--dk); color: var(--dk); }
+.x-ocel .kv.bud small, .x-ocel .pr-taby button > .ikn { opacity: 1; }
 .x-ocel .sr-nadpis b { color: #FFC0AE; }
 .x-ocel .up-tab[aria-pressed="true"] { background: #5B46C2; color: #fff; }
 .x-ocel .rd-tyzd i { border-color: var(--xk-hrana-t); }

@@ -47,7 +47,7 @@ html[data-rezim="mesacny"] .x-majak-hv { display: block; }
 .x-majak-ost.otvoreny > svg:first-child { filter: saturate(.72) brightness(.94); }
 .x-majak-ost.hmla > svg:first-child { filter: saturate(.18) brightness(1.02); opacity: .5; }
 html[data-rezim="mesacny"] .x-majak-ost.otvoreny > svg:first-child { filter: saturate(.7) brightness(.76); }
-html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturate(.2) brightness(.6); }
+html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturate(.3) brightness(1.05); opacity: .62; } /* v noci zhasnuté, ale vidno, čo na ostrove je */
 .x-majak-ost b { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; width: max-content; max-width: 116%; padding: 4px 10px 5px; border: 2.5px solid var(--mj-o); border-radius: 13px 15px 12px 16px; background: var(--mj-pap); font: 800 clamp(.86rem, 1.5vmin + .5rem, 1.15rem)/1.1 var(--fd); text-align: center; color: var(--mj-t); }
 .x-majak-ost.hmla b { color: var(--mj-tlmene); border-style: dashed; }
 .x-majak-ost i { position: absolute; left: 50%; bottom: -8%; translate: -50% 0; display: flex; gap: 5px; }
