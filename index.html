@@ -6629,7 +6629,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
   --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .1); --xk-obzor: rgb(150 128 255 / .34);
   /* kov: plocha, zapustená plocha, vystúpená plocha, hrana, svetlá hrana hore */
   --card: #3F468C; --sand: #262B60; --xk-hore: #4B539C; --xk-hrana: #6E77C0; --xk-hrana-t: #A6B0EE; --xk-okraj: #B9C2F8; --xk-lesk: rgb(214 220 255 / .24); --xk-tien: rgb(12 12 48 / .4);
-  --text: #F7F9FF; --muted: #E7ECFD; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFDE8F;
+  --text: #F7F9FF; --muted: #E7ECFD; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFE6A6;
   /* zlaté hlavné tlačidlo: čistá matná zlatá, tmavý text */
   --cta: #FFCB4D; --cta-d: #C28A16; --cta-t: #2A1D04;
   /* farby oblastí: sýte a čisté. Žltá plocha je na tmavom vždy hnedá, preto je „zlatá“ plocha svetlejší kov a zlatá je len jej hrana a ikona. */
@@ -6671,7 +6671,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 /* ===== Vesmír: stojí, nehýbe sa. Hviezdy sú jedna malá dlaždica, hmlovina sú dva prechody. ===== */
 .x-ocel .blobs { background: var(--xk-hviezdy) 50% 0 / 420px 520px, radial-gradient(90% 46% at 88% 4%, var(--xk-fial), transparent 72%), radial-gradient(80% 40% at 4% 74%, var(--xk-zlat), transparent 70%), radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(168deg, var(--xk-vesmir-h), var(--xk-vesmir) 46%, var(--xk-vesmir-d)); }
 .x-ocel.x-ocel .blobs :is(.luna, .hviezdy) { display: none; }
-.x-ocel body.tinted:not(.javisko) .blobs, .x-ocel body:has(main > .ihrisko) .blobs { display: block; }
+.x-ocel body.tinted .blobs, .x-ocel body:has(main > .ihrisko) .blobs { display: block; }
 
 .x-ocel body:has(.brana.vstup, .brana.rd) .blobs { visibility: visible; }
 .x-ocel body:has(.brana.rd) .blobs { --xk-hviezdy: none; } /* u rodiča pokojná obloha bez hviezd pod textom */
@@ -6704,6 +6704,12 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 .x-ocel .pr-ja .st .ikn { color: #B5311B; }
 /* zamknuté a ešte nezískané: vyzerá tlmene, ale vidno, čo to je */
 .x-ocel .pas-pol.nie .pec-svg { opacity: .85; } .x-ocel .misia-typ-bunka:not(.ma) { opacity: 1; background-color: transparent; border-style: dashed; box-shadow: none; color: var(--muted); --iko: var(--muted); }
+.x-ocel .dst-hore .btn.kruh[disabled], .x-ocel .dst-k.malo .dst-obr, .x-ocel .dst-k.zam .dst-obr { opacity: .72; }
+/* karty angličtiny: aj v noci čistá farba oblasti, nie zmiešaná s kovom */
+.x-ocel.x-ocel .ang-kv:not(.hotova) { background: var(--c); border-color: color-mix(in srgb, var(--c) 60%, var(--xk-hrana-t)); }
+.x-ocel .ang-ik { background: var(--sand); }
+/* rozhovor stojí na tej istej oblohe ako zvyšok appky */
+.x-ocel .dm { background: radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(168deg, var(--xk-vesmir-h), var(--xk-vesmir) 46%, var(--xk-vesmir-d)); }
 .x-ocel .misia-dnes { background-color: var(--card); }
 .x-ocel ::placeholder { color: var(--muted); opacity: 1; }
 .x-ocel :focus-visible { outline-color: #B7A6FF; }
@@ -6714,8 +6720,8 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 .x-ocel :is(.ang-otazka .ang-slovo, .ang-karta .ang-slovo) { color: #FFB3D2; }
 .x-ocel :is(.sticker, .misia-typ-bunka.ma i) { color: var(--dk); }
 .x-ocel .dm-vety .chip, .x-ocel .chips .chip:not([aria-pressed="true"]).tmavy { color: var(--text); }
-.x-ocel .pi-leaf { --pi: #7EDC8C; } .x-ocel .pi-sky { --pi: #82CBFF; } .x-ocel .pi-coral { --pi: #FFBBAD; }
-.x-ocel .pi-violet { --pi: #C6B8FF; } .x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel .pi-sun { --pi: var(--sun); }
+.x-ocel.x-ocel .pi-leaf { --pi: #7EDC8C; } .x-ocel.x-ocel .pi-sky { --pi: #82CBFF; } .x-ocel.x-ocel .pi-coral { --pi: #FFBBAD; }
+.x-ocel.x-ocel .pi-violet { --pi: #C6B8FF; } .x-ocel.x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel.x-ocel .pi-sun { --pi: var(--sun); }
 .x-ocel body.tinted .blobs { --xk-hviezdy: none; } /* pod textom témy len pokojná obloha bez hviezd */
 .x-ocel .pr-vrch { background: none; box-shadow: none; clip-path: none; } .x-ocel:root:root body:has(.pr-vrch)::before { background: transparent; }
 .x-ocel .btn:not(.dve, .google, .mud, .ds-menu-tl) { --iko: var(--cta-t); }

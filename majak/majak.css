@@ -25,6 +25,7 @@ html[data-rezim="mesacny"] .x-majak-hv { display: block; }
 .x-majak-tl { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; height: 48px; padding: 0; border: 2.5px solid var(--mj-o); border-radius: 17px 19px 16px 20px; background: var(--mj-pap); box-shadow: 0 3px 0 var(--mj-o); font-weight: 800; font-size: 1rem; }
 .x-majak-tl:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--mj-o); }
 .x-majak-tl > svg { width: 28px; height: 28px; }
+#x-majak .x-majak-tl { --iko: var(--mj-t); } /* obrys ikony podľa hry, nie podľa vzhľadu appky */
 .x-majak-tl:disabled { opacity: .45; cursor: default; }
 .x-majak-siroke { padding: 0 14px; }
 .x-majak-maly { width: 48px; height: 48px; border: 0; background: none; box-shadow: none; }
@@ -45,7 +46,7 @@ html[data-rezim="mesacny"] .x-majak-hv { display: block; }
 .x-majak-ost { position: absolute; padding: 0; border: 0; background: none; translate: -50% -50%; aspect-ratio: 480 / 520; border-radius: 40%; }
 .x-majak-ost > svg:first-child { width: 100%; height: 100%; }
 .x-majak-ost.otvoreny > svg:first-child { filter: saturate(.72) brightness(.94); }
-.x-majak-ost.hmla > svg:first-child { filter: saturate(.18) brightness(1.02); opacity: .5; }
+.x-majak-ost.hmla > svg:first-child { filter: saturate(.25) brightness(1.02); opacity: .62; }
 html[data-rezim="mesacny"] .x-majak-ost.otvoreny > svg:first-child { filter: saturate(.7) brightness(.76); }
 html[data-rezim="mesacny"] .x-majak-ost.hmla > svg:first-child { filter: saturate(.3) brightness(1.05); opacity: .62; } /* v noci zhasnuté, ale vidno, čo na ostrove je */
 .x-majak-ost b { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; width: max-content; max-width: 116%; padding: 4px 10px 5px; border: 2.5px solid var(--mj-o); border-radius: 13px 15px 12px 16px; background: var(--mj-pap); font: 800 clamp(.86rem, 1.5vmin + .5rem, 1.15rem)/1.1 var(--fd); text-align: center; color: var(--mj-t); }

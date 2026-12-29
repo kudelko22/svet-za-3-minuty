@@ -4,7 +4,7 @@ module.exports = () => {
   const zle = [], ok = (n, c, x) => { pocet++; if (!c) zle.push(n + (x === undefined ? '' : ' ' + JSON.stringify(x))); }; let pocet = 0;
   const cit = f => fs.readFileSync(path.join(R, f), 'utf8').replace(/\r\n/g, '\n'), html = require('./zloz.js').zloz(), skript = html.match(/^<script>\n([\s\S]*?)^<\/script>$/m)[1];
   const src = ['temy.js', 'obrazky.js', 'misie.js', 'kvizy.js', 'tyzden.js', 'anglictina.js', 'rodic-brana.js', 'rodic-panel.js'].map(cit).join('\n') + '\n' + skript;
-  const A = new Function(src + '\nreturn { dokonci, odhadZisku, dokonciAuto, xTemaZisk, S, st, T, KAT, byId, views, brany, SvetomX, XVeci, XCesta, XObsah, xKontrola, XRodic, XKresby, xMenoHtml, xMenoP, xAv, xAvP, xProfil, postavicka, Dedinka, DedX, DED_VECI, DED_VECI_X, DED_VEC, X_SKINY, row, svg, hryZoznam, Rodic, odznakyTest: typeof ODZNAKY };')();
+  const A = new Function(src + '\nreturn { dokonci, odhadZisku, dokonciAuto, xTemaZisk, S, st, T, KAT, byId, views, brany, SvetomX, XVzhlad, Rezim, S, XVeci, XCesta, XObsah, xKontrola, XRodic, XKresby, xMenoHtml, xMenoP, xAv, xAvP, xProfil, postavicka, Dedinka, DedX, DED_VECI, DED_VECI_X, DED_VEC, X_SKINY, row, svg, hryZoznam, Rodic, odznakyTest: typeof ODZNAKY };')();
   const { S, st, SvetomX: X, XVeci: V, XCesta: C, XObsah: O } = A, den = 864e5, teraz = Date.now(), stav = o => ({ od: teraz - den, dni: 365, vypnute: false, kod: 'a', ...o });
 
   // --- platnosť, štart, odhlásenie, iný účet ---

@@ -25,6 +25,30 @@ module.exports = (A, ok) => {
     for (const p of plochy) for (const t of ['text', 'muted']) if (!f[p] || k(f[t], f[p]) < 4.5) slabe.push(`${t}/${p} ${f[p] ? k(f[t], f[p]).toFixed(2) : 'chýba'}`);
     for (const t of ['link', 'ok-t', 'zle-t', 'sun-t']) for (const p of ['xk-vesmir', 'card']) if (k(f[t], f[p]) < 4.5) slabe.push(`${t}/${p}`);
     if (k(f['cta-t'], f.cta) < 4.5) slabe.push('tlačidlo'); if (k(f['jav-ine-t'], f['jav-ine']) < 4.5) slabe.push('odpoveď');
+    // hrana polí, prepínačov a pásikov, prázdne dieliky v grafoch rodiča: aspoň 3:1
+    for (const p of ['xk-vesmir', 'card', 'sand']) if (!f['xk-okraj'] || k(f['xk-okraj'], f[p]) < 3) slabe.push('okraj/' + p); if (k(f['xk-hrana-t'], f.sand) < 3) slabe.push('prázdny dielik grafu');
     ok('oceľ: kontrast aspoň 4,5 (' + n + ')', !slabe.length, slabe);
   }
+  // ----- voľba vzhľadu: vesmírna oceľ alebo pôvodný vzhľad -----
+  const vz = fs.readFileSync(path.join(__dirname, 'styly/79m-x-vzhlad.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), panel = fs.readFileSync(path.join(__dirname, 'styly/79l-x-panel.css'), 'utf8');
+  // každá premenná kovu, ktorú panel rodiča používa bez náhrady, musí mať hodnotu aj v pôvodnom vzhľade
+  const treba = [...new Set([...panel.matchAll(/var\(--(xk-[\w-]+)\)/g)].map(m => m[1]))], den = (/\[data-svetomx\]:not\(\.x-ocel\) \{([^}]*)\}/.exec(vz) || [])[1] || '', noc = (/\[data-svetomx\]\[data-rezim="mesacny"\]:not\(\.x-ocel\) \{([^}]*)\}/.exec(vz) || [])[1] || '';
+  ok('vzhľad: panel rodiča má v pôvodnom vzhľade všetky farby', treba.length > 6 && treba.every(p => den.includes('--' + p + ':')), treba.filter(p => !den.includes('--' + p + ':')));
+  const h = (b, n) => (new RegExp('--' + n + ': (#[0-9A-F]{6})').exec(b) || [])[1];
+  ok('vzhľad: prázdne dieliky a hrany panela sú vidno aj v pôvodnom vzhľade', k(h(den, 'xk-hrana-t'), '#F6EACB') >= 3 && k(h(den, 'xk-hrana-t'), '#FFFDF8') >= 3 && k(h(noc, 'xk-hrana-t'), '#17143C') >= 3 && k(h(noc, 'xk-hrana-t'), '#27215F') >= 3);
+  const uvod = fs.readFileSync(path.join(__dirname, 'styly/79k-x-uvod.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok('vzhľad: načítanie Svetom X je len v oceli, pri štarte nič neblikne', !uvod.includes('[data-svetomx]') && /x-vzhlad'\)!==/.test(hlava) && /contains\('x-ocel'\)/.test(fs.readFileSync(path.join(__dirname, 'kod/47-x-prechod.js'), 'utf8')));
+  const { SvetomX, XVzhlad, Rezim, S } = A, dok = global.document, predH = dok.documentElement, tr = new Set(), H = { dataset: {}, style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} };
+  H.classList = { contains: c => tr.has(c), toggle: (c, m) => m ? tr.add(c) : tr.delete(c), add: c => tr.add(c), remove: c => tr.delete(c) }; dok.documentElement = H;
+  try {
+    S.set('x-vzhlad', null); SvetomX.prijmi('u1', null); SvetomX.znacka();
+    ok('vzhľad: rodina bez X prepínač nevidí a oceľ nemá', XVzhlad.karta() === '' && !tr.has('x-ocel'));
+    S.set('x-vzhlad', 'povodny'); SvetomX.znacka(); ok('vzhľad: stará voľba rodine bez X nič nezmení', XVzhlad.karta() === '' && !tr.has('x-ocel') && !H.dataset.svetomx);
+    S.set('x-vzhlad', null); SvetomX.prijmi('u1', { od: Date.now() - 1000, dni: 365, vypnute: false });
+    ok('vzhľad: predvolená je vesmírna oceľ', XVzhlad.vyber() === 'ocel' && tr.has('x-ocel') && /aria-checked="true" data-x-vzhlad="ocel"/.test(XVzhlad.karta()));
+    XVzhlad.zvol('povodny'); ok('vzhľad: pôvodný vypne oceľ, X ostáva', !tr.has('x-ocel') && !!H.dataset.svetomx && SvetomX.ma() && /aria-checked="true" data-x-vzhlad="povodny"/.test(XVzhlad.karta()));
+    SvetomX.znacka(); SvetomX.prijmi('u1', { od: Date.now() - 1000, dni: 365, vypnute: false }); ok('vzhľad: správa zo servera voľbu nezmení', !tr.has('x-ocel') && S.get('x-vzhlad') === 'povodny');
+    S.set('x-vzhlad', 'nezmysel'); ok('vzhľad: neznáma hodnota je oceľ', XVzhlad.vyber() === 'ocel'); XVzhlad.zvol('ocel'); ok('vzhľad: oceľ sa dá vrátiť', tr.has('x-ocel'));
+    ok('vzhľad: obe ukážky sú kreslené, bez emoji', (XVzhlad.karta().match(/<svg viewBox="0 0 112 84"/g) || []).length === 2 && !/[\u{1F000}-\u{1FAFF}]/u.test(XVzhlad.karta()));
+  } finally { S.set('x-vzhlad', null); SvetomX.prijmi('u1', null); dok.documentElement = predH; }
 };
