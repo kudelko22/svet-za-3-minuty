@@ -34,3 +34,7 @@
 [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] { border-color: var(--leaf-d); background: var(--leaf-d); } [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] i { background: #fff; }
 [data-svetomx][data-rezim="mesacny"]:not(.x-ocel) .brana.rd .rd-prep:not([aria-pressed="true"]) { background: var(--rx-dno); }
 [data-svetomx]:not([data-rezim="mesacny"], .x-ocel) .brana.rd .input { background: #fff; }
+/* ukážky v paneli: okrúhle okná ostávajú kovové, text je na papieri */
+[data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-rodic, [data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-vyp { color: var(--text); border-color: var(--xk-hrana); }
+[data-svetomx]:not(.x-ocel) .brana.rd :is(.x-ukazky-info, .x-ukazky-vyp small) { color: var(--muted); }
+[data-svetomx]:not(.x-ocel) .xt-post .pruh { border-color: #B9B1EA; } /* karta bonusových tém je vždy nočná */

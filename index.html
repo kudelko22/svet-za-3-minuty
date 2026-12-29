@@ -6153,7 +6153,7 @@ body.domov-v .dom-hore:has(.x-sova-pod) { z-index: 2; }
 .x-ukazky-rodic li b { font: 800 .97rem/1.15 var(--fd); text-align: center; text-wrap: balance; }
 /* bez X sú to pevné farby ocele (premenné --card a --sand tam znamenajú bežný papier), s X idú z 79z-x-ocel.css aj s nocou */
 .x-ukazky-rodic { --xu-h: #59608A; --xu-k: #272B49; --xu-z: #1A1D36; --xu-t: #8790BD; }
-.x-ocel .x-ukazky-rodic { --xu-h: var(--xk-hrana); --xu-k: var(--card); --xu-z: var(--sand); --xu-t: var(--xk-hrana-t); }
+.x-ocel .x-ukazky-rodic { --xu-h: var(--xk-hrana); --xu-k: var(--card); --xu-z: var(--sand); --xu-t: var(--xk-hrana-t); background: radial-gradient(90% 60% at 80% 0, #7A5AF833, #7A5AF800), linear-gradient(var(--xk-vesmir-d), var(--sand)); }
 .x-ukazky-okno { display: block; width: min(100%, 132px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: linear-gradient(150deg, var(--xu-h), var(--xu-k) 42%, var(--xu-z) 70%, #41476F); box-shadow: 0 0 0 1.5px #0A0C16, 0 5px 0 #0A0C16, inset 0 1.5px 0 var(--xu-t); }
 .x-ukazky-okno > span { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 110%, #5B45C9, #221A5E 62%, #150F42); box-shadow: 0 0 0 1.5px #0A0C16; }
 .x-ukazky-okno svg { display: block; width: 100%; height: auto; }
@@ -6615,6 +6615,10 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] { border-color: var(--leaf-d); background: var(--leaf-d); } [data-svetomx]:not(.x-ocel) .brana.rd .rd-prep[aria-pressed="true"] i { background: #fff; }
 [data-svetomx][data-rezim="mesacny"]:not(.x-ocel) .brana.rd .rd-prep:not([aria-pressed="true"]) { background: var(--rx-dno); }
 [data-svetomx]:not([data-rezim="mesacny"], .x-ocel) .brana.rd .input { background: #fff; }
+/* ukážky v paneli: okrúhle okná ostávajú kovové, text je na papieri */
+[data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-rodic, [data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-vyp { color: var(--text); border-color: var(--xk-hrana); }
+[data-svetomx]:not(.x-ocel) .brana.rd :is(.x-ukazky-info, .x-ukazky-vyp small) { color: var(--muted); }
+[data-svetomx]:not(.x-ocel) .xt-post .pruh { border-color: #B9B1EA; } /* karta bonusových tém je vždy nočná */
 /* ===== Svetom X: matná oceľ (5.25) =====
    Vzhľad celej appky aj panela rodiča pre rodinu s X. Platí len s triedou .x-ocel na koreni (<html>). Triedu dáva skript v hlave ešte pred
    prvým vykreslením (zostav.js) a potom SvetomX.znacka(). VYPNUTIE NA JEDNOM MIESTE: X_VZHLAD = '' v kod/03x-svetom-x.js.
@@ -6626,7 +6630,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
   color-scheme: dark;
   --ink: #1B1F48; /* obrys drobných prvkov a spodná hrana */
   /* vesmír: hore svetlejší, dole fialový, nikde nie čierny */
-  --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .1); --xk-obzor: rgb(150 128 255 / .34);
+  --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .04); --xk-obzor: rgb(150 128 255 / .34);
   /* kov: plocha, zapustená plocha, vystúpená plocha, hrana, svetlá hrana hore */
   --card: #3F468C; --sand: #262B60; --xk-hore: #4B539C; --xk-hrana: #6E77C0; --xk-hrana-t: #A6B0EE; --xk-okraj: #B9C2F8; --xk-lesk: rgb(214 220 255 / .24); --xk-tien: rgb(12 12 48 / .4);
   --text: #F7F9FF; --muted: #E7ECFD; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFE6A6;
@@ -6639,7 +6643,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 }
 .x-ocel[data-rezim="mesacny"] {
   --ink: #0C0E24;
-  --xk-vesmir: #14173A; --xk-vesmir-h: #232760; --xk-vesmir-d: #1A1540; --xk-fial: rgb(132 98 255 / .26); --xk-zlat: rgb(255 190 90 / .06); --xk-obzor: rgb(132 108 255 / .24);
+  --xk-vesmir: #14173A; --xk-vesmir-h: #232760; --xk-vesmir-d: #1A1540; --xk-fial: rgb(132 98 255 / .26); --xk-zlat: rgb(255 190 90 / .025); --xk-obzor: rgb(132 108 255 / .24);
   --card: #252A56; --sand: #171A3C; --xk-hore: #343A72; --xk-hrana: #505A98; --xk-hrana-t: #8E99D8; --xk-okraj: #98A3E2; --xk-lesk: rgb(200 208 255 / .17); --xk-tien: rgb(3 4 20 / .5);
   --text: #F0F3FF; --muted: #C3CBE6; --iko: #F0F3FF; --link: #CDC1FF; --ok-t: #93E6A0; --zle-t: #FFB4A4; --sun-t: #FFD882;
   --cta: #F5C04A; --cta-d: #A8781A; --cta-t: #241902;
@@ -6721,7 +6725,7 @@ body:has(.v-appke) #uvod.pryc :is(.ux-x, .ux-zem, .ux-n, .ux-cas) { animation: n
 .x-ocel :is(.sticker, .misia-typ-bunka.ma i) { color: var(--dk); }
 .x-ocel .dm-vety .chip, .x-ocel .chips .chip:not([aria-pressed="true"]).tmavy { color: var(--text); }
 .x-ocel.x-ocel .pi-leaf { --pi: #7EDC8C; } .x-ocel.x-ocel .pi-sky { --pi: #82CBFF; } .x-ocel.x-ocel .pi-coral { --pi: #FFBBAD; }
-.x-ocel.x-ocel .pi-violet { --pi: #C6B8FF; } .x-ocel.x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel.x-ocel .pi-sun { --pi: var(--sun); }
+.x-ocel.x-ocel .pi-violet { --pi: #D6CCFF; } .x-ocel.x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel.x-ocel .pi-sun { --pi: var(--sun); }
 .x-ocel body.tinted .blobs { --xk-hviezdy: none; } /* pod textom témy len pokojná obloha bez hviezd */
 .x-ocel .pr-vrch { background: none; box-shadow: none; clip-path: none; } .x-ocel:root:root body:has(.pr-vrch)::before { background: transparent; }
 .x-ocel .btn:not(.dve, .google, .mud, .ds-menu-tl) { --iko: var(--cta-t); }
