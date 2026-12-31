@@ -9,12 +9,14 @@
   color-scheme: dark;
   --ink: #1B1F48; /* obrys drobných prvkov a spodná hrana */
   /* vesmír: hore svetlejší, dole fialový, nikde nie čierny */
-  --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-zlat: rgb(255 190 90 / .04); --xk-obzor: rgb(150 128 255 / .34);
+  --xk-vesmir: #2F357C; --xk-vesmir-h: #454BA2; --xk-vesmir-d: #352D7A; --xk-fial: rgb(150 112 255 / .34); --xk-obzor: rgb(150 128 255 / .34);
   /* kov: plocha, zapustená plocha, vystúpená plocha, hrana, svetlá hrana hore */
   --card: #3F468C; --sand: #262B60; --xk-hore: #4B539C; --xk-hrana: #6E77C0; --xk-hrana-t: #A6B0EE; --xk-okraj: #B9C2F8; --xk-lesk: rgb(214 220 255 / .24); --xk-tien: rgb(12 12 48 / .4);
   --text: #F7F9FF; --muted: #E7ECFD; --iko: #F7F9FF; --link: #E0D8FF; --ok-t: #A6F0B0; --zle-t: #FFC9BD; --sun-t: #FFE6A6;
   /* zlaté hlavné tlačidlo: čistá matná zlatá, tmavý text */
   --cta: #FFCB4D; --cta-d: #C28A16; --cta-t: #2A1D04;
+  /* ostatné tlačidlá: hladká oceľ, vždy o stupeň svetlejšia než karta pod nimi, a jej spodná hrana */
+  --xk-tl: #5964B6; --xk-tl-d: #272C68;
   /* farby oblastí: sýte a čisté. Žltá plocha je na tmavom vždy hnedá, preto je „zlatá“ plocha svetlejší kov a zlatá je len jej hrana a ikona. */
   --sun-l: #524E96; --violet-l: #5B48BA; --coral-l: #97365E; --teal-l: #16667A; --sky-l: #285FAE; --leaf-l: #1E6B5C;
   --jav: #363C86; --jav-d: #2A2F66; --jav-ine: #4A5198; --jav-ine-t: #E6EBFB; --jav-ine-p: #2A2F66; --ihr: #343A7C; --ihr-b: rgb(255 212 92 / .1);
@@ -22,10 +24,10 @@
 }
 .x-ocel[data-rezim="mesacny"] {
   --ink: #0C0E24;
-  --xk-vesmir: #14173A; --xk-vesmir-h: #232760; --xk-vesmir-d: #1A1540; --xk-fial: rgb(132 98 255 / .26); --xk-zlat: rgb(255 190 90 / .025); --xk-obzor: rgb(132 108 255 / .24);
+  --xk-vesmir: #14173A; --xk-vesmir-h: #232760; --xk-vesmir-d: #1A1540; --xk-fial: rgb(132 98 255 / .26); --xk-obzor: rgb(132 108 255 / .24);
   --card: #252A56; --sand: #171A3C; --xk-hore: #343A72; --xk-hrana: #505A98; --xk-hrana-t: #8E99D8; --xk-okraj: #98A3E2; --xk-lesk: rgb(200 208 255 / .17); --xk-tien: rgb(3 4 20 / .5);
   --text: #F0F3FF; --muted: #C3CBE6; --iko: #F0F3FF; --link: #CDC1FF; --ok-t: #93E6A0; --zle-t: #FFB4A4; --sun-t: #FFD882;
-  --cta: #F5C04A; --cta-d: #A8781A; --cta-t: #241902;
+  --cta: #F5C04A; --cta-d: #A8781A; --cta-t: #241902; --xk-tl: #414A8C; --xk-tl-d: #0F1230;
   --sun-l: #3B3872; --violet-l: #40358F; --coral-l: #6E2850; --teal-l: #124C60; --sky-l: #1E4484; --leaf-l: #165045;
   --jav: #1A1D48; --jav-d: #14173A; --jav-ine: #2C3164; --jav-ine-t: #D6DCF2; --jav-ine-p: #181B40; --ihr: #1A1D42; --ihr-b: rgb(255 212 92 / .08);
   --glass: rgb(33 38 80 / .96); --off: #434A86; --off2: #626BB0;
@@ -45,22 +47,20 @@
   --p-FFC2C4: var(--coral-l); --p-FFC9C4: var(--coral-l); --p-FFD6DE: var(--coral-l); --p-FFE0EC: var(--coral-l); --p-FFE9F1: var(--coral-l); --p-FFEDEA: var(--coral-l);
   /* povrch: hore svetlo, dole tieň, cez to jemné vodorovné brúsenie (malá dlaždica, kreslí sa raz) */
   --xk-brus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='96'%3E%3Cpath d='M137 82.5h81M18 55.5h93M152 9.5h71M-68 9.5h71M140 57.5h58M173 1.5h86M-47 1.5h86M102 78.5h58M187 63.5h153M-33 63.5h153M108 3.5h188M-112 3.5h188M127 53.5h90M144 71.5h73M129 91.5h44M161 13.5h159M-59 13.5h159M7 35.5h57M46 28.5h126M125 42.5h163M-95 42.5h163M202 45.5h115M-18 45.5h115M1 70.5h146M167 43.5h62M-53 43.5h62M185 41.5h180M-35 41.5h180M43 9.5h55M56 56.5h148M15 4.5h42M84 26.5h132M109 39.5h172M-111 39.5h172M144 10.5h100M-76 10.5h100M93 21.5h141M-127 21.5h141M90 62.5h118M117 64.5h173M-103 64.5h173M131 17.5h92M-89 17.5h92M15 4.5h122M178 56.5h82M-42 56.5h82M103 45.5h106M180 83.5h94M-40 83.5h94M192 89.5h156M-28 89.5h156M112 11.5h139M-108 11.5h139M32 75.5h51M112 89.5h79M111 82.5h44M15 69.5h126M203 78.5h181M-17 78.5h181M116 64.5h145M-104 64.5h145M111 41.5h133M-109 41.5h133M37 31.5h63M32 88.5h173M59 67.5h152M182 55.5h136M-38 55.5h136M218 69.5h57M-2 69.5h57M97 24.5h91M4 55.5h69M110 43.5h104M204 12.5h79M-16 12.5h79M198 35.5h86M-22 35.5h86M153 75.5h126M-67 75.5h126M4 51.5h182M31 58.5h165M65 74.5h85M22 82.5h160M194 40.5h184M-26 40.5h184M119 84.5h46M166 63.5h132M-54 63.5h132M62 30.5h167M-158 30.5h167M167 87.5h118M-53 87.5h118M206 23.5h95M-14 23.5h95' stroke='%23fff' stroke-opacity='.026' stroke-width='.7'/%3E%3Cpath d='M28 0.5h67M219 50.5h188M-1 50.5h188M149 75.5h129M-71 75.5h129M194 14.5h93M-26 14.5h93M157 26.5h77M-63 26.5h77M144 2.5h137M-76 2.5h137M100 73.5h168M-120 73.5h168M152 45.5h169M-68 45.5h169M173 1.5h122M-47 1.5h122M136 54.5h145M-84 54.5h145M66 80.5h97M32 0.5h75M48 62.5h111M106 82.5h94M151 8.5h187M-69 8.5h187M107 12.5h101M182 87.5h83M-38 87.5h83M72 55.5h188M-148 55.5h188M211 27.5h75M-9 27.5h75M189 84.5h190M-31 84.5h190M205 27.5h164M-15 27.5h164M121 15.5h100M-99 15.5h100M211 30.5h43M-9 30.5h43M197 79.5h171M-23 79.5h171M215 58.5h123M-5 58.5h123M106 6.5h122M-114 6.5h122M113 68.5h138M-107 68.5h138M3 12.5h107M193 59.5h175M-27 59.5h175M204 67.5h83M-16 67.5h83M104 71.5h99M131 55.5h111M-89 55.5h111M33 81.5h57M20 42.5h178M125 33.5h118M-95 33.5h118M109 27.5h131M-111 27.5h131M174 86.5h70M-46 86.5h70M209 41.5h115M-11 41.5h115M66 76.5h77M26 72.5h110M78 24.5h180M-142 24.5h180M208 49.5h82M-12 49.5h82M202 23.5h79M-18 23.5h79M152 47.5h150M-68 47.5h150M166 76.5h50M133 45.5h86M19 59.5h82M155 36.5h128M-65 36.5h128M215 0.5h106M-5 0.5h106M4 23.5h91M43 77.5h143M91 60.5h120M207 18.5h102M-13 18.5h102M102 38.5h96M174 73.5h85M-46 73.5h85M205 38.5h76M-15 38.5h76M40 47.5h151' stroke='%23000' stroke-opacity='.04' stroke-width='.7'/%3E%3C/svg%3E");
-  --xk-hviezdy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='520'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M206 98h0M338 33h0M316 513h0M229 509h0M316 443h0M368 207h0M36 82h0M332 70h0M189 474h0M243 79h0M131 129h0M96 331h0M139 227h0M418 287h0M152 196h0M365 163h0M66 39h0M10 235h0M206 415h0M417 222h0M342 127h0M18 394h0M80 409h0M293 55h0M109 408h0M102 503h0M68 238h0M198 225h0M397 377h0M98 509h0M337 488h0M320 406h0M317 407h0M280 329h0M44 434h0M389 35h0M113 64h0M371 15h0M91 364h0M401 496h0M174 137h0M246 75h0M403 3h0M328 170h0M309 514h0M333 223h0' stroke='%23DCE6FF' stroke-width='1.1' stroke-opacity='.55'/%3E%3Cpath d='M68 117h0M17 478h0M331 189h0M211 131h0M11 225h0M52 6h0M145 510h0M270 351h0M132 228h0M409 103h0M290 364h0M368 132h0M205 255h0M412 29h0M6 232h0M215 247h0M25 348h0M160 253h0M396 366h0M56 157h0' stroke='%23fff' stroke-width='1.8' stroke-opacity='.7'/%3E%3Cpath d='M263 295h0M67 441h0M103 66h0M352 3h0M122 447h0M199 120h0' stroke='%23CDBBFF' stroke-width='2.4' stroke-opacity='.75'/%3E%3Cpath d='M257 380h0M27 137h0M151 87h0M156 35h0' stroke='%23FFE0A0' stroke-width='2.4' stroke-opacity='.75'/%3E%3C/g%3E%3C/svg%3E");
   --xk-kov: var(--xk-brus), linear-gradient(rgb(190 200 255 / .13), rgb(190 200 255 / 0) 46%, rgb(10 10 50 / .08));
   --xk-lista: var(--xk-brus), linear-gradient(rgb(190 200 255 / .12), rgb(10 10 50 / .08));
-  --xk-mosadz: linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / 0) 48%);
+  --xk-hlad: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / 0) 55%); /* hladký povrch tlačidiel, bez brúsenia */
 }
 
-/* ===== Vesmír: stojí, nehýbe sa. Hviezdy sú jedna malá dlaždica, hmlovina sú dva prechody. ===== */
-.x-ocel .blobs { background: var(--xk-hviezdy) 50% 0 / 420px 520px, radial-gradient(90% 46% at 88% 4%, var(--xk-fial), transparent 72%), radial-gradient(80% 40% at 4% 74%, var(--xk-zlat), transparent 70%), radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(168deg, var(--xk-vesmir-h), var(--xk-vesmir) 46%, var(--xk-vesmir-d)); }
+/* ===== Obloha: pokojná a čistá, bez hviezd (želanie vlastníka 31. 12.). Hore mäkké svetlo, dole fialový obzor, nič sa nehýbe. ===== */
+.x-ocel .blobs { background: radial-gradient(130% 50% at 50% -6%, var(--xk-fial), transparent 74%), radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(var(--xk-vesmir-h), var(--xk-vesmir) 48%, var(--xk-vesmir-d)); }
 .x-ocel.x-ocel .blobs :is(.luna, .hviezdy) { display: none; }
 .x-ocel body.tinted .blobs, .x-ocel body:has(main > .ihrisko) .blobs { display: block; }
 
 .x-ocel body:has(.brana.vstup, .brana.rd) .blobs { visibility: visible; }
-.x-ocel body:has(.brana.rd) .blobs { --xk-hviezdy: none; } /* u rodiča pokojná obloha bez hviezd pod textom */
 
 /* ===== Kov: panely, karty, lišty, okná ===== */
-.x-ocel :is(.card, .karta, .listok, .okno, .odkaz, .toast, .rd-blok, .vs-rodic, .stars, .snd, .st.cis, .row, .row-nova, .ja-zoznam, .ja-preukaz, .harok, .vysl-harok, .okruh-karta, .okruh-volba, .hlas, .dieta, .misia-typ-bunka, .pas-str, .pr-reb, .pr-taby, .uvodka, .nov-karta, .empty, .vsetko, .odmena-karta, .odznak, .vs-form, .vs-info, .dz-nadp-bub, .rd-tl, .btn.dve, .btn.google, .read, .x-okno-k, .x-zam, .veta, .up-tab, .ds-menu, .ds-menu-tl, .ds-hv-st, .ds-izba-tx, .dst-k, .dst-suflik, .osr-list, .tr-karta, .h51-ur, .ces-plan, .kv-prompt, .poc-pole, .zm-citaj, .msg-tema, .win-zbal > summary, .pin-klavesnica button) { background-image: var(--xk-kov); }
+.x-ocel :is(.card, .karta, .listok, .okno, .odkaz, .toast, .rd-blok, .vs-rodic, .row, .row-nova, .ja-zoznam, .ja-preukaz, .harok, .vysl-harok, .okruh-karta, .okruh-volba, .hlas, .dieta, .misia-typ-bunka, .pas-str, .pr-reb, .pr-taby, .uvodka, .nov-karta, .empty, .vsetko, .odmena-karta, .odznak, .vs-form, .vs-info, .dz-nadp-bub, .read, .x-okno-k, .x-zam, .veta, .up-tab, .ds-menu, .ds-hv-st, .ds-izba-tx, .dst-k, .dst-suflik, .osr-list, .tr-karta, .h51-ur, .ces-plan, .kv-prompt, .poc-pole, .zm-citaj, .msg-tema, .win-zbal > summary) { background-image: var(--xk-kov); }
 .x-ocel :is(.nav, .rd-hl, .dm-pisanie, .up-spodok, .fnext) { background-image: var(--xk-lista); }
 .x-ocel .search { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4EFFF' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E"), var(--xk-kov); background-repeat: no-repeat, repeat, no-repeat; background-position: 14px 50%, 0 0, 0 0; background-size: 20px 20px, auto, auto; }
 .x-ocel .search.bez-lupy { background-image: var(--xk-kov); background-repeat: repeat, no-repeat; background-position: 0 0; background-size: auto; }
@@ -69,11 +69,18 @@
 .x-ocel :is(.ja-zoznam, .ja-preukaz, .ja-dl, .rd-blok, .hr-karta) { box-shadow: var(--dz-t2); }
 .x-ocel :is(.rd-tl, .vs-rodic) { box-shadow: var(--dz-t1); }
 
-/* ===== Tlačidlá: hlavné z matnej mosadze, ostatné z ocele ===== */
-.x-ocel .btn { background-image: var(--xk-mosadz); border: 1.5px solid color-mix(in srgb, var(--cta) 62%, #fff); }
-.x-ocel .btn.dve, .x-ocel .btn.google { --cta: var(--xk-hore); --cta-d: var(--sand); --cta-t: var(--text); background-image: var(--xk-kov); border-color: var(--xk-hrana-t); }
-.x-ocel .btn.mud { background-image: var(--xk-kov); }
-.x-ocel .btn:disabled { background-image: none; }
+/* ===== Tlačidlá: plná čistá farba, tenká hrana a pevný spodok, pri ťuknutí sa stlačia. Hlavné sú zlaté, ostatné z hladkej ocele. ===== */
+.x-ocel .btn { background-image: none; border: 1.5px solid color-mix(in srgb, var(--cta) 70%, var(--cta-d)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .38), 0 3px 0 var(--cta-d), 0 7px 14px var(--xk-tien); }
+.x-ocel .btn:is(.dve, .google, .citaj) { --cta: var(--xk-tl); --cta-d: var(--xk-tl-d); --cta-t: var(--text); border-color: var(--xk-hrana-t); }
+.x-ocel .btn:is(.dve, .google, .mud) { background-image: var(--xk-hlad); box-shadow: inset 0 1px 0 var(--xk-lesk), 0 3px 0 var(--cta-d), 0 6px 12px var(--xk-tien); }
+/* zapnuté čítanie a uložené srdiečko svietia */
+.x-ocel .btn.citaj.on { --cta: var(--sun); --cta-d: #C28A16; --cta-t: var(--dk); --iko: var(--dk); border-color: var(--cta-d); }
+.x-ocel .btn.fav[aria-pressed="true"] { --cta: var(--coral-l); --cta-d: color-mix(in srgb, var(--coral-l) 55%, #000); border-color: var(--coral); }
+.x-ocel .btn:is(.maly, .kruh) { box-shadow: inset 0 1px 0 var(--xk-lesk), 0 2px 0 var(--cta-d), 0 4px 8px var(--xk-tien); }
+.x-ocel .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 var(--xk-lesk), 0 0 0 var(--cta-d); }
+.x-ocel .btn:disabled { background-image: none; box-shadow: none; }
+.x-ocel :is(.snd, .rd-tl, .ds-menu-tl:not([aria-expanded="true"]), .pin-klavesnica button) { background: var(--xk-hlad), var(--xk-tl); border-color: var(--xk-hrana-t); box-shadow: inset 0 1px 0 var(--xk-lesk), 0 2px 0 var(--xk-tl-d), 0 4px 8px var(--xk-tien); }
+.x-ocel :is(.stars, .st.cis) { background-image: var(--xk-hlad); }
 
 /* ===== Drobnosti: zapustené plochy, vybrané položky, texty ===== */
 .x-ocel :is(.input, .rd .input, .vs-form .input, .zk-volba) { background: var(--sand); border-color: var(--xk-okraj); box-shadow: inset 0 2px 4px var(--xk-tien); }
@@ -92,7 +99,7 @@
 .x-ocel.x-ocel .ang-kv:not(.hotova) { background: var(--c); border-color: color-mix(in srgb, var(--c) 60%, var(--xk-hrana-t)); }
 .x-ocel .ang-ik { background: var(--sand); }
 /* rozhovor stojí na tej istej oblohe ako zvyšok appky */
-.x-ocel .dm { background: radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(168deg, var(--xk-vesmir-h), var(--xk-vesmir) 46%, var(--xk-vesmir-d)); }
+.x-ocel .dm { background: radial-gradient(130% 44% at 50% 104%, var(--xk-obzor), transparent 74%), linear-gradient(var(--xk-vesmir-h), var(--xk-vesmir) 48%, var(--xk-vesmir-d)); }
 .x-ocel .misia-dnes { background-color: var(--card); }
 .x-ocel ::placeholder { color: var(--muted); opacity: 1; }
 .x-ocel :focus-visible { outline-color: #B7A6FF; }
@@ -105,7 +112,6 @@
 .x-ocel .dm-vety .chip, .x-ocel .chips .chip:not([aria-pressed="true"]).tmavy { color: var(--text); }
 .x-ocel.x-ocel .pi-leaf { --pi: #7EDC8C; } .x-ocel.x-ocel .pi-sky { --pi: #82CBFF; } .x-ocel.x-ocel .pi-coral { --pi: #FFBBAD; }
 .x-ocel.x-ocel .pi-violet { --pi: #D6CCFF; } .x-ocel.x-ocel .pi-teal { --pi: #56D8C8; } .x-ocel.x-ocel .pi-sun { --pi: var(--sun); }
-.x-ocel body.tinted .blobs { --xk-hviezdy: none; } /* pod textom témy len pokojná obloha bez hviezd */
 .x-ocel .pr-vrch { background: none; box-shadow: none; clip-path: none; } .x-ocel:root:root body:has(.pr-vrch)::before { background: transparent; }
 .x-ocel .btn:not(.dve, .google, .mud, .ds-menu-tl) { --iko: var(--cta-t); }
 .x-ocel .ds-cesta-vstup { background: var(--xk-kov), #2C2A5C; border-color: #C9A557; color: #FFF1C9; box-shadow: var(--dz-t1); }

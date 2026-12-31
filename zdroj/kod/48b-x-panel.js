@@ -51,10 +51,9 @@ const XPanel = {
     return `<span class="rx-udaje">${u.map(([n, t]) => `<span><b>${n}</b><small>${t}</small></span>`).join('')}</span>`;
   },
   stavDna: d => (d.dni || []).includes(key(new Date())) ? '<span class="rx-ano">dnes hotovo</span>' : 'dnes ešte bez témy',
-  // pohľad z kabíny: nočná Zem, Mesiac a hviezdy (stojí, nehýbe sa)
+  // pohľad z kabíny: nočná Zem a Mesiac na čistej oblohe (stojí, nehýbe sa)
   okno(obsah, trieda = '') {
-    let z = 4711; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, hv = []; for (let i = 0; i < 110; i++) { const x = r() * 1200, y = r() * 300, k = r(); hv.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.6 + k * k * 1.7).toFixed(1)}" opacity="${(.3 + k * .55).toFixed(2)}"/>`); }
-    return `<header class="rx-okno ${trieda}"><svg class="rx-hv" viewBox="0 0 1200 300" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><g fill="#DCE6FF">${hv.join('')}</g></svg>${this.zem}<div class="rx-okno-t">${obsah}</div></header>`;
+    return `<header class="rx-okno ${trieda}">${this.zem}<div class="rx-okno-t">${obsah}</div></header>`;
   },
   zem: `<svg class="rx-zem" viewBox="0 0 320 240" aria-hidden="true"><defs><clipPath id="rx-zc"><circle cx="196" cy="196" r="150"/></clipPath><linearGradient id="rx-zt" x1="0" y1="0" x2="1" y2=".9"><stop offset=".3" stop-color="#070A1C" stop-opacity="0"/><stop offset=".72" stop-color="#070A1C" stop-opacity=".74"/></linearGradient><linearGradient id="rx-zo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5E93C9"/><stop offset=".5" stop-color="#2D5A97"/><stop offset="1" stop-color="#1B356C"/></linearGradient></defs>
     <circle cx="196" cy="196" r="159" fill="#7FB2E6" opacity=".13"/><circle cx="196" cy="196" r="154" fill="#9CCBF2" opacity=".2"/>

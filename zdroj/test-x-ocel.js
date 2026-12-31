@@ -10,6 +10,10 @@ module.exports = (A, ok) => {
   ok('oceľ: každé pravidlo platí len s triedou x-ocel', vybery.length > 40 && !zle.length, zle.slice(0, 3));
   ok('oceľ: bez animácií, rozmazania a filtrov', !/animation|@keyframes|backdrop-filter|filter:|transition/.test(bez));
   ok('oceľ: tesne pred 80-pokoj-bez-pohybu', /79z-x-ocel\.css\*\/\n\/\*@vloz styly\/80-pokoj-bez-pohybu\.css/.test(kostra));
+  // želanie vlastníka 31. 12. 2026: pokojná obloha bez hviezdičiek (appka, načítanie, panel rodiča, pásiky bonusových tém)
+  const cit = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), obloha = /\.x-ocel \.blobs \{([^}]*)\}/.exec(bez);
+  ok('oceľ: obloha je bez hviezdičiek', !!obloha && !/url\(|hviez/.test(obloha[1]) && !/ux-hv/.test(cit('uvod-x.html') + cit('styly/79k-x-uvod.css')) && !/rx-hv/.test(cit('kod/48b-x-panel.js')) && /\[data-svetomx\] \.x-nebo \{ display: none; \}/.test(cit('styly/79m-x-vzhlad.css')));
+  ok('oceľ: tlačidlá sú hladké, bez brúsenia', [...bez.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter(m => /\.btn|\.snd|\.rd-tl/.test(m[1])).every(m => !/--xk-(kov|brus|lista)/.test(m[2])));
   ok('oceľ: jeden vypínač a trieda už v hlave stránky', /^const X_VZHLAD = 'x-ocel';/m.test(x) && /classList\.add\('\$\{xVzhlad\}'\)/.test(hlava));
   // filmy, načítanie a okienka v paneli majú vlastné farby kovu: predošlá svetlejšia sivá oceľ sa tam nesmie vrátiť
   const stara = /#(454C5B|343A48|535B6C|858EA1|B4BDCE|262B37|181C26|323846|596275|8993A8|6A7385|4A5262|59617B|525A6E|8A93A8|C6CDDC)\b/, vlastne = ['ukazky/ukazky.css', 'ukazky/filmy.js', 'ukazky/filmy-2.js', 'ukazky/prehravac.js', 'zdroj/uvod-x.html', 'zdroj/kod/47-x-prechod.js', ...fs.readdirSync(path.join(__dirname, 'styly')).filter(f => /^79/.test(f)).map(f => 'zdroj/styly/' + f)];

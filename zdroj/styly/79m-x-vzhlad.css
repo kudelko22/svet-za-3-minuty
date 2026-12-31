@@ -38,3 +38,5 @@
 [data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-rodic, [data-svetomx]:not(.x-ocel) .brana.rd .x-ukazky-vyp { color: var(--text); border-color: var(--xk-hrana); }
 [data-svetomx]:not(.x-ocel) .brana.rd :is(.x-ukazky-info, .x-ukazky-vyp small) { color: var(--muted); }
 [data-svetomx]:not(.x-ocel) .xt-post .pruh { border-color: #B9B1EA; } /* karta bonusových tém je vždy nočná */
+/* bonusové témy a veci X: čistá obloha bez hviezdičiek, v oboch vzhľadoch (rodina bez X má v okne „Patrí do Svetom X“ kresbu ako doteraz) */
+[data-svetomx] .x-nebo { display: none; }
