@@ -3490,3 +3490,12 @@ Spojené rodič `4db37e5`, filmy `7108c6a`, premena `388d5f3` a druhé kolo Stra
 - **Porovnanie štýlov (390 a 1440, deň aj noc):** rodina bez X je rovnaká ako v opravnej vetve (44 210 prvkov na veľkosť, 0 rozdielov); oceľ sa samotným spojením nezmenila (63 221 prvkov, 0 rozdielov). Oproti `18e2ac0` sa bez X menia len farby a priehľadnosť, žiadny rozmer, písmo ani tieň.
 - **Omyly merania navyše:** ikony zastávok Pro cesty (kreslené, vidno ich) a skrytý nadpis Dedinky pre čítačky. Okraj `main` pri stavaní na počítači sa občas líši podľa chvíle merania, po zopakovaní nie.
 - **Neoverené:** skutočný telefón a tablet, iPhone a Safari. `test:rules` sa nespúšťal, pravidlá sa nemenili.
+
+## 5.25 NASADENÉ (1. 1. 2027, pokyn vlastníka „Nasaď a pushni“)
+
+- **Web:** 5.25 (`VERZIA_APPKY` 106, cache `svet3-v70`), pravidlá, appka aj prihlásenie jedným `deploy`, 514 súborov. Predtým 5.19. `main` posunutý rýchlo dopredu z `5dc95c1`.
+- **Pred nasadením:** `test` (890 skúšok Svetom X), `test:rules` 368/368, `test:zaloha` 50/50.
+- **Overené na webe (len čítaním, bez prihlásenia):** 24 hlavných súborov vrátane `majak/` a `ukazky/` zhodných s vetvou, appka nabehne na prihlásenie bez chyby v konzole, zdroj a pravidlá sa z webu nedajú stiahnuť.
+- **Čaká na vlastníka:** v `/admin.html` nahrať bonusové témy (dovtedy ich rodina s X nemá) a vyrobiť kódy; doplniť [DOPLŇ …] v právnych textoch; skúška na skutočnom telefóne.
+- **Nie je v tejto verzii:** súhlas rodiča pri zapnutí Svetom X.
+- Záloha `Desktop\svet-za-3-minuty-5.25.zip`.
