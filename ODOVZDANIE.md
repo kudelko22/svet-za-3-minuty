@@ -3468,7 +3468,7 @@ Spojené rodič `4db37e5`, filmy `7108c6a`, premena `388d5f3` a druhé kolo Stra
 - **Panel rodiča X** (`79l`) závisí už len od `[data-svetomx]`; farby pre pôvodný vzhľad sú v `79m-x-vzhlad.css`. Načítanie Svetom X (`79k`) je len v oceli, v pôvodnom vzhľade je bežné; cez deň má svetlejšie pozadie, aby sa prelialo do dennej oblohy.
 - **Overené (emulátor):** `test` (888 skúšok Svetom X), `build`. 50 obrazoviek × 360, 390, ležiaci, 800, 1440 × deň, noc × oba vzhľady = 1000 snímok konečného kódu bez pretekania a bez chyby v konzole; v oceli žiadny viditeľný text, ikona ani okraj pod hranicou (4,5 a 3). Prepínanie, štart bez bliknutia, koniec a návrat X, odhlásenie 13/13. Premena „Pustiť znova“ dobehne v oboch vzhľadoch a voľbu nezmení, všetkých 6 zásuviek sovy je prezretých. Rodina bez X: 23 788 prvkov na telefóne aj na počítači (deň aj noc) rovnakých ako `18e2ac0`. Pri 4× spomalení posúvanie asi 20 ms na snímku ako predtým, štart 1,92 s (základ 1,90 s, rozdiel je menší ako rozptyl meraní).
 - **Neoverené:** skutočný telefón a tablet, iPhone a Safari. `test:rules` sa nespúšťal, pravidlá sa nemenili.
-- **Nedotknuté:** slabý kontrast, ktorý má pôvodný vzhľad už v 5.19 (napríklad „séria 3 dni“ na žltom v noci na profile kamaráta), týka sa aj rodín bez X.
+- **Slabý kontrast pôvodného vzhľadu** z 5.19 opravila samostatná vetva, je spojená (časti nižšie).
 
 ## 5.25: čitateľnosť bežného vzhľadu (31. 12. 2026, vetva `claude/nervous-knuth-3d7772`, základ `a00dafd` = koniec `claude/v525-farby-9cfc47`, NENASADENÉ)
 
@@ -3481,3 +3481,12 @@ Spojené rodič `4db37e5`, filmy `7108c6a`, premena `388d5f3` a druhé kolo Stra
 - **Omyly merania (nechať tak):** slnko a mesiac na tabuľke Moje meno, tmavý klobúk a oblečenie na svetlej polici (Moja sova). Meranie tam berie farbu stránky alebo čiaru police, nie skutočný podklad.
 - **Neoverené:** skutočný telefón, iPhone a Safari, 360, tablet a ležiaci telefón po zmene (menili sa len farby), väčšina hier počas hrania a veľké oslavy.
 - **Skripty** sú v spoločných poznámkach tejto skupiny, `kontrast/skripty`: `jeden.sh` (meranie na 390 a 1440), `porov.js` (štýly proti základu). Spúšťať po jednom, viac ako dva prehliadače sa zaseknú na prihlásení.
+
+## 5.25: spojenie farieb Svetom X a čitateľnosti bežného vzhľadu (1. 1. 2027, vetva `claude/v525-farby-9cfc47`, NENASADENÉ)
+
+- **Spojené:** `aa32355` = `6a32330` + `claude/nervous-knuth-3d7772` (`46719e2`), bez konfliktu. Toto je konečná vetva 5.25, nasadzuje sa z nej.
+- **Navyše v oceli (`340e60a`):** presnejší merač z opravnej vetvy našiel tri miesta: dnešná nepoliata kvapka (1,5), štítok „Nové!“ (2,8) a predloha kódu v paneli rodiča (3,2). Opravené v `79z-x-ocel.css`.
+- **Overené (emulátor):** `test` (890 skúšok Svetom X), `build`, prepínač 13/13. 53 obrazoviek × 360, 390, ležiaci, 800, 1440 × deň, noc × oceľ, pôvodný vzhľad s X, rodina bez X = 1590 snímok bez pretekania a bez chyby v konzole, pod hranicou len omyly merania.
+- **Porovnanie štýlov (390 a 1440, deň aj noc):** rodina bez X je rovnaká ako v opravnej vetve (44 210 prvkov na veľkosť, 0 rozdielov); oceľ sa samotným spojením nezmenila (63 221 prvkov, 0 rozdielov). Oproti `18e2ac0` sa bez X menia len farby a priehľadnosť, žiadny rozmer, písmo ani tieň.
+- **Omyly merania navyše:** ikony zastávok Pro cesty (kreslené, vidno ich) a skrytý nadpis Dedinky pre čítačky. Okraj `main` pri stavaní na počítači sa občas líši podľa chvíle merania, po zopakovaní nie.
+- **Neoverené:** skutočný telefón a tablet, iPhone a Safari. `test:rules` sa nespúšťal, pravidlá sa nemenili.
