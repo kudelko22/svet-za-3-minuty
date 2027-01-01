@@ -4678,6 +4678,47 @@ body.ded-v .ds-n, body.ded-v .ds-panel .btn { box-shadow: var(--dz-t2); }
 body.ct-noc-on #top { position: relative; z-index: 9; }
 .ct-spat { border-width: 2px; box-shadow: var(--dz-t2); }
 /* 5.14: stop animácií pri posune rieši 20b-dizajn.js (Web Animations), pravidlo tu prepočítavalo štýly celej kresby */
+
+/* ===== 5.25: čitateľnosť bežného vzhľadu =====
+   Hranice: text 4,5 : 1, veľký text, ikony a okraje ovládačov 3 : 1. Každé pravidlo začína :root:not(.x-ocel), lebo oceľ Svetom X (79z) má vlastné doladené farby.
+   Na žltej, tyrkysovej a koralovej ploche patrí v noci aj cez deň tmavý atrament (--dk), nie svetlý text ani svetlá ikona. */
+:root:not(.x-ocel) { --dz-okraj: #8F8472; --dz-okraj-p: #857A68; } /* okraj polí a prepínačov; pásik postupu stojí na pasteli, preto je tmavší */
+:root[data-rezim="mesacny"]:not(.x-ocel) { --muted: #BDB5EA; --dz-okraj: #8A80D6; --dz-okraj-p: #A49BE3; }
+
+/* polia, prepínače a pásiky */
+:root:not(.x-ocel) :is(.search, .vstup .input, .rd .input, .up .input):not(.zle), :root:not(.x-ocel) .rez-sw { border-color: var(--dz-okraj); }
+:root:not(.x-ocel) .pruh { border-color: var(--dz-okraj-p); }
+:root:not(.x-ocel) :is(.input, .search)::placeholder { color: var(--muted); opacity: .94; }
+:root[data-rezim="mesacny"]:not(.x-ocel, [data-svetomx]) :is(.rd-prep, .rd-prep i, .pin-bodky:not(.trasie) i, .rd-tyzd i) { border-color: var(--dz-okraj); }
+
+/* noc: ikony a text na žltej a farebnej ploche */
+:root[data-rezim="mesacny"]:not(.x-ocel) .btn:not(.google, .ds-cesta-vstup, .ds-menu-tl) { --iko: var(--cta-t); }
+:root[data-rezim="mesacny"]:not(.x-ocel) :where(.sticker, .zal, .plus2, .osr-cena, .mala-plus, .read.on, .chips .chip[aria-pressed="true"], .pr-ja .st, .pr-taby button[aria-pressed="true"], .ds-menu-tl[aria-expanded="true"],
+  .dst-a:is([aria-pressed="true"], .istota), .dst-v.tx[aria-pressed="true"], .dst-tu-ik, .dm-temy-btn.on, .misia-sip, .misia-cislo, .pl-cislo) { --iko: var(--dk); color: var(--dk); }
+:root[data-rezim="mesacny"]:not(.x-ocel) .btn:is(.mud, .blue):not(.citaj, :disabled) { --cta: var(--violet-d); --cta-d: #4A33B0; }
+:root[data-rezim="mesacny"]:not(.x-ocel) :is(.ja-preukaz-hl, .up-tab[aria-pressed="true"]) { background: var(--violet-d); }
+
+/* tmavá fajka a číslo na tyrkysovej, zelenej a koralovej */
+:root:not(.x-ocel) :is(.row-ok, .nal-ok, .ms-ok, .ds-cv-n, .nov-stitok) { color: var(--dk); --iko: var(--dk); }
+:root:not(.x-ocel) .nav button.novinka::after { color: var(--dk); }
+:root:not(.x-ocel) .pec { border-color: var(--pc, var(--zle-t)); color: var(--pc, var(--zle-t)); }
+
+/* pečiatky a vyblednuté veci */
+:root:not([data-rezim="mesacny"], .x-ocel) .pi-sun { --pi: #B47600; }
+:root:not(.x-ocel) .pi-nie { opacity: .75; }
+:root:not(.x-ocel) .misia-typ-bunka:not(.ma) { opacity: .72; }
+:root:not(.x-ocel) .dst-hore .btn.kruh[disabled] { opacity: .55; }
+
+/* Môj strom: číslo série, dni a kvapky (bud = budúci deň, zme = bez učenia) */
+:root[data-rezim="mesacny"]:not(.x-ocel) .sr-nadpis b { color: #FFB3A3; }
+:root:not(.x-ocel) .kv.bud small { opacity: 1; }
+:root:not(.x-ocel) .kv.bud .kv-k { stroke: var(--muted); }
+:root:not(.x-ocel) .kv.zme .kv-k { stroke: color-mix(in srgb, var(--ink) 62%, transparent); }
+:root[data-rezim="mesacny"]:not(.x-ocel) .kv.zme .kv-k { stroke: var(--dz-okraj); }
+:root:not(.x-ocel) .ms-tabula .kv.bud .kv-k { stroke: #6A4424; } /* na drevenej tabuľke */
+:root[data-rezim="mesacny"]:not(.x-ocel) .xb-dl.zamk .xb-nh > * { opacity: .66; }
+:root[data-rezim="mesacny"]:not(.x-ocel) .naposledy .zal { --iko: var(--text); color: var(--text); } /* „Hrané naposledy“ je na farbe karty, tá je v noci tmavá */
+:root[data-rezim="mesacny"]:not(.x-ocel) .kv.tu .kv-k { stroke: var(--sky); } /* dnes ešte nepoliate */
 /* 5.5: hry väčšie a plynulejšie. Len veľkosti a prechody (transform, opacity); farby a pozadie ostávajú v 52-hry.css a 70-dizajn.css. */
 
 /* výber úrovne: len kresba hry, bez popisu */
