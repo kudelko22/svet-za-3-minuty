@@ -3499,3 +3499,11 @@ Spojené rodič `4db37e5`, filmy `7108c6a`, premena `388d5f3` a druhé kolo Stra
 - **Čaká na vlastníka:** v `/admin.html` nahrať bonusové témy (dovtedy ich rodina s X nemá) a vyrobiť kódy; doplniť [DOPLŇ …] v právnych textoch; skúška na skutočnom telefóne.
 - **Nie je v tejto verzii:** súhlas rodiča pri zapnutí Svetom X.
 - Záloha `Desktop\svet-za-3-minuty-5.25.zip`.
+
+## 5.25.1: filmy Svetom X častejšie (1. 1. 2027, vetva `claude/v525-farby-9cfc47`, NENASADENÉ)
+
+- **Pokyn vlastníka:** častejšie a jeden hneď po prvom zapnutí po aktualizácii. Platí to namiesto pravidla z 28. 12. (3 denne, 5 minút).
+- **Teraz:** najviac 6 denne na dieťa s odstupom 3 minúty (`NA_DEN`, `ODSTUP` v `46-x-ukazky.js`). Ostatné pravidlá sú bez zmeny.
+- **Po aktualizácii:** jeden film na Domove hneď po zavretí okna Čo je nové, raz na zariadenie a verziu (`svet3:x-ukazka-verzia`), ráta sa do šiestich. Platí aj pri každom ďalšom zvýšení `VERZIA_APPKY`. Nedostane ho nové zariadenie, rodina s X ani dieťa, ktorému rodič filmy vypol.
+- **Verzia:** `VERZIA_APPKY` 107, cache `svet3-v71`, jedna veta v `NOVINKY`.
+- **Overené (emulátor, telefón 390):** `test` (897 skúšok Svetom X), `build`, skutočná appka 11/11: okno, film po zavretí asi o 3 s, krížik, druhé otvorenie bez filmu, ďalší po 3 minútach, nové zariadenie, vypínač, Svetom X.

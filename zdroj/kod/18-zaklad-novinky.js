@@ -1,6 +1,8 @@
 /* Okno „Čo je nové“: raz po veľkej aktualizácii; nový používateľ ho nedostane.
    Pri prechode na 5.0 (PREMENA_V v 23-premena.js) sa namiesto okna hrá úvodná premena a na jej konci sú novinky s v >= PREMENA_V. */
 const NOVINKY = [
+  // 5.25.1: čitateľnosť (1. 1. 2027)
+  { v: 107, obr: () => ikn('kniha'), n: 'Lepšie sa číta', p: 'Písmená a obrázky lepšie vidno vo dne aj v mesačnom režime.' },
   // 5.25: Cesta mesiaca pre všetkých (28. 12.); o Svetom X sa tu deťom nepíše, ten je za PIN-om v paneli rodiča
   { v: 106, obr: () => ikn('mesiac'), n: 'Nová Cesta mesiaca', p: 'Každý mesiac cestuješ inou krajinou. V januári ťa čaká Ľadové kráľovstvo.' },
   { v: 106, obr: () => ikn('hviezda'), n: 'Úlohy na dnes', p: 'Každý deň máš tri malé úlohy a každý týždeň tri väčšie. Ťukni na úlohu a si pri nej.' },
